@@ -23,7 +23,7 @@ description: 把 Mermaid 或关系说明制作成图解：架构、流程、决�
    - 怎样算成功：2–3 条可以检查的标准。
 
    完成标准：核对清单已写出，缺口已问用户，或在用户要求直接做时列进交付说明。
-2. **取风格。** Brief 写完后再取，用户点名了风格也一样。带着场景 `diagram`、Brief 里的气质和约束调用 `musepool`，得到作品目录里的 `style.md`，按[使用 style.md](../../references/style.md)使用。完成标准：`style.md` 已写出，变体已定。
+2. **取风格。** Brief 写完后再取，用户点名了风格也一样。带着场景 `diagram`、Brief 里的气质和约束调用 `musepool`，得到作品目录里的 `style.md`，按[使用 style.md](../../references/style.md)使用。场景 `diagram` 默认只取基础色，多数时候够用；要别的颜色组时在 Brief 写明，解析时用 `--with` 加上，交付说明写明加了哪一组。完成标准：`style.md` 已写出，变体已定。
 3. **选结构并用文法排它。** 从[结构原型](references/structures.md)中按读者的问题选一种图型；用户已经选定图型或给了完整 Mermaid 时，围绕它组织。再按[用风格文法排它](references/structures.md#用风格文法排它)和 style.md 的本场景适配，决定阅读入口、各分区的主次面积、节点角色的形态、主路与支路和回路的线型与颜色、线槽的位置。完成标准：写出一份版面说明，每个分区有位置和面积级别，每类关系有线型和颜色。
 4. **制作。** 按[制作说明](references/html.md)和[接入协议](references/protocol.md)写 HTML，各图型的接法见[接入示例](references/integration.md)：DOM 和 CSS 负责文案与视觉，值取自 style.md；JSON 只声明关系。新图显式设置 `portDistribution: "spread"` 与 `layout: "tidy"`；修改旧图时保留它原有的设置。测量、走线、诊断和编辑器由随 Skill 提供的运行时完成，不重写，不调用 Mermaid CLI，不把 Mermaid 默认图换肤当作设计。完成标准：交付命令通过，或按下面的返回约定交付未验证的 HTML。
 5. **评审。** 按[评审循环](../../references/critique.md#评审循环)检查，本媒介的清单是：
