@@ -29,6 +29,34 @@ tokens:
   on-accent:
     value: "#0A0A0A"
     role: 色块上的文字
+interface:
+  rule:
+    ref: ink
+    role: 分隔线用纯黑实线，宽度归形态 Seed 管
+  field-border:
+    ref: ink
+    role: 控件边界用纯黑实线，宽度归形态 Seed 管
+  hover:
+    ref: accent
+    role: 可点的格子悬停时填主色
+  selected:
+    ref: accent
+    role: 单选格选中时填主色，并在格内写一个「✓」
+  focus:
+    ref: ink
+    role: 焦点框用 `rule-state` 黑线，只加框不填色
+  info:
+    value: "#2069BE"
+    role: 信息标签：实底配 `on-info` 字，或浅底配这个颜色的字
+  success:
+    value: "#007935"
+    role: 完成标记：主色板上的「✓」徽标
+  warning:
+    value: "#945D00"
+    role: 待注意标签
+  error:
+    value: "#C52B30"
+    role: 出错标签：实底配 `on-error` 字，贴在出错字段旁边；字段边框加粗到 `rule-state`
 variants:
   yellow:
     accent: "#FFD23F"
@@ -56,7 +84,7 @@ pairs:
 
 - 色块是主角：鲜明的原色平涂在奶油色底上，每块都有黑色粗边框；文字永远是黑色，放在色块里。
 - 色块按角色分工：`accent` 给主操作和主板，`accent-2` 给标签，`accent-3` 给状态；一页里三种以内。
-- 彩色永远不做文字色：黄、粉、青放在奶油底上几乎没有对比。
+- 主色和色块永远不做文字色：黄、粉、青放在奶油底上几乎没有对比。状态色是为文字算过对比度的深色，可以做说明文字和图标。
 
 ## 适用与边界
 

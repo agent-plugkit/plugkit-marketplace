@@ -1,0 +1,46 @@
+<div class="sx-ns">
+<style>
+.sx-ns { font-family: var(--font-text); }
+.sx-ns .grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); }
+.sx-ns .chapter { padding-top: var(--space-2); border-top: var(--rule-width) solid var(--color-ink); align-items: baseline; }
+.sx-ns .chapter .no { grid-column: 1 / span 1; font: var(--size-meta)/1.5 var(--font-mono); }
+.sx-ns .chapter h4 { grid-column: 2 / span 5; font: var(--weight-strong) var(--size-title)/var(--leading-title) var(--font-display); }
+.sx-ns .chapter .meta { grid-column: 10 / span 3; font: var(--size-meta)/1.5 var(--font-mono); color: var(--color-ink-muted); }
+.sx-ns .rows { margin-top: var(--space-6); }
+.sx-ns .row { padding: var(--space-3) 0; border-top: var(--rule-width) solid var(--color-ink); align-items: end; }
+.sx-ns .row .lab { grid-column: 1 / span 3; font-size: var(--size-meta); color: var(--color-ink-muted); }
+.sx-ns .row .field { grid-column: 4 / span 6; min-height: var(--space-6); padding-bottom: var(--space-1); border-bottom: var(--rule-width) solid var(--color-ink); }
+.sx-ns .row.is-focus .field { border-bottom-width: var(--rule-state); }
+.sx-ns .row.is-err .field { border-bottom: var(--rule-state) solid var(--color-error); }
+.sx-ns .row .side { grid-column: 10 / span 3; font-size: var(--size-meta); }
+.sx-ns .row.is-err .side { color: var(--color-error); }
+.sx-ns .choices { grid-column: 4 / span 6; display: flex; gap: var(--space-2); }
+.sx-ns .choice { padding: var(--space-1) var(--space-3); border: var(--rule-width) solid var(--color-ink); }
+.sx-ns .choice.is-on { background: var(--color-ink); color: var(--color-paper); }
+.sx-ns .btn { grid-column: 4 / span 3; justify-self: start; margin-top: var(--space-5); padding: var(--space-2) var(--space-4); background: var(--color-ink); color: var(--color-paper); font-weight: var(--weight-strong); }
+.sx-ns .done { margin-top: var(--space-8); }
+.sx-ns .done .big { grid-column: 1 / span 9; font: var(--weight-display) var(--size-headline)/var(--leading-headline) var(--font-display); letter-spacing: var(--tracking-display); }
+.sx-ns .done .big .mark { color: var(--color-success); }
+.sx-ns .done .notes { grid-column: 10 / span 3; align-self: end; font-size: var(--size-meta); }
+.sx-ns .done .notes p { padding: var(--space-2) 0; border-top: var(--rule-width) solid var(--color-ink); }
+.sx-ns .done .notes b { display: block; font-weight: var(--weight-strong); }
+.sx-ns .done .notes .info b { color: var(--color-info); }
+.sx-ns .done .notes .warning b { color: var(--color-warning); }
+.sx-ns .recap { grid-column: 1 / span 9; margin-top: var(--space-4); font: var(--size-meta)/1.6 var(--font-mono); color: var(--color-ink-muted); }
+</style>
+<div class="grid chapter"><span class="no">04</span><h4>报名</h4><span class="meta">2027.08.09—08.10</span></div>
+<div class="rows">
+  <div class="grid row is-err"><span class="lab">称呼</span><span class="field"></span><span class="side">出错：请填写称呼</span></div>
+  <div class="grid row is-focus"><span class="lab">电子邮箱</span><span class="field">lin@example.com</span><span class="side">用来收确认信</span></div>
+  <div class="grid row"><span class="lab">岗位</span><span class="choices"><span class="choice">签到台</span><span class="choice is-on">书市</span><span class="choice">讲座引导</span></span></div>
+  <div class="grid"><span class="btn">提交报名</span></div>
+</div>
+<div class="grid done">
+  <p class="big"><span class="mark">✓</span> 已提交</p>
+  <div class="notes">
+    <p class="info"><b>提示</b>08.08 18:00 前领工作证。</p>
+    <p class="warning"><b>注意</b>书市岗位只剩 3 人。</p>
+  </div>
+  <p class="recap">林晓 / 书市 / lin@example.com — 示例页面，信息没有发送</p>
+</div>
+</div>

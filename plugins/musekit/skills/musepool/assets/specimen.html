@@ -57,6 +57,11 @@ section > .head h2 { grid-column: 2 / span 11; font-family: var(--font-display);
 .sample-button { font: inherit; font-weight: var(--weight-strong, 600); padding: 12px 24px; background: var(--color-ink); color: var(--color-paper); border: var(--rule-width, 1px) solid var(--color-ink); border-radius: var(--radius, 0); box-shadow: var(--shadow, none); }
 .sample-card { width: 360px; padding: 24px; background: var(--color-paper); border: var(--rule-width, 1px) solid var(--color-ink); border-radius: var(--radius, 0); box-shadow: var(--shadow, none); }
 .sample-input { display: block; width: 100%; margin-top: 12px; font: inherit; padding: 8px 0; background: transparent; border: 0; border-bottom: var(--rule-state, 2px) solid var(--color-ink); }
+.roles { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); row-gap: 24px; margin-top: 64px; }
+.role { grid-column: span 2; }
+.role .chip { height: 56px; border: var(--rule-width, 1px) solid var(--color-ink); border-radius: var(--radius, 0); }
+.role p { margin-top: 6px; }
+.states-demo { margin-top: 24px; }
 .rules { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); row-gap: 48px; }
 .rules article { grid-column: span 6; border-top: var(--rule-width, 1px) solid var(--color-ink); padding-top: 16px; }
 .rules h3 { font-size: var(--size-title, 28px); font-weight: var(--weight-strong, 600); line-height: 1.2; margin: 8px 0 16px; }
@@ -115,7 +120,26 @@ page.append(section('01', '色彩',
       el('span', { class: 'meta' }, `${p.ratio}:1  ${p.level}`),
       el('span', { class: 'meta' }, p.pass ? '通过 WCAG AA' : '未通过')))))));
 
-page.append(section('02', '字体',
+// 界面色：状态色照色彩一节的写法列色样和配对；状态的样子由风格自己画（Template 旁的 .states.html），最后是其余界面色。
+const demo = el('div', { class: 'states-demo' });
+demo.innerHTML = spec.statesHtml;
+page.append(section('02', '界面色',
+  el('div', { class: 'swatches' },
+    spec.states.map((c) => el('div', { class: 'swatch' },
+      el('div', { class: 'chip', style: `background:${c.value}` }),
+      el('p', { class: 'meta' }, `${c.name}  ${c.value}`),
+      el('p', {}, inline(c.role)))),
+    el('div', { class: 'pairs' }, spec.statePairs.map((p) => el('div', { class: 'row' },
+      el('span', { style: `background:var(--color-${p.bg});color:var(--color-${p.fg});padding:4px 8px;font-size:var(--size-body)` }, `${p.fg} 在 ${p.bg} 上`),
+      el('span', { class: 'meta' }, `${p.ratio}:1  body`),
+      el('span', { class: 'meta' }, p.pass ? '通过 WCAG AA' : '未通过'))))),
+  spec.statesHtml ? [el('p', { class: 'meta rule', style: 'margin-top:64px;padding-top:8px' }, '状态的样子 · 按本风格的文法'), demo] : [],
+  el('div', { class: 'roles' }, spec.interface.map((r) => el('div', { class: 'role' },
+    el('div', { class: 'chip', style: `background:${r.value}` }),
+    el('p', { class: 'meta' }, `${r.name}  ${r.value}`),
+    el('p', { class: 'meta' }, inline(r.role)))))));
+
+page.append(section('03', '字体',
   el('div', { class: 'type' }, spec.type.map((t) => el('div', { class: 'row' },
     el('span', { class: 'meta' }, `${t.name}  ${t.value}`),
     el('span', { class: 'sample', style: `font-size:${t.value};line-height:${leading[t.name] || 'var(--leading-body, 1.5)'};${t.name === 'size-display' || t.name === 'size-headline' ? 'font-weight:var(--weight-display);' : ''}` }, '城市设计周 Design Week 2027')))),
@@ -128,14 +152,14 @@ const mainSpan = Math.round(spec.columns * 2 / 3);
 const sideSpan = spec.columns - mainSpan - 1;
 columns.append(el('div', { class: 'block main', style: span(0, mainSpan) }, el('p', {}, `主体 ${mainSpan} 栏`)));
 columns.append(el('div', { class: 'block side', style: span(mainSpan + 1, sideSpan) }, el('p', {}, `辅助 ${sideSpan} 栏`)));
-page.append(section('03', `网格 · ${spec.columns} 栏`, columns));
+page.append(section('04', `网格 · ${spec.columns} 栏`, columns));
 
-page.append(section('04', '间距', el('div', { class: 'space' }, spec.space.map((s) => el('div', { class: 'row' },
+page.append(section('05', '间距', el('div', { class: 'space' }, spec.space.map((s) => el('div', { class: 'row' },
   el('span', { class: 'meta' }, `${s}px`), el('div', { class: 'bar' }, el('span', { style: `width:${s}px` })))))));
 
 // 风格没有定义 rule-heavy 时不画粗线，免得样张展示风格里没有的东西。
 const hasHeavy = getComputedStyle(document.documentElement).getPropertyValue('--rule-heavy').trim() !== '';
-page.append(section('05', '形态', el('div', { class: 'shape' },
+page.append(section('06', '形态', el('div', { class: 'shape' },
   el('p', { class: 'meta rule', style: 'padding-top:8px' }, 'rule-width'),
   hasHeavy ? [el('div', { class: 'heavy' }), el('p', { class: 'meta', style: 'margin-top:8px' }, 'rule-heavy')] : [],
   el('div', { class: 'samples' },
@@ -145,7 +169,7 @@ page.append(section('05', '形态', el('div', { class: 'shape' },
       el('span', { class: 'sample-input' }, '输入框 · rule-state'))))));
 
 if (spec.rules.length) {
-  page.append(section('06', '规则', el('div', { class: 'rules' }, spec.rules.map((r) => el('article', {},
+  page.append(section('07', '规则', el('div', { class: 'rules' }, spec.rules.map((r) => el('article', {},
     el('p', { class: 'meta' }, r.category), el('h3', {}, r.name),
     el('ul', {}, r.points.split('\n').filter((l) => l.startsWith('- ')).map((l) => el('li', {}, inline(l.slice(2))))))))));
 }

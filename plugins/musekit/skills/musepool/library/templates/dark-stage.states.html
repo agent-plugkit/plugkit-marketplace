@@ -1,0 +1,60 @@
+<div class="sx-ds">
+<style>
+.sx-ds { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); font-family: var(--font-text); }
+.sx-ds .form { grid-column: 1 / span 6; }
+.sx-ds .side { grid-column: 8 / span 5; display: grid; row-gap: var(--space-5); align-content: start; }
+.sx-ds h4 { font: var(--weight-strong) var(--size-title)/var(--leading-title) var(--font-text); margin-bottom: var(--space-4); }
+.sx-ds .field { margin-bottom: var(--space-5); }
+.sx-ds .lab { display: block; margin-bottom: var(--space-2); font-weight: var(--weight-strong); }
+.sx-ds .choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.sx-ds .choice { padding: var(--space-3) var(--space-4); border: 1px solid var(--color-ink-muted); }
+.sx-ds .choice b { display: block; font-weight: var(--weight-strong); }
+.sx-ds .choice span { color: var(--color-ink-muted); }
+.sx-ds .choice.is-on { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.sx-ds .choice.is-on b::after { content: " ✓"; color: var(--color-accent); }
+.sx-ds .choice.is-focus { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.sx-ds .input { display: block; max-width: 28em; min-height: 44px; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-ink-muted); background: var(--color-field); }
+.sx-ds .is-err .input { border-width: 2px; }
+.sx-ds .err { margin-top: var(--space-2); color: var(--color-error); }
+.sx-ds .btn { display: inline-block; padding: var(--space-3) var(--space-5); background: var(--color-accent); color: var(--color-on-accent); font-weight: var(--weight-strong); letter-spacing: var(--tracking-edge); }
+.sx-ds .done { padding-top: var(--space-5); border-top: 1px solid var(--color-rule); }
+.sx-ds .done h4 .mark { color: var(--color-success); }
+.sx-ds .rows div { display: grid; grid-template-columns: 5em 1fr; padding: var(--space-2) 0; border-bottom: 1px solid var(--color-rule); }
+.sx-ds .rows dt { color: var(--color-ink-muted); }
+.sx-ds .lifted { padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-rule); }
+.sx-ds .lifted p + p { margin-top: var(--space-2); }
+.sx-ds .line b { margin-right: var(--space-2); font-weight: var(--weight-strong); }
+.sx-ds .line.info b { color: var(--color-info); }
+.sx-ds .line.warning b { color: var(--color-warning); }
+.sx-ds .actions { display: flex; gap: var(--space-3); margin-top: var(--space-5); }
+.sx-ds .ghost { padding: var(--space-2) var(--space-4); border: 1px solid var(--color-ink-muted); }
+.sx-ds .danger { padding: var(--space-2) var(--space-4); background: var(--color-error); color: var(--color-on-error); font-weight: var(--weight-strong); }
+</style>
+<div class="form">
+  <h4>报名来听或来读</h4>
+  <div class="field">
+    <span class="lab">你想</span>
+    <div class="choices">
+      <span class="choice is-on"><b>来听</b><span>不用准备篇目</span></span>
+      <span class="choice is-focus"><b>来读</b><span>读一段五分钟以内的文字</span></span>
+    </div>
+  </div>
+  <div class="field is-err"><span class="lab">称呼</span><span class="input"></span><p class="err">✕ 请填写称呼</p></div>
+  <span class="btn">报名</span>
+</div>
+<div class="side">
+  <div class="lifted">
+    <p class="line info"><b>i</b>朗读名单 12 月 20 日公布。</p>
+    <p class="line warning"><b>！</b>来读的名额只剩 2 个。</p>
+  </div>
+  <div class="lifted">
+    <h4>取消这次报名？</h4>
+    <p>取消后名额会让给候补的人，这一步不能撤回。</p>
+    <div class="actions"><span class="ghost">保留</span><span class="danger">取消报名</span></div>
+  </div>
+  <div class="done">
+    <h4><span class="mark">✓</span> 报名信息已填好，还没有发送</h4>
+    <dl class="rows"><div><dt>称呼</dt><dd>林晓</dd></div><div><dt>想</dt><dd>来听</dd></div></dl>
+  </div>
+</div>
+</div>

@@ -1,0 +1,47 @@
+<div class="sx-bs">
+<style>
+.sx-bs { font-family: var(--font-text); }
+.sx-bs .edition { display: flex; gap: var(--space-3); align-items: baseline; padding-top: var(--space-2); border-top: var(--rule-width) solid var(--color-ink); font: var(--weight-strong) var(--size-meta)/1.4 var(--font-label); }
+.sx-bs .sheet { display: grid; grid-template-columns: repeat(6, 1fr); column-gap: var(--gutter); margin-top: var(--space-4); }
+.sx-bs .receipt { grid-column: 1 / span 4; border: var(--rule-width) solid var(--color-ink); padding: var(--space-5); }
+.sx-bs .side { grid-column: 5 / span 2; position: relative; }
+.sx-bs .side::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--gutter) / 2); border-left: var(--rule-width) solid var(--color-ink); }
+.sx-bs .kicker, .sx-bs .deck { font: var(--weight-text) var(--size-meta)/1.5 var(--font-label); color: var(--color-ink-muted); }
+.sx-bs .head { font: var(--weight-display) var(--size-headline)/var(--leading-headline) var(--font-display); margin: var(--space-1) 0; }
+.sx-bs .fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4) var(--space-5); margin-top: var(--space-5); }
+.sx-bs .lab { display: block; margin-bottom: var(--space-1); font: var(--weight-strong) var(--size-meta)/1.4 var(--font-label); }
+.sx-bs .box { display: block; min-height: 44px; padding: var(--space-2) var(--space-3); border: var(--rule-width) solid var(--color-ink); background: var(--color-field); }
+.sx-bs .is-focus .box { border-width: var(--rule-state); }
+.sx-bs .is-err .box { border: var(--rule-state) solid var(--color-error); outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
+.sx-bs .err { margin-top: var(--space-2); color: var(--color-error); font: var(--weight-text) var(--size-meta)/1.5 var(--font-label); }
+.sx-bs .btn { display: inline-block; margin-top: var(--space-5); padding: var(--space-2) var(--space-4); background: var(--color-ink); color: var(--color-paper); font: var(--weight-strong) var(--size-body)/1.4 var(--font-label); }
+.sx-bs .brief { padding: var(--space-3) 0; border-bottom: var(--rule-width) solid var(--color-ink); text-align: justify; }
+.sx-bs .brief:first-child { padding-top: 0; }
+.sx-bs .brief h4 { font: var(--weight-display) var(--size-title)/var(--leading-title) var(--font-display); margin-bottom: var(--space-1); }
+.sx-bs .brief h4 .mark { color: var(--color-success); }
+.sx-bs .dateline { font-weight: var(--weight-strong); }
+.sx-bs .tag { display: inline-block; margin-bottom: var(--space-1); padding: 0 var(--space-2); font: var(--weight-strong) var(--size-meta)/1.6 var(--font-label); }
+.sx-bs .tag.info { background: var(--color-info); color: var(--color-on-info); }
+.sx-bs .tag.warning { background: var(--color-warning); color: var(--color-on-warning); }
+</style>
+<p class="edition">第三版 · 报名</p>
+<div class="sheet">
+  <div class="receipt">
+    <p class="kicker">第三届河岸图书节</p>
+    <p class="head">志愿者报名回执</p>
+    <p class="deck">每位志愿者填一份；带「必填」的都要写</p>
+    <div class="fields">
+      <div class="is-err"><span class="lab">称呼 · 必填</span><span class="box"></span><p class="err">！请填写称呼</p></div>
+      <div class="is-focus"><span class="lab">联系电话 · 必填</span><span class="box">138 0000 0000</span></div>
+      <div><span class="lab">岗位</span><span class="box">书市引导</span></div>
+      <div><span class="lab">可到场日期</span><span class="box">8 月 9 日、10 日</span></div>
+    </div>
+    <span class="btn">提交回执</span>
+  </div>
+  <div class="side">
+    <div class="brief"><h4><span class="mark">✓</span> 回执已核对</h4><p><span class="dateline">示例讯</span>　林晓报名书市引导岗，8 月 9 日、10 日到场。示例页面，信息没有发送。</p></div>
+    <div class="brief"><span class="tag info">提示</span><p>8 月 8 日 18:00 前到报到处领取工作证。</p></div>
+    <div class="brief"><span class="tag warning">注意</span><p>书市引导岗只剩 3 个名额，报满即止。</p></div>
+  </div>
+</div>
+</div>

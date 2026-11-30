@@ -39,12 +39,80 @@ Seed 和 Template 都是 Markdown 文件：frontmatter 放结构化字段，正�
 
 类别专属字段：
 
-- `color`：必须有 `paper`（背景）、`ink`（正文）、`accent`（强调）三个 token。`variants` 按变体名改写部分 token；Template 能选的变体就是颜色 Seed 的变体，其他 Seed 的 `variants` 只能用这些名字。`pairs` 列出需要满足对比度的配对 `[前景, 背景, body|large]`，`body` 要求 4.5:1，`large` 要求 3:1，每个变体都要满足。可选的 `data` 给数据图色板，三组都写：`categorical`（3–6 色，每色对纸面至少 3:1，任意两色 OKLab ΔE×100 至少 15，红色盲和绿色盲模拟下至少 8）、`sequential`（3–9 色，由浅到深，最深一色对纸面至少 3:1）、`diverging`（奇数个、至少 5 色，中点是中性色，两臂向两端逐级变深，两端对纸面至少 3:1）。变体换掉的颜色让默认色板不再成立时（例如每个变体是一组不同的油墨），在 `data.variants` 下按变体名给整组替换色板，三组同样都写，同样逐一检查；没列出的变体用默认色板。声明了 `data` 场景的 Template，它的颜色 Seed 必须有 `data`。
+- `color`：颜色分成基础色（`tokens`）、界面色（`interface`）和数据色板（`data`）三个颜色组，见下方「颜色组」。基础色必须有 `paper`（背景）、`ink`（正文）、`accent`（强调）三个 token。`variants` 按变体名改写部分基础色和界面色；Template 能选的变体就是颜色 Seed 的变体，其他 Seed 的 `variants` 只能用这些名字。`pairs` 列出 Seed 自己要求的对比配对 `[前景, 背景, body|large|ui]`：`body` 要求 4.5:1；`large` 要求 3:1，只用于大字；`ui` 要求 3:1，用于控件边界、焦点这类非文字。界面色清单规定的配对会自动加上，不用再写；每个变体都要满足。可选的 `data` 给数据图色板，三套都写：`categorical`（3–6 色，每色对纸面至少 3:1，任意两色 OKLab ΔE×100 至少 15，红色盲和绿色盲模拟下至少 8）、`sequential`（3–9 色，由浅到深，最深一色对纸面至少 3:1）、`diverging`（奇数个、至少 5 色，中点是中性色，两臂向两端逐级变深，两端对纸面至少 3:1）。变体换掉的颜色让默认色板不再成立时（例如每个变体是一组不同的油墨），在 `data.variants` 下按变体名给一份替换色板，三套同样都写，同样逐一检查；没列出的变体用默认色板。声明了 `data` 场景的 Template，它的颜色 Seed 必须有 `data`。
 - `typography`：必须有 `font-display`、`font-text`、`font-cjk`、`size-body`。字体值必须是注册表里的开源字体，`font-cjk` 必须覆盖汉字。可选的 `archetype` 记录风格原型字体（可以是版权字体，但必须已登记）。
 
 正文必须有 `## 要点`：每条一个短句，说明怎样用、用多少。可以再加 `## 适用与边界`，写限制条件与缺少素材时的退路。两节都会原样进入 `style.md`。
 
-token 名在一个 Template 内不能重复。通用名称：颜色用角色名（`paper`、`ink`、`ink-muted`、`accent`、`on-accent`）；字体用 `font-*`、`weight-*`、`size-*`（展示层级依次为 `display`、`headline`、`title`，文字层级为 `body`、`meta`）、`leading-*`、`tracking-*`（中文与西文不同时，加 `-cjk` 后缀给中文单独的值，如 `leading-display-cjk`）；网格用 `canvas-width`、`canvas-height`、`columns`、`gutter`、`margin`；间距用 `space-unit`、`space-scale`；形态用 `radius`、`rule-width`、`rule-state`、`rule-heavy`、`shadow`。颜色 token 导出为 `--color-<名>`，`space-scale` 导出为 `--space-1…n`，其余导出为 `--<名>`。数据色板只在场景 `data` 导出，依次为 `--data-cat-<n>`、`--data-seq-<n>`、`--data-div-<n>`。
+token 名在一个 Template 内不能重复。通用名称：颜色用角色名（`paper`、`ink`、`ink-muted`、`accent`、`on-accent`）；字体用 `font-*`、`weight-*`、`size-*`（展示层级依次为 `display`、`headline`、`title`，文字层级为 `body`、`meta`）、`leading-*`、`tracking-*`（中文与西文不同时，加 `-cjk` 后缀给中文单独的值，如 `leading-display-cjk`）；网格用 `canvas-width`、`canvas-height`、`columns`、`gutter`、`margin`；间距用 `space-unit`、`space-scale`；形态用 `radius`、`rule-width`、`rule-state`、`rule-heavy`、`shadow`。颜色 token 和界面色的角色导出为 `--color-<名>`，`space-scale` 导出为 `--space-1…n`，其余导出为 `--<名>`。数据色板在取了数据色板组时导出，依次为 `--data-cat-<n>`、`--data-seq-<n>`、`--data-div-<n>`。
+
+## 颜色组
+
+颜色 Seed 的颜色分成三组，每件作品按需要取组：
+
+| 颜色组 | 字段 | 内容 |
+| --- | --- | --- |
+| 基础色 `base` | `tokens` | 风格在任何场景都可能用到的颜色：纸、墨、强调色，以及版面离不开的其他颜色 |
+| 界面色 `interface` | `interface` | 交互界面才用到的颜色，角色名取自下方的界面色清单 |
+| 数据色板 `data` | `data` | 数据图用的分类、顺序、发散三套颜色 |
+
+场景只给默认组合：`graphic`、`slides`、`diagram` 取基础色，`web` 取基础色和界面色，`data` 取基础色和数据色板。作品还要别的组时由 Brief 写明，`resolve` 用 `--with interface` 或 `--with data` 在默认组合上加组，可以重复，例如仪表盘用 `--scene web --with data`，画了应用界面的演示文稿用 `--scene slides --with interface`。一次解析仍然只出一份 `style.md`，frontmatter 的 `color-groups` 写明取了哪几组。颜色 Seed 没有数据色板时，`--with data` 直接报错并说明原因，不静默跳过。
+
+### 界面色清单
+
+界面色的角色全库统一。Seed 没写的角色在解析时从 `paper` 和 `ink` 推导，所以 Seed 只写和推导不同的地方；基础色里已有同名颜色时（例如雾面网格的 `surface`），这个角色就用基础色，不在界面色里重复。推导值写成具体颜色（`rgba(r, g, b, a)` 或色值），进 `style.md` 和 CSS 变量。
+
+| 角色 | 用途 | 默认推导 |
+| --- | --- | --- |
+| `surface` | 面板、表格、弹层的底 | 浅色风格等于 `paper`；深色风格（纸比墨暗）是 `ink` 6% 叠在 `paper` 上，让面板和弹层高一级 |
+| `field` | 输入框的底 | 等于 `paper` |
+| `overlay` | 弹层背后的遮罩 | `paper` 和 `ink` 中较深的那个，50% 透明度 |
+| `rule` | 装饰性分隔线，不要求对比度 | `ink` 16% |
+| `field-border` | 输入框和其他控件的边界 | `ink` 的透明度：对 `paper` 刚好达到 3:1 的最低值（`surface`、`field` 与纸面不同时一起算），向上取到 5% 的整数倍 |
+| `hover` | 悬停底 | `ink` 4% |
+| `selected` | 选中底 | `ink` 8% |
+| `focus` | 焦点描边 | 等于 `ink` |
+| `disabled` | 禁用控件的文字、图标和边线，不要求对比度 | `ink` 40% |
+| `info`、`success`、`warning`、`error` | 信息、成功、待注意、出错状态的文字、图标和边线 | 按 OKLCH 色相推导：`info` 255°、`success` 150°、`warning` 75°、`error` 25°，彩度 0.13（`error` 0.16）；亮度从纸的一侧往墨的一侧找，取第一个对 `paper`、`surface` 和起始比例的浅底都够 4.5:1 的值，深色风格取 6:1 |
+| `info-surface` 等 `<状态>-surface` | 提示条和徽标的浅底：标题与图标用状态色，正文用 `ink` | 状态色叠在底上：浅色风格从 10%、深色风格从 16% 起，逐 1% 往下降，直到状态色和 `ink` 放在上面都够 4.5:1，最低 4% |
+| `on-info` 等 `on-<状态>` | 状态实底上的文字，例如实心徽标和危险按钮 | 等于 `paper` |
+
+- 每个风格都有四种分得开的状态色（ADR 0004）。风格的颜色规则只决定状态色怎么表达：彩度高低、用细线还是实底、借用哪个已有颜色；不决定有没有。风格自己的颜色正好就是某种状态时，用 `ref` 直接指向它，例如朱做 `error`、钴蓝主印版做 `info`。
+- 状态色要分得开：四种状态色之间，以及状态色和 `accent`、`ink` 之间，OKLab 距离 ×100（ΔE）至少 10，`check` 逐个变体检查。状态色总和图标、文字一起出现，所以门槛比数据色板的分类色（15）低。用 `ref` 指向 `accent` 或 `ink` 的状态色算有意共用，不查这一项，但仍要过全部配对。库内颜色 Seed 撞色是错误；用户 Seed 只给一条提示。
+- 清单里每个角色都能推导，所以声明了 `web` 的 Template 总能覆盖整张清单。其他类别的 Seed 不能拿清单里的角色名做 token 名。
+- 跟随系统深浅色时，深色块里的推导值用深色的 `paper`、`ink` 重新算。
+
+界面色里每个角色是一个映射：`value` 写颜色，或者 `ref` 按名字指向本 Seed 的一个基础色，二选一；`role` 写清用途。被指向的颜色随变体变了，指向它的角色跟着变。变体也可以改写界面色：写颜色值就换值，写 `ref` 就改指向。变体要改写的角色必须先写在基础的 `interface` 里；`role` 只有基础这一份，要写成不分变体的说法。
+
+```yaml
+interface:
+  selected:
+    ref: paper
+    role: 选中项不铺底色
+  info:
+    value: "#456793"
+    role: 藍：信息说明与提示条的细线；藍变体就是强调色
+  error:
+    ref: accent
+    role: 朱：出错说明（朱笔即订正）；藍变体照样用朱
+variants:
+  ai:
+    accent: "#2F4A7A"
+    info:
+      ref: accent
+    error: "#B83A2E"
+```
+
+### 配对
+
+除了 Seed 在 `pairs` 里写的配对，界面色清单还规定了一组必配配对，由 `check` 和 `resolve` 自动加上，颜色 Seed 的 `pairs` 只写额外的：
+
+- 文字（`body`）：`ink`、`ink-muted`（Seed 里有时）对 `surface`、`field`、`hover`、`selected`；每种状态色对 `paper`、`surface` 和自己的浅底；`ink` 对每种浅底；`on-<状态>` 对它的状态色。
+- 非文字（`ui`，3:1）：`field-border` 对 `paper`、`surface`、`field`；`focus` 对 `paper`、`surface`。
+
+半透明的颜色先叠在所在的底上再算对比度：半透明的背景（如 `hover`、`selected`、`error-surface`）叠在 `paper` 上，`surface` 和 `paper` 不同时两种底都算；半透明的前景（如 `field-border`）叠在背景上。叠色像浏览器一样取整到 8 位通道。
+
+`check` 对每个变体检查全部配对，包括界面色和推导值。`resolve` 只列出两端都在已取颜色组里的配对：文字配对进「文字配对」表，`ui` 配对进「非文字配对」表，写作「控件边界与焦点，3:1」。
 
 ## Template
 
@@ -64,7 +132,7 @@ token 名在一个 Template 内不能重复。通用名称：颜色用角色名�
 
 正文章节依次为：`## 精神`（必填，一段话说明这个风格要解决什么阅读问题）、`## 文法`（必填：网格、对齐、层级、留白、色彩、装置、图像，以及选中、出错、完成等状态）、`## 场景适配`（每个场景一个 `### <场景>` 小节，可缺）、`## 常见误用`、`## 范例`（每条写明 Precedent id、借什么、不借什么；`resolve` 会把这一节原样写进 `style.md`）。
 
-库内 `verified` 的 Template 必须附同名样张 `<id>.png`。
+库内 `verified` 的 Template 必须附同名样张 `<id>.png`。样张的「界面色」一节先照「色彩」一节列出状态色的色样和配对；同名的 `<id>.states.html`（可选）是这个风格自己画的状态示意：按它的文法画表单在选中、聚焦、出错、完成下的样子和提示，不套通用组件。片段里的颜色只能用 `var(--color-*)`，`check` 拦下字面色值；它只进样张，不进 `resolve` 的输出。没有这个文件的 Template，样张只列色样和配对。
 
 ### 场景覆盖
 
@@ -76,7 +144,7 @@ token 名在一个 Template 内不能重复。通用名称：颜色用角色名�
 
 - `column-width`：由 `canvas-width`、`columns`、`gutter`、`margin` 算出参照画布下的单栏宽度。
 - 展示字号：随标题字数变化，不写成 token；`size-display` 只是参照值。适配要求标题跨满栏或竖排到某个长度时，用 `muse.py fit <template> --scene <场景> (--chars <字数> | --em <宽度>) (--span <栏数> | --vertical) [--tracking <em>] [--padding <左,右>] [--border <左,右>] [--sub-length <px>] [--breakpoint <名称>]` 推导。全是汉字时给 `--chars`，按全角等宽计算；中西混排时给 `--em`：在浏览器里把标题一行设成 100px，量出宽度除以 100（含字距）。用 `--chars` 时字距默认取 `tracking-display-cjk`，没有时取 `tracking-display`；`--tracking` 显式覆盖。`--padding` 是字块到边框内侧的距离，`--border` 是板在所跨栏位内画的边框，两者都从栏位外沿量起、分开扣减；竖排时它们指上、下两端，并且直接给出整列占可用长度一半和三分之二时的字号，`--sub-length` 先扣掉同一列里小字副标题（连同它与标题之间的间隔）的长度。
-- 文字配对：`resolve` 根据颜色 Seed 的 `pairs` 生成「文字配对」表，列出每种文字色可以放在哪种背景上、可用多大字号。
+- 配对：`resolve` 根据颜色 Seed 的 `pairs` 和界面色清单规定的配对，生成「文字配对」和「非文字配对」两张表：前者列出每种文字色可以放在哪种背景上、可用多大字号，后者列出控件边界和焦点描边可以放在哪种背景上。
 - 间距：用了带 `space-scale` 的间距 Seed 时，每个场景和断点的 `margin`、`gutter` 都必须取自阶梯。
 - 字重：Typography Seed 用到的字重必须出现在对应字体加载地址的 `wght@` 列表里（等宽字体只要求 `weight-text`）。
 - 字号比例：Template 用了带 `ratio-adjacent`、`ratio-display` 的 Seed 时，`check` 会对每个场景和每个断点检查 display/headline、headline/title 不低于 `ratio-adjacent`，display/body 不低于 `ratio-display`。
@@ -87,7 +155,8 @@ token 名在一个 Template 内不能重复。通用名称：颜色用角色名�
 
 - frontmatter 写 `variant: auto`，`tokens` 是 `light` 下的值，`dark` 只列深色下变了的 token，颜色和阴影这类非颜色 token 都算。
 - CSS 的 `:root` 先声明 `color-scheme: light dark`，后面紧跟一个 `@media (prefers-color-scheme: dark)` 块改写这些 token，断点块排在它之后，所以窄屏上断点的值照样生效。
-- 「文字配对」表同时列浅色与深色下的对比度；`check` 本来就逐个变体检查 `pairs`，两套都要过。
+- 「文字配对」和「非文字配对」表同时列浅色与深色下的对比度；`check` 本来就逐个变体检查配对，两套都要过。
+- 深色块里的界面色推导值用深色的 `paper`、`ink` 重新算。取了数据色板、而 `dark` 变体有自己的数据色板时，深色块也改写 `--data-*`。
 - 其他场景、或者 web 传了 `--variant`，都只取一个变体，和以前一样；这类风格单独取 `dark` 时，`:root` 声明 `color-scheme: dark`，让表单控件和滚动条也是深色。
 - 场景覆盖值和断点排在变体之后，所以不能再改 `dark` 变体改写的 token，否则深色下会被盖掉；`check` 会报出来。Template 的 `options` 只能是颜色 Seed 已有的变体。
 

@@ -1,0 +1,33 @@
+<div class="sx-mp">
+<style>
+.sx-mp { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); font-family: var(--font-text); }
+.sx-mp .card { grid-column: 1 / span 7; position: relative; border: var(--rule-width) solid var(--color-ink); padding: var(--space-5); }
+.sx-mp .card-head { display: flex; justify-content: space-between; padding-bottom: var(--space-2); border-bottom: var(--rule-width) solid var(--color-ink); font: var(--size-meta)/1.5 var(--font-mono); letter-spacing: var(--tracking-meta); }
+.sx-mp .row { display: grid; grid-template-columns: var(--meta-label-width) 1fr; column-gap: var(--space-4); align-items: start; margin-top: var(--space-4); }
+.sx-mp .lab { padding-top: var(--space-2); font: var(--size-meta)/1.5 var(--font-mono); letter-spacing: var(--tracking-meta); }
+.sx-mp .box { display: block; min-height: 40px; padding: var(--space-2) var(--space-3); border: var(--rule-width) solid var(--color-ink); background: var(--color-field); }
+.sx-mp .is-err .box { border: var(--rule-state) solid var(--color-error); }
+.sx-mp .err { margin-top: var(--space-2); color: var(--color-error); }
+.sx-mp .btn { display: inline-block; margin-top: var(--space-5); margin-left: calc(var(--meta-label-width) + var(--space-4)); padding: var(--space-2) var(--space-4); background: var(--color-ink); color: var(--color-paper); font-weight: var(--weight-strong); }
+.sx-mp .stamp { position: absolute; right: var(--space-5); bottom: calc(var(--space-4) + var(--space-6)); padding: var(--space-2) var(--space-4); border: var(--rule-state) solid var(--color-accent); color: var(--color-accent); font: var(--weight-display) var(--size-headline)/1 var(--font-display); transform: rotate(-6deg); mix-blend-mode: multiply; }
+.sx-mp .sent { position: absolute; right: var(--space-5); bottom: var(--space-4); font: var(--size-meta)/1.5 var(--font-mono); color: var(--color-success); }
+.sx-mp .notes { grid-column: 9 / span 4; border-top: var(--rule-width) solid var(--color-ink); }
+.sx-mp .note { display: grid; grid-template-columns: 2.4em var(--meta-label-width) 1fr; column-gap: var(--space-2); padding: var(--space-3) 0; border-bottom: var(--rule-width) solid var(--color-ink); }
+.sx-mp .note .no, .sx-mp .note b { font: var(--weight-strong) var(--size-meta)/1.7 var(--font-mono); letter-spacing: var(--tracking-meta); }
+.sx-mp .note.info b { color: var(--color-info); }
+.sx-mp .note.warning b { color: var(--color-warning); }
+</style>
+<div class="card">
+  <p class="card-head"><span>登记卡 / NO. 0427</span><span>河岸图书节 2027</span></p>
+  <div class="row is-err"><span class="lab">称呼</span><div><span class="box"></span><p class="err">请填写称呼</p></div></div>
+  <div class="row"><span class="lab">电话</span><span class="box">138 0000 0000</span></div>
+  <div class="row"><span class="lab">岗位</span><span class="box">书市引导</span></div>
+  <span class="btn">提交登记</span>
+  <p class="stamp">已核对</p>
+  <p class="sent">✓ 本地核对通过，信息没有发送</p>
+</div>
+<div class="notes">
+  <p class="note info"><span class="no">01</span><b>提示</b><span>8 月 8 日 18:00 前领工作证。</span></p>
+  <p class="note warning"><span class="no">02</span><b>注意</b><span>书市引导岗只剩 3 个名额。</span></p>
+</div>
+</div>

@@ -26,9 +26,22 @@ tokens:
   edge-floor:
     value: "#383430"
     role: 画框边上小字底下允许的最亮色调（暗角压过之后），只用来校验对比度
-  rule:
-    value: "rgba(239, 233, 225, 0.16)"
-    role: 吸顶条下缘和平底段落里分组的细线
+interface:
+  focus:
+    ref: accent
+    role: 焦点：2px 光色描边
+  info:
+    value: "#8AB5E2"
+    role: 信息说明与提示条；`moon` 变体就是光色
+  success:
+    value: "#7FC08C"
+    role: 完成：确认文字前的「✓」
+  warning:
+    value: "#EBD56A"
+    role: 待注意的说明：亮黄，不借用光色
+  error:
+    value: "#FB91A6"
+    role: 出错说明：字段下方的文字，前面加「✕」
 variants:
   ember:
     paper: "#0D0C0B"
@@ -39,7 +52,8 @@ variants:
     accent: "#A9C4E6"
     on-accent: "#0B0C0F"
     edge-floor: "#33363C"
-    rule: "rgba(231, 234, 239, 0.16)"
+    info:
+      ref: accent
 pairs:
   - [ink, paper, body]
   - [ink-muted, paper, body]
@@ -57,6 +71,7 @@ pairs:
 - `accent` 用得很少：底栏的短标签、当前导航项、主操作按钮和焦点描边，以及可点小字悬停时的文字色和表单选中项的描边。大面积的光留给照片，不在版面上铺光色的面。
 - 画框边上的小字只用 `ink` 和 `accent`，画框里的「示例」小标和虚构示例声明也用 `ink`。暗角压过之后，最亮的照片色调是 `edge-floor`，这两种颜色对它仍有 4.5:1；`ink-muted` 在这里不够清楚，只用在平底段落。检查脚本按「机检」把画框里的文字设成透明再截图，量每行文字底下最亮的约 5% 像素；亮于 `edge-floor` 时调整裁切，或把文字移到更暗处。
 - 平底段落、吸顶条和暗角渐变都用 `paper`，让照片的暗部和版面的底连成一片。
+- 应用界面另有四种状态色，只表达信息、成功、待注意和出错：`warning` 用亮黄，不借用光色；`moon` 变体的 `info` 就是光色。
 
 ## 适用与边界
 

@@ -1,0 +1,64 @@
+<div class="sx-nb">
+<style>
+.sx-nb { font-family: var(--font-cjk); }
+.sx-nb .wall { display: grid; grid-template-columns: 2fr 1fr; gap: var(--rule-width); background: var(--color-ink); border: var(--rule-width) solid var(--color-ink); }
+.sx-nb .board { min-width: 0; padding: var(--space-6); background: var(--color-paper); }
+.sx-nb .main { container-type: inline-size; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5) var(--space-6); align-content: start; }
+.sx-nb .title { grid-column: 1 / -1; font: var(--weight-display) calc(100cqw / 4.1)/1 var(--font-display); letter-spacing: var(--tracking-display); }
+.sx-nb .field { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.sx-nb .full { grid-column: 1 / -1; }
+.sx-nb .lab { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); font-weight: var(--weight-strong); }
+.sx-nb .opt, .sx-nb .tag { font-family: var(--font-mono); font-size: var(--size-meta); font-weight: var(--weight-text); }
+.sx-nb .err { font-size: var(--size-meta); font-weight: var(--weight-strong); line-height: 1.3; background: var(--color-error); color: var(--color-on-error); padding: var(--space-1) var(--space-2); }
+.sx-nb .input { min-height: 56px; padding: var(--space-3); border: var(--rule-width) solid var(--color-ink); background: var(--color-field); }
+.sx-nb .input.is-err { border-width: var(--rule-state); }
+.sx-nb .input.is-focus { background: var(--color-accent); outline: var(--rule-state) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.sx-nb .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--rule-width); background: var(--color-ink); border: var(--rule-width) solid var(--color-ink); }
+.sx-nb .choice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 56px; padding: var(--space-3); background: var(--color-paper); font-weight: var(--weight-strong); }
+.sx-nb .choice .no { font-family: var(--font-mono); font-size: var(--size-meta); min-width: 2.4em; }
+.sx-nb .choice.is-on { background: var(--color-accent); }
+.sx-nb .choice.is-on .no { font-size: var(--size-body); }
+.sx-nb .btn { justify-self: start; padding: var(--space-3) var(--space-4); border: var(--rule-width) solid var(--color-ink); background: var(--color-accent); box-shadow: var(--shadow); font-weight: var(--weight-strong); }
+.sx-nb .done { position: relative; display: grid; row-gap: var(--space-4); align-content: start; background: var(--color-accent); }
+.sx-nb .done h4 { font: var(--weight-display) var(--size-title)/var(--leading-title) var(--font-display); }
+.sx-nb .badge { justify-self: start; padding: var(--space-1) var(--space-3); border: var(--rule-width) solid var(--color-ink); background: var(--color-success); color: var(--color-on-success); font-weight: var(--weight-strong); }
+.sx-nb .done dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-5); padding-top: var(--space-3); border-top: var(--rule-width) solid var(--color-ink); }
+.sx-nb .done dt { font-family: var(--font-mono); font-size: var(--size-meta); font-weight: var(--weight-strong); }
+.sx-nb .note { grid-column: 1 / -1; display: grid; grid-template-columns: var(--space-8) 1fr; padding: 0; background: linear-gradient(var(--color-warning-surface) 0 0), var(--color-paper); }
+.sx-nb .cell { display: grid; place-items: center; font: var(--weight-display) var(--size-title)/1 var(--font-mono); border-right: var(--rule-width) solid var(--color-ink); }
+.sx-nb .note .cell { background: var(--color-warning); color: var(--color-on-warning); }
+.sx-nb .note .text, .sx-nb .sticker .text { padding: var(--space-4); }
+.sx-nb .note b, .sx-nb .sticker b { display: block; }
+.sx-nb .sticker { position: absolute; left: -150px; bottom: var(--space-3); width: 300px; display: grid; grid-template-columns: var(--space-7) 1fr; border: var(--rule-width) solid var(--color-ink); background: linear-gradient(var(--color-info-surface) 0 0), var(--color-paper); box-shadow: var(--shadow); transform: rotate(calc(-1 * var(--sticker-tilt))); }
+.sx-nb .sticker .cell { background: var(--color-info); color: var(--color-on-info); }
+</style>
+<div class="wall">
+  <div class="board main">
+    <p class="title">报名摆摊</p>
+    <div class="field">
+      <span class="lab">摊主称呼 <span class="opt">必填</span> <span class="err">请填写摊主称呼</span></span>
+      <span class="input is-err"></span>
+    </div>
+    <div class="field">
+      <span class="lab">联系邮箱 <span class="opt">必填</span></span>
+      <span class="input is-focus">lin@example.com</span>
+    </div>
+    <div class="field full">
+      <span class="lab">摊位类别 <span class="opt">必填</span></span>
+      <div class="choices">
+        <span class="choice"><span class="no">01</span>手作饰品</span>
+        <span class="choice is-on"><span class="no">✓</span>陶瓷器物<span class="tag">（已选）</span></span>
+        <span class="choice"><span class="no">03</span>织物与缝纫</span>
+      </div>
+    </div>
+    <span class="btn">提交报名 →</span>
+  </div>
+  <div class="board done">
+    <span class="badge">✓ 已核对</span>
+    <h4>报名信息已核对，还没有提交</h4>
+    <dl><dt>称呼</dt><dd>林晓</dd><dt>类别</dt><dd>陶瓷器物</dd><dt>日期</dt><dd>两天都来</dd></dl>
+    <div class="sticker"><span class="cell">i</span><span class="text"><b>布展时间</b>8 月 8 日 18:00 前进场。</span></div>
+  </div>
+  <div class="board note"><span class="cell">!</span><span class="text"><b>陶瓷器物区</b>还剩 3 个摊位，报名截止前可能约满。</span></div>
+</div>
+</div>

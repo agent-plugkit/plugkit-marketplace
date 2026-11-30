@@ -23,11 +23,30 @@ tokens:
   on-accent:
     value: "#F4F1EA"
     role: 朱色印章上的反白字
+interface:
+  selected:
+    ref: paper
+    role: 选中项不铺底色，靠墨框和一枚朱色小方点表示
+  info:
+    value: "#456793"
+    role: 藍：信息说明，前面一枚同色小方点；藍变体就是强调色
+  success:
+    value: "#3F7042"
+    role: 松叶：完成确认前的小记号
+  warning:
+    value: "#895B16"
+    role: 黄土：待注意的说明，前面一枚同色小方点
+  error:
+    ref: accent
+    role: 朱：出错说明，字段下一行文字（朱笔即订正）；藍变体照样用朱
 variants:
   shu:
     accent: "#B83A2E"
   ai:
     accent: "#2F4A7A"
+    info:
+      ref: accent
+    error: "#B83A2E"
 data:
   categorical: ["#74726D", "#1E1D1A", "#B83A2E"]
   sequential: ["#DAD8D1", "#B4B1AC", "#898782", "#5A5854", "#2F2E2B"]
@@ -50,7 +69,7 @@ pairs:
 ## 要点
 
 - 纸与墨占据几乎全部画面；朱色每屏只用在一种标记上，面积小而准确，像一枚印章或一处圈点。
-- 层次靠墨的浓淡（`ink` 与 `ink-muted`）建立，不引入第二种彩色。
+- 层次靠墨的浓淡（`ink` 与 `ink-muted`）建立，不引入第二种彩色；应用界面的状态色（藍、松叶、黄土与朱）只表达状态，不进版面。
 - 两个变体：朱色温暖、有节庆与手作感；藍（ai）更冷静，适合机构与学术内容。
 
 ## 适用与边界

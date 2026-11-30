@@ -380,7 +380,8 @@ test('rules that collided across styles in the tracer rerun are settled in the r
   assert.doesNotMatch(nbWeb, /--padding <板内边距>/);
   // 状态反馈不占强调色的次数；没有后端时不盖「已登记」。
   assert.match(cli('resolve', 'editorial-serif', '--scene', 'web'), /出错说明只在出错时出现、改正后消失，不计入这个次数/);
-  assert.match(cli('resolve', 'japanese-ma', '--scene', 'web'), /导航的当前态用细下划线、出错说明用墨色，都不用朱色/);
+  assert.match(cli('resolve', 'japanese-ma', '--scene', 'web'), /出错说明用 `error`（朱），只在出错时出现、改正后消失，不计入这一种标记/);
+  assert.match(cli('resolve', 'broadsheet', '--scene', 'web'), /出错说明和危险操作的按钮用 `error`（红变体就是报红），只在出错和确认删除时出现，不计入这一处/);
   const mono = cli('resolve', 'mono-print', '--scene', 'web');
   assert.match(mono, /只做了本地校验时写「已核对」/);
   assert.match(mono, /印刷面积（有墨的面积，不算露出的纸）/);
@@ -439,11 +440,13 @@ test('every template resolves for diagrams, with adaptations only where a direct
   assert.doesNotMatch(skill, /生图/);
 });
 
-test('color seeds carry checked data palettes that only the data scene resolves', () => {
+test('color seeds carry checked data palettes that the data scene takes by default and other works add on request', () => {
+  const metaOf = (text) => parse(/^---\n([\s\S]*?)\n---/.exec(text)[1]);
   for (const [id, first] of [['neo-swiss', '#2A6BC4'], ['editorial-serif', '#30609F'], ['japanese-ma', '#74726D'],
     ['mono-print', '#2148B8'], ['neo-brutalism', '#1F4FE0']]) {
     const data = cli('resolve', id, '--scene', 'data');
-    const meta = parse(/^---\n([\s\S]*?)\n---/.exec(data)[1]);
+    const meta = metaOf(data);
+    assert.deepEqual(meta['color-groups'], ['base', 'data'], id);
     assert.equal(meta.data.categorical[0], first, id);
     assert.equal(meta.data.diverging.length % 2, 1, id);
     assert.match(data, new RegExp(`--data-cat-1: ${first};`), id);
@@ -451,7 +454,24 @@ test('color seeds carry checked data palettes that only the data scene resolves'
     assert.match(data, /## 数据色板/, id);
     const web = cli('resolve', id, '--scene', 'web');
     assert.doesNotMatch(web, /--data-|## 数据色板/, id);
-    assert.equal(parse(/^---\n([\s\S]*?)\n---/.exec(web)[1]).data, undefined, id);
+    assert.equal(metaOf(web).data, undefined, id);
+    // A dashboard is a web page with charts: the brief adds the data palette on top of the web groups.
+    const dashboard = cli('resolve', id, '--scene', 'web', '--with', 'data');
+    assert.deepEqual(metaOf(dashboard)['color-groups'], ['base', 'interface', 'data'], id);
+    assert.equal(metaOf(dashboard).data.categorical[0], first, id);
+    assert.match(dashboard, new RegExp(`--data-cat-1: ${first};`), id);
+    assert.match(dashboard, /## 数据色板/, id);
+  }
+  // An infographic poster takes the palette without the interface colours.
+  const poster = cli('resolve', 'neo-swiss', '--scene', 'graphic', '--with', 'data');
+  assert.deepEqual(metaOf(poster)['color-groups'], ['base', 'data']);
+  assert.match(poster, /--data-cat-1: #2A6BC4;/);
+  assert.doesNotMatch(poster, /--color-hover/);
+  // Styles without a data palette say why instead of resolving without one.
+  for (const id of ['frosted-grid', 'veiled-frame', 'dark-stage']) {
+    const result = run('resolve', id, '--scene', 'web', '--with', 'data');
+    assert.equal(result.status, 2, id);
+    assert.match(result.stderr, /没有数据色板，取不了 data 组：这个风格不为数据图另定序列色/, id);
   }
   // mono-print's variants are different ink pairs, so each one carries its own palette built from those inks:
   // the main plate first, the second plate last.
@@ -557,6 +577,171 @@ pairs:
   }
 });
 
+test('web takes the interface colours: unwritten roles are derived from paper and ink, other scenes leave them out', () => {
+  const metaOf = (text) => parse(/^---\n([\s\S]*?)\n---/.exec(text)[1]);
+  const web = cli('resolve', 'neo-swiss', '--scene', 'web');
+  const tokens = metaOf(web).tokens;
+  assert.deepEqual(metaOf(web)['color-groups'], ['base', 'interface']);
+  const derived = ['surface', 'field', 'overlay', 'rule', 'field-border', 'hover', 'selected', 'focus', 'disabled'];
+  assert.deepEqual(Object.fromEntries(derived.map((name) => [name, tokens[name]])), {
+    surface: '#F2F0EB', field: '#F2F0EB', overlay: 'rgba(17, 17, 17, 0.5)', rule: 'rgba(17, 17, 17, 0.16)',
+    'field-border': 'rgba(17, 17, 17, 0.5)', hover: 'rgba(17, 17, 17, 0.04)', selected: 'rgba(17, 17, 17, 0.08)',
+    focus: '#111111', disabled: 'rgba(17, 17, 17, 0.4)',
+  });
+  assert.match(web, /--color-hover: rgba\(17, 17, 17, 0\.04\);/);
+  assert.match(web, /\| `hover` \| 悬停底（推导：`ink` 4%） \|/);
+  // The checklist adds its own pairs; translucent backgrounds are laid on paper before the ratio is taken.
+  assert.match(web, /\| `ink-muted` \| `selected` \| 5\.15:1 \| 任意字号 \|/);
+  assert.match(web, /## 非文字配对\n[\s\S]*?\| `field-border` \| `paper` \| 3\.45:1 \| 控件边界与焦点，3:1 \|/);
+  assert.match(web, /\| `focus` \| `surface` \| 16\.58:1 \| 控件边界与焦点，3:1 \|/);
+  // The overlay takes whichever of paper and ink is darker, so a dark stage dims with its own paper.
+  assert.equal(metaOf(cli('resolve', 'dark-stage', '--scene', 'web')).tokens.overlay, 'rgba(13, 12, 11, 0.5)');
+  // field-border is the lowest 5% step that reaches 3:1 on paper, so a coloured ink needs more of it.
+  const border = (variant) => metaOf(cli('resolve', 'mono-print', '--scene', 'web', '--variant', variant)).tokens['field-border'];
+  assert.equal(border('cobalt-terracotta'), 'rgba(33, 72, 184, 0.6)');
+  assert.equal(border('charcoal-red'), 'rgba(48, 52, 58, 0.55)');
+  // japanese-ma marks a selection without a fill, so its selected background is the paper itself.
+  assert.equal(metaOf(cli('resolve', 'japanese-ma', '--scene', 'web')).tokens.selected, '#F4F1EA');
+  // Other scenes take the base colours only, unless the brief asks for the interface group.
+  const graphic = cli('resolve', 'neo-swiss', '--scene', 'graphic');
+  assert.deepEqual(metaOf(graphic)['color-groups'], ['base']);
+  assert.doesNotMatch(graphic, /--color-hover|## 非文字配对/);
+  const mockup = cli('resolve', 'neo-swiss', '--scene', 'slides', '--with', 'interface');
+  assert.deepEqual(metaOf(mockup)['color-groups'], ['base', 'interface']);
+  assert.match(mockup, /--color-field-border: rgba\(17, 17, 17, 0\.5\);/);
+  assert.equal(run('resolve', 'neo-swiss', '--scene', 'web', '--with', 'base').status, 2);
+});
+
+test('interface roles point at base colours by name, follow the variant, and are checked as pairs', () => {
+  const metaOf = (text) => parse(/^---\n([\s\S]*?)\n---/.exec(text)[1]);
+  const panel = userSeed('panel', `interface:
+  surface:
+    value: "#E8E8E8"
+    role: 面板
+  error:
+    ref: accent
+    role: 出错说明
+variants:
+  cool:
+    accent: "#2050D0"
+  warm:
+    accent: "#A03010"
+  plain:
+    accent: "#2050D0"
+    error:
+      ref: ink
+pairs:
+  - [ink, paper, body]`);
+  const dir = scratch({
+    'panel.md': panel,
+    'style.md': userTemplate('panel.md').replace('seeds:', 'variants:\n  default: cool\n  options: [cool, warm, plain]\nseeds:'),
+    'grey.md': userSeed('grey', 'pairs: []').replace('value: "#111111"', 'value: "#999999"'),
+    'stray.md': userSeed('stray', 'interface:\n  shadow:\n    value: "#000000"\n  hover:\n    ref: nope\npairs: []'),
+    'twice.md': userSeed('twice', '  surface:\n    value: "#EEEEEE"\ninterface:\n  surface:\n    value: "#E8E8E8"\npairs: []'),
+    'bent.md': userSeed('bent', 'interface:\n  error:\n    ref: accent\nvariants:\n  x:\n    accent:\n      ref: ink\n    error:\n      ref: nope\npairs: []'),
+    'loose.md': userSeed('loose', 'interface:\n  focus:\n    value: "#2050D0"\n    ref: ink\npairs: []'),
+    'redish.md': userSeed('redish', 'pairs: []').replace('value: "#2050D0"', 'value: "#C0392B"'),
+    'redish-style.md': userTemplate('redish.md'),
+  });
+  try {
+    const checked = run('check', join(dir, 'style.md'));
+    assert.equal(checked.status, 0, checked.stdout);
+    // A user seed that leaves the state colours out still passes: they are derived, never left to ink.
+    // Pointing error at a blue accent lands it on the derived info blue: only a note, since the seed is the user's.
+    assert.match(checked.stdout, /检查通过[^\n]*\n提示：\n- template user-test：cool 中 状态色 info 和 error 分不开（ΔE \d+\.\d，至少 10）/);
+    assert.equal(run('check', join(dir, 'panel.md')).status, 0, run('check', join(dir, 'panel.md')).stdout);
+    // A derived state colour that lands on a user seed's own red is only a note: the seed lives in the user's project.
+    const redish = run('check', join(dir, 'redish.md'));
+    assert.equal(redish.status, 0, redish.stdout);
+    assert.match(redish.stdout, /检查通过[^\n]*\n提示：\n- seed redish：default 中 状态色 error 和 `accent` 分不开（ΔE \d+\.\d，至少 10）/);
+    // Users usually check the template, so the same note shows up there.
+    const redishStyle = run('check', join(dir, 'redish-style.md'));
+    assert.equal(redishStyle.status, 0, redishStyle.stdout);
+    assert.match(redishStyle.stdout, /检查通过[^\n]*\n提示：\n- template user-test：default 中 状态色 error 和 `accent` 分不开（ΔE \d+\.\d，至少 10）/);
+    const tokens = (...variant) => metaOf(cli('resolve', join(dir, 'style.md'), '--scene', 'web', ...variant)).tokens;
+    // error points at accent, so it follows each variant's accent until a variant points it elsewhere.
+    assert.equal(tokens().error, '#2050D0');
+    assert.equal(tokens('--variant', 'warm').error, '#A03010');
+    assert.equal(tokens('--variant', 'plain').error, '#111111');
+    assert.match(tokens().warning, /^#[0-9A-F]{6}$/);
+    assert.notEqual(tokens().warning, '#111111');
+    // field-border has to reach 3:1 on the grey panel too: 50% here, where white paper alone needs 45%.
+    assert.equal(tokens()['field-border'], 'rgba(17, 17, 17, 0.5)');
+    assert.equal(tokens().field, '#FFFFFF');
+    const web = cli('resolve', join(dir, 'style.md'), '--scene', 'web');
+    assert.match(web, /\| `error` \| 出错说明（同 `accent`） \|/);
+    assert.match(web, /\| `warning` \| 待注意状态的文字、图标和边线（推导：OKLCH 色相 75°、彩度 0\.13，亮度取对纸面和浅底够 4\.5:1 的值） \|/);
+    assert.match(web, /\| `ink` \| `hover` \| 1\d\.\d\d:1 \| 任意字号 \|/);
+    const expect = {
+      // An ink under 3:1 on its paper cannot draw a control border at any opacity.
+      'grey.md': [/default 中 field-border\/paper 对比 2\.85 低于 ui 要求 3/],
+      'stray.md': [/界面色 shadow 不在角色清单里/, /界面色 hover 指向的 nope 不是基础色/],
+      'twice.md': [/surface 同时写在基础色和界面色里/],
+      'bent.md': [/变体 x 的 accent 只能写一个颜色值；只有界面色角色能用 ref 改指向/, /变体 x 让 error 指向的 nope 不是基础色/],
+      'loose.md': [/界面色 focus 要写 value 或 ref 中的一个/],
+    };
+    for (const [file, patterns] of Object.entries(expect)) {
+      const result = run('check', join(dir, file));
+      assert.equal(result.status, 1, file);
+      for (const pattern of patterns) assert.match(result.stdout, pattern, file);
+      assert.doesNotMatch(result.stderr, /Traceback/, file);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('library colour seeds keep their state colours apart, and no other seed may take a role name', () => {
+  const copy = mkdtempSync(join(tmpdir(), 'musepool-roles-'));
+  try {
+    cpSync(plugin, copy, { recursive: true });
+    const seeds = join(copy, 'skills/musepool/library/seeds');
+    const spacing = join(seeds, 'spacing/baseline-8.md');
+    writeFileSync(spacing, readFileSync(spacing, 'utf8').replace('tokens:\n', 'tokens:\n  hover:\n    value: 4px\n'));
+    // Library seeds ship with the plugin, so a state colour that cannot be told apart is an error, not a note.
+    const color = join(seeds, 'color/paper-ink-signal.md');
+    const text = readFileSync(color, 'utf8');
+    assert.match(text, / {2}warning:\n {4}value: "#895B00"\n/);
+    writeFileSync(color, text.replace('  warning:\n    value: "#895B00"\n', '  warning:\n    value: "#A64450"\n'));
+    // A style's own state drawing takes its colours from the variables, so the specimen follows the values.
+    writeFileSync(join(copy, 'skills/musepool/library/templates/neo-swiss.states.html'), '<p style="color: #FFF; background: rgb(0, 0, 0)">x</p>');
+    const result = spawnSync('python3', [join(copy, 'skills/musepool/scripts/muse.py'), 'check'], { encoding: 'utf8' });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /template neo-swiss：样张的状态示意 neo-swiss\.states\.html 写了字面色值 #FFF, rgb\(，颜色只用 var\(--color-\*\)/);
+    assert.match(result.stdout, /template neo-swiss：baseline-8 的 token hover 和界面色角色重名，换一个名字/);
+    assert.match(result.stdout, /template neo-swiss：web：token hover 同时来自 spacing 和界面色/);
+    assert.match(result.stdout, /seed paper-ink-signal：default 中 状态色 warning 和 error 分不开（ΔE 0\.0，至少 10）/);
+    assert.doesNotMatch(result.stdout, /提示：/);
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test('every style has four state colours told apart, each with a tint and a colour for text on the solid', () => {
+  const metaOf = (text) => parse(/^---\n([\s\S]*?)\n---/.exec(text)[1]);
+  // neo-swiss writes its own state colours; the tint and the text on the solid are derived from them.
+  const swiss = metaOf(cli('resolve', 'neo-swiss', '--scene', 'web')).tokens;
+  assert.deepEqual([swiss.info, swiss.success, swiss.warning, swiss.error], ['#2965AD', '#0E7436', '#895B00', '#A64450']);
+  assert.equal(swiss['error-surface'], 'rgba(166, 68, 80, 0.1)');
+  assert.equal(swiss['on-error'], '#F2F0EB');
+  // A state may borrow the style's own colour: 朱 is the error colour, and its tint steps down until 朱 still reads on it.
+  const ma = cli('resolve', 'japanese-ma', '--scene', 'web');
+  assert.equal(metaOf(ma).tokens.error, '#B83A2E');
+  assert.equal(metaOf(ma).tokens['error-surface'], 'rgba(184, 58, 46, 0.07)');
+  assert.match(ma, /\| `error` \| `error-surface` \| 4\.\d\d:1 \| 任意字号 \|/);
+  assert.match(ma, /\| `ink` \| `error-surface` \| \d+\.\d\d:1 \| 任意字号 \|/);
+  assert.match(ma, /\| `on-error` \| `error` \| \d+\.\d\d:1 \| 任意字号 \|/);
+  // The 藍 variant points info at its own accent and keeps 朱 for errors.
+  const ai = metaOf(cli('resolve', 'japanese-ma', '--scene', 'web', '--variant', 'ai')).tokens;
+  assert.deepEqual([ai.info, ai.error], ['#2F4A7A', '#B83A2E']);
+  // On a dark paper the surface is lifted one step, so a dialog stands off the page.
+  const stage = metaOf(cli('resolve', 'dark-stage', '--scene', 'web')).tokens;
+  assert.equal(stage.surface, '#1B1918');
+  assert.equal(stage['on-error'], '#0D0C0B');
+  // Other scenes leave the state colours out.
+  assert.doesNotMatch(cli('resolve', 'neo-swiss', '--scene', 'graphic'), /--color-error/);
+});
+
 const glowSeed = (variants) => `---
 id: glow
 category: depth
@@ -608,6 +793,18 @@ pairs:
     // A scene override or breakpoint that sets a token the dark variant changes would win in dark too.
     'pinned-style.md': template('duo.md', 'glow.md').replace('  web:\n', '  web:\n    shadow: none\n'),
     'narrow-style.md': template('duo.md', 'glow.md').replace('        columns: 4', '        columns: 4\n        highlight: none'),
+    // A dashboard that follows the system: the dark variant brings its own data palette for the dark paper.
+    'chart.md': duo('    paper: "#121311"\n    ink: "#ECEBE5"\n    accent: "#8FB0FF"').replace('id: duo', 'id: chart').replace('pairs:', `data:
+  categorical: ["#2A6BC4", "#C9581A", "#13906A"]
+  sequential: ["#CEDFF8", "#93B5E5", "#598AD0", "#1D5FB7", "#00368B"]
+  diverging: ["#00489E", "#7393C0", "#DEDBD3", "#BA8168", "#8E1E00"]
+  variants:
+    dark:
+      categorical: ["#8FB0FF", "#F2924C", "#7DC2A1"]
+      sequential: ["#E8EEF8", "#C3D3EE", "#9DB7E4", "#7899D6"]
+      diverging: ["#5B8DEF", "#A9C2F2", "#E6E6E6", "#F2B58C", "#E07B39"]
+pairs:`),
+    'chart-style.md': template('chart.md', 'glow.md'),
   });
   try {
     assert.equal(run('check', join(dir, 'style.md')).status, 0, run('check', join(dir, 'style.md')).stdout);
@@ -616,9 +813,20 @@ pairs:
     assert.equal(meta.variant, 'auto');
     assert.equal(meta.tokens.paper, '#FFFFFF');
     assert.equal(meta.tokens.shadow, '0 8px 24px rgba(0, 0, 0, 0.2)');
-    // Only what the dark variant changes goes into the dark block, colour and non-colour alike.
+    // Only what the dark variant changes goes into the dark block, colour and non-colour alike;
+    // the derived interface colours are worked out again from the dark paper and ink.
+    assert.equal(meta.tokens['field-border'], 'rgba(17, 17, 17, 0.45)');
     assert.deepEqual(meta.dark, { paper: '#121311', ink: '#ECEBE5', accent: '#8FB0FF',
-      shadow: '0 8px 24px rgba(0, 0, 0, 0.6)', highlight: 'inset 0 1px 0 rgba(255, 255, 255, 0.06)' });
+      shadow: '0 8px 24px rgba(0, 0, 0, 0.6)', highlight: 'inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+      // On the dark paper the surface is lifted one step, and the state colours are solved again, lighter.
+      surface: '#1F201E', field: '#121311', overlay: 'rgba(18, 19, 17, 0.5)', rule: 'rgba(236, 235, 229, 0.16)',
+      'field-border': 'rgba(236, 235, 229, 0.4)', hover: 'rgba(236, 235, 229, 0.04)', selected: 'rgba(236, 235, 229, 0.08)',
+      focus: '#ECEBE5', disabled: 'rgba(236, 235, 229, 0.4)',
+      info: '#8ABDFF', 'info-surface': 'rgba(138, 189, 255, 0.16)', 'on-info': '#121311',
+      success: '#74CD89', 'success-surface': 'rgba(116, 205, 137, 0.16)', 'on-success': '#121311',
+      warning: '#ECAF52', 'warning-surface': 'rgba(236, 175, 82, 0.16)', 'on-warning': '#121311',
+      error: '#FF9F97', 'error-surface': 'rgba(255, 159, 151, 0.16)', 'on-error': '#121311' });
+    assert.match(web, /\| `field-border` \| `paper` \| 3\.\d\d:1 \| 3\.\d\d:1 \| 控件边界与焦点，3:1 \|/);
     assert.match(web, /:root \{\n  color-scheme: light dark;\n/);
     assert.match(web, /@media \(prefers-color-scheme: dark\) \{\n  :root \{\n    --color-paper: #121311;\n    --color-ink: #ECEBE5;\n    --color-accent: #8FB0FF;\n    --shadow: 0 8px 24px rgba\(0, 0, 0, 0\.6\);/);
     // Breakpoints come after the dark block, so on a phone they win as they do for a single variant.
@@ -634,6 +842,12 @@ pairs:
     assert.match(dark, /--highlight: inset 0 1px 0 rgba\(255, 255, 255, 0\.06\);/);
     const light = cli('resolve', join(dir, 'style.md'), '--scene', 'web', '--variant', 'light');
     assert.doesNotMatch(light, /prefers-color-scheme|color-scheme/);
+    assert.equal(run('check', join(dir, 'chart.md')).status, 0, run('check', join(dir, 'chart.md')).stdout);
+    const chart = cli('resolve', join(dir, 'chart-style.md'), '--scene', 'web', '--with', 'data');
+    const [lightCss, darkCss] = chart.split('/* 深色：跟随系统 */');
+    assert.match(lightCss, /--data-cat-1: #2A6BC4;/);
+    assert.match(darkCss.split('/* mobile */')[0], /--color-paper: #121311;[\s\S]*--data-cat-1: #8FB0FF;/);
+    assert.match(chart, /深色下换用另一组，CSS 的深色块已经改写 `--data-\*`：categorical #8FB0FF、#F2924C、#7DC2A1/);
     const graphic = cli('resolve', join(dir, 'style.md'), '--scene', 'graphic');
     assert.equal(parse(/^---\n([\s\S]*?)\n---/.exec(graphic)[1]).variant, 'light');
     assert.doesNotMatch(graphic, /prefers-color-scheme|color-scheme/);
@@ -913,6 +1127,25 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
     assert.equal(spec.id, 'neo-swiss');
     assert.ok(spec.pairs.every((pair) => pair.pass));
     assert.ok(spec.rules.length >= 4);
+    // The specimen shows the interface colours too: the four state colours with their contrast, then the other roles.
+    assert.match(html, /--color-error: #A64450;/);
+    assert.match(html, /--color-error-surface: rgba\(166, 68, 80, 0\.1\);/);
+    assert.deepEqual(spec.states.map((state) => state.name), ['info', 'success', 'warning', 'error']);
+    assert.ok(spec.statePairs.length === 8 && spec.statePairs.every((pair) => pair.pass));
+    assert.ok(spec.interface.some((role) => role.name === 'field-border'));
+    assert.ok(!spec.colors.some((color) => color.name === 'error'));
+    // A style draws its own states beside the template; without that file the specimen lists the swatches only.
+    assert.match(spec.statesHtml, /class="sx-ns"/);
+    const user = scratch({ 'panel.md': userSeed('panel', 'pairs: []'), 'style.md': userTemplate('panel.md') });
+    try {
+      const plain = join(dir, 'user.html');
+      cli('specimen', join(user, 'style.md'), '--out', plain);
+      const plainSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(plain, 'utf8'))[1]);
+      assert.equal(plainSpec.statesHtml, '');
+      assert.equal(plainSpec.statePairs.length, 8);
+    } finally {
+      rmSync(user, { recursive: true, force: true });
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

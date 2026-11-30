@@ -29,33 +29,18 @@ tokens:
   surface:
     value: "#ebebe6"
     role: 玻璃的不透明等效面；对比度在这里校验，也是不支持模糊时的回退面
-  field:
-    value: "#f6f6f2"
-    role: 输入框的井
   glass:
     value: "rgba(228, 228, 222, 0.62)"
     role: 半透明玻璃面板
   glass-border:
     value: "rgba(28, 29, 26, 0.1)"
     role: 玻璃边缘的 hairline
-  hairline:
+  rule:
     value: "rgba(28, 29, 26, 0.07)"
     role: 玻璃内分组行之间的细线
-  field-border:
-    value: "rgba(28, 29, 26, 0.5)"
-    role: 输入框边界，对相邻面至少 3:1
   grid-line:
     value: "rgba(28, 29, 26, 0.045)"
     role: 底面发丝方格的线色
-  error:
-    value: "#a3392d"
-    role: 破坏与失败，配文字或图标
-  warning:
-    value: "#855816"
-    role: 风险与待注意，配文字或图标
-  success:
-    value: "#3d6a3b"
-    role: 成功与正确，配文字或图标
   tone-slate:
     value: "#3f5277"
     role: 石板色相上可以排文字的墨（徽标、状态文字）
@@ -80,6 +65,28 @@ tokens:
   tile-ash:
     value: "#a9a8a1"
     role: 方块填充；方块团的外围用灰阶
+interface:
+  field:
+    value: "#f6f6f2"
+    role: 输入框的井
+  field-border:
+    value: "rgba(28, 29, 26, 0.5)"
+    role: 输入框边界，对相邻面至少 3:1
+  disabled:
+    ref: ink-subtle
+    role: 禁用时退为淡墨洗底，文字用 `ink-subtle`，不画成灰色实心块
+  info:
+    ref: tone-slate
+    role: 信息与提示，配文字或图标
+  success:
+    value: "#3d6a3b"
+    role: 成功与正确，配文字或图标
+  warning:
+    value: "#815a11"
+    role: 风险与待注意，配文字或图标
+  error:
+    value: "#a3392d"
+    role: 破坏与失败，配文字或图标
 variants:
   light:
     paper: "#f6f6f3"
@@ -94,12 +101,12 @@ variants:
     field: "#191a17"
     glass: "rgba(34, 35, 31, 0.64)"
     glass-border: "rgba(255, 255, 255, 0.08)"
-    hairline: "rgba(255, 255, 255, 0.06)"
+    rule: "rgba(255, 255, 255, 0.06)"
     field-border: "rgba(255, 255, 255, 0.36)"
     grid-line: "rgba(255, 255, 255, 0.04)"
     error: "#e48a7d"
     warning: "#d8b066"
-    success: "#94ba8f"
+    success: "#8fbb94"
     tone-slate: "#a3b4d6"
     tone-lavender: "#bab1e0"
     tile-sage: "#5f7a5b"
@@ -110,18 +117,11 @@ variants:
     tile-ash: "#55554f"
 pairs:
   - [ink, paper, body]
-  - [ink, surface, body]
-  - [ink, field, body]
   - [ink-muted, paper, body]
-  - [ink-muted, surface, body]
   - [ink-subtle, paper, body]
   - [ink-subtle, surface, body]
-  - [ink-muted, field, body]
   - [ink-subtle, field, body]
   - [on-accent, accent, body]
-  - [error, surface, body]
-  - [warning, surface, body]
-  - [success, surface, body]
   - [tone-slate, surface, body]
   - [tone-lavender, surface, body]
 ---
@@ -133,7 +133,7 @@ pairs:
 - 暖石墨中性色承担全部结构：底面 `paper`，玻璃 `glass`（不透明等效 `surface`），文字 `ink` / `ink-muted` / `ink-subtle` 三档。
 - 墨（`accent`）是唯一的行动色，同时承担选中和焦点；一个任务区只有一个墨色主行动。色相从不承担「下一步」。
 - 方块色 `tile-*` 只出现在数据、分类和方块团里，对纸面不足 3:1，不承载文字；需要在这些色相上排字时用 `tone-slate`、`tone-lavender`。
-- 状态色 `error`、`warning`、`success` 只表达失败、待注意、成功，并且总与文字、图标或形态一起出现。
+- 网页和应用界面里，状态色 `info`、`success`、`warning`、`error` 只表达信息、成功、待注意、失败，并且总与文字、图标或形态一起出现。
 - 不用渐变底、渐变字、单一色相主题或不透明白卡片堆叠。
 - 深色变体不是反色：同一语义层级换成炭黑底、近白墨，墨色按钮变成近白底、炭黑字。
 
