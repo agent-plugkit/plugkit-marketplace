@@ -593,6 +593,24 @@ async function audit({ facts, palette, canvas, scroll }) {
     const unit = c.startsWith("color(srgb") ? 255 : 1;
     return { key: m.slice(0, 3).map((n) => Math.round(Number(n) * unit)).join(","), alpha: m.length > 3 ? Number(m[3]) : 1 };
   };
+  // A line or an SVG paint that shows and is not on the palette. none and url() (gradients, patterns) are not
+  // colours; they are skipped before rgb() would read the digits of an id such as url("#g1").
+  const off = (c) => {
+    if (c === "none" || c.startsWith("url(")) return false;
+    const v = rgb(c);
+    return !!v && v.alpha > 0 && !pal.has(v.key);
+  };
+  // SVG paints from shapes and text only: containers inherit a black fill they never paint. Clip paths, masks,
+  // symbols and the rest of defs are read where they are defined, not where they are drawn, so they are left out;
+  // marker and pattern content paints in its own computed colours.
+  const painted = (el) => {
+    if (!(el instanceof SVGGeometryElement || el instanceof SVGTextContentElement)) return false;
+    for (let a = el.parentElement; a; a = a.parentElement) {
+      if (a.localName === "marker" || a.localName === "pattern") return true;
+      if (["clipPath", "mask", "symbol", "defs"].includes(a.localName)) return false;
+    }
+    return true;
+  };
   for (const el of document.body.querySelectorAll("*")) {
     if (!visible(el) || ignored(el) || hiddenByClip(el)) continue;
     const cs = getComputedStyle(el);
@@ -605,6 +623,18 @@ async function audit({ facts, palette, canvas, scroll }) {
     }
     const b = rgb(cs.backgroundColor);
     if (pal.size && b && b.alpha > 0.05 && !pal.has(b.key)) note(offPalette, `background ${cs.backgroundColor}`, el);
+    if (!pal.size) continue;
+    // A colour shared by several sides of one box is one finding.
+    const sides = new Set();
+    for (const s of ["Top", "Right", "Bottom", "Left"])
+      if (!["none", "hidden"].includes(cs[`border${s}Style`]) && parseFloat(cs[`border${s}Width`]) > 0) sides.add(cs[`border${s}Color`]);
+    for (const c of sides) if (off(c)) note(offPalette, `border ${c}`, el);
+    // outline-width keeps its value under outline-style: none, so the style is read first.
+    if (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0 && off(cs.outlineColor)) note(offPalette, `outline ${cs.outlineColor}`, el);
+    if (painted(el)) {
+      if (el.localName !== "line" && Number(cs.fillOpacity) > 0 && off(cs.fill)) note(offPalette, `fill ${cs.fill}`, el);
+      if (parseFloat(cs.strokeWidth) > 0 && Number(cs.strokeOpacity) > 0 && off(cs.stroke)) note(offPalette, `stroke ${cs.stroke}`, el);
+    }
   }
   const list = (map) => [...map].map(([value, v]) => ({ value, ...v })).sort((a, b) => b.count - a.count);
 

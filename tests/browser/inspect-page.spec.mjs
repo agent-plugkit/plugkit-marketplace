@@ -177,6 +177,41 @@ test("a canvas run exports the PNG and reports what is covered, past the canvas 
   expect(report.offPalette).toEqual([]);
 });
 
+test("colours off the palette are found on borders, outlines and SVG paint too, each named by its property", async () => {
+  test.setTimeout(60000);
+  // Each finding once: a grey box border, the focus outline of the field that has focus, a chart line.
+  // The rest stay quiet: a border mixed from ink, a transparent border, an outline whose style is none, the black
+  // fill an SVG container or a clip path never paints, a line's fill, a gradient whose id has digits, a zero-width stroke.
+  write("lines.html", `<!doctype html><meta charset="utf-8"><style>
+html,body{margin:0;background:#fff;color:#111;font-family:Arial,sans-serif}
+div{position:absolute;top:10px;width:100px;height:50px}
+.card{left:10px;border:1px solid #cccccc}
+.soft{left:130px;border:1px solid rgba(17,17,17,.16)}
+.clear{left:250px;border:2px solid transparent;outline:3px none #00ff00}
+input{position:absolute;left:10px;top:90px;width:160px;border:0;border-bottom:1px solid #111;background:#fff;color:#111;font:16px Arial,sans-serif}
+input:focus{outline:2px solid #3366ff;outline-offset:2px}
+svg{position:absolute;left:10px;top:140px}
+</style><div class="card"></div><div class="soft"></div><div class="clear"></div>
+<input aria-label="邮箱" autofocus>
+<svg width="300" height="120" viewBox="0 0 300 120">
+<defs><clipPath id="c1"><rect width="300" height="120"/></clipPath><linearGradient id="g1"><stop offset="0" stop-color="#cc2200"/></linearGradient><symbol id="s1"><path d="M0 0h10v10z"/></symbol></defs>
+<g clip-path="url(#c1)">
+<polyline points="0,100 60,40 120,70 180,20" fill="none" stroke="#999999" stroke-width="2"/>
+<line x1="0" y1="110" x2="300" y2="110" stroke="#111111"/>
+<rect x="200" y="60" width="40" height="40" fill="url(#g1)"/>
+<rect x="250" y="60" width="40" height="40" fill="none" stroke="#ff00ff" stroke-width="0"/>
+<use href="#s1" x="250" y="10" fill="#111111"/>
+</g></svg>`);
+  const report = await inspectPage(parseArgs([join(work, "lines.html"), "--canvas", "400x300", "--out", join(work, "lines-review")]));
+  expect(report.offPalette.map((o) => `${o.value} ×${o.count} ${o.sample}`).sort()).toEqual([
+    "border rgb(204, 204, 204) ×1 div.card",
+    "outline rgb(51, 102, 255) ×1 input",
+    "stroke rgb(153, 153, 153) ×1 polyline",
+  ]);
+  for (const line of ["border rgb(204, 204, 204) (1×, e.g. div.card)", "outline rgb(51, 102, 255) (1×, e.g. input)", "stroke rgb(153, 153, 153) (1×, e.g. polyline)"])
+    expect(report.problems).toContain(`colour not in style.md: ${line}`);
+});
+
 test("thumbnails show the real reduced size at any export scale, and a fact may break only where it is marked", async () => {
   test.setTimeout(60000);
   write("marked.html", `<!doctype html><meta charset="utf-8"><style>
