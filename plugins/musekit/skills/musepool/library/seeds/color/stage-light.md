@@ -70,6 +70,8 @@ pairs:
   - [ink, edge-floor, body]
   - [accent, edge-floor, body]
   - [on-accent, accent, body]
+  - [accent, selected, body]
+  - [accent, hover, body]
 ---
 
 # 暗场与一种光色

@@ -387,8 +387,8 @@ def interaction_grounds(colors, grounds) -> list[tuple[int, int, int]]:
 
 
 def interaction_pair(fg: str, bg: str) -> bool:
-    """状态色、控件边线放在选中底、悬停底上的配对：用户 Seed 不过线只提示，resolve 不列出。"""
-    return bg in INTERACTION_GROUNDS and (fg in STATES or fg == "field-border")
+    """状态色、控件边线和焦点放在选中底、悬停底上的配对：用户 Seed 不过线只提示，resolve 不列出。"""
+    return bg in INTERACTION_GROUNDS and (fg in STATES or fg in ("field-border", "focus"))
 
 
 def pair_shortfall(fg: str, bg: str, ground: str | None, ratio: float, level: str) -> str:
@@ -525,9 +525,10 @@ def state_collisions(seed, palette, variant: str | None) -> list[str]:
 
 
 def row_pairs(names) -> list[list[str]]:
-    """状态色、控件边线放在选中底、悬停底上的配对，只取两端都在 names 里的。"""
+    """状态色、控件边线和焦点放在选中底、悬停底上的配对，只取两端都在 names 里的。
+    选中行里的复选框得到焦点时，焦点环就画在这两种底上。"""
     return [[fg, bg, level] for bg in INTERACTION_GROUNDS if bg in names
-            for fg, level in [*((state, "body") for state in STATE_ROLES), ("field-border", "ui")] if fg in names]
+            for fg, level in [*((state, "body") for state in STATE_ROLES), ("field-border", "ui"), ("focus", "ui")] if fg in names]
 
 
 def required_pairs(names) -> list[list[str]]:
@@ -951,6 +952,11 @@ def variant_error(lib: Library, template, scene: str | None, variant: str | None
     return hex_color(solid(values, "error"))
 
 
+def none_near_error_note(error: str, prefix: str = "") -> str:
+    """算过、没有近出错色时也写一句，制作者才分得清「不近」和「漏标」。"""
+    return f"{prefix}分类色里没有和出错色 `error`（{error}）相近的颜色：页面有出错状态时，图也照顺序取色。"
+
+
 def near_error_note(categorical, near: list[int], error: str, prefix: str = "") -> str:
     shown = "、".join(f"第 {i} 色 {categorical[i - 1]}" for i in near)
     it = "它" if len(near) == 1 else "它们"
@@ -1107,11 +1113,15 @@ def cmd_resolve(args, lib: Library):
                 data_note(data, values), ""]
         if near:
             out += [near_error_note(data["categorical"], near, error, "浅色下" if auto else ""), ""]
+        else:
+            out += [none_near_error_note(error, "浅色下" if auto else ""), ""]
         if dark_data:
             out += ["深色下换用另一组，CSS 的深色块已经改写 `--data-*`：" + "；".join(
                 f"{kind} {'、'.join(dark_data[kind])}" for kind in DATA_KINDS) + "。", ""]
         if auto and dark_near:
             out += [near_error_note((dark_data or data)["categorical"], dark_near, dark_error, "深色下"), ""]
+        elif auto:
+            out += [none_near_error_note(dark_error, "深色下"), ""]
     out += ["## 字体", ""]
     for font in used_fonts(lib, values):
         links = f"网页加载 {font['css']}" if font.get("css") else "无网页加载地址，本地安装使用"

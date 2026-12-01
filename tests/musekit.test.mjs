@@ -780,11 +780,13 @@ test('style.md marks the categorical colours that sit close to the error colour,
   const ma = cli('resolve', 'japanese-ma', '--scene', 'data');
   assert.doesNotMatch(ma, /--color-error/);
   assert.match(ma, /分类色第 3 色 #B83A2E 和出错色 `error`（#B83A2E）相近：页面同时出现出错状态时跳过它，/);
-  // Palettes with nothing near the error colour keep the plain rule, following the system or not.
+  // Palettes with nothing near the error colour keep the plain rule, following the system or not,
+  // and say so, so a maker can tell "worked out, none close" from "not worked out".
   for (const id of ['veiled-frame', 'frosted-grid']) {
     const text = cli('resolve', id, '--scene', 'web', '--with', 'data');
     assert.match(text, /颜色按顺序取用，不循环、不跳号；/, id);
-    assert.doesNotMatch(text, /和出错色 `error`（#[0-9A-F]{6}）相近/, id);
+    assert.doesNotMatch(text, /分类色第 \d 色.*和出错色 `error`（#[0-9A-Fa-f]{6}）相近/, id);
+    assert.match(text, /分类色里没有和出错色 `error`（#[0-9A-Fa-f]{6}）相近的颜色/, id);
   }
 });
 
@@ -792,6 +794,11 @@ test('state colours and control borders hold on translucent selected and hovered
   // neo-swiss lists the pairs, so a table can put a state label or a checkbox on a selected row.
   const swiss = cli('resolve', 'neo-swiss', '--scene', 'web');
   assert.match(swiss, /\| `error` \| `selected` \| 4\.\d\d:1 \| 任意字号 \|/);
+  // A focused checkbox on a selected row: the focus ring is checked on the row grounds too.
+  assert.match(swiss, /\| `focus` \| `selected` \| \d+\.\d\d:1 \| 控件边界与焦点，3:1 \|/);
+  // dark-stage turns a clickable name to the light colour on a row, and declares that pair itself.
+  const stage = cli('resolve', 'dark-stage', '--scene', 'web');
+  assert.match(stage, /\| `accent` \| `selected` \| \d\.\d\d:1 \| 任意字号 \|/);
   assert.match(swiss, /\| `field-border` \| `selected` \| 3\.\d\d:1 \| 控件边界与焦点，3:1 \|/);
   // neo-brutalism fills a selected or hovered cell with the primary colour; its grammar keeps states off it,
   // so nothing requires those pairs, they fall short and are not listed, and the library still passes.
