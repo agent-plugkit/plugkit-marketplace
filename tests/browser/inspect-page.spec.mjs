@@ -609,7 +609,7 @@ ${chapter("bright", "#f4efe6")}${chapter("dark", "#120f0c")}<div style="height:4
   expect(report.problems.some((p) => p.startsWith('layout rule backdrop fails @800x600: section#bright.ch under "贴底的章节标题"'))).toBe(true);
 });
 
-test("the keyboard walk leaves the page as it was and reads focus the page draws on a row", async () => {
+test("the keyboard walk leaves the page as it was, and a flow check reads the facts its sentences break", async () => {
   test.setTimeout(60000);
   const rows = Array.from({ length: 40 }, (_, i) => `<div class="row"><div class="cell"><input type="checkbox" id="c${i}" aria-label="选择 第${i + 1}人"></div><div class="cell"><button class="name">第${i + 1}人</button></div></div>`).join("");
   write(
@@ -625,6 +625,7 @@ body{margin:0;font:16px/1.5 Arial,sans-serif;background:#fff;color:#111}
 .name{border:0;background:none;font:inherit;color:#111}
 @supports (display:grid){@media (max-width:1179px){.row{gap:4px}}}
 </style>
+<p id="msg" hidden style="width:2.5em;margin:0">已保存签售协助</p>
 <nav><button id="menu" aria-expanded="false">菜单</button><div id="panel" hidden><a href="#a">排班表</a><a href="#b">每日人数</a></div></nav>
 <main>${rows}</main>
 <script>
@@ -634,15 +635,18 @@ menu.addEventListener("click", () => { panel.hidden = !panel.hidden; menu.setAtt
 panel.addEventListener("focusout", (e) => { if (!panel.contains(e.relatedTarget) && e.relatedTarget !== menu) { panel.hidden = true; menu.setAttribute("aria-expanded", "false"); } });
 </script>`,
   );
+  write("walk-facts.txt", "签售协助\n");
   write(
     "walk-flow.mjs",
-    `export default async ({ page, tabs }) => {
+    `export default async ({ page, tabs, check }) => {
   await page.click("#menu");
   await page.focus("#menu");
   await tabs("menu open");
+  await page.evaluate(() => { document.getElementById("msg").hidden = false; });
+  await check("saved");
 };`,
   );
-  const report = await inspectPage(parseArgs([join(work, "walk.html"), "--viewports", "800x600", "--flow", join(work, "walk-flow.mjs"), "--out", join(work, "walk-review")]));
+  const report = await inspectPage(parseArgs([join(work, "walk.html"), "--viewports", "800x600", "--flow", join(work, "walk-flow.mjs"), "--facts", join(work, "walk-facts.txt"), "--out", join(work, "walk-review")]));
   // The probe that asks whether focus shows must not fold the menu: the walk goes through both links.
   const open = report.flow["800x600"].keyboard["menu open"].map((s) => [s.label, s.inView]);
   expect(open.slice(0, 2)).toEqual([["排班表", true], ["每日人数", true]]);
@@ -655,6 +659,9 @@ panel.addEventListener("focusout", (e) => { if (!panel.contains(e.relatedTarget)
   // A walk longer than 60 stops goes on to the end.
   expect(stops.at(-1).label).toBe("第40人");
   expect(report.problems.some((p) => p.startsWith("no visible focus change"))).toBe(false);
+  // A sentence the flow brings up is read for broken facts; a fact missing from it is not reported.
+  expect(report.problems.some((p) => p.startsWith('fact breaks across') && p.includes('in flow @800x600 "saved": "签售协助"'))).toBe(true);
+  expect(report.problems.some((p) => p.includes("in flow") && p.includes("fact missing"))).toBe(false);
   // A breakpoint the page adds on its own, nested in @supports, is swept on both sides.
   expect(report.pageBreakpoints).toEqual([1179, 1180]);
   expect(report.sweep.filter((s) => s.height === 900).map((s) => s.width)).toEqual(expect.arrayContaining([1179, 1180]));

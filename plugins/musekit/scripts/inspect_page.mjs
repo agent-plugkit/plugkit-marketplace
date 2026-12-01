@@ -19,7 +19,9 @@ Slide deck (one HTML, every slide a fixed canvas):
                         exports <name>-slides/01.png…, <name>.pdf and an overview sheet in colour and grey
 Web page:
   --viewports LIST      e.g. 1440x900,768x1024,375x812 (the default)
-  --flow FILE.mjs       optional task path; default export async ({ page, viewport, shot, check, tabs, log })
+  --flow FILE.mjs       optional task path, run at the first and last viewport; default export
+                        async ({ page, viewport, shot, check, tabs, log }). check(label) looks for covered, clipped
+                        and overflowing text and for facts broken where they should not be
 Both:
   --out DIR             screenshots and report.json (default: review/ next to the HTML)
   --facts FILE          one exact fact per line; counted in the rendered text. A "|" marks where the fact may
@@ -37,7 +39,9 @@ The sweep also visits both sides of every width the page's own @media rules swit
 Layout rules listed under "机检" in style.md are measured on elements marked data-mk="<role>"; unmarked roles are
 reported as not measured. sink and backdrop are read off screenshots on posters and web pages (each viewport and the
 sweep), not on slides or in the dark run.
-Mark intentionally clipped or decorative text (a marquee strip) with data-inspect-ignore. Never mark stickers or
+Mark intentionally clipped or decorative text (a marquee strip) with data-inspect-ignore. Text the page folds on
+purpose and lets the reader open (a result line collapsed to two lines) may carry it while folded; take it off when
+opened and check the opened state in the flow. Never mark stickers or
 other overlays with it: an ignored element is no longer checked for covering text.
 Requires Playwright in the current working directory and an installed browser.
 The report lists machine findings; visual review remains the author's job.`;
@@ -1594,16 +1598,21 @@ export async function inspectPage(opts) {
           report.flow[tag] = entry;
           const shot = async (label, { fullPage = false, selector } = {}) => {
             const path = join(out, `flow-${tag}-${label}.png`);
-            if (selector) await page.locator(selector).first().screenshot({ path });
-            else await page.screenshot({ path, fullPage });
+            // Finite animations and transitions are run to their end state, so a shot taken right after a
+            // click shows where the page settles, not a frame halfway there.
+            if (selector) await page.locator(selector).first().screenshot({ path, animations: "disabled" });
+            else await page.screenshot({ path, fullPage, animations: "disabled" });
             entry.shots.push(path);
             return path;
           };
           const check = async (label) => {
             await page.evaluate(prepare);
-            const v = strip(await page.evaluate(audit, { ...auditArgs(null, false), facts: [] }));
+            // Facts are read here for their breaks only: a result line or an error assembled by the page
+            // splits a name or a status word the first screen never showed. A fact absent here is not news.
+            const v = strip(await page.evaluate(audit, auditArgs(null, false)));
             await page.evaluate(() => document.getElementById("__inspect_pe")?.remove());
-            entry.checks.push({ label, overflowX: v.overflowX, occlusions: v.occlusions, clipped: v.clipped, outside: v.outside });
+            const breaks = v.facts.filter((f) => f.count && f.unmarkedBreak).map(({ text, lines, breaksIn }) => ({ text, lines, breaksIn }));
+            entry.checks.push({ label, overflowX: v.overflowX, occlusions: v.occlusions, clipped: v.clipped, outside: v.outside, breaks });
             return v;
           };
           try {
@@ -1627,6 +1636,7 @@ export async function inspectPage(opts) {
     for (const o of c.occlusions) report.problems.push(`text covered in flow @${k} "${c.label}": "${o.text}" under ${o.by}`);
     for (const o of c.clipped) report.problems.push(`text clipped in flow @${k} "${c.label}": "${o.text}" by ${o.by}`);
     if (c.overflowX) report.problems.push(`horizontal overflow in flow @${k} "${c.label}": ${c.overflowX}px`);
+    for (const f of c.breaks || []) report.problems.push(`fact breaks across ${f.lines} lines in flow @${k} "${c.label}": "${f.text}" in ${f.breaksIn}`);
   }
   for (const [k, v] of Object.entries(report.flow || {})) for (const [label, stops] of Object.entries(v.keyboard || {}))
     for (const s of stops) if (!s.visibleFocus) report.problems.push(`no visible focus change in flow @${k} "${label}": ${s.element} "${s.label}"`);
