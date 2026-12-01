@@ -153,11 +153,13 @@ const dataKinds = {
 };
 if (spec.data.length) {
   page.append(section('数据色板', spec.data.map((d) => el('div', { class: 'data-kind rule' },
-    el('p', { class: 'meta' }, `${dataKinds[d.kind][0]} ${d.kind} · ${dataKinds[d.kind][1]}`),
+    el('p', { class: 'meta' }, `${dataKinds[d.kind][0]} ${d.kind} · ${dataKinds[d.kind][1]}`
+      + (d.colors.some((c) => c.nearError) ? '；标「近出错色」的和出错色相近，和出错状态同页时跳过' : '')),
     el('div', { class: 'data-row', style: `grid-template-columns:repeat(${d.colors.length}, 1fr)` }, d.colors.map((c, i) => el('div', {},
       el('div', { class: 'chip', style: `background:${c.value}` }),
       el('p', { class: 'meta' }, `${d.kind.slice(0, 3)}-${i + 1}  ${c.value}`),
-      el('p', { class: 'meta' }, `对纸面 ${c.ratio}:1`))))))));
+      el('p', { class: 'meta' }, `对纸面 ${c.ratio}:1`),
+      ...(c.nearError ? [el('p', { class: 'meta' }, '近出错色')] : []))))))));
 }
 
 page.append(section('字体',

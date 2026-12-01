@@ -37,16 +37,16 @@ interface:
     value: "rgba(17, 17, 17, 0.18)"
     role: 平底段落里分组的细线
   info:
-    value: "#40628D"
+    value: "#3F618B"
     role: 信息：平底段落里一行提示的标签，正文用墨；不放在纱面上
   success:
-    value: "#296C53"
+    value: "#276A51"
     role: 完成：原位确认文字前的「✓」
   warning:
-    value: "#775E02"
+    value: "#755C00"
     role: 待注意：平底段落里一行提示的标签，前面加「！」
   error:
-    value: "#9D434E"
+    value: "#9B424D"
     role: 出错说明：字段下方一行文字，前面加「✕」
 variants:
   bright:

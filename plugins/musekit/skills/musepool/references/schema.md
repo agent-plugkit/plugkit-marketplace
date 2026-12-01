@@ -39,7 +39,7 @@ Seed 和 Template 都是 Markdown 文件：frontmatter 放结构化字段，正�
 
 类别专属字段：
 
-- `color`：颜色分成基础色（`tokens`）、界面色（`interface`）和数据色板（`data`）三个颜色组，见下方「颜色组」。基础色必须有 `paper`（背景）、`ink`（正文）、`accent`（强调）三个 token。`variants` 按变体名改写部分基础色和界面色；Template 能选的变体就是颜色 Seed 的变体，其他 Seed 的 `variants` 只能用这些名字。`pairs` 列出 Seed 自己要求的对比配对 `[前景, 背景, body|large|ui]`：`body` 要求 4.5:1；`large` 要求 3:1，只用于大字；`ui` 要求 3:1，用于控件边界、焦点这类非文字。界面色清单规定的配对会自动加上，不用再写；每个变体都要满足。`data` 给数据图色板，三套都写：`categorical`（用户 Seed 3–6 色，库内 Seed 正好 6 色；每色对纸面至少 3:1，任意两色 OKLab ΔE×100 至少 15，红色盲和绿色盲模拟下至少 8）、`sequential`（3–9 色，从纸面往外走：第一色最接近纸面，越往后离纸面越远，浅色纸面上由浅到深、深色纸面上由深到浅，最后一色对纸面至少 3:1）、`diverging`（奇数个、至少 5 色，中点是接近纸面的中性色，两臂向两端离纸面越来越远，两端对纸面至少 3:1）。库内颜色 Seed 必须有 `data`（见 [ADR 0005](../../../docs/adr/0005-every-style-has-a-data-palette.md)）；颜色不够时从风格自己的用色往外延伸，先用已有颜色的浓淡和叠印，再用状态色的色相，最后才引入新色相。用户 Seed 可以不写。变体换掉的颜色让默认色板不再成立时（例如每个变体是一组不同的油墨），在 `data.variants` 下按变体名给一份替换色板，三套同样都写，同样逐一检查；没列出的变体用默认色板。声明了 `data` 场景的 Template，它的颜色 Seed 必须有 `data`。
+- `color`：颜色分成基础色（`tokens`）、界面色（`interface`）和数据色板（`data`）三个颜色组，见下方「颜色组」。基础色必须有 `paper`（背景）、`ink`（正文）、`accent`（强调）三个 token。`variants` 按变体名改写部分基础色和界面色；Template 能选的变体就是颜色 Seed 的变体，其他 Seed 的 `variants` 只能用这些名字。`pairs` 列出 Seed 自己要求的对比配对 `[前景, 背景, body|large|ui]`：`body` 要求 4.5:1；`large` 要求 3:1，只用于大字；`ui` 要求 3:1，用于控件边界、焦点这类非文字。界面色清单规定的配对会自动加上，不用再写；每个变体都要满足。`data` 给数据图色板，三套都写：`categorical`（用户 Seed 3–6 色，库内 Seed 正好 6 色；每色对纸面至少 3:1，任意两色 OKLab ΔE×100 至少 15，红色盲和绿色盲模拟下至少 8）、`sequential`（3–9 色，从纸面往外走：第一色最接近纸面，越往后离纸面越远，浅色纸面上由浅到深、深色纸面上由深到浅，最后一色对纸面至少 3:1）、`diverging`（奇数个、至少 5 色，中点是接近纸面的中性色，两臂向两端离纸面越来越远，两端对纸面至少 3:1）。库内颜色 Seed 必须有 `data`（见 [ADR 0005](../../../docs/adr/0005-every-style-has-a-data-palette.md)）；颜色不够时从风格自己的用色往外延伸，先用已有颜色的浓淡和叠印，再用状态色的色相，最后才引入新色相；补出来的颜色离这个变体的出错色 `error` 至少 ΔE×100 10。风格原有的颜色和出错色相近时不换，`resolve` 在 style.md 的数据色板一节自动标出离出错色不到 10 的分类色：页面同时出现出错状态时跳过它，后面的颜色依次前移，并在交付说明里写明。这是分类色唯一可以跳号的情况。用户 Seed 可以不写。变体换掉的颜色让默认色板不再成立时（例如每个变体是一组不同的油墨），在 `data.variants` 下按变体名给一份替换色板，三套同样都写，同样逐一检查；没列出的变体用默认色板。声明了 `data` 场景的 Template，它的颜色 Seed 必须有 `data`。
 - `typography`：必须有 `font-display`、`font-text`、`font-cjk`、`size-body`。字体值必须是注册表里的开源字体，`font-cjk` 必须覆盖汉字。可选的 `archetype` 记录风格原型字体（可以是版权字体，但必须已登记）。
 
 正文必须有 `## 要点`：每条一个短句，说明怎样用、用多少。可以再加 `## 适用与边界`，写限制条件与缺少素材时的退路。两节都会原样进入 `style.md`。
@@ -68,12 +68,12 @@ token 名在一个 Template 内不能重复。通用名称：颜色用角色名�
 | `field` | 输入框的底 | 等于 `paper` |
 | `overlay` | 弹层背后的遮罩 | `paper` 和 `ink` 中较深的那个，50% 透明度 |
 | `rule` | 装饰性分隔线，不要求对比度 | `ink` 16% |
-| `field-border` | 输入框和其他控件的边界 | `ink` 的透明度：对 `paper` 刚好达到 3:1 的最低值（`surface`、`field` 与纸面不同时一起算），向上取到 5% 的整数倍 |
+| `field-border` | 输入框和其他控件的边界 | `ink` 的透明度：对 `paper` 刚好达到 3:1 的最低值（`surface`、`field` 与纸面不同时一起算，叠了半透明 `hover`、`selected` 的底也算），向上取到 5% 的整数倍 |
 | `hover` | 悬停底 | `ink` 4% |
 | `selected` | 选中底 | `ink` 8% |
 | `focus` | 焦点描边 | 等于 `ink` |
 | `disabled` | 禁用控件的文字、图标和边线，不要求对比度 | `ink` 40% |
-| `info`、`success`、`warning`、`error` | 信息、成功、待注意、出错状态的文字、图标和边线 | 按 OKLCH 色相推导：`info` 255°、`success` 150°、`warning` 75°、`error` 25°，彩度 0.13（`error` 0.16）；亮度从纸的一侧往墨的一侧找，取第一个对 `paper`、`surface` 和起始比例的浅底都够 4.5:1 的值，深色风格取 6:1 |
+| `info`、`success`、`warning`、`error` | 信息、成功、待注意、出错状态的文字、图标和边线 | 按 OKLCH 色相推导：`info` 255°、`success` 150°、`warning` 75°、`error` 25°，彩度 0.13（`error` 0.16）；亮度从纸的一侧往墨的一侧找，取第一个对 `paper`、`surface` 和起始比例的浅底都够 4.5:1 的值，深色风格取 6:1；叠了半透明 `hover`、`selected` 的底上也要够 4.5:1 |
 | `info-surface` 等 `<状态>-surface` | 提示条和徽标的浅底：标题与图标用状态色，正文用 `ink` | 状态色叠在底上：浅色风格从 10%、深色风格从 16% 起，逐 1% 往下降，直到状态色和 `ink` 放在上面都够 4.5:1，最低 4% |
 | `on-info` 等 `on-<状态>` | 状态实底上的文字，例如实心徽标和危险按钮 | 等于 `paper` |
 
@@ -107,8 +107,10 @@ variants:
 
 除了 Seed 在 `pairs` 里写的配对，界面色清单还规定了一组必配配对，由 `check` 和 `resolve` 自动加上，颜色 Seed 的 `pairs` 只写额外的：
 
-- 文字（`body`）：`ink`、`ink-muted`（Seed 里有时）对 `surface`、`field`、`hover`、`selected`；每种状态色对 `paper`、`surface` 和自己的浅底；`ink` 对每种浅底；`on-<状态>` 对它的状态色。
-- 非文字（`ui`，3:1）：`field-border` 对 `paper`、`surface`、`field`；`focus` 对 `paper`、`surface`。
+- 文字（`body`）：`ink`、`ink-muted`（Seed 里有时）对 `surface`、`field`、`hover`、`selected`；每种状态色对 `paper`、`surface`、自己的浅底，以及半透明的 `hover`、`selected`；`ink` 对每种浅底；`on-<状态>` 对它的状态色。
+- 非文字（`ui`，3:1）：`field-border` 对 `paper`、`surface`、`field`，以及半透明的 `hover`、`selected`；`focus` 对 `paper`、`surface`。
+
+状态色和 `field-border` 放在 `hover`、`selected` 上的配对，让表格的选中行、悬停行能放状态标签和复选框；只在这两个底是半透明时要求（推导值就是）。风格用实色块表示选中、悬停时（例如新粗野的主色格），不要求这两组，文法要写明状态不放在色块上。用户 Seed 这两组不过线时 `check` 只提示。`resolve` 只把过线的这两组列进配对表，实色底上过线的也列（例如日式间的选中项就是纸面）。
 
 半透明的颜色先叠在所在的底上再算对比度：半透明的背景（如 `hover`、`selected`、`error-surface`）叠在 `paper` 上，`surface` 和 `paper` 不同时两种底都算；半透明的前景（如 `field-border`）叠在背景上。叠色像浏览器一样取整到 8 位通道。
 
@@ -144,7 +146,7 @@ variants:
 
 - `column-width`：由 `canvas-width`、`columns`、`gutter`、`margin` 算出参照画布下的单栏宽度。
 - 展示字号：随标题字数变化，不写成 token；`size-display` 只是参照值。适配要求标题跨满栏或竖排到某个长度时，用 `muse.py fit <template> --scene <场景> (--chars <字数> | --em <宽度>) (--span <栏数> | --vertical) [--tracking <em>] [--padding <左,右>] [--border <左,右>] [--sub-length <px>] [--breakpoint <名称>]` 推导。全是汉字时给 `--chars`，按全角等宽计算；中西混排时给 `--em`：在浏览器里把标题一行设成 100px，量出宽度除以 100（含字距）。用 `--chars` 时字距默认取 `tracking-display-cjk`，没有时取 `tracking-display`；`--tracking` 显式覆盖。`--padding` 是字块到边框内侧的距离，`--border` 是板在所跨栏位内画的边框，两者都从栏位外沿量起、分开扣减；竖排时它们指上、下两端，并且直接给出整列占可用长度一半和三分之二时的字号，`--sub-length` 先扣掉同一列里小字副标题（连同它与标题之间的间隔）的长度。
-- 配对：`resolve` 根据颜色 Seed 的 `pairs` 和界面色清单规定的配对，生成「文字配对」和「非文字配对」两张表：前者列出每种文字色可以放在哪种背景上、可用多大字号，后者列出控件边界和焦点描边可以放在哪种背景上。
+- 配对：`resolve` 根据颜色 Seed 的 `pairs`、界面色清单规定的配对，以及选中底、悬停底上过线的状态色和控件边线，生成「文字配对」和「非文字配对」两张表：前者列出每种文字色可以放在哪种背景上、可用多大字号，后者列出控件边界和焦点描边可以放在哪种背景上。
 - 间距：用了带 `space-scale` 的间距 Seed 时，每个场景和断点的 `margin`、`gutter` 都必须取自阶梯。
 - 字重：Typography Seed 用到的字重必须出现在对应字体加载地址的 `wght@` 列表里（等宽字体只要求 `weight-text`）。
 - 字号比例：Template 用了带 `ratio-adjacent`、`ratio-display` 的 Seed 时，`check` 会对每个场景和每个断点检查 display/headline、headline/title 不低于 `ratio-adjacent`，display/body 不低于 `ratio-display`。

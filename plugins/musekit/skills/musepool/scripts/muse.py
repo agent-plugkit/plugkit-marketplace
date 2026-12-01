@@ -371,6 +371,33 @@ def state_grounds(colors) -> list[tuple[int, int, int]]:
     return [paper] + ([surface] if surface != paper else [])
 
 
+# 表格的选中行、悬停行要能放状态色和控件边线。只算半透明的选中底、悬停底（推导值就是）；
+# 风格自己用实色块表示选中、悬停时（例如新粗野的主色格），不要求这两组配对，由文法写明状态不放在色块上。
+INTERACTION_GROUNDS = ("hover", "selected")
+
+
+def translucent(value) -> bool:
+    return parse_color(value)[3] < 1
+
+
+def interaction_grounds(colors, grounds) -> list[tuple[int, int, int]]:
+    """半透明的 hover、selected 叠在各种底上的结果；没有这两个角色或它们是实色时为空。"""
+    return [flatten(parse_color(colors[name]), ground) for name in INTERACTION_GROUNDS
+            if name in colors and translucent(colors[name]) for ground in grounds]
+
+
+def interaction_pair(fg: str, bg: str) -> bool:
+    """状态色、控件边线放在选中底、悬停底上的配对：用户 Seed 不过线只提示，resolve 不列出。"""
+    return bg in INTERACTION_GROUNDS and (fg in STATES or fg == "field-border")
+
+
+def pair_shortfall(fg: str, bg: str, ground: str | None, ratio: float, level: str) -> str:
+    label = f"{fg}/{bg}（叠在 {ground} 上）" if ground else f"{fg}/{bg} "
+    shortfall = f"{label}对比 {ratio:.2f} 低于 {level} 要求 {LEVELS[level]}"
+    # 用户 Seed 里写死的状态色多半只按纸面调过；选中行、悬停行上不够时只提示，resolve 不把它列进配对表。
+    return shortfall + ("：选中行、悬停行上不要放这个颜色，style.md 的配对表不会列出它" if interaction_pair(fg, bg) else "")
+
+
 def state_tint(fg, colors) -> int:
     """浅底的比例：从起始比例逐 1% 往下降，直到状态色和墨叠在各种底上的浅底上都够 4.5:1。"""
     ink = solid(colors, "ink")
@@ -383,16 +410,19 @@ def state_tint(fg, colors) -> int:
 
 
 def derive_state(name: str, colors, hue: float | None = None, chroma: float | None = None) -> str:
-    """按色相和彩度推导状态色：亮度从纸的一侧往墨的一侧找，取第一个对纸面、surface 和起始比例的浅底都达到目标对比度的值。"""
+    """按色相和彩度推导状态色：亮度从纸的一侧往墨的一侧找，取第一个对纸面、surface 和起始比例的浅底都达到目标对比度，
+    叠了半透明选中底、悬停底的纸面上也够正文 4.5:1 的值。"""
     hue = STATES[name][0] if hue is None else hue
     chroma = STATES[name][1] if chroma is None else chroma
     dark = dark_ground(colors)
     target, tint = STATE_TARGET["dark" if dark else "light"], STATE_TINT["dark" if dark else "light"] / 100
     grounds = state_grounds(colors)
+    rows = interaction_grounds(colors, grounds)
     steps = range(980, 148, -2) if not dark else range(150, 982, 2)
     for step in steps:
         fg = oklch_color(step / 1000, chroma, hue)
-        if all(contrast(fg, g) >= target for g in grounds + [flatten((*fg, tint), g) for g in grounds]):
+        if (all(contrast(fg, g) >= target for g in grounds + [flatten((*fg, tint), g) for g in grounds])
+                and all(contrast(fg, g) >= LEVELS["body"] for g in rows)):
             return hex_color(fg)
     return hex_color(fg)
 
@@ -420,8 +450,10 @@ def derive_role(name: str, colors) -> tuple[str, str]:
         darker = "paper" if luminance(paper) < luminance(ink) else "ink"
         return with_alpha(colors[darker], 0.5), f"推导：`{darker}` 50%"
     if name == "field-border":
-        # 对纸面刚好达到 3:1 的最低透明度，surface、field 与纸面不同时一起算，向上取到 5% 的整数倍；墨对纸面本身不到 3:1 时封顶为 100%，由配对检查报出。
+        # 对纸面刚好达到 3:1 的最低透明度，surface、field 与纸面不同时一起算，叠了半透明选中底、悬停底的也算，
+        # 向上取到 5% 的整数倍；墨对纸面本身不到 3:1 时封顶为 100%，由配对检查报出。
         grounds = [paper] + [ground for ground in (flatten(parse_color(colors[g]), paper) for g in ("surface", "field")) if ground != paper]
+        grounds += interaction_grounds(colors, grounds)
         percent = next((p for p in range(5, 101, 5)
                         if all(contrast(flatten((*ink, p / 100), g), g) >= LEVELS["ui"] for g in grounds)), 100)
         return with_alpha(colors["ink"], percent / 100), f"推导：`ink` {percent}%，对所在的底至少 3:1 的最低透明度"
@@ -446,7 +478,11 @@ def interface_colors(seed, colors, variant: str | None) -> dict[str, tuple[str, 
     返回 {角色: (值, 说明)}。"""
     written = seed.get("interface") or {}
     palette, found = dict(colors), {}
-    for name, usage in INTERFACE_ROLES.items():
+    # field-border 要量选中底、悬停底上的对比，所以先推这两个；输出仍按清单的顺序。
+    order = [name for name in INTERFACE_ROLES if name != "field-border"]
+    order.insert(order.index("selected") + 1, "field-border")
+    for name in order:
+        usage = INTERFACE_ROLES[name]
         if name in colors:
             continue
         entry = interface_entry(seed, name, variant)
@@ -463,7 +499,7 @@ def interface_colors(seed, colors, variant: str | None) -> dict[str, tuple[str, 
             (value, note), role = derive_role(name, palette), usage
         palette[name] = value
         found[name] = (value, f"{role}（{note}）" if note else role)
-    return found
+    return {name: found[name] for name in INTERFACE_ROLES if name in found}
 
 
 def state_collisions(seed, palette, variant: str | None) -> list[str]:
@@ -488,9 +524,16 @@ def state_collisions(seed, palette, variant: str | None) -> list[str]:
     return found
 
 
+def row_pairs(names) -> list[list[str]]:
+    """状态色、控件边线放在选中底、悬停底上的配对，只取两端都在 names 里的。"""
+    return [[fg, bg, level] for bg in INTERACTION_GROUNDS if bg in names
+            for fg, level in [*((state, "body") for state in STATE_ROLES), ("field-border", "ui")] if fg in names]
+
+
 def required_pairs(names) -> list[list[str]]:
-    """界面色清单规定的配对，只取两端都在 names 里的。"""
+    """界面色清单规定的配对，只取两端都在 names 里的。names 是颜色表：选中底、悬停底只有半透明时才要求放状态色和控件边线。"""
     pairs = [[fg, bg, "body"] for fg in ("ink", "ink-muted") for bg in ("surface", "field", "hover", "selected")]
+    pairs += [pair for pair in row_pairs(names) if translucent(names[pair[1]])]
     pairs += [[state, bg, "body"] for state in STATE_ROLES for bg in ("paper", "surface", f"{state}-surface")]
     pairs += [["ink", f"{state}-surface", "body"] for state in STATE_ROLES]
     pairs += [[f"on-{state}", state, "body"] for state in STATE_ROLES]
@@ -897,6 +940,24 @@ def data_palette(color, variant):
     return own if isinstance(own, dict) else data
 
 
+def near_error(categorical, error) -> list[int]:
+    """分类色里离出错色不到 STATE_DISTANCE 的位置（从 1 数起）：图和出错状态同页时，读者会把这个序列读成出错。"""
+    return [i for i, color in enumerate(categorical, 1) if color_distance(color, error) < STATE_DISTANCE]
+
+
+def variant_error(lib: Library, template, scene: str | None, variant: str | None) -> str:
+    """这个变体的出错色；data 场景不取界面色，也照样算出来。"""
+    values = template_tokens(lib, template, scene, variant, ("base", "interface"))[0]
+    return hex_color(solid(values, "error"))
+
+
+def near_error_note(categorical, near: list[int], error: str, prefix: str = "") -> str:
+    shown = "、".join(f"第 {i} 色 {categorical[i - 1]}" for i in near)
+    it = "它" if len(near) == 1 else "它们"
+    return (f"{prefix}分类色{shown} 和出错色 `error`（{error}）相近：页面同时出现出错状态时跳过{it}，后面的颜色依次前移，"
+            "并在交付说明里写明跳过了哪一色。")
+
+
 def data_variables(data) -> list[str]:
     return [f"  --data-{short}-{i}: {color};" for kind, short in zip(DATA_KINDS, ("cat", "seq", "div"))
             for i, color in enumerate(data[kind], 1)]
@@ -945,6 +1006,12 @@ def cmd_resolve(args, lib: Library):
         dark_data = data_palette(color, "dark") if auto else None
         if dark_data == data:
             dark_data = None
+        # 离出错色太近的分类色：跟随系统时浅色、深色各算各的，色板相同而出错色不同时也要算。
+        error = variant_error(lib, template, args.scene, variant)
+        near = near_error(data["categorical"], error)
+        if auto:
+            dark_error = variant_error(lib, template, args.scene, "dark")
+            dark_near = near_error((dark_data or data)["categorical"], dark_error)
     if auto:
         variant = "auto"
     parts = sections(template["_body"])
@@ -1001,7 +1068,12 @@ def cmd_resolve(args, lib: Library):
     out += [f"| `{name}` | {role} |" for name, role in roles.items() if role]
     # 跟随系统时，每组配对在浅色和深色下各列一个对比度；半透明的颜色叠在底上算，取各种底里最低的一个。
     schemes = {"浅色对比": values, "深色对比": dark_values} if auto else {"对比": values}
-    pairs = color_pairs(color, values)
+    # 选中底、悬停底上的状态色和控件边线过线才列出：半透明的底 check 已经要求过线（用户 Seed 不够时只提示）；
+    # 实色底（新粗野的主色格、日式间的纸面）不要求，过线时照样列出，代理才知道能不能这样用。
+    def holds(fg, bg, level):
+        return all(ratio >= LEVELS[level] for scheme in schemes.values() for _, ratio in pair_ratios(scheme, fg, bg))
+    pairs = [pair for pair in color_pairs(color, values) if not interaction_pair(*pair[:2])]
+    pairs += [pair for pair in row_pairs(values) if holds(*pair)]
 
     def pair_rows(chosen, usage):
         rows = [f"| `{fg}` | `{bg}` | " + " | ".join(f"{min(r for _, r in pair_ratios(scheme, fg, bg)):.2f}:1"
@@ -1025,15 +1097,21 @@ def cmd_resolve(args, lib: Library):
                 + (f"{'、'.join(loose)} 不要求对比度，不能用来画控件边界。" if loose else ""), ""]
         out += [f"| 颜色 | 背景 | {' | '.join(schemes)} | 用途 |", "| --- | --- | " + "--- | " * len(schemes) + "--- |", *rows, ""]
     if data:
-        out += ["## 数据色板", "", "按数据要做的事选一组。颜色按顺序取用，不循环、不跳号；同一序列在各面板里用同一个颜色。", "",
+        skipping = near or (auto and dark_near)
+        order = ("颜色按顺序取用，不循环；只有下面写明的近出错色可以跳过" if skipping else "颜色按顺序取用，不循环、不跳号")
+        out += ["## 数据色板", "", f"按数据要做的事选一组。{order}；同一序列在各面板里用同一个颜色。", "",
                 "| 用途 | 颜色 | 怎么用 |", "| --- | --- | --- |",
                 f"| 分类 `categorical` | {'、'.join(data['categorical'])} | 区分序列身份。序列比颜色多时，把小项合并为「其他」或分面，不另造颜色；除颜色外再配直接标注、形状或线型 |",
                 f"| 顺序 `sequential` | {'、'.join(data['sequential'])} | 表示多少：第一色最接近纸面，越往后离纸面越远 |",
                 f"| 发散 `diverging` | {'、'.join(data['diverging'])} | 表示偏离基准的方向，中点对应基准值 |", "",
                 data_note(data, values), ""]
+        if near:
+            out += [near_error_note(data["categorical"], near, error, "浅色下" if auto else ""), ""]
         if dark_data:
             out += ["深色下换用另一组，CSS 的深色块已经改写 `--data-*`：" + "；".join(
                 f"{kind} {'、'.join(dark_data[kind])}" for kind in DATA_KINDS) + "。", ""]
+        if auto and dark_near:
+            out += [near_error_note((dark_data or data)["categorical"], dark_near, dark_error, "深色下"), ""]
     out += ["## 字体", ""]
     for font in used_fonts(lib, values):
         links = f"网页加载 {font['css']}" if font.get("css") else "无网页加载地址，本地安装使用"
@@ -1148,6 +1226,7 @@ def specimen_html(lib: Library, template, variant: str | None) -> str:
 
     state_family = {name for state in STATE_ROLES for name in (state, f"{state}-surface", f"on-{state}")}
     palette = data_palette(color, variant)
+    near = near_error(palette["categorical"], hex_color(solid(full, "error"))) if palette else []
     data = {
         "id": template["id"], "name": template["name"], "name_en": template.get("name_en", ""),
         "status": template["status"], "variant": variant,
@@ -1160,7 +1239,10 @@ def specimen_html(lib: Library, template, variant: str | None) -> str:
         "interface": [{"name": n, "value": full[n], "role": full_roles.get(n, "")}
                       for n in INTERFACE_ROLES if n not in values and n not in state_family],
         # 数据色板：三套色样和各色对纸面的对比度；用户的颜色 Seed 没写色板时这一节不出现。
-        "data": [{"kind": kind, "colors": [{"value": c, "ratio": round(contrast(c, values["paper"]), 2)} for c in palette[kind]]}
+        # 分类色离出错色太近的标「近出错色」：图和出错状态同页时跳过它。
+        "data": [{"kind": kind, "colors": [{"value": c, "ratio": round(contrast(c, values["paper"]), 2),
+                                            "nearError": kind == "categorical" and i in near}
+                                           for i, c in enumerate(palette[kind], 1)]}
                  for kind in DATA_KINDS] if palette else [],
         "type": [{"name": n, "value": v} for n, v in values.items() if n.startswith("size-")],
         "fonts": [{"family": f["family"], "license": f.get("license", f["kind"])} for f in used_fonts(lib, values)],
@@ -1510,8 +1592,9 @@ def check_seed(lib: Library, seed, path: Path | None, errors: list[str], notes: 
                 for fg, bg, level in color_pairs({"pairs": valid}, palette):
                     for ground, ratio in pair_ratios(palette, fg, bg):
                         if ratio < LEVELS[level]:
-                            label = f"{fg}/{bg}（叠在 {ground} 上）" if ground else f"{fg}/{bg} "
-                            errors.append(f"{where}：{variant} 中 {label}对比 {ratio:.2f} 低于 {level} 要求 {LEVELS[level]}")
+                            problem = f"{where}：{variant} 中 {pair_shortfall(fg, bg, ground, ratio, level)}"
+                            user_row = path is None and notes is not None and interaction_pair(fg, bg)
+                            (notes if user_row else errors).append(problem)
                 # 用户 Seed 放在用户自己的项目里，插件更新时改不到，状态色撞色只提示；库内 Seed 必须分得开。
                 collisions = [f"{where}：{variant} 中 {problem}"
                               for problem in state_collisions(seed, palette, None if variant == "default" else variant)]
@@ -1679,7 +1762,11 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
                     # 库内 Seed 由 check_seed 报错。
                     web = template_tokens(lib, template, "web", variant)[0]
                     if str(seeds["color"]).endswith(".md"):
-                        for problem in state_collisions(color, web, variant):
+                        problems = state_collisions(color, web, variant)
+                        problems += [pair_shortfall(fg, bg, ground, ratio, level)
+                                     for fg, bg, level in color_pairs(color, web) if interaction_pair(fg, bg)
+                                     for ground, ratio in pair_ratios(web, fg, bg) if ratio < LEVELS[level]]
+                        for problem in problems:
                             note = f"{where}：{variant or 'default'} 中 {problem}"
                             if note not in notes:
                                 notes.append(note)

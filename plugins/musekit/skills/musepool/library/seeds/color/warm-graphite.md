@@ -70,7 +70,7 @@ interface:
     value: "#f6f6f2"
     role: 输入框的井
   field-border:
-    value: "rgba(28, 29, 26, 0.5)"
+    value: "rgba(28, 29, 26, 0.55)"
     role: 输入框边界，对相邻面至少 3:1
   disabled:
     ref: ink-subtle
@@ -82,7 +82,7 @@ interface:
     value: "#3d6a3b"
     role: 成功与正确，配文字或图标
   warning:
-    value: "#815a11"
+    value: "#7f580e"
     role: 风险与待注意，配文字或图标
   error:
     value: "#a3392d"
@@ -116,12 +116,12 @@ variants:
     tile-clay: "#8f5f57"
     tile-ash: "#55554f"
 data:
-  categorical: ["#1E468F", "#A96500", "#438F62", "#881C03", "#7B5BAA", "#5C5B52"]
+  categorical: ["#1E468F", "#A96500", "#438F62", "#642213", "#7B5BAA", "#5C5B52"]
   sequential: ["#D0D8E5", "#A3B2CB", "#778DB1", "#4E6997", "#2A4778"]
   diverging: ["#375587", "#6881AA", "#DFDEDA", "#A67068", "#804037"]
   variants:
     dark:
-      categorical: ["#6894BD", "#DD9C4C", "#73BF8E", "#D96571", "#C4A2EF", "#D4D1C6"]
+      categorical: ["#6894BD", "#B98A00", "#73BF8E", "#B16369", "#C4A2EF", "#D4D1C6"]
       sequential: ["#252E3D", "#40506C", "#5D759E", "#7F9CCD", "#AAC5F2"]
       diverging: ["#A0BFF2", "#718AB4", "#2E2E2B", "#B07970", "#EDABA0"]
 pairs:

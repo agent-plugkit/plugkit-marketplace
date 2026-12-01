@@ -25,24 +25,24 @@ tokens:
     role: 强调色面上的文字
 interface:
   info:
-    value: "#2965AD"
+    value: "#2763AB"
     role: 信息说明与提示条
   success:
-    value: "#0E7436"
+    value: "#0A7234"
     role: 完成的确认
   warning:
-    value: "#895B00"
+    value: "#875900"
     role: 待注意的说明：文字加符号
   error:
-    value: "#A64450"
+    value: "#A4424E"
     role: 出错说明：`rule-state` 线宽加一行这个颜色的文字；不借用信号色
 variants:
   signal-red:
     accent: "#E1251B"
   cobalt:
     accent: "#2F62E8"
-    info: "#136B94"
-    error: "#B33837"
+    info: "#106992"
+    error: "#B13636"
 data:
   categorical: ["#2A6BC4", "#C9581A", "#13906A", "#70318A", "#97182B", "#375D61"]
   sequential: ["#CEDFF8", "#93B5E5", "#598AD0", "#1D5FB7", "#00368B"]

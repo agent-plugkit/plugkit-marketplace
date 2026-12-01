@@ -28,7 +28,7 @@ interface:
     value: "#127946"
     role: 完成的说明文字和「✓」；盖章的副印版大字按文法使用
   warning:
-    value: "#886500"
+    value: "#876400"
     role: 待注意的说明
   error:
     value: "#C13153"
@@ -39,8 +39,8 @@ variants:
     accent: "#C65F38"
   charcoal-red:
     ink: "#30343A"
-    accent: "#C83232"
-    info: "#366CAE"
+    accent: "#C63031"
+    info: "#356BAD"
     error:
       ref: accent
   oxblood-green:
@@ -58,9 +58,9 @@ data:
   diverging: ["#C65F38", "#E0AC98", "#DBD5D7", "#8EA1D8", "#2148B8"]
   variants:
     charcoal-red:
-      categorical: ["#30343A", "#818386", "#C83232", "#1F3C9F", "#6F286B", "#7459B7"]
+      categorical: ["#30343A", "#818386", "#C63031", "#1F3C9F", "#6F286B", "#7459B7"]
       sequential: ["#DCDCDB", "#B3B5B5", "#8B8D8F", "#5C6064", "#30343A"]
-      diverging: ["#C83232", "#E19694", "#DDCFCB", "#959798", "#30343A"]
+      diverging: ["#C63031", "#E19694", "#DDCFCB", "#959798", "#30343A"]
     oxblood-green:
       categorical: ["#8F3434", "#001C0F", "#008A4B", "#366CAE", "#28395C", "#9E828A"]
       sequential: ["#EADCDA", "#D5B5B3", "#BF8D8C", "#A7605F", "#8F3434"]

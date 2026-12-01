@@ -38,10 +38,10 @@ interface:
     role: 控件边界用纯黑实线，宽度归形态 Seed 管
   hover:
     ref: accent
-    role: 可点的格子悬停时填主色
+    role: 可点的格子悬停时填主色；悬停的格子上只放墨色字，不放状态文字和状态色
   selected:
     ref: accent
-    role: 单选格选中时填主色，并在格内写一个「✓」
+    role: 单选格选中时填主色，并在格内写一个「✓」；选中的格子上只放「✓」和墨色字，不放状态文字和状态色
   focus:
     ref: ink
     role: 焦点框用 `rule-state` 黑线，只加框不填色

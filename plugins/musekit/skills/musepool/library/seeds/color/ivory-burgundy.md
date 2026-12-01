@@ -25,13 +25,13 @@ tokens:
     role: 强调色块上的文字
 interface:
   info:
-    value: "#446B9D"
+    value: "#42699B"
     role: 信息批注：标题与左侧细线用这个颜色，正文用墨
   success:
-    value: "#367647"
+    value: "#347445"
     role: 完成：确认文字前的「✓」
   warning:
-    value: "#8C611A"
+    value: "#8A5F18"
     role: 待注意的说明：一行文字，靠措辞与出错区分
   error:
     ref: accent
@@ -41,7 +41,7 @@ variants:
     accent: "#8C1D18"
   forest:
     accent: "#22553D"
-    error: "#B14643"
+    error: "#AF4442"
 data:
   categorical: ["#30609F", "#B8621C", "#0A846A", "#842A64", "#8B87D8", "#645500"]
   sequential: ["#D2DFF1", "#9BB5D8", "#658BBE", "#3262A1", "#083B77"]
