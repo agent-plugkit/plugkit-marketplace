@@ -1344,7 +1344,7 @@ def cmd_fit(args, lib: Library):
     if insets:
         span = f"{span} - {insets:g}px"
     print(f"流式表达式：calc(({span}) / {units:g})")
-    print("表达式里的 100cqi 需要在标题的祖先上声明 container-type: inline-size；这个祖先要和视口同宽、没有左右内边距（通常是 body，并把 body 的 margin 设为 0），否则外边距会被扣两次。")
+    print("表达式里的 100cqi 需要在标题的祖先上声明 container-type: inline-size；这个祖先要和视口同宽、没有左右内边距（通常是包住整页内容的一层，例如 main，把 body 的 margin 设为 0），否则外边距会被扣两次。不要声明在 body 上：它会成为 fixed 元素的包含块，弹层和吸顶条跟着错位。")
     if args.breakpoint:
         edge = px(scene_breakpoints(template, args.scene, values)[args.breakpoint]["max-width"])
         print(f"这个断点的流式字号在断点上沿 {edge:g}px 时为 {span_width(edge) / units:.1f}px，是它的最大值。"

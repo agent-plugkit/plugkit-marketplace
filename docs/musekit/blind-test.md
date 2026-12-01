@@ -22,6 +22,7 @@
 - 插件在 `<仓库根>/plugins/musekit/`。从它的 `plugin.yaml` 和各 Skill 的 `SKILL.md` 开始读，按 Skill 写的流程走（Brief → 取风格 → 结构 → 制作 → 评审）。插件目录全程只读，不得修改。
 - 产物全部写进 `<产物目录>`：`poster/`（poster.html、poster.png、style.md、facts.txt）和 `web/`（index.html、style.md、facts.txt），以及 `review/` 下的评审产物。facts.txt 用 `<事实文件路径>` 的内容。
 - 只读插件目录和产物目录，不读仓库里的其他文件、测试和 git 历史。
+- 临时文件（草稿、截图、脚本）只写进产物目录下的 `tmp/`，你起的评审子代理也一样；几个代理并行时，共用的临时目录里同名的草稿会互相覆盖。
 - 需要 Playwright 的命令在仓库根目录运行。
 - 开始和结束时用 `date` 记下时间，写进 process.md。
 - 按本说明「摩擦记录格式」一节的格式，在产物目录根部写 `process.md`，第 6 节的必答项都要回答。<把下一节的格式全文贴在这里>
