@@ -33,6 +33,7 @@ is also opened in dark and shot as web-<WxH>-dark-fold.png and -dark-full.png; c
 checked against the dark palette, and rules that name a colour are measured again. The sweep, keyboard, reduced-motion and flow runs stay in light.
 The short screens the sweep visits (1366x768, 1280x720, 1024x768, 375x667) are also shot at the first screen
 (web-<WxH>-fold.png) unless --viewports already lists them.
+The sweep also visits both sides of every width the page's own @media rules switch at (container queries are not swept).
 Layout rules listed under "机检" in style.md are measured on elements marked data-mk="<role>"; unmarked roles are
 reported as not measured. sink and backdrop are read off screenshots on posters and web pages (each viewport and the
 sweep), not on slides or in the dark run.
@@ -645,8 +646,17 @@ async function audit({ facts, palette, canvas, scroll }) {
     const cs = getComputedStyle(el);
     const key = `${cs.fontFamily}|${cs.fontWeight}|${cs.fontStyle}`;
     // Each stack keeps the number it was given when first seen, so two stacks never share an id.
-    const s = samples.get(key) || { n: samples.size, family: cs.fontFamily, weight: cs.fontWeight, style: cs.fontStyle, ids: [] };
-    if (s.ids.length < 3 && !el.hasAttribute("data-inspect-font")) { const id = `f${s.n}-${s.ids.length}`; el.setAttribute("data-inspect-font", id); s.ids.push(id); }
+    const s = samples.get(key) || { n: samples.size, family: cs.fontFamily, weight: cs.fontWeight, style: cs.fontStyle, ids: [], kinds: { cjk: 0, latin: 0, other: 0 } };
+    // A mixed stack renders Chinese and Latin text in different faces: sample both, not only the first
+    // few elements, which on a Chinese page would show the Latin face as never used.
+    const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("");
+    const kind = /[\u3400-\u9fff\uf900-\ufaff]/.test(own) ? "cjk" : /[A-Za-z0-9]/.test(own) ? "latin" : "other";
+    if (s.kinds[kind] < 2 && !el.hasAttribute("data-inspect-font")) {
+      const id = `f${s.n}-${s.ids.length}`;
+      el.setAttribute("data-inspect-font", id);
+      s.ids.push(id);
+      s.kinds[kind]++;
+    }
     samples.set(key, s);
   }
 
@@ -848,12 +858,15 @@ function measureRules({ rules, judgeFill, canvas }) {
 
 // Presses Tab until the order comes back to its first stop. From the top, focus starts at the document;
 // otherwise it starts where the page left it (a task path that just opened a menu).
+// A walk stops here; a page with more stops is reported as walked only this far.
+const TAB_LIMIT = 300;
+
 async function walkTabs(page, fromTop) {
   if (fromTop) await page.evaluate(() => { scrollTo(0, 0); document.activeElement?.blur(); });
   const stops = [];
   // Past the last stop focus leaves the document; a walk that started mid-page lets it come round once.
   let wrapped = fromTop;
-  for (let n = 0; n < 60; n++) {
+  for (let n = 0; n < TAB_LIMIT; n++) {
     await page.keyboard.press("Tab");
     const s = await page.evaluate(keyboardStop);
     if (!s && !wrapped) { wrapped = true; continue; }
@@ -868,18 +881,70 @@ function keyboardStop() {
   if (!a || a === document.body) return null;
   const sig = (el) => {
     if (!el) return "";
-    const cs = getComputedStyle(el);
-    return [cs.outlineStyle, cs.outlineWidth, cs.outlineColor, cs.boxShadow, cs.backgroundColor, cs.borderColor, cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth, cs.color, cs.textDecorationLine].join("|");
+    return [null, "::before", "::after"].map((pseudo) => {
+      const cs = getComputedStyle(el, pseudo);
+      return [pseudo ? cs.content : "", cs.outlineStyle, cs.outlineWidth, cs.outlineColor, cs.boxShadow, cs.backgroundColor, cs.borderColor, cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth, cs.color, cs.textDecorationLine].join("|");
+    }).join("/");
   };
-  const near = [a, a.nextElementSibling, a.closest("label"), a.parentElement];
-  const on = near.map(sig).join("#");
-  a.blur();
-  const off = near.map(sig).join("#");
-  a.focus();
+  // Focus may show on the element, its next sibling, its label, or a few ancestors (a frame drawn on
+  // the row it sits in, often on a ::before). Ancestors stop short of body, whose focus-within would
+  // make every stop look visible.
+  const near = [a, a.nextElementSibling, a.closest("label")];
+  for (let p = a.parentElement, i = 0; p && p !== document.body && p !== document.documentElement && i < 3; p = p.parentElement, i++) near.push(p);
+  // The probe blurs and refocuses the element. Its focus events are swallowed so the page does not
+  // react to them: a menu that folds once focus leaves would otherwise fold under the walk.
+  const swallow = (e) => e.stopImmediatePropagation();
+  const kinds = ["blur", "focusout", "focus", "focusin"];
+  for (const k of kinds) window.addEventListener(k, swallow, true);
+  let on, off;
+  try {
+    on = near.map(sig).join("#");
+    a.blur();
+    off = near.map(sig).join("#");
+    a.focus();
+  } finally {
+    for (const k of kinds) window.removeEventListener(k, swallow, true);
+  }
   const r = a.getBoundingClientRect();
-  let label = a.getAttribute("aria-label") || a.textContent.replace(/\s+/g, " ").trim() || a.getAttribute("name") || a.id || "";
-  if (a.type === "radio" || a.type === "checkbox") label = `${a.name}=${a.value}`;
+  const text = (el) => (el?.textContent || "").replace(/\s+/g, " ").trim();
+  const labelledBy = (a.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean).map((id) => text(document.getElementById(id))).join(" ");
+  let label = a.getAttribute("aria-label") || labelledBy || text(a.labels?.[0]) || text(a) || a.getAttribute("name") || a.id || "";
+  // A radio or checkbox with no label of its own is told apart by name and value.
+  if ((a.type === "radio" || a.type === "checkbox") && !a.getAttribute("aria-label") && !labelledBy && !a.labels?.length)
+    label = a.value && a.value !== "on" ? `${a.name}=${a.value}` : a.name || a.id;
   return { element: `${a.tagName.toLowerCase()}${a.id ? "#" + a.id : ""}`, label: label.slice(0, 24), visibleFocus: on !== off, inView: r.bottom > 0 && r.top < innerHeight };
+}
+
+// Widths at which the page's own stylesheets switch layout, read in the page. A breakpoint the page adds
+// beyond style.md gets both of its sides swept too. Container queries depend on a box, not the
+// viewport, and are left out; a cross-origin sheet (a font service's CSS) cannot be read and is skipped.
+function pageBreakpoints() {
+  const out = new Set();
+  const read = (text) => {
+    for (const m of text.matchAll(/\((min|max)-width:\s*(\d+(?:\.\d+)?)px\)/g)) {
+      const n = Math.round(Number(m[2]));
+      if (m[1] === "min") out.add(n - 1).add(n);
+      else out.add(n).add(n + 1);
+    }
+    for (const m of text.matchAll(/width\s*(<=|<|>=|>)\s*(\d+(?:\.\d+)?)px/g)) {
+      const n = Math.round(Number(m[2]));
+      out.add(n - 1).add(n).add(n + 1);
+    }
+  };
+  const walk = (rules) => {
+    for (const r of rules) {
+      if (r instanceof CSSMediaRule) read(r.media.mediaText);
+      if (r instanceof CSSContainerRule) continue;
+      if (r.cssRules) walk(r.cssRules);
+    }
+  };
+  for (const sheet of document.styleSheets) {
+    try {
+      read(sheet.media?.mediaText || "");
+      walk(sheet.cssRules);
+    } catch {}
+  }
+  return [...out];
 }
 
 function runningAnimations() {
@@ -1179,6 +1244,7 @@ function ruleDetail(r, failingOnly = false) {
 
 function summarize(report) {
   const p = [];
+  const unmarked = new Map();
   const at = (v) => (report.mode === "canvas" ? "" : report.mode === "slides" ? ` @slide ${v.slide}` : ` @${v.viewport}`);
   const slides = report.mode === "slides";
   for (const v of report.views) {
@@ -1197,7 +1263,13 @@ function summarize(report) {
     for (const c of v.outside) p.push(`text outside the ${report.mode === "web" ? "viewport" : "canvas"}${at(v)}: "${c.text}" (${c.element})`);
     for (const r of v.rules || []) {
       // A deck carries a device on some slides only; a role is missing when no slide has it.
-      if (r.status === "error" || (r.status === "unmarked" && !slides)) p.push(`layout rule ${r.kind} not measured${at(v)}: ${r.note}`);
+      // A role left unmarked is unmarked at every viewport: one line names them all.
+      if (r.status === "unmarked" && !slides) {
+        const key = `${r.kind}|${r.note}`;
+        if (!unmarked.has(key)) unmarked.set(key, { kind: r.kind, note: r.note, at: [] });
+        unmarked.get(key).at.push(v.viewport);
+      }
+      if (r.status === "error") p.push(`layout rule ${r.kind} not measured${at(v)}: ${r.note}`);
       if (r.status === "fail") for (const item of r.items.filter((x) => !x.ok)) p.push(`layout rule ${r.kind} fails${at(v)}: ${item.where} ${itemDetail(r, item)}`);
     }
     for (const f of v.facts) {
@@ -1205,6 +1277,9 @@ function summarize(report) {
       else if (f.unmarkedBreak) p.push(`fact breaks across ${f.lines} lines${at(v)}: "${f.text}" in ${f.breaksIn} (fine only at a semantic boundary; mark it with | in the facts file)`);
     }
   }
+  for (const u of unmarked.values()) p.push(`layout rule ${u.kind} not measured${u.at.filter(Boolean).length ? ` @${u.at.join(", ")}` : ""}: ${u.note}`);
+  if ((report.keyboard?.stops || []).length >= TAB_LIMIT) p.push(`keyboard walk stopped after ${TAB_LIMIT} stops; the rest of the tab order was not checked`);
+  for (const m of report.keyboard?.more || []) if (m.stops.length >= TAB_LIMIT) p.push(`keyboard walk stopped after ${TAB_LIMIT} stops @${m.viewport}; the rest of the tab order was not checked`);
   // A stylesheet choice, not a layout one: read once, from the first viewport.
   const ta = report.views[0]?.transitionAll || [];
   if (ta.length) p.push(`transition: all on ${ta.reduce((n, t) => n + t.count, 0)} elements (${ta.slice(0, 4).map((t) => `${t.value} ×${t.count}`).join(", ")}${ta.length > 4 ? ", …" : ""}): name the properties that change`);
@@ -1469,7 +1544,8 @@ export async function inspectPage(opts) {
       // Width sweep: one page, resized in place.
       report.sweep = [];
       const { page } = sweepPage;
-      for (const { width, height } of sweepSizes(opts.viewports, style.breakpoints)) {
+      report.pageBreakpoints = (await page.evaluate(pageBreakpoints)).filter((w) => !style.breakpoints.includes(w)).sort((a, b) => a - b);
+      for (const { width, height } of sweepSizes(opts.viewports, [...style.breakpoints, ...report.pageBreakpoints])) {
         await page.setViewportSize({ width, height });
         await page.evaluate(settle, false);
         const v = await page.evaluate(audit, { ...auditArgs(null, true), facts: [] });

@@ -477,7 +477,7 @@ test("layout rules from style.md: each broken rule is named with its reading, th
   expect(kind(d, "max-size").items.map((i) => [i.size, i.limit, i.ok])).toEqual([[40, 30, false]]);
   // An unmarked role is reported as not measured, never as a silent pass.
   expect(kind(d, "max-size", 1)).toMatchObject({ status: "unmarked" });
-  expect(report.problems).toContain('layout rule max-size not measured @1024x900: no element marked data-mk="ghost"');
+  expect(report.problems.find((p) => p.startsWith("layout rule max-size not measured"))).toMatch(/^layout rule max-size not measured @1024x900(, [\dx]+)*: no element marked data-mk="ghost"$/);
   expect(report.problems.some((p) => p.startsWith("layout rule dominant fails @1024x900: section#w1"))).toBe(true);
   expect(report.problems.some((p) => p.startsWith("layout rule dominant fails @375x900"))).toBe(false);
   expect(report.problems.some((p) => /^sweep .*rule seams fails/.test(p))).toBe(true);
@@ -493,7 +493,7 @@ test("layout rules from style.md: each broken rule is named with its reading, th
   expect(report.problems.some((p) => p.includes("caption"))).toBe(false);
   // A required one missing everywhere is not measured, never a silent pass.
   expect(kind(d, "scale", 3)).toMatchObject({ status: "unmarked" });
-  expect(report.problems).toContain('layout rule scale not measured @1024x900: no element marked data-mk="subtitle"');
+  expect(report.problems.find((p) => p.startsWith("layout rule scale not measured"))).toMatch(/^layout rule scale not measured @1024x900(, [\dx]+)*: no element marked data-mk="subtitle"$/);
 });
 
 test("shot rules: a foreground's cut into the wordmark, and the photo's brightness under a frame's text; the poster is left as it was", async () => {
@@ -607,6 +607,57 @@ ${chapter("bright", "#f4efe6")}${chapter("dark", "#120f0c")}<div style="height:4
   // Put back: the links' colour-change focus still shows on the walk that follows the measurement.
   expect(report.keyboard.stops.map((s) => s.visibleFocus)).toEqual([true, true]);
   expect(report.problems.some((p) => p.startsWith('layout rule backdrop fails @800x600: section#bright.ch under "贴底的章节标题"'))).toBe(true);
+});
+
+test("the keyboard walk leaves the page as it was and reads focus the page draws on a row", async () => {
+  test.setTimeout(60000);
+  const rows = Array.from({ length: 40 }, (_, i) => `<div class="row"><div class="cell"><input type="checkbox" id="c${i}" aria-label="选择 第${i + 1}人"></div><div class="cell"><button class="name">第${i + 1}人</button></div></div>`).join("");
+  write(
+    "walk.html",
+    `<!doctype html><meta charset="utf-8"><style>
+body{margin:0;font:16px/1.5 Arial,sans-serif;background:#fff;color:#111}
+#menu:focus{outline:2px solid #111}
+#panel a:focus{outline:2px solid #111}
+#panel[hidden]{display:none}
+.row{position:relative;display:flex;gap:8px;padding:4px}
+.row:focus-within::before{content:"";position:absolute;inset:0;border:3px solid #111;pointer-events:none}
+.row input:focus,.row button:focus{outline:none}
+.name{border:0;background:none;font:inherit;color:#111}
+@supports (display:grid){@media (max-width:1179px){.row{gap:4px}}}
+</style>
+<nav><button id="menu" aria-expanded="false">菜单</button><div id="panel" hidden><a href="#a">排班表</a><a href="#b">每日人数</a></div></nav>
+<main>${rows}</main>
+<script>
+const menu = document.getElementById("menu"), panel = document.getElementById("panel");
+menu.addEventListener("click", () => { panel.hidden = !panel.hidden; menu.setAttribute("aria-expanded", String(!panel.hidden)); });
+// The menu folds once focus leaves it, as many phone menus do.
+panel.addEventListener("focusout", (e) => { if (!panel.contains(e.relatedTarget) && e.relatedTarget !== menu) { panel.hidden = true; menu.setAttribute("aria-expanded", "false"); } });
+</script>`,
+  );
+  write(
+    "walk-flow.mjs",
+    `export default async ({ page, tabs }) => {
+  await page.click("#menu");
+  await page.focus("#menu");
+  await tabs("menu open");
+};`,
+  );
+  const report = await inspectPage(parseArgs([join(work, "walk.html"), "--viewports", "800x600", "--flow", join(work, "walk-flow.mjs"), "--out", join(work, "walk-review")]));
+  // The probe that asks whether focus shows must not fold the menu: the walk goes through both links.
+  const open = report.flow["800x600"].keyboard["menu open"].map((s) => [s.label, s.inView]);
+  expect(open.slice(0, 2)).toEqual([["排班表", true], ["每日人数", true]]);
+  // A frame drawn on the row (an ancestor's ::before) is a visible focus.
+  const stops = report.keyboard.stops;
+  expect(stops.filter((s) => s.label.startsWith("第")).every((s) => s.visibleFocus)).toBe(true);
+  // A checkbox is named by its label, not by its value.
+  expect(stops.some((s) => s.label === "选择 第1人")).toBe(true);
+  expect(stops.some((s) => s.label.endsWith("=on"))).toBe(false);
+  // A walk longer than 60 stops goes on to the end.
+  expect(stops.at(-1).label).toBe("第40人");
+  expect(report.problems.some((p) => p.startsWith("no visible focus change"))).toBe(false);
+  // A breakpoint the page adds on its own, nested in @supports, is swept on both sides.
+  expect(report.pageBreakpoints).toEqual([1179, 1180]);
+  expect(report.sweep.filter((s) => s.height === 900).map((s) => s.width)).toEqual(expect.arrayContaining([1179, 1180]));
 });
 
 test("a style that follows the system is also shot in dark, and a page that ignores dark or hardcodes light colours is told so", async () => {
