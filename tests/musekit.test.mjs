@@ -467,16 +467,32 @@ test('color seeds carry checked data palettes that the data scene takes by defau
   assert.deepEqual(metaOf(poster)['color-groups'], ['base', 'data']);
   assert.match(poster, /--data-cat-1: #2A6BC4;/);
   assert.doesNotMatch(poster, /--color-hover/);
-  // Styles without a data palette say why instead of resolving without one.
-  for (const id of ['frosted-grid', 'veiled-frame', 'dark-stage']) {
-    const result = run('resolve', id, '--scene', 'web', '--with', 'data');
-    assert.equal(result.status, 2, id);
-    assert.match(result.stderr, /没有数据色板，取不了 data 组：这个风格不为数据图另定序列色/, id);
+  // Every library style has a data palette (ADR 0005), so a dashboard can take one from any style that declares web.
+  // Dark grounds carry their own palette; a page that follows the system rewrites --data-* in the dark block.
+  for (const id of readdirSync(join(library, 'templates')).filter((name) => name.endsWith('.md')).map((name) => name.slice(0, -3))) {
+    const dashboard = cli('resolve', id, '--scene', 'web', '--with', 'data');
+    assert.equal(metaOf(dashboard).data.categorical.length, 6, id);
+  }
+  const followed = cli('resolve', 'frosted-grid', '--scene', 'web', '--with', 'data');
+  assert.equal(metaOf(followed).variant, 'auto');
+  assert.match(followed.split('/* 深色：跟随系统 */')[1].split('@media (max-width')[0], /--data-cat-1: #6894BD;/);
+  assert.match(cli('resolve', 'dark-stage', '--scene', 'web', '--variant', 'moon', '--with', 'data'), /--data-cat-1: #A9C4E6;/);
+  // Only a user's colour seed can lack a palette: asking for the data group says to add one, not to switch styles.
+  const bare = scratch({ 'bare.md': userSeed('bare', 'pairs:\n  - [ink, paper, body]'), 'style.md': userTemplate('bare.md') });
+  try {
+    const result = run('resolve', join(bare, 'style.md'), '--scene', 'web', '--with', 'data');
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /没有数据色板，取不了 data 组。在这个颜色 Seed 里补上 `data`/);
+    assert.doesNotMatch(result.stderr, /换用/);
+  } finally {
+    rmSync(bare, { recursive: true, force: true });
   }
   // mono-print's variants are different ink pairs, so each one carries its own palette built from those inks:
-  // the main plate first, the second plate last.
+  // the plates come first; oxblood-green's two plates collapse under colour blindness, so from the fourth colour on
+  // the palette adds a third plate in the variant's info blue.
   const oxblood = cli('resolve', 'mono-print', '--scene', 'data', '--variant', 'oxblood-green');
-  assert.deepEqual(parse(/^---\n([\s\S]*?)\n---/.exec(oxblood)[1]).data.categorical, ['#8F3434', '#001C0F', '#008A4B']);
+  assert.deepEqual(parse(/^---\n([\s\S]*?)\n---/.exec(oxblood)[1]).data.categorical,
+    ['#8F3434', '#001C0F', '#008A4B', '#366CAE', '#28395C', '#9E828A']);
   const palette = (categorical, sequential, diverging) =>
     `data:\n  categorical: [${categorical}]\n  sequential: [${sequential}]\n  diverging: [${diverging}]\npairs:\n  - [ink, paper, body]`;
   const seq = '"#CEDFF8", "#93B5E5", "#598AD0", "#1D5FB7", "#00368B"';
@@ -509,6 +525,41 @@ test('color seeds carry checked data palettes that the data scene takes by defau
       assert.equal(result.status, 1, file);
       assert.match(result.stdout, pattern, file);
     }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('every library colour seed carries a data palette with six categorical colours, variant palettes included', () => {
+  const seeds = walk(join(library, 'seeds/color')).filter((path) => path.endsWith('.md'));
+  assert.equal(seeds.length, 9);
+  for (const path of seeds) {
+    const { data } = frontmatter(path);
+    assert.ok(data, relative(root, path));
+    for (const palette of [data, ...Object.values(data.variants || {})]) assert.equal(palette.categorical.length, 6, relative(root, path));
+  }
+});
+
+test('on a dark ground the sequential and diverging ramps start near the paper and grow lighter', () => {
+  const night = (id, sequential, diverging) => userSeed(id, `data:\n  categorical: ["#F2924C", "#3E91D3", "#DD6799"]\n  sequential: [${sequential}]\n  diverging: [${diverging}]\npairs:\n  - [ink, paper, body]`)
+    .replace('value: "#FFFFFF"', 'value: "#0D0C0B"').replace('value: "#111111"', 'value: "#EFE9E1"');
+  const dir = scratch({
+    'outward.md': night('outward', '"#472C19", "#774827", "#AC6735", "#DF894C", "#FFB98A"', '"#87C4FA", "#4F8CBF", "#312D2A", "#B57549", "#F0AC7F"'),
+    // The light-paper order on a dark ground puts the strongest colour next to the paper and the lowest value in the brightest one.
+    'inward.md': night('inward', '"#FFB98A", "#DF894C", "#AC6735", "#774827", "#472C19"', '"#4F8CBF", "#87C4FA", "#D8D8D8", "#F0AC7F", "#B57549"'),
+    // The paper may be written as rgb() or short hex; the direction is read from the colour, not the spelling.
+    'spelled.md': night('spelled', '"#472C19", "#774827", "#AC6735", "#DF894C", "#FFB98A"', '"#87C4FA", "#4F8CBF", "#312D2A", "#B57549", "#F0AC7F"')
+      .replace('value: "#0D0C0B"', 'value: "rgb(13, 12, 11)"'),
+  });
+  try {
+    for (const file of ['outward.md', 'spelled.md']) {
+      const outward = run('check', join(dir, file));
+      assert.equal(outward.status, 0, outward.stdout);
+    }
+    const inward = run('check', join(dir, 'inward.md'));
+    assert.equal(inward.status, 1);
+    assert.match(inward.stdout, /sequential 必须由深到浅排列：深色纸面上从接近纸面的暗色排起/);
+    assert.match(inward.stdout, /diverging 从中点向两端必须逐级变浅/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -793,7 +844,8 @@ pairs:
     // A scene override or breakpoint that sets a token the dark variant changes would win in dark too.
     'pinned-style.md': template('duo.md', 'glow.md').replace('  web:\n', '  web:\n    shadow: none\n'),
     'narrow-style.md': template('duo.md', 'glow.md').replace('        columns: 4', '        columns: 4\n        highlight: none'),
-    // A dashboard that follows the system: the dark variant brings its own data palette for the dark paper.
+    // A dashboard that follows the system: the dark variant brings its own data palette for the dark paper,
+    // its ramps starting near that paper and growing lighter.
     'chart.md': duo('    paper: "#121311"\n    ink: "#ECEBE5"\n    accent: "#8FB0FF"').replace('id: duo', 'id: chart').replace('pairs:', `data:
   categorical: ["#2A6BC4", "#C9581A", "#13906A"]
   sequential: ["#CEDFF8", "#93B5E5", "#598AD0", "#1D5FB7", "#00368B"]
@@ -801,8 +853,8 @@ pairs:
   variants:
     dark:
       categorical: ["#8FB0FF", "#F2924C", "#7DC2A1"]
-      sequential: ["#E8EEF8", "#C3D3EE", "#9DB7E4", "#7899D6"]
-      diverging: ["#5B8DEF", "#A9C2F2", "#E6E6E6", "#F2B58C", "#E07B39"]
+      sequential: ["#2E3A52", "#4A5D82", "#6F87B8", "#9DB7E4"]
+      diverging: ["#A9C2F2", "#5B8DEF", "#2A2A2A", "#E07B39", "#F2B58C"]
 pairs:`),
     'chart-style.md': template('chart.md', 'glow.md'),
   });
@@ -1136,6 +1188,10 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
     assert.ok(!spec.colors.some((color) => color.name === 'error'));
     // A style draws its own states beside the template; without that file the specimen lists the swatches only.
     assert.match(spec.statesHtml, /class="sx-ns"/);
+    // The data palette follows: all three ramps from the seed, each colour with its contrast against the paper.
+    assert.deepEqual(spec.data.map((d) => d.kind), ['categorical', 'sequential', 'diverging']);
+    assert.deepEqual(spec.data[0].colors.map((c) => c.value), ['#2A6BC4', '#C9581A', '#13906A', '#70318A', '#97182B', '#375D61']);
+    assert.ok(spec.data[0].colors.every((c) => c.ratio >= 3));
     const user = scratch({ 'panel.md': userSeed('panel', 'pairs: []'), 'style.md': userTemplate('panel.md') });
     try {
       const plain = join(dir, 'user.html');
@@ -1143,6 +1199,7 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
       const plainSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(plain, 'utf8'))[1]);
       assert.equal(plainSpec.statesHtml, '');
       assert.equal(plainSpec.statePairs.length, 8);
+      assert.deepEqual(plainSpec.data, []);
     } finally {
       rmSync(user, { recursive: true, force: true });
     }

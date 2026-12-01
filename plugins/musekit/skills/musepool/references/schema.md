@@ -39,7 +39,7 @@ Seed 和 Template 都是 Markdown 文件：frontmatter 放结构化字段，正�
 
 类别专属字段：
 
-- `color`：颜色分成基础色（`tokens`）、界面色（`interface`）和数据色板（`data`）三个颜色组，见下方「颜色组」。基础色必须有 `paper`（背景）、`ink`（正文）、`accent`（强调）三个 token。`variants` 按变体名改写部分基础色和界面色；Template 能选的变体就是颜色 Seed 的变体，其他 Seed 的 `variants` 只能用这些名字。`pairs` 列出 Seed 自己要求的对比配对 `[前景, 背景, body|large|ui]`：`body` 要求 4.5:1；`large` 要求 3:1，只用于大字；`ui` 要求 3:1，用于控件边界、焦点这类非文字。界面色清单规定的配对会自动加上，不用再写；每个变体都要满足。可选的 `data` 给数据图色板，三套都写：`categorical`（3–6 色，每色对纸面至少 3:1，任意两色 OKLab ΔE×100 至少 15，红色盲和绿色盲模拟下至少 8）、`sequential`（3–9 色，由浅到深，最深一色对纸面至少 3:1）、`diverging`（奇数个、至少 5 色，中点是中性色，两臂向两端逐级变深，两端对纸面至少 3:1）。变体换掉的颜色让默认色板不再成立时（例如每个变体是一组不同的油墨），在 `data.variants` 下按变体名给一份替换色板，三套同样都写，同样逐一检查；没列出的变体用默认色板。声明了 `data` 场景的 Template，它的颜色 Seed 必须有 `data`。
+- `color`：颜色分成基础色（`tokens`）、界面色（`interface`）和数据色板（`data`）三个颜色组，见下方「颜色组」。基础色必须有 `paper`（背景）、`ink`（正文）、`accent`（强调）三个 token。`variants` 按变体名改写部分基础色和界面色；Template 能选的变体就是颜色 Seed 的变体，其他 Seed 的 `variants` 只能用这些名字。`pairs` 列出 Seed 自己要求的对比配对 `[前景, 背景, body|large|ui]`：`body` 要求 4.5:1；`large` 要求 3:1，只用于大字；`ui` 要求 3:1，用于控件边界、焦点这类非文字。界面色清单规定的配对会自动加上，不用再写；每个变体都要满足。`data` 给数据图色板，三套都写：`categorical`（用户 Seed 3–6 色，库内 Seed 正好 6 色；每色对纸面至少 3:1，任意两色 OKLab ΔE×100 至少 15，红色盲和绿色盲模拟下至少 8）、`sequential`（3–9 色，从纸面往外走：第一色最接近纸面，越往后离纸面越远，浅色纸面上由浅到深、深色纸面上由深到浅，最后一色对纸面至少 3:1）、`diverging`（奇数个、至少 5 色，中点是接近纸面的中性色，两臂向两端离纸面越来越远，两端对纸面至少 3:1）。库内颜色 Seed 必须有 `data`（见 [ADR 0005](../../../docs/adr/0005-every-style-has-a-data-palette.md)）；颜色不够时从风格自己的用色往外延伸，先用已有颜色的浓淡和叠印，再用状态色的色相，最后才引入新色相。用户 Seed 可以不写。变体换掉的颜色让默认色板不再成立时（例如每个变体是一组不同的油墨），在 `data.variants` 下按变体名给一份替换色板，三套同样都写，同样逐一检查；没列出的变体用默认色板。声明了 `data` 场景的 Template，它的颜色 Seed 必须有 `data`。
 - `typography`：必须有 `font-display`、`font-text`、`font-cjk`、`size-body`。字体值必须是注册表里的开源字体，`font-cjk` 必须覆盖汉字。可选的 `archetype` 记录风格原型字体（可以是版权字体，但必须已登记）。
 
 正文必须有 `## 要点`：每条一个短句，说明怎样用、用多少。可以再加 `## 适用与边界`，写限制条件与缺少素材时的退路。两节都会原样进入 `style.md`。
@@ -56,7 +56,7 @@ token 名在一个 Template 内不能重复。通用名称：颜色用角色名�
 | 界面色 `interface` | `interface` | 交互界面才用到的颜色，角色名取自下方的界面色清单 |
 | 数据色板 `data` | `data` | 数据图用的分类、顺序、发散三套颜色 |
 
-场景只给默认组合：`graphic`、`slides`、`diagram` 取基础色，`web` 取基础色和界面色，`data` 取基础色和数据色板。作品还要别的组时由 Brief 写明，`resolve` 用 `--with interface` 或 `--with data` 在默认组合上加组，可以重复，例如仪表盘用 `--scene web --with data`，画了应用界面的演示文稿用 `--scene slides --with interface`。一次解析仍然只出一份 `style.md`，frontmatter 的 `color-groups` 写明取了哪几组。颜色 Seed 没有数据色板时，`--with data` 直接报错并说明原因，不静默跳过。
+场景只给默认组合：`graphic`、`slides`、`diagram` 取基础色，`web` 取基础色和界面色，`data` 取基础色和数据色板。作品还要别的组时由 Brief 写明，`resolve` 用 `--with interface` 或 `--with data` 在默认组合上加组，可以重复，例如仪表盘用 `--scene web --with data`，画了应用界面的演示文稿用 `--scene slides --with interface`。一次解析仍然只出一份 `style.md`，frontmatter 的 `color-groups` 写明取了哪几组。库内风格都有数据色板；用户的颜色 Seed 没写色板时，`--with data` 直接报错，提示在 Seed 里补上，不静默跳过。
 
 ### 界面色清单
 

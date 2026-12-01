@@ -937,9 +937,9 @@ def cmd_resolve(args, lib: Library):
     data = dark_data = None
     if "data" in groups:
         if not color.get("data"):
-            raise MuseError(f"{template['id']} 的颜色 Seed {color['id']} 没有数据色板，取不了 data 组：这个风格不为数据图另定序列色。"
-                            "画图时只用基础色，按它的颜色规则区分序列，例如只画一个序列、用墨的深浅或分面；"
-                            "要靠颜色区分多个序列时，换用有数据色板的风格。")
+            raise MuseError(f"{template['id']} 的颜色 Seed {color['id']} 没有数据色板，取不了 data 组。"
+                            "在这个颜色 Seed 里补上 `data`（分类、顺序、发散三套，规则见 musepool 的字段约定，可以交给 style-builder 补），"
+                            "再重新解析。")
         data = data_palette(color, variant)
         # 跟随系统时，深色变体有自己的色板就写进深色块。
         dark_data = data_palette(color, "dark") if auto else None
@@ -1028,7 +1028,7 @@ def cmd_resolve(args, lib: Library):
         out += ["## 数据色板", "", "按数据要做的事选一组。颜色按顺序取用，不循环、不跳号；同一序列在各面板里用同一个颜色。", "",
                 "| 用途 | 颜色 | 怎么用 |", "| --- | --- | --- |",
                 f"| 分类 `categorical` | {'、'.join(data['categorical'])} | 区分序列身份。序列比颜色多时，把小项合并为「其他」或分面，不另造颜色；除颜色外再配直接标注、形状或线型 |",
-                f"| 顺序 `sequential` | {'、'.join(data['sequential'])} | 表示多少，由浅到深 |",
+                f"| 顺序 `sequential` | {'、'.join(data['sequential'])} | 表示多少：第一色最接近纸面，越往后离纸面越远 |",
                 f"| 发散 `diverging` | {'、'.join(data['diverging'])} | 表示偏离基准的方向，中点对应基准值 |", "",
                 data_note(data, values), ""]
         if dark_data:
@@ -1147,6 +1147,7 @@ def specimen_html(lib: Library, template, variant: str | None) -> str:
         return round(min(r for _, r in pair_ratios(full, fg, bg)), 2)
 
     state_family = {name for state in STATE_ROLES for name in (state, f"{state}-surface", f"on-{state}")}
+    palette = data_palette(color, variant)
     data = {
         "id": template["id"], "name": template["name"], "name_en": template.get("name_en", ""),
         "status": template["status"], "variant": variant,
@@ -1158,6 +1159,9 @@ def specimen_html(lib: Library, template, variant: str | None) -> str:
         "statesHtml": states_markup(template),
         "interface": [{"name": n, "value": full[n], "role": full_roles.get(n, "")}
                       for n in INTERFACE_ROLES if n not in values and n not in state_family],
+        # 数据色板：三套色样和各色对纸面的对比度；用户的颜色 Seed 没写色板时这一节不出现。
+        "data": [{"kind": kind, "colors": [{"value": c, "ratio": round(contrast(c, values["paper"]), 2)} for c in palette[kind]]}
+                 for kind in DATA_KINDS] if palette else [],
         "type": [{"name": n, "value": v} for n, v in values.items() if n.startswith("size-")],
         "fonts": [{"family": f["family"], "license": f.get("license", f["kind"])} for f in used_fonts(lib, values)],
         "space": values.get("space-scale", []), "columns": values.get("columns", 12),
@@ -1298,16 +1302,20 @@ def color_distance(a: str, b: str, matrix=None) -> float:
     return math.dist(lab(a), lab(b)) * 100
 
 
-def data_problems(data, paper: str) -> list[str]:
-    """数据色板的机检：分类色可辨、顺序色单调、发散色两臂对称且中点中性。"""
+def data_problems(data, paper: str, library: bool = False) -> list[str]:
+    """数据色板的机检：分类色可辨，顺序色和发散色从纸面往外走，发散色中点中性。库内色板的分类色正好 6 个。"""
     if not isinstance(data, dict) or any(not isinstance(data.get(kind), list) for kind in DATA_KINDS):
         return ["数据色板必须有 categorical、sequential、diverging 三组颜色列表"]
     bad = [c for kind in DATA_KINDS for c in data[kind] if not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(c))]
     if bad:
         return [f"数据色板含无效颜色 {', '.join(map(str, bad))}"]
+    # 纸面可以写成 #RGB 或 rgb()，下面按 OKLab 算亮度前先统一成 #RRGGBB。
+    paper = hex_color(solid({"paper": paper}, "paper"))
     problems = []
     categorical, sequential, diverging = (data[kind] for kind in DATA_KINDS)
-    if not 3 <= len(categorical) <= 6:
+    if library and len(categorical) != 6:
+        problems.append(f"数据色板 categorical 在库内必须正好 6 个颜色，现在是 {len(categorical)} 个")
+    elif not 3 <= len(categorical) <= 6:
         problems.append("数据色板 categorical 需要 3–6 个颜色")
     for c in categorical:
         if contrast(c, paper) < 3:
@@ -1319,13 +1327,17 @@ def data_problems(data, paper: str) -> list[str]:
         for name, matrix in CVD.items():
             if color_distance(a, b, matrix) < 8:
                 problems.append(f"数据色板 categorical 的 {a} 与 {b} 在色盲模拟下太接近（{name} ΔE {color_distance(a, b, matrix):.1f}，至少 8）")
+    # 色带从纸面往外走：第一色最接近纸面，越往后离纸面越远。浅色纸面上就是由浅到深，深色纸面上反过来由深到浅。
     lightness = lambda c: oklab(linear_rgb(c))[0]
+    dark = lightness(paper) < 0.5
+    away = (lambda c: lightness(c)) if dark else (lambda c: -lightness(c))
     if not 3 <= len(sequential) <= 9:
         problems.append("数据色板 sequential 需要 3–9 个颜色")
-    if any(lightness(a) <= lightness(b) for a, b in zip(sequential, sequential[1:])):
-        problems.append("数据色板 sequential 必须由浅到深排列")
+    if any(away(a) >= away(b) for a, b in zip(sequential, sequential[1:])):
+        problems.append("数据色板 sequential 必须由深到浅排列：深色纸面上从接近纸面的暗色排起" if dark
+                        else "数据色板 sequential 必须由浅到深排列")
     elif sequential and contrast(sequential[-1], paper) < 3:
-        problems.append(f"数据色板 sequential 最深的 {sequential[-1]} 对纸面不到 3:1")
+        problems.append(f"数据色板 sequential 最后一色 {sequential[-1]} 对纸面不到 3:1")
     if len(diverging) < 5 or len(diverging) % 2 == 0:
         problems.append("数据色板 diverging 必须是奇数个颜色，至少 5 个")
     else:
@@ -1335,8 +1347,8 @@ def data_problems(data, paper: str) -> list[str]:
         if math.hypot(a, b) > 0.03:
             problems.append(f"数据色板 diverging 的中点必须是中性色，{mid} 带有色相")
         for arm in (diverging[half::-1], diverging[half:]):
-            if any(lightness(x) <= lightness(y) for x, y in zip(arm, arm[1:])):
-                problems.append("数据色板 diverging 从中点向两端必须逐级变深")
+            if any(away(x) >= away(y) for x, y in zip(arm, arm[1:])):
+                problems.append(f"数据色板 diverging 从中点向两端必须逐级变{'浅（深色纸面上从纸面往外走）' if dark else '深'}")
                 break
         for end in (diverging[0], diverging[-1]):
             if contrast(end, paper) < 3:
@@ -1521,7 +1533,10 @@ def check_seed(lib: Library, seed, path: Path | None, errors: list[str], notes: 
                     continue
                 checked.add((id(data), palette["paper"]))
                 label = f"变体 {variant} 的" if data is not seed["data"] else ""
-                errors += [f"{where}：{label}{problem}" for problem in data_problems(data, palette["paper"])]
+                errors += [f"{where}：{label}{problem}" for problem in data_problems(data, palette["paper"], path is not None)]
+        elif path is not None:
+            # 库内每个风格都能画多序列的图，见 ADR 0005；用户 Seed 的色板仍可不写。
+            errors.append(f"{where}：库内颜色 Seed 必须有数据色板 data")
 
 
 def css_weights(css: str) -> set[int]:
