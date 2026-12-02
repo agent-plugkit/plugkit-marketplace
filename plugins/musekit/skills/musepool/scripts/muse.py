@@ -51,6 +51,16 @@ REQUIRED_TOKENS = {
 LEVELS = {"body": 4.5, "large": 3.0, "ui": 3.0}
 # 同时有这两个变体的 Template 在 web 场景跟随系统深浅色切换。
 SCHEME_VARIANTS = ("light", "dark")
+
+
+def variant_steps(variant: str | None) -> list[str]:
+    """一个变体名拆成依次套用的几步：先强调色，再深浅，写作「blue+dark」。"""
+    return [step for step in (variant or "").split("+") if step]
+
+
+def combine(*steps: str | None) -> str | None:
+    """把几步变体名合成一个名字，例如 combine("blue", "dark") 是「blue+dark」；都没有时是 None。"""
+    return "+".join(step for step in steps if step) or None
 # 颜色组：基础色是颜色 Seed 的 tokens，界面色是 interface，数据色板是 data。场景只给默认组合，resolve --with 再加组。
 COLOR_GROUPS = ("base", "interface", "data")
 SCENE_GROUPS = {"graphic": ("base",), "slides": ("base",), "diagram": ("base",),
@@ -462,12 +472,17 @@ def derive_role(name: str, colors) -> tuple[str, str]:
 
 
 def interface_entry(seed, name: str, variant: str | None) -> dict | None:
-    """Seed 原文里一个界面色在变体下的写法：{"value": ...} 或 {"ref": ...}；没写时为 None。"""
+    """Seed 原文里一个界面色在变体下的写法：{"value": ...} 或 {"ref": ...}；没写时为 None。
+
+    变体可以是「强调色+深浅」：按顺序套用，后一步改写了这个角色就以后一步为准。"""
     written = seed.get("interface") or {}
     if name not in written:
         return None
-    change = ((seed.get("variants") or {}).get(variant) or {}) if variant else {}
-    raw = change.get(name, written[name])
+    raw = written[name]
+    for step in variant_steps(variant):
+        change = (seed.get("variants") or {}).get(step) or {}
+        if name in change:
+            raw = change[name]
     return raw if isinstance(raw, dict) else {"value": raw}
 
 
@@ -668,15 +683,22 @@ def check_section(roles, rules) -> list[str]:
     return out
 
 
+def scheme_axis(template) -> list[str]:
+    """Template 声明的深浅这条轴（variants.schemes）；没声明时为空，Seed 有 dark 也不跟着变。"""
+    return list((template.get("variants") or {}).get("schemes") or [])
+
+
 def follows_system(template) -> bool:
-    options = (template.get("variants") or {}).get("options") or []
-    return all(name in options for name in SCHEME_VARIANTS)
+    variants = template.get("variants") or {}
+    names = [*(variants.get("options") or []), *(variants.get("schemes") or [])]
+    return all(name in names for name in SCHEME_VARIANTS)
 
 
-def template_tokens(lib: Library, template, scene: str | None, variant: str | None, groups=None):
+def template_tokens(lib: Library, template, scene: str | None, variant: str | None, groups=None, scheme: str | None = None):
     """合并 Seed 的值，依次应用变体与场景覆盖值；取了界面色组时，最后补上界面色。返回 (值, 角色, 所属类别, 变体)。
 
     变体名来自颜色 Seed；其他 Seed 也可以按同一个变体名改写自己的 token，例如深色下的阴影。
+    声明了深浅轴（variants.schemes）的 Template 先套强调色变体，再套 scheme（light 或 dark）。
     groups 是要取的颜色组，默认按场景取；不给场景时只取基础色。"""
     groups = SCENE_GROUPS.get(scene, ("base",)) if groups is None else groups
     values, roles, owner = {}, {}, {}
@@ -692,14 +714,18 @@ def template_tokens(lib: Library, template, scene: str | None, variant: str | No
             owner[name] = category
     variants = template.get("variants") or {}
     variant = variant or variants.get("default")
-    if variant:
-        if variant not in (variants.get("options") or []):
-            raise MuseError(f"没有变体 {variant}（可用：{', '.join(variants.get('options') or [])}）")
+    if variant and variant not in (variants.get("options") or []):
+        raise MuseError(f"没有变体 {variant}（可用：{', '.join(variants.get('options') or [])}）")
+    if scheme and scheme not in scheme_axis(template):
+        raise MuseError(f"{template.get('id')} 没有声明深浅（variants.schemes），不能指定 scheme {scheme}")
+    for step in (variant, scheme):
+        if not step:
+            continue
         for seed_id in template["seeds"].values():
             seed = lib.seed(seed_id, template)
             # 颜色 Seed 的变体也可以改写界面色，那部分由 interface_colors 处理。
             interface = seed.get("interface") or {}
-            values.update((name, value) for name, value in ((seed.get("variants") or {}).get(variant) or {}).items()
+            values.update((name, value) for name, value in ((seed.get("variants") or {}).get(step) or {}).items()
                           if name not in interface)
     if scene:
         for name, value in ((template.get("overrides") or {}).get(scene) or {}).items():
@@ -710,7 +736,7 @@ def template_tokens(lib: Library, template, scene: str | None, variant: str | No
             values[name] = value
     if "interface" in groups:
         colors = {name: value for name, value in values.items() if owner.get(name) == "color"}
-        for name, (value, role) in interface_colors(lib.seed(template["seeds"]["color"], template), colors, variant).items():
+        for name, (value, role) in interface_colors(lib.seed(template["seeds"]["color"], template), colors, combine(variant, scheme)).items():
             if name in values:
                 raise MuseError(f"token {name} 同时来自 {owner.get(name)} 和界面色")
             values[name], roles[name], owner[name] = value, role, "color"
@@ -932,13 +958,17 @@ def cmd_show(args, lib: Library):
 
 
 def data_palette(color, variant):
-    """颜色 Seed 在某个变体下的数据色板：变体在 data.variants 里有整组色板时用它，否则用默认色板。"""
+    """颜色 Seed 在某个变体下的数据色板：变体在 data.variants 里有整组色板时用它，否则用默认色板。
+
+    「强调色+深浅」先看深浅（深色纸面要自己的一组），再看强调色。"""
     data = (color or {}).get("data")
     if not isinstance(data, dict):
         return data
-    by_variant = data.get("variants")
-    own = by_variant.get(variant) if isinstance(by_variant, dict) else None
-    return own if isinstance(own, dict) else data
+    by_variant = data.get("variants") if isinstance(data.get("variants"), dict) else {}
+    for step in reversed(variant_steps(variant)):
+        if isinstance(by_variant.get(step), dict):
+            return by_variant[step]
+    return data
 
 
 def near_error(categorical, error) -> list[int]:
@@ -946,9 +976,9 @@ def near_error(categorical, error) -> list[int]:
     return [i for i, color in enumerate(categorical, 1) if color_distance(color, error) < STATE_DISTANCE]
 
 
-def variant_error(lib: Library, template, scene: str | None, variant: str | None) -> str:
+def variant_error(lib: Library, template, scene: str | None, variant: str | None, scheme: str | None = None) -> str:
     """这个变体的出错色；data 场景不取界面色，也照样算出来。"""
-    values = template_tokens(lib, template, scene, variant, ("base", "interface"))[0]
+    values = template_tokens(lib, template, scene, variant, ("base", "interface"), scheme)[0]
     return hex_color(solid(values, "error"))
 
 
@@ -995,10 +1025,23 @@ def cmd_resolve(args, lib: Library):
         raise MuseError(f"{template['id']} 没有声明适用于 {args.scene}")
     # 场景给默认的颜色组，--with 再加组；顺序固定为基础色、界面色、数据色板。
     groups = [group for group in COLOR_GROUPS if group in SCENE_GROUPS[args.scene] or group in (args.groups or [])]
-    # web 不指定变体、风格又有浅色和深色两个变体时，跟随系统：:root 取浅色，深色块只写深色改写的值。
-    auto = args.scene == "web" and not args.variant and follows_system(template)
-    values, roles, owner, variant = template_tokens(lib, template, args.scene, "light" if auto else args.variant, groups)
-    dark_values = template_tokens(lib, template, args.scene, "dark", groups)[0] if auto else {}
+    # web 不指定外观、风格又有浅色和深色时，跟随系统：:root 取浅色，深色块只写深色改写的值。
+    # 深浅只有两个变体的风格（light、dark）用 --variant 选外观；声明了深浅轴的风格用 --variant 选强调色、--scheme 选深浅。
+    axis = bool(scheme_axis(template))
+    if args.scheme and not axis:
+        raise MuseError(f"{template['id']} 没有声明深浅（variants.schemes），不能指定 --scheme；只取一个变体时用 --variant")
+    if axis:
+        auto = args.scene == "web" and not args.scheme and follows_system(template)
+        scheme = "light" if auto else (args.scheme or "light")
+        values, roles, owner, variant = template_tokens(lib, template, args.scene, args.variant, groups, scheme)
+        dark_values = template_tokens(lib, template, args.scene, args.variant, groups, "dark")[0] if auto else {}
+        light_name, dark_name = combine(variant, scheme), combine(variant, "dark")
+    else:
+        auto = args.scene == "web" and not args.variant and follows_system(template)
+        scheme = None
+        values, roles, owner, variant = template_tokens(lib, template, args.scene, "light" if auto else args.variant, groups)
+        dark_values = template_tokens(lib, template, args.scene, "dark", groups)[0] if auto else {}
+        light_name, dark_name = variant, "dark"
     dark = {name: value for name, value in dark_values.items() if values.get(name) != value}
     color = lib.seed(template["seeds"]["color"], template)
     data = dark_data = None
@@ -1007,23 +1050,24 @@ def cmd_resolve(args, lib: Library):
             raise MuseError(f"{template['id']} 的颜色 Seed {color['id']} 没有数据色板，取不了 data 组。"
                             "在这个颜色 Seed 里补上 `data`（分类、顺序、发散三套，规则见 musepool 的字段约定，可以交给 style-builder 补），"
                             "再重新解析。")
-        data = data_palette(color, variant)
+        data = data_palette(color, light_name)
         # 跟随系统时，深色变体有自己的色板就写进深色块。
-        dark_data = data_palette(color, "dark") if auto else None
+        dark_data = data_palette(color, dark_name) if auto else None
         if dark_data == data:
             dark_data = None
         # 离出错色太近的分类色：跟随系统时浅色、深色各算各的，色板相同而出错色不同时也要算。
-        error = variant_error(lib, template, args.scene, variant)
+        error = variant_error(lib, template, args.scene, variant, scheme)
         near = near_error(data["categorical"], error)
         if auto:
-            dark_error = variant_error(lib, template, args.scene, "dark")
+            dark_error = (variant_error(lib, template, args.scene, variant, "dark") if axis
+                          else variant_error(lib, template, args.scene, "dark"))
             dark_near = near_error((dark_data or data)["categorical"], dark_error)
-    if auto:
+    if auto and not axis:
         variant = "auto"
     parts = sections(template["_body"])
     adaptation = sections(parts.get("场景适配", ""), 3).get(args.scene)
     out = ["---", f"template: {template['id']}", f"name: {template['name']}",
-           f"variant: {variant or 'none'}", f"scene: {args.scene}", f"color-groups: [{', '.join(groups)}]",
+           f"variant: {variant or 'none'}", *([f"scheme: {'auto' if auto else scheme}"] if axis else []), f"scene: {args.scene}", f"color-groups: [{', '.join(groups)}]",
            f"status: {template['status']}", f"source: {template.get('source', 'library')}",
            f"adaptation: {'provided' if adaptation else 'missing'}", "tokens:"]
     for name, value in values.items():
@@ -1041,17 +1085,21 @@ def cmd_resolve(args, lib: Library):
             out += [f"  {name}:", f"    max-width: {entry['max-width']}"]
             out += [f"    {token}: {json.dumps(value, ensure_ascii=False)}" for token, value in entry["tokens"].items()]
     out += ["---", "", f"# 风格：{template['name']} · {args.scene}", "", "## 来源与状态", ""]
-    shown_variant = "light / dark，跟随系统深浅色切换" if auto else variant or "无"
+    if axis:
+        shown_variant = f"{variant or '无'}，深浅{'跟随系统切换' if auto else '取 ' + scheme}"
+    else:
+        shown_variant = "light / dark，跟随系统深浅色切换" if auto else variant or "无"
     out.append(f"- Template `{template['id']}`，来源 {template.get('source', 'library')}，状态 {template['status']}，变体 {shown_variant}。")
     if auto:
         out.append("- 跟随系统深浅色：`:root` 是浅色值，`@media (prefers-color-scheme: dark)` 块改写深色下变化的值（颜色、阴影等）。"
-                   "页面的颜色与阴影都从变量取，不写死；只要一种外观时，用 `--variant light` 或 `--variant dark` 重新解析。")
+                   "页面的颜色与阴影都从变量取，不写死；只要一种外观时，用 "
+                   + ("`--scheme light` 或 `--scheme dark`" if axis else "`--variant light` 或 `--variant dark`") + " 重新解析。")
     if template["status"] != "verified":
         out.append("- 这个风格尚未通过人工确认，交付时说明它是 draft。")
     css = ["```css", ":root {"]
     if auto:
         css.append("  color-scheme: light dark;")
-    elif variant == "dark" and follows_system(template):
+    elif (scheme == "dark" if axis else variant == "dark" and follows_system(template)):
         css.append("  color-scheme: dark;")
     css += css_variables(lib, values, owner)
     if data:
@@ -1187,12 +1235,17 @@ def cmd_compose(args, lib: Library):
             sys.stderr.write(f"警告：{seed['id']} 没有声明与 {args.family} 的亲和关系，组合前写明采用它的理由。\n")
     scenes = [scene for scene in SCENES if all(scene in seed.get("scenes", []) for seed in chosen)]
     color = by_category["color"]
-    options = list((color.get("variants") or {}).keys())
+    names = list((color.get("variants") or {}).keys())
+    # 颜色 Seed 既有强调色变体又有 dark 时，深浅单独成一条轴；只有 light、dark 时照旧当两个变体。
+    options = [name for name in names if name not in SCHEME_VARIANTS] or names
+    schemes = list(SCHEME_VARIANTS) if "dark" in names and options != names else []
     out = ["---", f"id: {args.id}", "kind: template", f"name: {args.name}", f"family: {args.family}",
            "status: draft", "source: composed", f"scenes: [{', '.join(scenes)}]", "mood: []", "seeds:"]
     out += [f"  {category}: {seed['id']}" for category, seed in by_category.items()]
     if options:
         out += ["variants:", f"  default: {options[0]}", f"  options: [{', '.join(options)}]"]
+        if schemes:
+            out.append(f"  schemes: [{', '.join(schemes)}]")
     out += ["exemplars: []", "---", "", f"# {args.name}", "", "## 精神", "",
             "（混搭：写一段话，说明这组 Seed 合起来要解决什么阅读问题。）", "", "## 文法", ""]
     for seed in chosen:
@@ -1218,10 +1271,10 @@ def states_markup(template) -> str:
     return path.read_text(encoding="utf-8") if path and path.exists() else ""
 
 
-def specimen_html(lib: Library, template, variant: str | None) -> str:
-    values, roles, owner, variant = template_tokens(lib, template, None, variant)
+def specimen_html(lib: Library, template, variant: str | None, scheme: str | None = None) -> str:
+    values, roles, owner, variant = template_tokens(lib, template, None, variant, None, scheme)
     # 界面色另取一份：色彩一节只列基础色，界面色一节用它画状态色和其他界面色。
-    full, full_roles, full_owner, _ = template_tokens(lib, template, None, variant, ("base", "interface"))
+    full, full_roles, full_owner, _ = template_tokens(lib, template, None, variant, ("base", "interface"), scheme)
     color = lib.seed(template["seeds"]["color"], template)
     # 色彩一节演示基础色之间的文字配对；状态色的对比度写在界面色一节。
     pairs = []
@@ -1235,11 +1288,11 @@ def specimen_html(lib: Library, template, variant: str | None) -> str:
         return round(min(r for _, r in pair_ratios(full, fg, bg)), 2)
 
     state_family = {name for state in STATE_ROLES for name in (state, f"{state}-surface", f"on-{state}")}
-    palette = data_palette(color, variant)
+    palette = data_palette(color, combine(variant, scheme))
     near = near_error(palette["categorical"], hex_color(solid(full, "error"))) if palette else []
     data = {
         "id": template["id"], "name": template["name"], "name_en": template.get("name_en", ""),
-        "status": template["status"], "variant": variant,
+        "status": template["status"], "variant": combine(variant, scheme),
         "colors": [{"name": n, "value": v, "role": roles.get(n, "")} for n, v in values.items() if owner[n] == "color"],
         "states": [{"name": s, "value": full[s], "role": full_roles.get(s, "")} for s in STATE_ROLES],
         "statePairs": [{"fg": fg, "bg": bg, "ratio": lowest(fg, bg), "pass": lowest(fg, bg) >= LEVELS["body"]}
@@ -1354,7 +1407,7 @@ def cmd_fit(args, lib: Library):
 
 def cmd_specimen(args, lib: Library):
     template = lib.template(args.template)
-    Path(args.out).write_text(specimen_html(lib, template, args.variant), encoding="utf-8")
+    Path(args.out).write_text(specimen_html(lib, template, args.variant, args.scheme), encoding="utf-8")
     print(f"已写入 {args.out}")
 
 
@@ -1570,8 +1623,14 @@ def check_seed(lib: Library, seed, path: Path | None, errors: list[str], notes: 
     if category == "color":
         # 基础色按变体展开；再补上界面色，每个变体都要过 Seed 自己的配对和清单规定的配对。
         palettes = {"default": {n: t["value"] for n, t in tokens.items() if isinstance(t, dict) and "value" in t}}
+        apply = lambda palette, change: {**palette, **{n: v for n, v in change.items() if n in tokens and not isinstance(v, dict)}}
         for variant, change in variants.items():
-            palettes[variant] = {**palettes["default"], **{n: v for n, v in change.items() if n in tokens and not isinstance(v, dict)}}
+            palettes[variant] = apply(palettes["default"], change)
+        # 强调色变体和深浅叠在一起用时（Template 声明了深浅轴），每种组合也要过：先套强调色，再套深浅。
+        accents = [name for name in variants if name not in SCHEME_VARIANTS]
+        for accent in accents:
+            for scheme in (name for name in SCHEME_VARIANTS if name in variants):
+                palettes[combine(accent, scheme)] = apply(palettes[accent], variants[scheme])
         for name, token in interface.items():
             if name not in INTERFACE_ROLES:
                 errors.append(f"{where}：界面色 {name} 不在角色清单里（可用：{'、'.join(INTERFACE_ROLES)}）")
@@ -1687,6 +1746,16 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
     for name in ((template.get("variants") or {}).get("options") or []) if color else []:
         if name not in (color.get("variants") or {}):
             errors.append(f"{where}：变体 {name} 不是颜色 Seed {color['id']} 的变体")
+    schemes = scheme_axis(template)
+    if schemes:
+        # 深浅轴只有 light 和 dark；light 可以就是默认值，dark 要由颜色 Seed 给出。强调色和深浅分两条轴，不混写。
+        if sorted(schemes) != sorted(SCHEME_VARIANTS):
+            errors.append(f"{where}：variants.schemes 只能是 [light, dark]")
+        if color and "dark" not in (color.get("variants") or {}):
+            errors.append(f"{where}：声明了深浅轴，但颜色 Seed {color['id']} 没有 dark 变体")
+        mixed = [name for name in ((template.get("variants") or {}).get("options") or []) if name in SCHEME_VARIANTS]
+        if mixed:
+            errors.append(f"{where}：声明了深浅轴时，options 只列强调色变体，{', '.join(mixed)} 写在 schemes 里")
     if follows_system(template):
         # 覆盖值排在变体之后，会盖掉深色值：深色下就用错了值。
         darkened = {name for seed in loaded if isinstance(seed.get("variants"), dict)
@@ -1757,10 +1826,12 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
     if all(lib.seed(seed_id, template) for seed_id in seeds.values()):
         try:
             variants = template.get("variants") or {}
-            for variant in variants.get("options") or [None]:
+            # 声明了深浅轴时，每个强调色在浅色和深色下各算一次。
+            combos = [(variant, scheme) for variant in variants.get("options") or [None] for scheme in scheme_axis(template) or [None]]
+            for variant, scheme in combos:
                 for scene in [None, *(template.get("overrides") or {})]:
-                    values = template_tokens(lib, template, scene, variant)[0]
-                    if variant == (variants.get("options") or [None])[0]:
+                    values = template_tokens(lib, template, scene, variant, None, scheme)[0]
+                    if (variant, scheme) == combos[0]:
                         errors += [f"{where}：{p}" for p in ratio_problems(values, scene or "基础值")]
                         errors += [f"{where}：{p}" for p in spacing_problems(values, scene or "基础值")]
                         for name, entry in scene_breakpoints(template, scene, values).items():
@@ -1770,14 +1841,14 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
                 if "web" in (template.get("scenes") or []):
                     # 界面色在每个变体下都要解析得出来。用户的颜色 Seed 撞色在这里提示：用户平时 check 的是 Template；
                     # 库内 Seed 由 check_seed 报错。
-                    web = template_tokens(lib, template, "web", variant)[0]
+                    web = template_tokens(lib, template, "web", variant, None, scheme)[0]
                     if str(seeds["color"]).endswith(".md"):
-                        problems = state_collisions(color, web, variant)
+                        problems = state_collisions(color, web, combine(variant, scheme))
                         problems += [pair_shortfall(fg, bg, ground, ratio, level)
                                      for fg, bg, level in color_pairs(color, web) if interaction_pair(fg, bg)
                                      for ground, ratio in pair_ratios(web, fg, bg) if ratio < LEVELS[level]]
                         for problem in problems:
-                            note = f"{where}：{variant or 'default'} 中 {problem}"
+                            note = f"{where}：{combine(variant, scheme) or 'default'} 中 {problem}"
                             if note not in notes:
                                 notes.append(note)
         except MuseError as error:
@@ -1900,6 +1971,8 @@ def main(argv=None) -> int:
     p.add_argument("template")
     p.add_argument("--scene", required=True)
     p.add_argument("--variant")
+    p.add_argument("--scheme", choices=SCHEME_VARIANTS,
+                   help="声明了深浅轴的风格只取一种外观：light 或 dark；不给时 web 跟随系统，其他场景取 light")
     p.add_argument("--with", dest="groups", action="append", choices=("interface", "data"),
                    help="在场景默认的颜色组之外再取一组，可重复：interface（界面色）、data（数据色板）")
     p.add_argument("--out")
@@ -1929,6 +2002,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("specimen", help="生成样张 HTML")
     p.add_argument("template")
     p.add_argument("--variant")
+    p.add_argument("--scheme", choices=SCHEME_VARIANTS, help="声明了深浅轴的风格：画 light 或 dark 那一套")
     p.add_argument("--out", required=True)
     p = sub.add_parser("check", help="机检字体、seed 与 template")
     p.add_argument("paths", nargs="*")

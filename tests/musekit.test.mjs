@@ -630,7 +630,7 @@ pairs:
 
 test('web takes the interface colours: unwritten roles are derived from paper and ink, other scenes leave them out', () => {
   const metaOf = (text) => parse(/^---\n([\s\S]*?)\n---/.exec(text)[1]);
-  const web = cli('resolve', 'neo-swiss', '--scene', 'web');
+  const web = cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'light');
   const tokens = metaOf(web).tokens;
   assert.deepEqual(metaOf(web)['color-groups'], ['base', 'interface']);
   const derived = ['surface', 'field', 'overlay', 'rule', 'field-border', 'hover', 'selected', 'focus', 'disabled'];
@@ -792,7 +792,7 @@ test('style.md marks the categorical colours that sit close to the error colour,
 
 test('state colours and control borders hold on translucent selected and hovered rows; solid fills are left to the grammar', () => {
   // neo-swiss lists the pairs, so a table can put a state label or a checkbox on a selected row.
-  const swiss = cli('resolve', 'neo-swiss', '--scene', 'web');
+  const swiss = cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'light');
   assert.match(swiss, /\| `error` \| `selected` \| 4\.\d\d:1 \| 任意字号 \|/);
   // A focused checkbox on a selected row: the focus ring is checked on the row grounds too.
   assert.match(swiss, /\| `focus` \| `selected` \| \d+\.\d\d:1 \| 控件边界与焦点，3:1 \|/);
@@ -888,6 +888,90 @@ ${variants}
 
 - 测试用。
 `;
+
+test('light and dark stack on top of accent variants: the accent is chosen, then the scheme, and every pair is checked', () => {
+  // An accent axis (red, blue) and a scheme axis (light, dark). Blue tunes the info colour for the light paper;
+  // dark comes after the accent, so on the dark paper its own info wins.
+  const axes = (darkInfo) => userSeed('axes', `interface:
+  info:
+    value: "#2763AB"
+variants:
+  red:
+    accent: "#D02020"
+  blue:
+    accent: "#4A7BF0"
+    info: "#106992"
+  dark:
+    paper: "#121311"
+    ink: "#ECEBE5"
+    info: "${darkInfo}"
+pairs:
+  - [ink, paper, body]
+  - [accent, paper, large]`).replace('value: "#2050D0"', 'value: "#D02020"').replace('scenes: [web]', 'scenes: [web, graphic]');
+  const template = (color, schemes = true) => userTemplate(color).replace('scenes: [web]', 'scenes: [web, graphic]')
+    .replace('seeds:', `variants:\n  default: red\n  options: [red, blue]\n${schemes ? '  schemes: [light, dark]\n' : ''}seeds:`);
+  const dir = scratch({
+    'axes.md': axes('#8ABDFF'),
+    'style.md': template('axes.md'),
+    // The same seed in a template that never asked for dark: it keeps one appearance.
+    'plain-style.md': template('axes.md', false),
+    // Dark's info lands on blue's accent: only the blue + dark combination shows it.
+    'clash.md': axes('#4A7BF0').replace('id: axes', 'id: clash'),
+    // A scene override of a token dark changes would win in dark too, on the scheme axis as on the old pair.
+    'pinned-style.md': template('axes.md').replace('seeds:', 'overrides:\n  web:\n    paper: "#FAFAFA"\nseeds:'),
+    // The scheme axis is light and dark only, and the accents stay in options.
+    'mixed-style.md': template('axes.md').replace('options: [red, blue]', 'options: [red, blue, dark]'),
+  });
+  const meta = (text) => parse(/^---\n([\s\S]*?)\n---/.exec(text)[1]);
+  try {
+    const checked = run('check', join(dir, 'style.md'));
+    assert.equal(checked.status, 0, checked.stdout);
+    const red = cli('resolve', join(dir, 'style.md'), '--scene', 'web');
+    assert.equal(meta(red).variant, 'red');
+    assert.equal(meta(red).scheme, 'auto');
+    assert.equal(meta(red).tokens.accent, '#D02020');
+    assert.equal(meta(red).dark.paper, '#121311');
+    assert.equal(meta(red).dark.info, '#8ABDFF');
+    assert.match(red, /:root \{\n  color-scheme: light dark;\n/);
+    const blue = cli('resolve', join(dir, 'style.md'), '--scene', 'web', '--variant', 'blue');
+    assert.equal(meta(blue).variant, 'blue');
+    assert.equal(meta(blue).scheme, 'auto');
+    assert.equal(meta(blue).tokens.accent, '#4A7BF0');
+    assert.equal(meta(blue).tokens.info, '#106992');
+    assert.equal(meta(blue).dark.info, '#8ABDFF');
+    assert.equal(meta(blue).dark.accent, undefined);
+    // One appearance: the scheme is named on its own, the accent stays the chosen one.
+    const blueDark = cli('resolve', join(dir, 'style.md'), '--scene', 'web', '--variant', 'blue', '--scheme', 'dark');
+    assert.equal(meta(blueDark).scheme, 'dark');
+    assert.deepEqual([meta(blueDark).tokens.paper, meta(blueDark).tokens.accent, meta(blueDark).tokens.info], ['#121311', '#4A7BF0', '#8ABDFF']);
+    assert.match(blueDark, /:root \{\n  color-scheme: dark;\n/);
+    assert.doesNotMatch(blueDark, /prefers-color-scheme/);
+    const light = cli('resolve', join(dir, 'style.md'), '--scene', 'web', '--scheme', 'light');
+    assert.equal(meta(light).tokens.paper, '#FFFFFF');
+    assert.doesNotMatch(light, /prefers-color-scheme|color-scheme/);
+    // Other scenes take the light scheme unless asked.
+    const graphic = cli('resolve', join(dir, 'style.md'), '--scene', 'graphic');
+    assert.equal(meta(graphic).scheme, 'light');
+    assert.doesNotMatch(graphic, /prefers-color-scheme|color-scheme/);
+    assert.equal(meta(cli('resolve', join(dir, 'style.md'), '--scene', 'graphic', '--scheme', 'dark')).tokens.paper, '#121311');
+    // A template that did not declare the scheme axis is untouched by the seed's dark values.
+    const plain = cli('resolve', join(dir, 'plain-style.md'), '--scene', 'web');
+    assert.doesNotMatch(plain, /prefers-color-scheme|color-scheme|^scheme:/m);
+    assert.equal(meta(plain).tokens.paper, '#FFFFFF');
+    const refused = run('resolve', join(dir, 'plain-style.md'), '--scene', 'web', '--scheme', 'dark');
+    assert.notEqual(refused.status, 0);
+    assert.match(refused.stderr + refused.stdout, /没有声明深浅/);
+    // Each accent is checked in each scheme: the clash shows only where blue meets dark.
+    const clash = run('check', join(dir, 'clash.md'));
+    assert.equal(clash.status, 1, clash.stdout);
+    assert.match(clash.stdout, /blue\+dark 中 状态色 info 和 `accent` 分不开/);
+    assert.doesNotMatch(clash.stdout, /red\+dark 中 状态色 info/);
+    assert.match(run('check', join(dir, 'pinned-style.md')).stdout, /web 的覆盖值 paper 也被 dark 变体改写/);
+    assert.match(run('check', join(dir, 'mixed-style.md')).stdout, /options 只列强调色变体，dark 写在 schemes 里/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 test('a light and dark variant pair lets a web page follow the system, and any seed may change with the variant', () => {
   const duo = (dark) => userSeed('duo', `variants:
@@ -1001,7 +1085,7 @@ pairs:`),
 });
 
 test('scene overrides carry breakpoints, derived column width and text pairs into style.md', () => {
-  const web = cli('resolve', 'neo-swiss', '--scene', 'web');
+  const web = cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'light');
   const meta = parse(/^---\n([\s\S]*?)\n---/.exec(web)[1]);
   assert.equal(meta.breakpoints.mobile['max-width'], '767px');
   assert.equal(meta.breakpoints.mobile['size-display'], '64px');

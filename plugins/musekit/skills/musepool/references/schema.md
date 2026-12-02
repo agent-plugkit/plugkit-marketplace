@@ -126,7 +126,7 @@ variants:
 | `status`、`source` | 状态；来源为 `library`、`user` 或 `composed` |
 | `scenes`、`mood` | 适用场景；用于检索的气质词 |
 | `seeds` | 类别到 Seed id 的映射；`color`、`typography`、`grid`、`spacing` 必填 |
-| `variants` | `default` 与 `options`，取值来自颜色 Seed 的变体；见下方「跟随系统深浅色」 |
+| `variants` | `default` 与 `options`，取值来自颜色 Seed 的变体；可选 `schemes: [light, dark]` 声明深浅轴，这时 `options` 只列强调色变体；见下方「跟随系统深浅色」 |
 | `overrides` | 按场景覆盖 token 值，见下方「场景覆盖」 |
 | `exemplars` | Precedent id 列表 |
 | `examples` | 可选。场景到 Workflow 制作示例的映射，路径相对插件根，例如 `web: skills/web-design/references/examples/<名称>.md`；场景必须在 `scenes` 里，文件必须存在。`resolve` 只输出当前场景那一条 |
@@ -161,6 +161,13 @@ variants:
 - 深色块里的界面色推导值用深色的 `paper`、`ink` 重新算。取了数据色板、而 `dark` 变体有自己的数据色板时，深色块也改写 `--data-*`。
 - 其他场景、或者 web 传了 `--variant`，都只取一个变体，和以前一样；这类风格单独取 `dark` 时，`:root` 声明 `color-scheme: dark`，让表单控件和滚动条也是深色。
 - 场景覆盖值和断点排在变体之后，所以不能再改 `dark` 变体改写的 token，否则深色下会被盖掉；`check` 会报出来。Template 的 `options` 只能是颜色 Seed 已有的变体。
+
+**深浅轴。** 风格既有强调色变体又要深色时（如 neo-swiss），颜色 Seed 的 `variants.dark` 写深色值，Template 写 `variants.schemes: [light, dark]`，`options` 只列强调色变体（见 [ADR 0006](../../../docs/adr/0006-dark-is-a-second-axis.md)）：
+
+- 解析时先套强调色变体，再套深浅：深色值盖掉强调色变体按浅色纸面调过的值。`--variant` 选强调色，`--scheme light|dark` 只取一种外观；web 不给 `--scheme` 时跟随系统，其他场景取 `light`。
+- frontmatter 的 `variant` 写强调色变体，另写一行 `scheme: auto|light|dark`。
+- `check` 把每个强调色和每种深浅的组合都当一个变体检查（名字写作「cobalt+dark」）；深色有自己的数据色板时，写在 `data.variants.dark`，所有强调色在深色下都用它。
+- 没有声明深浅轴的 Template 不受 Seed 里 `dark` 的影响。
 
 检查脚本读到 style.md 里的深色块时，在每个网页视口下再用深色打开一次，截首屏和整页；第一个视口按深色调色板检查颜色，见 web-design。
 

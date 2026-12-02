@@ -20,6 +20,7 @@ seeds:
 variants:
   default: signal-red
   options: [signal-red, cobalt]
+  schemes: [light, dark]
 overrides:
   graphic:
     canvas-width: 1080px

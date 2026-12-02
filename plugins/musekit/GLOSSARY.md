@@ -97,7 +97,7 @@ web 场景里以操作为主的作品，例如后台、工具和仪表盘：一�
 _Avoid_: app 场景、应用场景
 
 **跟随系统深浅色**：
-风格同时有 `light` 和 `dark` 两个变体时，网页按系统设置在浅色和深色之间切换；`style.md` 的 frontmatter 写 `variant: auto`。
+风格同时有 `light` 和 `dark` 两个变体，或者 Template 声明了深浅轴（`variants.schemes`）时，网页按系统设置在浅色和深色之间切换；`style.md` 的 frontmatter 写 `variant: auto`，有深浅轴的写强调色变体加 `scheme: auto`。
 _Avoid_: 暗黑模式、主题切换、dark theme
 
 **场景适配**：
