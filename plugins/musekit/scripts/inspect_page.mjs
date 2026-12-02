@@ -901,6 +901,22 @@ function keyboardStop() {
   const kinds = ["blur", "focusout", "focus", "focusin"];
   for (const k of kinds) window.addEventListener(k, swallow, true);
   let on, off;
+  // A ring drawn outside the element (outline) is cut where a scrolling or clipping ancestor ends.
+  const ring = (() => {
+    const cs = getComputedStyle(a);
+    const reach = cs.outlineStyle === "none" ? 0 : parseFloat(cs.outlineWidth) + Math.max(0, parseFloat(cs.outlineOffset) || 0);
+    if (!reach) return false;
+    const r = a.getBoundingClientRect();
+    const box = { l: r.left - reach, t: r.top - reach, r: r.right + reach, b: r.bottom + reach };
+    for (let p = a.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const ps = getComputedStyle(p);
+      if (ps.overflowX === "visible" && ps.overflowY === "visible" && ps.clipPath === "none") continue;
+      const q = p.getBoundingClientRect();
+      const inner = { l: q.left + p.clientLeft, t: q.top + p.clientTop, r: q.left + p.clientLeft + p.clientWidth, b: q.top + p.clientTop + p.clientHeight };
+      if (box.l < inner.l - 0.5 || box.t < inner.t - 0.5 || box.r > inner.r + 0.5 || box.b > inner.b + 0.5) return true;
+    }
+    return false;
+  })();
   try {
     on = near.map(sig).join("#");
     a.blur();
@@ -916,7 +932,7 @@ function keyboardStop() {
   // A radio or checkbox with no label of its own is told apart by name and value.
   if ((a.type === "radio" || a.type === "checkbox") && !a.getAttribute("aria-label") && !labelledBy && !a.labels?.length)
     label = a.value && a.value !== "on" ? `${a.name}=${a.value}` : a.name || a.id;
-  return { element: `${a.tagName.toLowerCase()}${a.id ? "#" + a.id : ""}`, label: label.slice(0, 24), visibleFocus: on !== off, inView: r.bottom > 0 && r.top < innerHeight };
+  return { element: `${a.tagName.toLowerCase()}${a.id ? "#" + a.id : ""}`, label: label.slice(0, 24), visibleFocus: on !== off, ringClipped: ring, inView: r.bottom > 0 && r.top < innerHeight };
 }
 
 // Widths at which the page's own stylesheets switch layout, read in the page. A breakpoint the page adds
@@ -1331,6 +1347,8 @@ function summarize(report) {
     }
   }
   for (const k of report.keyboard?.stops || []) if (!k.visibleFocus) p.push(`no visible focus change: ${k.element} "${k.label}"`);
+  for (const k of report.keyboard?.stops || []) if (k.ringClipped) p.push(`focus ring clipped by a scrolling or clipping box: ${k.element} "${k.label}"`);
+  for (const m of report.keyboard?.more || []) for (const k of m.stops) if (k.ringClipped) p.push(`focus ring clipped by a scrolling or clipping box @${m.viewport}: ${k.element} "${k.label}"`);
   for (const m of report.keyboard?.more || []) for (const k of m.stops) if (!k.visibleFocus) p.push(`no visible focus change @${m.viewport}: ${k.element} "${k.label}"`);
   if (report.reducedMotion?.running.length) p.push(`still animating under reduced motion: ${report.reducedMotion.running.join("; ")}`);
   for (const [k, v] of Object.entries(report.flow || {})) if (v.error) p.push(`flow failed @${k}: ${v.error}`);
@@ -1638,8 +1656,10 @@ export async function inspectPage(opts) {
     if (c.overflowX) report.problems.push(`horizontal overflow in flow @${k} "${c.label}": ${c.overflowX}px`);
     for (const f of c.breaks || []) report.problems.push(`fact breaks across ${f.lines} lines in flow @${k} "${c.label}": "${f.text}" in ${f.breaksIn}`);
   }
-  for (const [k, v] of Object.entries(report.flow || {})) for (const [label, stops] of Object.entries(v.keyboard || {}))
+  for (const [k, v] of Object.entries(report.flow || {})) for (const [label, stops] of Object.entries(v.keyboard || {})) {
     for (const s of stops) if (!s.visibleFocus) report.problems.push(`no visible focus change in flow @${k} "${label}": ${s.element} "${s.label}"`);
+    for (const s of stops) if (s.ringClipped) report.problems.push(`focus ring clipped by a scrolling or clipping box in flow @${k} "${label}": ${s.element} "${s.label}"`);
+  }
   report.problems = [...new Set(report.problems)];
   await writeFile(file("report", join(out, "report.json")), JSON.stringify(report, null, 2) + "\n");
   return report;

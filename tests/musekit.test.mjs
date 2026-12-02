@@ -617,8 +617,15 @@ pairs:
     const note = (text) => text.split('## 数据色板')[1].split('## 字体')[0];
     assert.match(note(warm), /`accent` 也是分类色的第 1 色/);
     assert.doesNotMatch(note(warm), /ink-muted|不在分类色里/);
-    assert.match(note(cli('resolve', join(dir, 'style.md'), '--scene', 'data')), /`accent` 不在分类色里.*其余用 `ink` 的浅色调/);
-    assert.match(note(cli('resolve', 'neo-swiss', '--scene', 'data')), /`accent` 不在分类色里.*其余用 `ink-muted`/);
+    // The fixture's blue accent sits within the state distance of the first series, so it reads as that colour.
+    assert.match(note(cli('resolve', join(dir, 'style.md'), '--scene', 'data')), /`accent` 和分类色第 1 色 #2A6BC4 相近.*其余用 `ink` 的浅色调/);
+    // A categorical colour within the state distance of the accent reads as the accent too: neo-swiss's cobalt and its
+    // first series, signal red and its orange second. The note says so instead of calling the accent absent.
+    assert.match(note(cli('resolve', 'neo-swiss', '--scene', 'data', '--variant', 'cobalt')), /`accent` 和分类色第 1 色 #2A6BC4 相近，读起来是同一个颜色.*其余用 `ink-muted`；按分类色区分多个序列时，不再另用 `accent` 强调/);
+    assert.doesNotMatch(note(cli('resolve', 'neo-swiss', '--scene', 'data', '--variant', 'cobalt')), /不在分类色里/);
+    // A page that follows the system gets the dark palette's own reading too.
+    assert.match(note(cli('resolve', 'neo-swiss', '--scene', 'web', '--variant', 'cobalt', '--with', 'data')), /深色下强调色 `accent` 和分类色第 1 色 #3273CD 相近/);
+    assert.match(note(cli('resolve', 'editorial-serif', '--scene', 'data')), /`accent` 不在分类色里.*其余用 `ink-muted`/);
     // neo-brutalism's yellow accent is under 3:1 on its cream paper, so it may not be offered as a line or dot colour.
     const brutal = note(cli('resolve', 'neo-brutalism', '--scene', 'data'));
     assert.match(brutal, /`accent` 对纸面不到 3:1.*只能做带 `ink` 边框的填充/);

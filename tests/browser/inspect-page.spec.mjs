@@ -626,6 +626,8 @@ body{margin:0;font:16px/1.5 Arial,sans-serif;background:#fff;color:#111}
 @supports (display:grid){@media (max-width:1179px){.row{gap:4px}}}
 </style>
 <p id="msg" hidden style="width:2.5em;margin:0">已保存签售协助</p>
+<div style="overflow-y:auto;height:60px;padding:0"><input id="tight" aria-label="贴边的输入框" style="display:block;width:100%;box-sizing:border-box;border:1px solid #111"></div>
+<style>#tight{outline:none}#tight:focus{outline:3px solid #111;outline-offset:2px}</style>
 <nav><button id="menu" aria-expanded="false">菜单</button><div id="panel" hidden><a href="#a">排班表</a><a href="#b">每日人数</a></div></nav>
 <main>${rows}</main>
 <script>
@@ -659,6 +661,8 @@ panel.addEventListener("focusout", (e) => { if (!panel.contains(e.relatedTarget)
   // A walk longer than 60 stops goes on to the end.
   expect(stops.at(-1).label).toBe("第40人");
   expect(report.problems.some((p) => p.startsWith("no visible focus change"))).toBe(false);
+  // A focus ring that sticks out of a scrolling box is cut by it: the walk says so.
+  expect(report.problems.some((p) => p.startsWith("focus ring clipped") && p.includes('"贴边的输入框"'))).toBe(true);
   // A sentence the flow brings up is read for broken facts; a fact missing from it is not reported.
   expect(report.problems.some((p) => p.startsWith('fact breaks across') && p.includes('in flow @800x600 "saved": "签售协助"'))).toBe(true);
   expect(report.problems.some((p) => p.includes("in flow") && p.includes("fact missing"))).toBe(false);

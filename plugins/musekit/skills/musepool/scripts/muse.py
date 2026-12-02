@@ -1006,12 +1006,18 @@ def data_note(data, values) -> str:
     text_colors = "`ink` 与 `ink-muted`" if has_muted else "`ink`"
     accent = str(values.get("accent", "")).upper()
     shared = [i for i, color in enumerate(data["categorical"], 1) if color.upper() == accent]
+    # 离 accent 不到「分得开」的距离，读者看来就是同一个颜色：照「也是分类色」处理。
+    close = [i for i, color in enumerate(data["categorical"], 1)
+             if not shared and accent.startswith("#") and color_distance(color, accent) < STATE_DISTANCE]
     if accent and contrast(accent, values["paper"]) < 3:
         lead = (f"强调色 `accent` 对纸面不到 3:1：不在分类色里，也不能做线、点和文字，只能做带 `ink` 边框的填充；"
                 f"只想突出一项时，用它填充那一项并加边框，其余用 {rest}。")
     elif shared:
         lead = (f"强调色 `accent` 也是分类色的第 {shared[0]} 色：只想突出一项时，用 `accent` 标那一项，其余用 {rest}；"
                 "按分类色区分多个序列时，不再另用 `accent` 强调。")
+    elif close:
+        lead = (f"强调色 `accent` 和分类色第 {close[0]} 色 {data['categorical'][close[0] - 1]} 相近，读起来是同一个颜色："
+                f"只想突出一项时，用 `accent` 标那一项，其余用 {rest}；按分类色区分多个序列时，不再另用 `accent` 强调。")
     else:
         lead = f"强调色 `accent` 不在分类色里：只想突出一项时，用 `accent` 标那一项，其余用 {rest}。"
     return f"{lead}数值、刻度、标注和图例的文字用 {text_colors}，不用序列色。"
@@ -1166,6 +1172,9 @@ def cmd_resolve(args, lib: Library):
         if dark_data:
             out += ["深色下换用另一组，CSS 的深色块已经改写 `--data-*`：" + "；".join(
                 f"{kind} {'、'.join(dark_data[kind])}" for kind in DATA_KINDS) + "。", ""]
+            dark_note = data_note(dark_data, {**values, **dark})
+            if dark_note != data_note(data, values):
+                out += ["深色下" + dark_note, ""]
         if auto and dark_near:
             out += [near_error_note((dark_data or data)["categorical"], dark_near, dark_error, "深色下"), ""]
         elif auto:
