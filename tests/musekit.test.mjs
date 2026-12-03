@@ -1032,6 +1032,8 @@ pairs:
     'style.md': template('patched.md'),
     // A patch names an accent and a scheme the seed has; green is neither.
     'stray.md': patched(`${cool}\n  green+dark:\n    paper: "#000000"`).replace('id: patched', 'id: stray'),
+    // Written scheme-first, a data palette patch could never be looked up, so it counts as a stray.
+    'reversed.md': patched(cool).replace('id: patched', 'id: reversed').replace('    blue+dark:\n      categorical', '    dark+blue:\n      categorical'),
     // A patch is applied by the resolver, never chosen as a variant.
     'chosen-style.md': template('patched.md').replace('options: [red, blue]', 'options: [red, blue, blue+dark]'),
     // A scene override of a token the patch changes would win in the dark, as with the scheme itself.
@@ -1058,6 +1060,7 @@ pairs:
     assert.match(cli('resolve', join(dir, 'style.md'), '--scene', 'web', '--variant', 'red', '--scheme', 'dark', '--with', 'data'),
       /--data-cat-1: #F2924C;/);
     assert.match(run('check', join(dir, 'stray.md')).stdout, /组合补丁 green\+dark 要写成「强调色变体\+深浅变体」/);
+    assert.match(run('check', join(dir, 'reversed.md')).stdout, /数据色板给了不存在的变体 dark\+blue/);
     assert.match(run('check', join(dir, 'chosen-style.md')).stdout, /组合补丁 blue\+dark 由解析自动套用，不能单独选/);
     assert.match(run('check', join(dir, 'pinned-style.md')).stdout, /web 的覆盖值 accent 也被 dark 变体改写/);
   } finally {
@@ -1098,6 +1101,8 @@ ${tokens}
         radius-control: 4px`),
     'old.md': shapeSeed('old', '  radius:\n    value: 4px\n  shadow:\n    value: none'),
     'squat.md': shapeSeed('squat', '  row-height:\n    value: 32px', 'spacing'),
+    // Components use the roles straight as corners, widths and heights, so a role that is not a length draws nothing.
+    'smudged.md': shapeSeed('smudged', '  radius-control:\n    value: blue\n  elevation-raised:\n    value: 0 2px 0 var(--color-ink)'),
   });
   const meta = (text) => parse(/^---\n([\s\S]*?)\n---/.exec(text)[1]);
   try {
@@ -1123,6 +1128,9 @@ ${tokens}
     assert.match(old.stdout, /token radius 已改成形态角色，按钮、输入框写 `radius-control`/);
     assert.match(old.stdout, /token shadow 已改成形态角色，抬起的面板或按钮写 `elevation-raised`/);
     assert.match(run('check', join(dir, 'squat.md')).stdout, /token row-height 是形态角色，只能由形态或深度 Seed 给值/);
+    const smudged = run('check', join(dir, 'smudged.md')).stdout;
+    assert.match(smudged, /形态角色 radius-control 的值 blue 不是长度/);
+    assert.doesNotMatch(smudged, /elevation-raised/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -1141,7 +1149,8 @@ test('components: a template writes each listed component its own way, and its s
     'written-style.components.html': drawn,
     'shuffled-style.md': base + section([...names.slice(1), '按钮']).replace('**导航**', '**侧栏**'),
     'hard-style.md': base + section(names),
-    'hard-style.components.html': drawn.replace('var(--radius-control)', '6px').replace('var(--color-ink)', '#111'),
+    'hard-style.components.html': drawn.replace('var(--radius-control)', '6px').replace('var(--color-ink)', '#111')
+      .replace('<style>', '<style>\n.x { border-top-left-radius: 3px; border-inline: 1px solid var(--color-rule); border-spacing: 4px; }'),
     // Layout is the style's own, but the blocks, their text and their states come from the skeleton.
     'loose-style.md': base + section(names),
     'loose-style.components.html': drawn.replace('<div data-component="导航">', '<div data-component="侧栏">')
@@ -1170,8 +1179,9 @@ test('components: a template writes each listed component its own way, and its s
     const hard = run('check', join(dir, 'hard-style.md'));
     assert.equal(hard.status, 1);
     assert.match(hard.stdout, /组件样张 hard-style\.components\.html 写了字面色值 #111/);
-    assert.match(hard.stdout, /组件样张 hard-style\.components\.html 写死了形态 border-radius: 6px/);
-    assert.doesNotMatch(hard.stdout, /outline|border-top/);
+    assert.match(hard.stdout, /组件样张 hard-style\.components\.html 写死了形态 border-inline: 1px solid var\(--color-rule\)；border-radius: 6px；border-top-left-radius: 3px，/);
+    // Lengths inside var() and spacing such as border-spacing are not shapes.
+    assert.doesNotMatch(hard.stdout, /outline|border-top:|border-spacing/);
     const loose = run('check', join(dir, 'loose-style.md'));
     assert.equal(loose.status, 1);
     assert.match(loose.stdout, /组件样张 loose-style\.components\.html 区块要按组件清单的顺序写 12 个 data-component：缺少 导航；清单外的 侧栏/);
@@ -1180,6 +1190,9 @@ test('components: a template writes each listed component its own way, and its s
     const lost = run('check', join(dir, 'loose-style.md')).stdout;
     assert.match(lost, /「提示」缺少骨架里的文字 「批量确认只对待确认的志愿者起作用。」/);
     assert.match(lost, /「输入框」没有画出状态 error（用 data-state 标出）/);
+    // A self-closed element beside the blocks opens and closes at once; it does not wrap them.
+    writeFileSync(join(dir, 'loose-style.components.html'), `<svg/>${drawn}`);
+    assert.doesNotMatch(run('check', join(dir, 'loose-style.md')).stdout, /loose-style/);
     // Wrapped in a root element, as the old state drawings were, the blocks would miss the specimen's frame.
     writeFileSync(join(dir, 'loose-style.components.html'), `<div class="sx">${drawn}</div>`);
     assert.match(run('check', join(dir, 'loose-style.md')).stdout, /区块 按钮、[^\n]*操作结果 包在别的元素里，data-component 要写在片段最外层/);

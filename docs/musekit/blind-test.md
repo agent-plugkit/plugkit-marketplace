@@ -135,10 +135,10 @@ node docs/musekit/compare.mjs <输出目录> 新风格=<产物目录>/poster/pos
 node docs/musekit/compare-components.mjs <输出目录> <id>[/<变体>][@light|@dark] ...
 ```
 
-第一个写正在精修的风格。最左边自动加一列「零号」：用它的 token 画基准片段，也就是只换 token 的通用画法。例：`node docs/musekit/compare-components.mjs <输出目录> light-field@light light-field@dark neo-swiss mono-print`。还没有组件样张的风格会跳过。
+第一个写正在精修的风格。最左边自动加一列「零号」：用它的 token 画基准片段，也就是只换 token 的通用画法。例：`node docs/musekit/compare-components.mjs <输出目录> neo-swiss@light neo-swiss@dark mono-print frosted-grid`。`@light`、`@dark` 只用于声明了深浅轴的风格；把深浅做成普通变体的风格写 `/<变体名>`。还没有组件样张的风格会跳过。对照图是输出目录里的 `components.png`。
 
 判断：每一行，风格那一格要和零号一眼分得开，靠的是形状、线、材质、排法，不只是灰阶深浅；和已经精修过的风格并排时也要分得开。分不开的组件回到 Template 的 `## 组件` 重写那一条。
 
 ## 交给用户验收
 
-把样张、盲测的海报和首页（含灰度整页）、`compare.png`，以及摩擦里改过的风格条目一起交给用户目视。用户确认后，才把 Template 的 `status` 改为 `verified`。
+把样张、盲测的海报和首页（含灰度整页）、`compare.png`，声明了 web 的风格再加后台的截图（含灰度整页）和组件对照的 `components.png`，以及摩擦里改过的风格条目一起交给用户目视。用户确认后，才把 Template 的 `status` 改为 `verified`。

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // 组件去色对照：几个风格的组件样张逐个区块去色、去阴影后截图，拼成一行一个组件、一列一个风格的对照图。
-// 用法（在仓库根目录运行）：
+// 用法（在仓库根目录运行），对照图写成 <输出目录>/components.png：
 //   node docs/musekit/compare-components.mjs <输出目录> <id>[/<变体>][@light|@dark] ...
 // 第一个是正在精修的风格，最左边的「零号」列用它的 token 画基准片段（通用画法），看它自己的画法比只换 token 多了什么。
-// 例：node docs/musekit/compare-components.mjs out/components light-field@light light-field@dark neo-swiss mono-print
+// 例：node docs/musekit/compare-components.mjs out/components neo-swiss@light neo-swiss@dark mono-print frosted-grid
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -74,8 +74,8 @@ try {
   writeFileSync(sheet, `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:24px;background:#fff;font:600 14px/1.4 system-ui,sans-serif}table{border-collapse:collapse}th,td{padding:12px;vertical-align:top;text-align:left;border-bottom:1px solid #ccc}tbody th{width:120px}img{display:block;width:440px}</style><h2>组件 · 灰度，去阴影</h2><table><thead>${head}</thead><tbody>${rows}</tbody></table>`);
   const page = await browser.newPage({ viewport: { width: 200 + 464 * shown.length, height: 800 }, deviceScaleFactor: 2 });
   await page.goto(pathToFileURL(sheet).href, { waitUntil: "load" });
-  await page.screenshot({ path: join(out, "compare.png"), fullPage: true });
-  console.log(`对照图：${join(out, "compare.png")}`);
+  await page.screenshot({ path: join(out, "components.png"), fullPage: true });
+  console.log(`对照图：${join(out, "components.png")}`);
 } finally {
   await browser.close();
 }

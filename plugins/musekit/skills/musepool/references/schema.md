@@ -118,7 +118,7 @@ variants:
 
 ## 形态角色
 
-组件的形态由一组全库统一的形态角色给值（见 [ADR 0007](../../../docs/adr/0007-styles-draw-their-own-components.md)）。形态 Seed（`shape`）和深度 Seed（`depth`）写这些角色；没写的在解析时推导，所以 Seed 只写和推导不同的地方。其他类别的 Seed 不能拿角色名做 token 名。
+组件的形态由一组全库统一的形态角色给值（见 [ADR 0007](../../../docs/adr/0007-styles-draw-their-own-components.md)）。形态 Seed（`shape`）和深度 Seed（`depth`）写这些角色；没写的在解析时推导，所以 Seed 只写和推导不同的地方。其他类别的 Seed 不能拿角色名做 token 名。阴影角色写 `box-shadow` 的值或 `none`，其余角色是一个长度（`0`、`6px`、`0.5rem`），`check` 拦下别的写法。
 
 | 角色 | 用途 | 默认推导 |
 | --- | --- | --- |

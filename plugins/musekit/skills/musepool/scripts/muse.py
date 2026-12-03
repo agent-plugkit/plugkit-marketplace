@@ -75,6 +75,13 @@ def variant_patches(variant: str | None) -> list[str]:
 def is_patch(name: str) -> bool:
     """Seed 的 variants 里写成「强调色+深浅」的组合补丁，不是能单独选的变体。"""
     return "+" in str(name)
+
+
+def valid_patch(name: str, variants) -> bool:
+    """组合补丁要写成「强调色变体+深浅变体」，两半都是 variants 里已有的变体，顺序不能反，否则解析时永远套不上。"""
+    parts = variant_steps(name)
+    return (len(parts) == 2 and parts[0] in variants and parts[0] not in SCHEME_VARIANTS
+            and parts[1] in SCHEME_VARIANTS and parts[1] in variants)
 # 颜色组：基础色是颜色 Seed 的 tokens，界面色是 interface，数据色板是 data。场景只给默认组合，resolve --with 再加组。
 COLOR_GROUPS = ("base", "interface", "data")
 SCENE_GROUPS = {"graphic": ("base",), "slides": ("base",), "diagram": ("base",),
@@ -128,6 +135,16 @@ SHAPE_ROLES = {
     "row-height": ("表格行高", "40px"),
 }
 SHAPE_CATEGORIES = ("shape", "depth")
+# 阴影角色写 box-shadow 或 none；其余角色是一个长度，组件直接拿去当圆角、线宽和高度。
+SHAPE_LENGTH = re.compile(r"0|\d*\.?\d+(?:px|rem|em)")
+
+
+def shape_value_problem(name: str, value) -> str | None:
+    if name not in SHAPE_ROLES or name.startswith("elevation-"):
+        return None
+    if not SHAPE_LENGTH.fullmatch(str(value).strip()):
+        return f"形态角色 {name} 的值 {value} 不是长度（写成 0、6px 或 0.5rem 这样）"
+    return None
 # 形态角色之前的旧 token 名：改名后旧名不再喂给任何角色，组件会悄悄画成直角、无阴影，所以 check 报错并给出新名。
 RETIRED_SHAPE_TOKENS = {
     "radius": "按钮、输入框写 `radius-control`，面板、卡片写 `radius-container`，弹层写 `radius-overlay`，徽标写 `radius-badge`",
@@ -1369,10 +1386,7 @@ def component_problems(template) -> list[str]:
     if found is None:
         return ["正文缺少「## 组件」"]
     if found != list(COMPONENTS):
-        missing = [name for name in COMPONENTS if name not in found]
-        extra = [name for name in found if name not in COMPONENTS]
-        detail = "；".join([*([f"缺少 {'、'.join(missing)}"] if missing else []), *([f"清单外的 {'、'.join(extra)}"] if extra else [])]) or "顺序不对"
-        return [f"「## 组件」要按组件清单的顺序写 {len(COMPONENTS)} 条粗体条目（{'、'.join(COMPONENTS)}）：{detail}"]
+        return [f"「## 组件」要按组件清单的顺序写 {len(COMPONENTS)} 条粗体条目（{'、'.join(COMPONENTS)}）：{list_mismatch(found)}"]
     return []
 
 
@@ -1400,10 +1414,35 @@ def standard_shortfalls(lib: Library, template) -> list[str]:
     return found
 
 
+def literal_colors(markup: str) -> list[str]:
+    """片段里写死的颜色：颜色只用 var(--color-*)，色值改了样张才跟着变。"""
+    return sorted(set(re.findall(r"#[0-9A-Fa-f]{3,8}\b|\b(?:rgba?|hsla?)\(", markup)))
+
+
+def list_mismatch(found: list[str]) -> str:
+    """和组件清单比，说出缺了哪些、多了哪些，都不缺不多就是顺序不对。"""
+    missing = [name for name in COMPONENTS if name not in found]
+    extra = [name for name in found if name not in COMPONENTS]
+    return "；".join([*([f"缺少 {'、'.join(missing)}"] if missing else []),
+                     *([f"清单外的 {'、'.join(extra)}"] if extra else [])]) or "顺序不对"
+
+
+def fragment_problems(markup: str) -> list[str]:
+    """组件样张（风格的或基准片段）的全部规矩：不写死颜色和形态，照骨架画区块、文字和状态。"""
+    problems = []
+    colors = literal_colors(markup)
+    if colors:
+        problems.append(f"写了字面色值 {', '.join(colors)}，颜色只用 var(--color-*)")
+    shapes = literal_shapes(markup)
+    if shapes:
+        problems.append(f"写死了形态 {'；'.join(sorted(set(shapes)))}，圆角、阴影和线宽用形态角色的变量")
+    return problems + skeleton_problems(markup)
+
+
 def literal_shapes(markup: str) -> list[str]:
     """组件样张里写死的形态：圆角、阴影、边线和描边的宽度要取形态角色的变量，写死了换风格值也不跟着变。"""
     found = []
-    for prop, value in re.findall(r"(border-radius|box-shadow|outline(?:-width)?|border(?:-(?:top|right|bottom|left))?(?:-width)?)\s*:\s*([^;{}]+)", markup):
+    for prop, value in re.findall(r"(?<![\w-])(box-shadow|outline(?:-width)?|border(?:-(?!spacing)[a-z]+)*)\s*:\s*([^;{}]+)", markup):
         bare = re.sub(r"var\([^()]*(?:\([^()]*\)[^()]*)*\)", "", value)
         if re.search(r"(?<![\w-])\d*\.?\d+(?:px|rem|em)\b", bare):
             found.append(f"{prop}: {value.strip()}")
@@ -1438,8 +1477,11 @@ class _BlockParser(HTMLParser):
             self.depth += 1
 
     def handle_startendtag(self, tag, attrs):
+        # 自闭合标签开了就关：区块里的照常收文字和状态，区块外的不改层数。
+        if self.depth == 0 and "data-component" not in dict(attrs):
+            return
         self.handle_starttag(tag, attrs)
-        if self.depth > 1 and tag not in self.VOID:
+        if tag not in self.VOID:
             self.depth -= 1
 
     def handle_endtag(self, tag):
@@ -1462,7 +1504,7 @@ def component_blocks(markup: str) -> list[dict]:
     return parser.blocks
 
 
-def skeleton_problems(markup: str, skeleton: str | None = None) -> list[str]:
+def skeleton_problems(markup: str) -> list[str]:
     """组件样张要照基准片段的骨架：区块按组件清单排，每块里有基准那块的全部文字和要画的状态。怎么排、怎么画不管。"""
     blocks = component_blocks(markup)
     nested = [b["name"] for b in blocks if b["nested"]]
@@ -1471,13 +1513,8 @@ def skeleton_problems(markup: str, skeleton: str | None = None) -> list[str]:
         return [f"区块 {'、'.join(nested)} 包在别的元素里，data-component 要写在片段最外层"]
     names = [b["name"] for b in blocks]
     if names != list(COMPONENTS):
-        missing = [n for n in COMPONENTS if n not in names]
-        extra = [n for n in names if n not in COMPONENTS]
-        detail = "；".join([*([f"缺少 {'、'.join(missing)}"] if missing else []),
-                           *([f"清单外的 {'、'.join(extra)}"] if extra else [])]) or "顺序不对"
-        return [f"区块要按组件清单的顺序写 {len(COMPONENTS)} 个 data-component：{detail}"]
-    if skeleton is None:
-        skeleton = COMPONENT_SKELETON.read_text(encoding="utf-8")
+        return [f"区块要按组件清单的顺序写 {len(COMPONENTS)} 个 data-component：{list_mismatch(names)}"]
+    skeleton = COMPONENT_SKELETON.read_text(encoding="utf-8")
     problems = []
     squash = lambda text: re.sub(r"\s+", "", text)
     for block, base in zip(blocks, component_blocks(skeleton)):
@@ -1818,6 +1855,16 @@ def check_seed(lib: Library, seed, path: Path | None, errors: list[str], notes: 
     if category not in SHAPE_CATEGORIES:
         for name in sorted(set(tokens) & set(SHAPE_ROLES)):
             errors.append(f"{where}：token {name} 是形态角色，只能由形态或深度 Seed 给值，换一个名字")
+    else:
+        for name, token in tokens.items():
+            problem = isinstance(token, dict) and shape_value_problem(name, token.get("value"))
+            if problem:
+                errors.append(f"{where}：{problem}")
+        for variant, change in (seed.get("variants") or {}).items():
+            for name, value in (change.items() if isinstance(change, dict) else ()):
+                problem = shape_value_problem(name, value.get("value") if isinstance(value, dict) else value)
+                if problem:
+                    errors.append(f"{where}：变体 {variant} 中{problem}")
     interface = seed.get("interface") or {}
     if not isinstance(interface, dict) or (interface and category != "color"):
         errors.append(f"{where}：interface 只用于颜色 Seed，是界面色角色到颜色的映射")
@@ -1829,8 +1876,7 @@ def check_seed(lib: Library, seed, path: Path | None, errors: list[str], notes: 
     for variant, change in variants.items():
         if is_patch(variant) and category == "color":
             # 组合补丁的两半必须是本 Seed 已有的强调色变体和深浅变体，见 ADR 0006；其他类别的 Seed 由 Template 对照颜色 Seed 检查。
-            parts = variant_steps(variant)
-            if len(parts) != 2 or parts[0] in SCHEME_VARIANTS or parts[0] not in variants or parts[1] not in SCHEME_VARIANTS or parts[1] not in variants:
+            if not valid_patch(variant, variants):
                 errors.append(f"{where}：组合补丁 {variant} 要写成「强调色变体+深浅变体」，两半都得是本 Seed 已有的变体")
         unknown = [name for name in change if name not in tokens and name not in interface]
         if unknown:
@@ -1929,8 +1975,8 @@ def check_seed(lib: Library, seed, path: Path | None, errors: list[str], notes: 
             if by_variant is not None and not (isinstance(by_variant, dict) and all(isinstance(v, dict) for v in by_variant.values())):
                 errors.append(f"{where}：data.variants 必须是按变体名给出的色板映射")
                 by_variant = None
-            stray = [name for name in by_variant or {} if name not in (seed.get("variants") or {})
-                     and not (is_patch(name) and all(part in (seed.get("variants") or {}) for part in variant_steps(name)))]
+            known = seed.get("variants") or {}
+            stray = [name for name in by_variant or {} if name not in known and not (is_patch(name) and valid_patch(name, known))]
             if stray:
                 errors.append(f"{where}：数据色板给了不存在的变体 {', '.join(stray)}")
             checked = set()
@@ -1997,7 +2043,7 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
             continue
         for name in seed["variants"]:
             known = color.get("variants") or {}
-            if name not in known and not (is_patch(name) and all(part in known for part in variant_steps(name))):
+            if name not in known and not (is_patch(name) and valid_patch(name, known)):
                 errors.append(f"{where}：{seed['id']} 的变体 {name} 不是颜色 Seed {color['id']} 的变体")
     for name in ((template.get("variants") or {}).get("options") or []) if color else []:
         if name not in (color.get("variants") or {}):
@@ -2117,20 +2163,12 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
         if not (TEMPLATES / f"{template['id']}.png").exists():
             errors.append(f"{where}：verified 的 template 必须附样张 {template['id']}.png")
     # 状态示意的颜色只能取 CSS 变量，色值改了样张才跟着变。
-    literal = re.findall(r"#[0-9A-Fa-f]{3,8}\b|\b(?:rgba?|hsla?)\(", states_markup(template))
+    literal = literal_colors(states_markup(template))
     if literal:
-        errors.append(f"{where}：样张的状态示意 {states_path(template).name} 写了字面色值 {', '.join(sorted(set(literal)))}，颜色只用 var(--color-*)")
-    # 组件样张同理：颜色只用 var(--color-*)，圆角、阴影和线宽只用形态角色的变量。
+        errors.append(f"{where}：样张的状态示意 {states_path(template).name} 写了字面色值 {', '.join(literal)}，颜色只用 var(--color-*)")
     path = components_path(template)
     if path and path.exists():
-        markup = path.read_text(encoding="utf-8")
-        colors = re.findall(r"#[0-9A-Fa-f]{3,8}\b|\b(?:rgba?|hsla?)\(", markup)
-        if colors:
-            errors.append(f"{where}：组件样张 {path.name} 写了字面色值 {', '.join(sorted(set(colors)))}，颜色只用 var(--color-*)")
-        shapes = literal_shapes(markup)
-        if shapes:
-            errors.append(f"{where}：组件样张 {path.name} 写死了形态 {'；'.join(sorted(set(shapes)))}，圆角、阴影和线宽用形态角色的变量")
-        errors += [f"{where}：组件样张 {path.name} {problem}" for problem in skeleton_problems(markup)]
+        errors += [f"{where}：组件样张 {path.name} {problem}" for problem in fragment_problems(path.read_text(encoding="utf-8"))]
         # 状态示意已经并进组件样张，两份都在时样张只画组件，旧文件就成了没人看的残留。
         if states_markup(template):
             errors.append(f"{where}：有了组件样张，状态示意 {states_path(template).name} 已并进去，删掉它")
@@ -2205,14 +2243,7 @@ def check_precedent(entry, used: set[str], errors: list[str]):
 def check_skeleton(errors: list[str]) -> None:
     """基准片段本身也守组件样张的规矩：它是每个风格的骨架，也是去色对照的零号。"""
     markup = COMPONENT_SKELETON.read_text(encoding="utf-8")
-    where = f"基准组件片段 {COMPONENT_SKELETON.name}"
-    colors = re.findall(r"#[0-9A-Fa-f]{3,8}\b|\b(?:rgba?|hsla?)\(", markup)
-    if colors:
-        errors.append(f"{where} 写了字面色值 {', '.join(sorted(set(colors)))}")
-    shapes = literal_shapes(markup)
-    if shapes:
-        errors.append(f"{where} 写死了形态 {'；'.join(sorted(set(shapes)))}")
-    errors += [f"{where} {problem}" for problem in skeleton_problems(markup, markup)]
+    errors += [f"基准组件片段 {COMPONENT_SKELETON.name} {problem}" for problem in fragment_problems(markup)]
 
 
 def cmd_check(args, lib: Library):
