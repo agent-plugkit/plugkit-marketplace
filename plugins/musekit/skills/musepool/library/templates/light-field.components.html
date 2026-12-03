@@ -20,6 +20,16 @@
 .btn.danger { border-color: var(--color-error); color: var(--color-error); }
 .btn[data-state="disabled"] { background: transparent; border-color: var(--color-disabled); color: var(--color-disabled); cursor: default; }
 
+/* 照片上：用 photo-quiet 代表照片的安静处。主按钮是 glow 实底，次按钮和导航是 on-photo 的细线字 */
+.photo { margin-top: 24px; padding: 28px 32px; background: var(--color-photo-quiet); color: var(--color-on-photo); }
+.photo .btn { border-color: var(--color-on-photo); color: var(--color-on-photo); }
+.photo .btn.glow { background: var(--color-glow); border-color: var(--color-glow); color: var(--color-on-glow); }
+.photo .nav { border-bottom: 0; padding: 0; }
+.photo .nav a { color: var(--color-on-photo); }
+.photo .nav a[data-state="selected"] { border-bottom-color: var(--color-on-photo); }
+.photo .brand .zh { color: var(--color-on-photo); }
+.pill { border: var(--rule-width) solid var(--color-on-photo); border-radius: var(--radius-pill); padding: 8px 22px; font-size: var(--size-meta); letter-spacing: 0.1em; }
+
 /* 输入框：没有框，只有一条底线 */
 .field { display: inline-block; width: 260px; }
 .label { display: block; font-size: var(--size-meta); color: var(--color-ink-muted); letter-spacing: 0.1em; }
@@ -126,7 +136,7 @@ tr[data-state="selected"] .box::after { content: ""; position: absolute; left: 4
 
 /* 加载与空状态 */
 .skeleton { height: var(--row-height); display: flex; align-items: center; border-bottom: var(--rule-width) solid var(--color-rule); }
-.skeleton::before { content: ""; width: 40%; height: 8px; background: var(--color-hover); animation: breathe 1.8s ease-in-out infinite alternate; }
+.skeleton::before { content: ""; width: 40%; height: 8px; background: var(--color-rule); animation: breathe 1.8s ease-in-out infinite alternate; }
 .skeleton:nth-child(3)::before { width: 55%; }
 .skeleton:nth-child(4)::before { width: 30%; }
 @keyframes breathe { from { opacity: 0.4; } to { opacity: 1; } }
@@ -157,6 +167,7 @@ tr[data-state="selected"] .box::after { content: ""; position: absolute; left: 4
     <button class="btn" type="button" data-state="disabled" disabled>发通知</button>
     <button class="btn danger" type="button">移出排班</button>
   </div>
+  <div class="photo row"><button class="btn glow" type="button">报名志愿者</button><button class="btn" type="button">看看空间</button></div>
 </div>
 
 <div data-component="输入框">
@@ -196,6 +207,7 @@ tr[data-state="selected"] .box::after { content: ""; position: absolute; left: 4
 
 <div data-component="导航">
   <nav class="nav"><span class="brand"><span class="en">Riverbank</span><span class="zh">河岸图书节 2027</span></span><a data-state="selected">志愿者排班</a><a data-state="hover">岗位名额</a><a>通知记录</a></nav>
+  <div class="photo"><nav class="nav"><span class="brand"><span class="en">Riverbank</span><span class="zh">河岸图书节</span></span><a data-state="selected">主题</a><a>日程</a><a>空间</a><span class="pill">报名</span></nav></div>
 </div>
 
 <div data-component="表格行">
