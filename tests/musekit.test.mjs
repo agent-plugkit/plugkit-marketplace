@@ -980,6 +980,84 @@ pairs:
   }
 });
 
+test('a seed may patch one accent in one scheme: accent first, then the scheme, then the accent+scheme patch', () => {
+  // Dark brings its own accent for the dark paper; blue in the dark also cools the paper and the info colour,
+  // which the scheme alone would overwrite.
+  const patched = (patch) => userSeed('patched', `interface:
+  info:
+    value: "#2763AB"
+variants:
+  red:
+    accent: "#D02020"
+  blue:
+    accent: "#4A7BF0"
+  dark:
+    paper: "#121311"
+    ink: "#ECEBE5"
+    accent: "#F2924C"
+    info: "#8ABDFF"
+${patch}
+data:
+  categorical: ["#2A6BC4", "#C9581A", "#13906A"]
+  sequential: ["#CEDFF8", "#93B5E5", "#598AD0", "#1D5FB7", "#00368B"]
+  diverging: ["#00489E", "#7393C0", "#DEDBD3", "#BA8168", "#8E1E00"]
+  variants:
+    dark:
+      categorical: ["#F2924C", "#3E91D3", "#DD6799", "#74C18D", "#E6D481", "#B5A2E3"]
+      sequential: ["#472C19", "#774827", "#AC6735", "#DF894C", "#FFB98A"]
+      diverging: ["#87C4FA", "#4F8CBF", "#312D2A", "#B57549", "#F0AC7F"]
+    blue+dark:
+      categorical: ["#A9C4E6", "#F2924C", "#DD6799", "#61C890", "#E7D47C", "#A78BEE"]
+      sequential: ["#253447", "#3E5776", "#5D7DA3", "#84A4CD", "#B0CDF2"]
+      diverging: ["#A5C7F1", "#6A8FBC", "#2C2E31", "#B27F5D", "#E9B999"]
+pairs:
+  - [ink, paper, body]
+  - [accent, paper, large]`).replace('value: "#2050D0"', 'value: "#D02020"');
+  const cool = `  blue+dark:
+    paper: "#0B0C0F"
+    accent: "#A9C4E6"
+    info:
+      ref: accent`;
+  const template = (color) => userTemplate(color)
+    .replace('seeds:', 'variants:\n  default: red\n  options: [red, blue]\n  schemes: [light, dark]\nseeds:');
+  const dir = scratch({
+    'patched.md': patched(cool),
+    'style.md': template('patched.md'),
+    // A patch names an accent and a scheme the seed has; green is neither.
+    'stray.md': patched(`${cool}\n  green+dark:\n    paper: "#000000"`).replace('id: patched', 'id: stray'),
+    // A patch is applied by the resolver, never chosen as a variant.
+    'chosen-style.md': template('patched.md').replace('options: [red, blue]', 'options: [red, blue, blue+dark]'),
+    // A scene override of a token the patch changes would win in the dark, as with the scheme itself.
+    'pinned-style.md': template('patched.md').replace('seeds:', 'overrides:\n  web:\n    accent: "#2050D0"\nseeds:'),
+  });
+  const meta = (text) => parse(/^---\n([\s\S]*?)\n---/.exec(text)[1]);
+  try {
+    const checked = run('check', join(dir, 'style.md'));
+    assert.equal(checked.status, 0, checked.stdout);
+    assert.equal(run('check', join(dir, 'patched.md')).status, 0);
+    const blueDark = meta(cli('resolve', join(dir, 'style.md'), '--scene', 'web', '--variant', 'blue', '--scheme', 'dark'));
+    assert.deepEqual([blueDark.tokens.paper, blueDark.tokens.ink, blueDark.tokens.accent, blueDark.tokens.info],
+      ['#0B0C0F', '#ECEBE5', '#A9C4E6', '#A9C4E6']);
+    // Red in the dark has no patch: the scheme's values stand.
+    const redDark = meta(cli('resolve', join(dir, 'style.md'), '--scene', 'web', '--variant', 'red', '--scheme', 'dark'));
+    assert.deepEqual([redDark.tokens.paper, redDark.tokens.accent, redDark.tokens.info], ['#121311', '#F2924C', '#8ABDFF']);
+    // Following the system, the dark block of blue carries the patch.
+    const auto = meta(cli('resolve', join(dir, 'style.md'), '--scene', 'web', '--variant', 'blue'));
+    assert.equal(auto.tokens.accent, '#4A7BF0');
+    assert.deepEqual([auto.dark.paper, auto.dark.accent], ['#0B0C0F', '#A9C4E6']);
+    // The data palette is looked up by the patch name first, then the scheme, then the accent.
+    const chart = cli('resolve', join(dir, 'style.md'), '--scene', 'web', '--variant', 'blue', '--scheme', 'dark', '--with', 'data');
+    assert.match(chart, /--data-cat-1: #A9C4E6;/);
+    assert.match(cli('resolve', join(dir, 'style.md'), '--scene', 'web', '--variant', 'red', '--scheme', 'dark', '--with', 'data'),
+      /--data-cat-1: #F2924C;/);
+    assert.match(run('check', join(dir, 'stray.md')).stdout, /组合补丁 green\+dark 要写成「强调色变体\+深浅变体」/);
+    assert.match(run('check', join(dir, 'chosen-style.md')).stdout, /组合补丁 blue\+dark 由解析自动套用，不能单独选/);
+    assert.match(run('check', join(dir, 'pinned-style.md')).stdout, /web 的覆盖值 accent 也被 dark 变体改写/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('a light and dark variant pair lets a web page follow the system, and any seed may change with the variant', () => {
   const duo = (dark) => userSeed('duo', `variants:
   light:

@@ -167,6 +167,7 @@ variants:
 - 解析时先套强调色变体，再套深浅：深色值盖掉强调色变体按浅色纸面调过的值。`--variant` 选强调色，`--scheme light|dark` 只取一种外观；web 不给 `--scheme` 时跟随系统，其他场景取 `light`。
 - frontmatter 的 `variant` 写强调色变体，另写一行 `scheme: auto|light|dark`。
 - `check` 把每个强调色和每种深浅的组合都当一个变体检查（名字写作「cobalt+dark」）；深色有自己的数据色板时，写在 `data.variants.dark`，所有强调色在深色下都用它。
+- 某个强调色在深色下不只要深色值，还要改别的（例如冷光在深色下纸和墨也偏冷），颜色 Seed 在 `variants` 下再写组合补丁 `<强调色>+<深浅>`，如 `cool+dark`：解析时在强调色和深浅之后最后套，界面色按同一个名字改写，数据色板先找 `data.variants.cool+dark`，再找 `dark`，再找 `cool`。只写和前两步结果不同的值；两半必须是本 Seed 已有的强调色变体和深浅变体。组合补丁不是能选的变体，不写进 Template 的 `options`；其他 Seed（如深度）也可以按同一个名字写补丁。场景覆盖值同样不能改组合补丁改写的 token。
 - 没有声明深浅轴的 Template 不受 Seed 里 `dark` 的影响。
 
 检查脚本读到 style.md 里的深色块时，在每个网页视口下再用深色打开一次，截首屏和整页；第一个视口按深色调色板检查颜色，见 web-design。

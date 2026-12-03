@@ -61,6 +61,17 @@ def variant_steps(variant: str | None) -> list[str]:
 def combine(*steps: str | None) -> str | None:
     """把几步变体名合成一个名字，例如 combine("blue", "dark") 是「blue+dark」；都没有时是 None。"""
     return "+".join(step for step in steps if step) or None
+
+
+def variant_patches(variant: str | None) -> list[str]:
+    """一个变体名依次要套的补丁：先强调色，再深浅，最后是两者的组合补丁「blue+dark」（Seed 写了才有）。"""
+    steps = variant_steps(variant)
+    return [*steps, combine(*steps)] if len(steps) > 1 else steps
+
+
+def is_patch(name: str) -> bool:
+    """Seed 的 variants 里写成「强调色+深浅」的组合补丁，不是能单独选的变体。"""
+    return "+" in str(name)
 # 颜色组：基础色是颜色 Seed 的 tokens，界面色是 interface，数据色板是 data。场景只给默认组合，resolve --with 再加组。
 COLOR_GROUPS = ("base", "interface", "data")
 SCENE_GROUPS = {"graphic": ("base",), "slides": ("base",), "diagram": ("base",),
@@ -146,7 +157,7 @@ def _split_flow(text: str) -> list[str]:
 
 
 def _split_key(text: str):
-    match = re.match(r"^([A-Za-z0-9_\-]+):(?:\s+(.*))?$", text)
+    match = re.match(r"^([A-Za-z0-9_\-]+(?:\+[A-Za-z0-9_\-]+)*):(?:\s+(.*))?$", text)
     return (match.group(1), match.group(2) or "") if match else None
 
 
@@ -474,12 +485,12 @@ def derive_role(name: str, colors) -> tuple[str, str]:
 def interface_entry(seed, name: str, variant: str | None) -> dict | None:
     """Seed 原文里一个界面色在变体下的写法：{"value": ...} 或 {"ref": ...}；没写时为 None。
 
-    变体可以是「强调色+深浅」：按顺序套用，后一步改写了这个角色就以后一步为准。"""
+    变体可以是「强调色+深浅」：先强调色，再深浅，最后是组合补丁，后一步改写了这个角色就以后一步为准。"""
     written = seed.get("interface") or {}
     if name not in written:
         return None
     raw = written[name]
-    for step in variant_steps(variant):
+    for step in variant_patches(variant):
         change = (seed.get("variants") or {}).get(step) or {}
         if name in change:
             raw = change[name]
@@ -698,7 +709,8 @@ def template_tokens(lib: Library, template, scene: str | None, variant: str | No
     """合并 Seed 的值，依次应用变体与场景覆盖值；取了界面色组时，最后补上界面色。返回 (值, 角色, 所属类别, 变体)。
 
     变体名来自颜色 Seed；其他 Seed 也可以按同一个变体名改写自己的 token，例如深色下的阴影。
-    声明了深浅轴（variants.schemes）的 Template 先套强调色变体，再套 scheme（light 或 dark）。
+    声明了深浅轴（variants.schemes）的 Template 先套强调色变体，再套 scheme（light 或 dark），
+    最后套 Seed 写了的组合补丁「强调色+深浅」。
     groups 是要取的颜色组，默认按场景取；不给场景时只取基础色。"""
     groups = SCENE_GROUPS.get(scene, ("base",)) if groups is None else groups
     values, roles, owner = {}, {}, {}
@@ -718,9 +730,7 @@ def template_tokens(lib: Library, template, scene: str | None, variant: str | No
         raise MuseError(f"没有变体 {variant}（可用：{', '.join(variants.get('options') or [])}）")
     if scheme and scheme not in scheme_axis(template):
         raise MuseError(f"{template.get('id')} 没有声明深浅（variants.schemes），不能指定 scheme {scheme}")
-    for step in (variant, scheme):
-        if not step:
-            continue
+    for step in variant_patches(combine(variant, scheme)):
         for seed_id in template["seeds"].values():
             seed = lib.seed(seed_id, template)
             # 颜色 Seed 的变体也可以改写界面色，那部分由 interface_colors 处理。
@@ -960,12 +970,12 @@ def cmd_show(args, lib: Library):
 def data_palette(color, variant):
     """颜色 Seed 在某个变体下的数据色板：变体在 data.variants 里有整组色板时用它，否则用默认色板。
 
-    「强调色+深浅」先看深浅（深色纸面要自己的一组），再看强调色。"""
+    「强调色+深浅」先看组合补丁，再看深浅（深色纸面要自己的一组），最后看强调色。"""
     data = (color or {}).get("data")
     if not isinstance(data, dict):
         return data
     by_variant = data.get("variants") if isinstance(data.get("variants"), dict) else {}
-    for step in reversed(variant_steps(variant)):
+    for step in reversed(variant_patches(variant)):
         if isinstance(by_variant.get(step), dict):
             return by_variant[step]
     return data
@@ -1244,7 +1254,7 @@ def cmd_compose(args, lib: Library):
             sys.stderr.write(f"警告：{seed['id']} 没有声明与 {args.family} 的亲和关系，组合前写明采用它的理由。\n")
     scenes = [scene for scene in SCENES if all(scene in seed.get("scenes", []) for seed in chosen)]
     color = by_category["color"]
-    names = list((color.get("variants") or {}).keys())
+    names = [name for name in (color.get("variants") or {}) if not is_patch(name)]
     # 颜色 Seed 既有强调色变体又有 dark 时，深浅单独成一条轴；只有 light、dark 时照旧当两个变体。
     options = [name for name in names if name not in SCHEME_VARIANTS] or names
     schemes = list(SCHEME_VARIANTS) if "dark" in names and options != names else []
@@ -1589,6 +1599,11 @@ def check_seed(lib: Library, seed, path: Path | None, errors: list[str], notes: 
         errors.append(f"{where}：variants 必须是按变体名给出的 token 改写映射")
         variants = {}
     for variant, change in variants.items():
+        if is_patch(variant) and category == "color":
+            # 组合补丁的两半必须是本 Seed 已有的强调色变体和深浅变体，见 ADR 0006；其他类别的 Seed 由 Template 对照颜色 Seed 检查。
+            parts = variant_steps(variant)
+            if len(parts) != 2 or parts[0] in SCHEME_VARIANTS or parts[0] not in variants or parts[1] not in SCHEME_VARIANTS or parts[1] not in variants:
+                errors.append(f"{where}：组合补丁 {variant} 要写成「强调色变体+深浅变体」，两半都得是本 Seed 已有的变体")
         unknown = [name for name in change if name not in tokens and name not in interface]
         if unknown:
             errors.append(f"{where}：变体 {variant} 改写了不存在的 token {', '.join(unknown)}")
@@ -1634,12 +1649,14 @@ def check_seed(lib: Library, seed, path: Path | None, errors: list[str], notes: 
         palettes = {"default": {n: t["value"] for n, t in tokens.items() if isinstance(t, dict) and "value" in t}}
         apply = lambda palette, change: {**palette, **{n: v for n, v in change.items() if n in tokens and not isinstance(v, dict)}}
         for variant, change in variants.items():
-            palettes[variant] = apply(palettes["default"], change)
-        # 强调色变体和深浅叠在一起用时（Template 声明了深浅轴），每种组合也要过：先套强调色，再套深浅。
-        accents = [name for name in variants if name not in SCHEME_VARIANTS]
+            if not is_patch(variant):
+                palettes[variant] = apply(palettes["default"], change)
+        # 强调色变体和深浅叠在一起用时（Template 声明了深浅轴），每种组合也要过：先套强调色，再套深浅，最后套组合补丁。
+        accents = [name for name in variants if name not in SCHEME_VARIANTS and not is_patch(name)]
         for accent in accents:
             for scheme in (name for name in SCHEME_VARIANTS if name in variants):
-                palettes[combine(accent, scheme)] = apply(palettes[accent], variants[scheme])
+                name = combine(accent, scheme)
+                palettes[name] = apply(apply(palettes[accent], variants[scheme]), variants.get(name) or {})
         for name, token in interface.items():
             if name not in INTERFACE_ROLES:
                 errors.append(f"{where}：界面色 {name} 不在角色清单里（可用：{'、'.join(INTERFACE_ROLES)}）")
@@ -1684,7 +1701,8 @@ def check_seed(lib: Library, seed, path: Path | None, errors: list[str], notes: 
             if by_variant is not None and not (isinstance(by_variant, dict) and all(isinstance(v, dict) for v in by_variant.values())):
                 errors.append(f"{where}：data.variants 必须是按变体名给出的色板映射")
                 by_variant = None
-            stray = [name for name in by_variant or {} if name not in (seed.get("variants") or {})]
+            stray = [name for name in by_variant or {} if name not in (seed.get("variants") or {})
+                     and not (is_patch(name) and all(part in (seed.get("variants") or {}) for part in variant_steps(name)))]
             if stray:
                 errors.append(f"{where}：数据色板给了不存在的变体 {', '.join(stray)}")
             checked = set()
@@ -1750,7 +1768,8 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
         if not seed or category == "color" or not color or not isinstance(seed.get("variants"), dict):
             continue
         for name in seed["variants"]:
-            if name not in (color.get("variants") or {}):
+            known = color.get("variants") or {}
+            if name not in known and not (is_patch(name) and all(part in known for part in variant_steps(name))):
                 errors.append(f"{where}：{seed['id']} 的变体 {name} 不是颜色 Seed {color['id']} 的变体")
     for name in ((template.get("variants") or {}).get("options") or []) if color else []:
         if name not in (color.get("variants") or {}):
@@ -1763,12 +1782,16 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
         if color and "dark" not in (color.get("variants") or {}):
             errors.append(f"{where}：声明了深浅轴，但颜色 Seed {color['id']} 没有 dark 变体")
         mixed = [name for name in ((template.get("variants") or {}).get("options") or []) if name in SCHEME_VARIANTS]
+        patched = [name for name in ((template.get("variants") or {}).get("options") or []) if is_patch(name)]
+        if patched:
+            errors.append(f"{where}：options 只列强调色变体，组合补丁 {', '.join(patched)} 由解析自动套用，不能单独选")
         if mixed:
             errors.append(f"{where}：声明了深浅轴时，options 只列强调色变体，{', '.join(mixed)} 写在 schemes 里")
     if follows_system(template):
         # 覆盖值排在变体之后，会盖掉深色值：深色下就用错了值。
         darkened = {name for seed in loaded if isinstance(seed.get("variants"), dict)
-                    for name in (seed["variants"].get("dark") or {})}
+                    for variant, change in seed["variants"].items() if variant_steps(variant)[-1:] == ["dark"]
+                    for name in (change or {})}
         for scene, entry in (template.get("overrides") or {}).items():
             entry = entry if isinstance(entry, dict) else {}
             places = [(scene, entry), *((f"{scene}/{name}", point or {}) for name, point in (entry.get("breakpoints") or {}).items())]
