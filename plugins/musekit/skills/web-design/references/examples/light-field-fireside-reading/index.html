@@ -140,19 +140,19 @@ html { background: var(--color-paper); }
 .frame picture, .frame img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .frame img { object-fit: cover; object-position: 50% 50%; will-change: transform;
   -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent); mask-image: linear-gradient(to bottom, black 80%, transparent); }
-/* 只在放字的一侧轻压暗：从左上的画面边起，到字块外侧消失 */
+/* 字块放在照片暗下去的左侧（炉火在中间，右墙是一排窗格），只在这一侧轻压暗：从画面边起，到字块外侧消失 */
 .shade { position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse 74% 84% at 0% 34%, color-mix(in srgb, var(--shade) 62%, transparent) 0%, color-mix(in srgb, var(--shade) 46%, transparent) 62%, transparent 100%); }
 .arc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .arc path { fill: none; stroke: var(--color-on-photo); stroke-opacity: 0.6; stroke-width: var(--rule-width); vector-effect: non-scaling-stroke; }
 .arc.tall { display: none; }
 
-/* 照片上的导航：一行字，整行靠在左上的安静处（右上是一排亮窗） */
+/* 照片上的导航：一行字，按约定品牌在左、链接和报名在右，不随照片的安静侧换边 */
 .topnav { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: var(--space-7); height: 88px; padding: 0 var(--margin); }
 .brand { display: flex; align-items: baseline; gap: 12px; text-decoration: none; }
 .brand .en { font-family: var(--font-display); font-weight: var(--weight-text); text-transform: uppercase; letter-spacing: 0.38em; font-size: 15px; }
 .brand .zh { font-size: var(--size-meta); letter-spacing: 0.3em; }
-.links { display: flex; gap: var(--space-5); list-style: none; }
+.links { display: flex; gap: var(--space-5); list-style: none; margin-left: auto; }
 .links a { display: inline-block; font-size: var(--size-meta); letter-spacing: 0.16em; text-decoration: none; padding: 4px 0; border-bottom: var(--rule-width) solid transparent; transition: border-color var(--motion-state), color var(--motion-state); }
 .links a:hover { border-bottom-color: currentColor; }
 .pill { display: inline-block; border: var(--rule-width) solid currentColor; border-radius: var(--radius-pill); padding: 8px 22px; font-size: var(--size-meta); letter-spacing: 0.1em; text-decoration: none; transition: background-color var(--motion-state); }
@@ -313,7 +313,7 @@ select.input option { background: var(--color-surface); color: var(--color-ink);
 }
 @media (max-width: 767px) {
   .topnav { height: 64px; gap: var(--space-4); }
-  .topnav .links, .bar .links, .bar .pill { display: none; }
+  .topnav .links, .topnav .pill, .bar .links, .bar .pill { display: none; }
   .menu-btn { display: inline-block; }
   .hero-title { top: calc(64px + 3svh); }
   .frame { height: max(60svh, min(72svh, 100vw)); min-height: 420px; }
@@ -360,6 +360,7 @@ select.input option { background: var(--color-surface); color: var(--color-ink);
   <nav class="topnav" aria-label="主导航" data-mk="photo">
     <a class="brand" href="#top"><span class="en">Fireside</span><span class="zh">冬夜炉边朗读会</span></a>
     <ul class="links"><li><a href="#about">关于</a></li><li><a href="#programme">日程与须知</a></li><li><a href="#join">报名</a></li></ul>
+    <a class="pill" href="#join">报名</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="panel">菜单</button>
   </nav>
   <div class="hero-text">
