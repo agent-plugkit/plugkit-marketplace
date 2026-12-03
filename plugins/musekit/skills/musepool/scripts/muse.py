@@ -1418,13 +1418,16 @@ class _BlockParser(HTMLParser):
         super().__init__()
         self.blocks: list[dict] = []
         self.depth = 0  # 当前区块里打开的元素层数；0 表示不在区块里
+        self.outer = 0  # 区块之外打开的元素层数：区块要在最外层，样张的外框才认得出
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if self.depth == 0:
             if "data-component" in attrs:
-                self.blocks.append({"name": attrs["data-component"], "text": [], "states": []})
+                self.blocks.append({"name": attrs["data-component"], "text": [], "states": [], "nested": self.outer > 0})
                 self.depth = 1
+            elif tag not in self.VOID:
+                self.outer += 1
             return
         block = self.blocks[-1]
         # 图标按钮的文字写在 aria-label 里，输入框的写在 placeholder、value 里，都算。
@@ -1440,8 +1443,12 @@ class _BlockParser(HTMLParser):
             self.depth -= 1
 
     def handle_endtag(self, tag):
-        if self.depth and tag not in self.VOID:
+        if tag in self.VOID:
+            return
+        if self.depth:
             self.depth -= 1
+        elif self.outer:
+            self.outer -= 1
 
     def handle_data(self, data):
         if self.depth and data.strip():
@@ -1458,6 +1465,10 @@ def component_blocks(markup: str) -> list[dict]:
 def skeleton_problems(markup: str, skeleton: str | None = None) -> list[str]:
     """组件样张要照基准片段的骨架：区块按组件清单排，每块里有基准那块的全部文字和要画的状态。怎么排、怎么画不管。"""
     blocks = component_blocks(markup)
+    nested = [b["name"] for b in blocks if b["nested"]]
+    if nested:
+        # 样张的外框只给最外层的区块编号、定宽；包在别的元素里的区块不进外框，对照图的宽度也就对不齐。
+        return [f"区块 {'、'.join(nested)} 包在别的元素里，data-component 要写在片段最外层"]
     names = [b["name"] for b in blocks]
     if names != list(COMPONENTS):
         missing = [n for n in COMPONENTS if n not in names]

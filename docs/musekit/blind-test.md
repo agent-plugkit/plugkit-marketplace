@@ -41,6 +41,7 @@
 - 产物：`app/`（index.html、style.md、facts.txt、volunteer-roster.csv）和 `review/`。开始前把 `briefs/volunteer-roster.facts.txt` 复制成 `app/facts.txt`、`briefs/volunteer-roster.csv` 复制进 `app/`，因为代理不读 `briefs/`。
 - 截图清单换成：`app-1440.png`（1440 × 900 首屏）、`app-1440-full.png`、`app-1440-full-gray.png`（灰度整页）、`app-375.png`、`app-375-full.png`、`app-selected.png`（选中几行，批量按钮可点）、`app-modal-error.png`（弹层里排到不能来的那天）、`app-saved.png`（保存成功的提示）、`app-empty.png`（筛不出结果）、`app-loading.png`（地址加 `?loading`）、`app-chart.png`（各岗位已排人数的图）。
 - 必答第 1 条换成：**去色后还认不认得出风格？** 看 `app-1440-full-gray.png`，写结论；认得出时写靠什么（版面、组件的画法、装置），认不出时写缺了什么。只靠颜色认出的算认不出。
+- 工作约束加一条：不读 `skills/style-builder/` 下的 `briefs.md` 和 `briefs/`。它们在插件目录里，「试做时对照」又写着要加的颜色组，读了就等于提示。
 - 不提颜色组、`--with data`、组件一节这些机制：要测的是代理只凭请求原文和插件文档能不能取对。
 
 声明了深浅轴的风格，深浅各跑一次：一次照请求原文（默认外观），一次把「外观用风格默认的那一套，不用跟着系统切深色」改成「外观跟着系统的深浅色切换」，截图清单的首屏、375 首屏、选中、弹层出错、保存成功各加一张 `-dark` 的。检查脚本的深色只截首屏和整页，状态截图要在任务路径里切到深色再截。

@@ -1180,6 +1180,9 @@ test('components: a template writes each listed component its own way, and its s
     const lost = run('check', join(dir, 'loose-style.md')).stdout;
     assert.match(lost, /「提示」缺少骨架里的文字 「批量确认只对待确认的志愿者起作用。」/);
     assert.match(lost, /「输入框」没有画出状态 error（用 data-state 标出）/);
+    // Wrapped in a root element, as the old state drawings were, the blocks would miss the specimen's frame.
+    writeFileSync(join(dir, 'loose-style.components.html'), `<div class="sx">${drawn}</div>`);
+    assert.match(run('check', join(dir, 'loose-style.md')).stdout, /区块 按钮、[^\n]*操作结果 包在别的元素里，data-component 要写在片段最外层/);
     // Once the components specimen exists, the old state drawing has been folded into it and must go.
     assert.match(run('check', join(dir, 'twice-style.md')).stdout, /有了组件样张，状态示意 twice-style\.states\.html 已并进去，删掉它/);
     assert.match(run('check', join(dir, 'shapeless-style.md')).stdout, /缺少必需类别 shape/);
