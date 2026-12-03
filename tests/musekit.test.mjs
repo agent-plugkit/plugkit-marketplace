@@ -1179,8 +1179,12 @@ test('components: a template writes each listed component its own way, and its s
 });
 
 test('the pending list only shrinks: each style on it is a library template still short of the component standard', () => {
-  const pending = JSON.parse(execFileSync('python3', ['-c', 'import json, muse; print(json.dumps(muse.PENDING_COMPONENT_STANDARD))'],
+  const pending = JSON.parse(execFileSync('python3', ['-B', '-c', 'import json, muse; print(json.dumps(muse.PENDING_COMPONENT_STANDARD))'],
     { cwd: join(musepool, 'scripts'), encoding: 'utf8' }));
+  // The list may only lose names: a new style must meet the standard before it lands.
+  const original = ['broadsheet', 'dark-stage', 'editorial-serif', 'frosted-grid', 'japanese-ma',
+    'mono-print', 'neo-brutalism', 'neo-swiss', 'veiled-frame'];
+  for (const id of pending) assert.ok(original.includes(id), `${id} was not on the original pending list`);
   const templates = readdirSync(join(library, 'templates')).filter((name) => name.endsWith('.md')).map((name) => name.slice(0, -3));
   const checked = run('check');
   assert.equal(checked.status, 0, checked.stdout);
