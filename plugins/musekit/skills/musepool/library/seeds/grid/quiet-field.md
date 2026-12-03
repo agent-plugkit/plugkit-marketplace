@@ -26,7 +26,7 @@ tokens:
     role: 墙面照片上压的那层 `paper` 的不透明度
 checks:
   roles:
-    photo: 照片上放了字的每个容器：海报整张、首屏、页顶照片带、带字的照片卡片
+    photo: 照片上放了字的每个容器：海报整张、首屏、页顶照片带、带字的照片卡片、演示文稿的每张照片页
   rules:
     - kind: backdrop
       item: photo
