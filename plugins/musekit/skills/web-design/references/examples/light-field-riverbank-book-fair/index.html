@@ -176,11 +176,11 @@ html { background: var(--color-paper); }
 
 /* 首屏：满幅照片，底部 20% 渐隐进墙 */
 .hero { position: relative; height: 88svh; min-height: 640px; color: var(--color-on-photo); overflow: hidden; }
-.frame { position: absolute; inset: 0; }
+/* 渐隐写在不动的画框上：视差只平移里面的照片，底边的渐隐留在原处 */
+.frame { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent); mask-image: linear-gradient(to bottom, black 80%, transparent); }
 .frame picture, .frame img { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* 宽图靠上对齐：顶棚那条暗带总在导航底下，宽屏裁掉的是地面 */
-.frame img { object-fit: cover; object-position: 50% 0; will-change: transform;
-  -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent); mask-image: linear-gradient(to bottom, black 80%, transparent); }
+.frame img { object-fit: cover; object-position: 50% 0; will-change: transform; }
 /* 字块放在照片暗下去的左侧（主体和亮窗在右），只在这一侧轻压暗：从画面边起，到字块外侧消失 */
 .shade { position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse 74% 84% at 0% 34%, color-mix(in srgb, var(--shade) 62%, transparent) 0%, color-mix(in srgb, var(--shade) 46%, transparent) 62%, transparent 100%); }

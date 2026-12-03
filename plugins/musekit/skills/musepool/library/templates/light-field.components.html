@@ -41,7 +41,7 @@
 .field[data-state="disabled"] .input { border-bottom: var(--control-border) dashed var(--color-disabled); color: var(--color-disabled); }
 .field[data-state="disabled"] .select::after { border-color: var(--color-disabled); }
 .hint { display: block; margin-top: 8px; font-size: var(--size-meta); font-weight: var(--weight-strong); color: var(--color-error); }
-.hint::before { content: "✕  "; }
+.hint::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: linear-gradient(45deg, transparent calc(50% - 0.75px), currentColor calc(50% - 0.75px) calc(50% + 0.75px), transparent calc(50% + 0.75px)), linear-gradient(-45deg, transparent calc(50% - 0.75px), currentColor calc(50% - 0.75px) calc(50% + 0.75px), transparent calc(50% + 0.75px)); }
 
 /* 选择控件：14px 发丝线框，选中时线和勾换成光色 */
 .choice { display: inline-flex; align-items: center; gap: 12px; }
@@ -94,8 +94,10 @@ tr[data-state="selected"] .box::after { content: ""; position: absolute; left: 4
 /* 徽标与状态标签：圆点加状态色文字，不做色块 */
 .status { display: inline-flex; align-items: center; gap: 8px; font-weight: var(--weight-strong); letter-spacing: 0.06em; }
 .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.ok { color: var(--color-success); }
-.wait { color: var(--color-warning); }
+/* 常态不用状态色：次要字前面一个发丝线细勾；表格行里要人处理的用不是光色的那一种状态色 */
+.status.ok { color: var(--color-ink-muted); }
+.status.ok::before { width: 4px; height: 8px; border-radius: 0; background: none; border: solid currentColor; border-width: 0 var(--rule-width) var(--rule-width) 0; rotate: 45deg; translate: 0 -2px; }
+.wait { color: var(--color-info); }
 .bad { color: var(--color-error); }
 .count { display: inline-flex; align-items: center; gap: 8px; color: var(--color-ink-muted); letter-spacing: 0.06em; }
 .count::before { content: ""; width: 12px; border-top: var(--rule-width) solid currentColor; }
@@ -136,11 +138,9 @@ tr[data-state="selected"] .box::after { content: ""; position: absolute; left: 4
 
 /* 加载与空状态 */
 .skeleton { height: var(--row-height); display: flex; align-items: center; border-bottom: var(--rule-width) solid var(--color-rule); }
-.skeleton::before { content: ""; width: 40%; height: 8px; background: var(--color-rule); animation: breathe 1.8s ease-in-out infinite alternate; }
+.skeleton::before { content: ""; width: 40%; height: 8px; background: var(--color-rule); }
 .skeleton:nth-child(3)::before { width: 55%; }
 .skeleton:nth-child(4)::before { width: 30%; }
-@keyframes breathe { from { opacity: 0.4; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .skeleton::before { animation: none; } }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 32px; padding: 40px 0; }
 .empty p { color: var(--color-ink-muted); letter-spacing: 0.1em; }
 
@@ -149,6 +149,7 @@ tr[data-state="selected"] .box::after { content: ""; position: absolute; left: 4
 .result::before { content: ""; width: 14px; flex: none; border-top: var(--rule-width) solid currentColor; }
 .result.ok::before { color: var(--color-success); }
 .result.bad::before { color: var(--color-error); }
+.result.bad { color: var(--color-ink); }
 .result b { font-weight: var(--weight-strong); }
 .result.ok b { color: var(--color-success); }
 .result.bad b { color: var(--color-error); }
