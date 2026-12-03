@@ -32,13 +32,14 @@ Both:
 
 When style.md follows the system light/dark setting (it has a prefers-color-scheme: dark block), each web viewport
 is also opened in dark and shot as web-<WxH>-dark-fold.png and -dark-full.png; colours on the first viewport are
-checked against the dark palette, and rules that name a colour are measured again. The sweep, keyboard, reduced-motion and flow runs stay in light.
+checked against the dark palette, and rules that name a colour (avoid, and backdrop against the dark ceiling) are
+measured again. The sweep, keyboard, reduced-motion and flow runs stay in light.
 The short screens the sweep visits (1366x768, 1280x720, 1024x768, 375x667) are also shot at the first screen
 (web-<WxH>-fold.png) unless --viewports already lists them.
 The sweep also visits both sides of every width the page's own @media rules switch at (container queries are not swept).
 Layout rules listed under "机检" in style.md are measured on elements marked data-mk="<role>"; unmarked roles are
 reported as not measured. sink and backdrop are read off screenshots on posters and web pages (each viewport and the
-sweep), not on slides or in the dark run.
+sweep), not on slides; in the dark run only backdrop is measured again, at each viewport.
 Mark intentionally clipped or decorative text (a marquee strip) with data-inspect-ignore. Text the page folds on
 purpose and lets the reader open (a result line collapsed to two lines) may carry it while folded; take it off when
 opened and check the opened state in the flow. Never mark stickers or
@@ -1549,8 +1550,13 @@ export async function inspectPage(opts) {
           await dark.page.screenshot({ path: file(`${tag}-dark-full`, join(out, `web-${tag}-dark-full.png`)), fullPage: true });
           const entry = { viewport: tag, same: (await readFile(fold)).equals(await readFile(report.files[`${tag}-fold`])) };
           if (i === 0) entry.offPalette = (await dark.page.evaluate(audit, { ...auditArgs(null, true), facts: [], palette: style.darkPalette })).offPalette;
-          const coloured = style.rules.filter((r) => r.avoid);
-          if (coloured.length) entry.rules = await dark.page.evaluate(measureRules, { rules: resolveRules(coloured, style.tokens, vp.width, "dark"), judgeFill: false, canvas: null });
+          // Rules that name a colour: what text may sit on (avoid) and how bright its ground may be (ceiling,
+          // read off a screenshot: the dark page swaps its photos, so the light reading says nothing about it).
+          const coloured = resolveRules(style.rules.filter((r) => r.avoid || r.ceiling), style.tokens, vp.width, "dark");
+          if (coloured.length) {
+            entry.rules = await dark.page.evaluate(measureRules, { rules: coloured, judgeFill: false, canvas: null });
+            await shotRules(dark.page, coloured, entry.rules, { canvas: null });
+          }
           report.dark.push(entry);
           report.errors.push(...dark.errors);
           await dark.context.close();

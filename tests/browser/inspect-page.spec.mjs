@@ -713,6 +713,44 @@ html,body{margin:0;background:var(--color-paper);color:var(--color-ink);font-fam
   expect(ignores.problems.some((p) => p.startsWith("dark scheme looks the same as light @800x600"))).toBe(true);
 });
 
+test("the dark run measures backdrop again against the dark ceiling, on the dark page's own photo", async () => {
+  test.setTimeout(90000);
+  write("dark-backdrop-style.md", `\`\`\`css
+:root {
+  color-scheme: light dark;
+  --color-paper: #f0eae1;
+  --color-on-photo: #ffffff;
+  --color-photo-quiet: #706c66;
+}
+/* 深色：跟随系统 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #100e0c;
+    --color-photo-quiet: #625e58;
+  }
+}
+\`\`\`
+
+\`\`\`json musekit-checks
+${JSON.stringify({ rules: [{ kind: "backdrop", item: "photo", ceiling: "photo-quiet" }] })}
+\`\`\`
+`);
+  // The light "photo" is dark under the caption; the dark one swaps in a ground brighter than the dark ceiling.
+  write("dark-backdrop.html", `<!doctype html><meta charset="utf-8"><style>
+:root{--color-paper:#f0eae1;--color-on-photo:#ffffff;--ground:#2a2622}
+@media (prefers-color-scheme: dark){:root{--color-paper:#100e0c;--ground:#8a847c}}
+html,body{margin:0;background:var(--color-paper);font-family:Arial,sans-serif}
+.ph{height:300px;background:var(--ground);color:var(--color-on-photo);padding:40px}
+.ph p{margin:0;font-size:24px}
+</style><div class="ph" data-mk="photo"><p>照片上的说明</p></div>`);
+  const report = await inspectPage(parseArgs([join(work, "dark-backdrop.html"), "--viewports", "800x600", "--style", join(work, "dark-backdrop-style.md"), "--out", join(work, "dark-backdrop-review")]));
+  expect(report.views[0].rules[0]).toMatchObject({ kind: "backdrop", status: "pass" });
+  const dark = report.dark[0].rules[0];
+  expect(dark).toMatchObject({ kind: "backdrop", status: "fail", threshold: "≤ photo-quiet" });
+  expect(dark.items[0]).toMatchObject({ line: "照片上的说明", ok: false });
+  expect(report.problems.some((p) => p.startsWith('layout rule backdrop fails @800x600 dark: div.ph under "照片上的说明"'))).toBe(true);
+});
+
 // Decks are built on the slides-design starter, shrunk to an 800 × 450 canvas to keep the run short.
 const starter = readFileSync(new URL("../../plugins/musekit/skills/slides-design/assets/deck.html", import.meta.url), "utf8")
   .replaceAll("1920px", "800px").replaceAll("1080px", "450px");
