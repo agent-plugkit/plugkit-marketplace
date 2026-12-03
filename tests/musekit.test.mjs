@@ -203,6 +203,7 @@ test('templates link workflow examples per scene and resolve points to the curre
     'neo-swiss': ['data', 'diagram'],
     'mono-print': ['slides'],
     'veiled-frame': ['graphic', 'web'],
+    'light-field': ['graphic', 'web'],
   };
   for (const [id, scenes] of Object.entries(expected)) {
     const { examples } = frontmatter(join(library, `templates/${id}.md`));

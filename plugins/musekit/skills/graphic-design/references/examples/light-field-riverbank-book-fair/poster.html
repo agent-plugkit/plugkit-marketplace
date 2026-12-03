@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>河岸图书节 2027 · 海报</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@200;300;400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --color-paper: #F0EAE1;
+  --color-ink: #2F2924;
+  --color-ink-muted: #62584D;
+  --color-accent: #7C5726;
+  --color-action: #2F2924;
+  --color-on-action: #F7F2EA;
+  --color-on-photo: #FFFFFF;
+  --color-glow: #F7E8CB;
+  --color-on-glow: #2F2924;
+  --color-photo-quiet: #706C66;
+  --color-wall-edge: #DFDAD2;
+  --font-display: "Jost", "Noto Sans SC", "Futura", "Century Gothic", "Trebuchet MS", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-text: "Jost", "Noto Sans SC", "Futura", "Century Gothic", "Trebuchet MS", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-cjk: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --weight-display: 200;
+  --weight-display-cjk: 200;
+  --weight-text: 300;
+  --weight-strong: 400;
+  --size-display: 92px;
+  --size-headline: 40px;
+  --size-title: 28px;
+  --size-figure: 84px;
+  --size-body: 24px;
+  --size-ui: 14px;
+  --size-meta: 20px;
+  --leading-display: 1.18;
+  --leading-headline: 1.3;
+  --leading-title: 1.4;
+  --leading-body: 1.75;
+  --leading-meta: 1.6;
+  --tracking-display-cjk: 0.2em;
+  --tracking-display: 0.06em;
+  --tracking-caps: 0.22em;
+  --tracking-body: 0.02em;
+  --canvas-width: 1080px;
+  --canvas-height: 1440px;
+  --columns: 12;
+  --gutter: 24px;
+  --margin: 64px;
+  --wall-veil: 0.88;
+  --space-unit: 8px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+  --space-9: 128px;
+  --space-10: 192px;
+  --radius-control: 0;
+  --radius-badge: 0;
+  --rule-width: 1px;
+  --rule-state: 2px;
+  --control-height: 40px;
+  --row-height: 46px;
+  --elevation-overlay: 0 40px 90px -30px rgba(60, 44, 28, 0.35);
+  --radius-pill: 999px;
+  --motion-parallax: 0.28;
+  --motion-state: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-enter: 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-container: 0;
+  --radius-overlay: 0;
+  --control-border: 1px;
+  --elevation-raised: none;
+  --column-width: 57.33px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--color-paper); }
+/* 照片满幅出血；字落在照片的安静处：左上是暗的混凝土顶，左下是暗的地面，右下是墙脚 */
+.frame { position: relative; width: var(--canvas-width); height: var(--canvas-height); overflow: hidden; color: var(--color-on-photo);
+  background: var(--color-ink) url(hall.jpg) 0 0 / cover; font-family: var(--font-cjk); font-weight: var(--weight-text); }
+/* 只在放字的左上和左下轻压暗，像后期的局部减光：从画面边起，到字块外侧消失 */
+.shade { position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 52% at 0% 14%, color-mix(in srgb, var(--color-ink) 64%, transparent) 0%, color-mix(in srgb, var(--color-ink) 52%, transparent) 55%, transparent 100%),
+    radial-gradient(ellipse 52% 24% at 0% 92%, color-mix(in srgb, var(--color-ink) 42%, transparent) 0%, transparent 100%); }
+.arcs { position: absolute; inset: 0; pointer-events: none; }
+.arcs path { fill: none; stroke: var(--color-on-photo); stroke-opacity: 0.6; stroke-width: var(--rule-width); }
+.title { position: absolute; left: var(--margin); top: calc(var(--margin) + var(--space-5)); }
+h1 { font-weight: var(--weight-display-cjk); font-size: var(--size-display); line-height: var(--leading-display); letter-spacing: var(--tracking-display-cjk); }
+h1 span { display: block; }
+h1 .glow { color: var(--color-glow); }
+.dash { width: 52px; border-top: var(--rule-width) solid var(--color-on-photo); margin: var(--space-6) 0 var(--space-5); }
+.en { font-family: var(--font-display); text-transform: uppercase; font-size: var(--size-body); line-height: var(--leading-title); letter-spacing: var(--tracking-caps); }
+.sub { margin-top: var(--space-3); font-size: var(--size-body); line-height: var(--leading-title); letter-spacing: 0.08em; }
+.facts { position: absolute; left: var(--margin); bottom: var(--margin); font-size: var(--size-body); line-height: var(--leading-body); letter-spacing: 0.1em; }
+.facts .date { font-family: var(--font-text); font-weight: var(--weight-strong); letter-spacing: 0.14em; }
+.year { position: absolute; right: var(--margin); bottom: var(--margin); display: flex; flex-direction: column; align-items: flex-end; }
+.year i { height: 120px; border-left: var(--rule-width) solid var(--color-on-photo); margin: 0 6px var(--space-4) 0; }
+.year b { font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-figure); line-height: 1.25; letter-spacing: var(--tracking-display); color: var(--color-glow); }
+</style>
+</head>
+<body>
+<div class="frame" data-mk="photo">
+  <div class="shade" aria-hidden="true"></div>
+  <svg class="arcs" viewBox="0 0 1080 1440" aria-hidden="true">
+    <!-- 一条弧接着夹层楼板的下缘，往大厅里延伸，从字块右下方经过 -->
+    <path d="M 300 658 Q 660 610 1080 330"/>
+  </svg>
+  <div class="title">
+    <h1><span>河岸图书节</span><span class="glow">慢读</span></h1>
+    <div class="dash"></div>
+    <p class="en">Riverbank Book Fair<br>Four days of slow reading</p>
+    <p class="sub">四天，一座码头仓库，慢慢读。</p>
+  </div>
+  <p class="facts"><span class="date">05.02 — 05.05</span><br>北岸码头 3 号仓<br>招募志愿者 · 官网报名<br>虚构示例活动 · 照片由 AI 生成</p>
+  <div class="year" aria-label="2027 年"><i></i><b>2027</b></div>
+</div>
+</body>
+</html>

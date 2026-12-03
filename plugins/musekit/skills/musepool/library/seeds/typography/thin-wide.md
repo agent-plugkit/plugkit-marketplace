@@ -78,7 +78,7 @@ tokens:
 ## 要点
 
 - 字细、宽、疏。中文标题用 `font-cjk` 的 `weight-display-cjk`，字距 `tracking-display-cjk`；年份和大数字用 `font-display` 的 `weight-display`。正文 `weight-text`，最重只到 `weight-strong`，不用 500 以上的字重：这个风格里没有粗字。
-- 标题只占画面一小块：海报和首屏的主标题宽不超过画面的约四成，用字号和字距撑出分量，不靠加粗、不横跨画面。
+- 标题只占画面一小块：海报和首屏的主标题宽不超过画面的约一半，四周留大片照片，用字号和字距撑出分量，不靠加粗、不横跨画面。
 - 西文小标全大写，`font-display` 配 `tracking-caps`、`size-meta`，和中文名并排或在它下面一行，读作同一件事的另一种语言，不是装饰词。
 - 层级靠字号和字距：标题、章节标题、小标题三档拉开，说明退到 `size-meta` 和 `ink-muted`；同一屏不超过四个字号。应用界面的表格和控件用 `size-ui`。
 - 数字用 `font-text` 的 tabular numbers；大数字（日期、计数）用 `size-figure` 的细字，配一行 `size-meta` 的短标签。

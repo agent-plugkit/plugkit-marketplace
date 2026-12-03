@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冬夜炉边朗读会 2027 · 松间读书会</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@200;300;400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --color-paper: #100E0C;
+  --color-ink: #EEE6DA;
+  --color-ink-muted: #A69A8A;
+  --color-accent: #E2B87C;
+  --color-action: #EDCB98;
+  --color-on-action: #1A140E;
+  --color-on-photo: #F3ECE2;
+  --color-glow: #E8BF84;
+  --color-on-glow: #1A140E;
+  --color-photo-quiet: #625E58;
+  --color-wall-edge: #201E1C;
+  --font-display: "Jost", "Noto Sans SC", "Futura", "Century Gothic", "Trebuchet MS", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-text: "Jost", "Noto Sans SC", "Futura", "Century Gothic", "Trebuchet MS", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-cjk: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --weight-display: 200;
+  --weight-display-cjk: 200;
+  --weight-text: 300;
+  --weight-strong: 400;
+  --size-display: 84px;
+  --size-headline: 40px;
+  --size-title: 21px;
+  --size-figure: 64px;
+  --size-body: 16px;
+  --size-ui: 14px;
+  --size-meta: 12px;
+  --leading-display: 1.18;
+  --leading-headline: 1.3;
+  --leading-title: 1.4;
+  --leading-body: 1.75;
+  --leading-meta: 1.6;
+  --tracking-display-cjk: 0.2em;
+  --tracking-display: 0.06em;
+  --tracking-caps: 0.22em;
+  --tracking-body: 0.02em;
+  --canvas-width: 1440px;
+  --canvas-height: 900px;
+  --columns: 12;
+  --gutter: 24px;
+  --margin: 64px;
+  --wall-veil: 0.91;
+  --space-unit: 8px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+  --space-9: 128px;
+  --space-10: 192px;
+  --radius-control: 0;
+  --radius-badge: 0;
+  --rule-width: 1px;
+  --rule-state: 2px;
+  --control-height: 40px;
+  --row-height: 46px;
+  --elevation-overlay: 0 40px 90px -30px rgba(0, 0, 0, 0.8);
+  --radius-pill: 999px;
+  --motion-parallax: 0.28;
+  --motion-state: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-enter: 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-container: 0;
+  --radius-overlay: 0;
+  --control-border: 1px;
+  --elevation-raised: none;
+  --color-surface: #1C1915;
+  --color-field: #100E0C;
+  --color-overlay: rgba(0, 0, 0, 0.55);
+  --color-rule: rgba(238, 230, 218, 0.16);
+  --color-field-border: rgba(238, 230, 218, 0.4);
+  --color-hover: rgba(255, 240, 220, 0.07);
+  --color-selected: rgba(255, 236, 210, 0.11);
+  --color-focus: #E2B87C;
+  --color-disabled: rgba(238, 230, 218, 0.4);
+  --color-info: #8DB8E0;
+  --color-info-surface: rgba(141, 184, 224, 0.16);
+  --color-on-info: #100E0C;
+  --color-success: #93C487;
+  --color-success-surface: rgba(147, 196, 135, 0.16);
+  --color-on-success: #100E0C;
+  --color-warning: #E2B87C;
+  --color-warning-surface: rgba(226, 184, 124, 0.16);
+  --color-on-warning: #100E0C;
+  --color-error: #F08A7A;
+  --color-error-surface: rgba(240, 138, 122, 0.16);
+  --color-on-error: #100E0C;
+  --column-width: 87.33px;
+}
+/* tablet */
+@media (max-width: 1100px) {
+  :root {
+    --margin: 32px;
+  }
+}
+/* mobile */
+@media (max-width: 767px) {
+  :root {
+    --columns: 4;
+    --gutter: 16px;
+    --margin: 24px;
+    --size-headline: 28px;
+    --size-figure: 44px;
+  }
+}
+/* 页面自己的两样东西：墙面照片，和在照片上放字一侧压暗用的颜色（墙上最深的那个色；只要深色外观，就是 paper） */
+:root { --wall-photo: url(wall-dark.jpg); --shade: var(--color-paper); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-padding-top: calc(var(--bar-height) + var(--space-5)); --bar-height: 64px; }
+body { font-family: var(--font-cjk); font-weight: var(--weight-text); font-size: var(--size-body); line-height: var(--leading-body); letter-spacing: var(--tracking-body); color: var(--color-ink); background: var(--color-paper); }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+.latin { font-family: var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-caps); font-size: var(--size-meta); }
+.num { font-family: var(--font-text); font-variant-numeric: tabular-nums; }
+.nw { white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 墙：一张有光的墙面照片固定在后面，压上 wall-veil 的 paper；后面各节都叠在墙上 */
+.wall { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(color-mix(in srgb, var(--color-paper) calc(var(--wall-veil) * 100%), transparent) 0 0), var(--wall-photo) center / cover; }
+body { background: transparent; }
+html { background: var(--color-paper); }
+
+/* 首屏：满幅照片，底部 20% 渐隐进墙 */
+.hero { position: relative; height: 88svh; min-height: 640px; color: var(--color-on-photo); overflow: hidden; }
+.frame { position: absolute; inset: 0; }
+.frame picture, .frame img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.frame img { object-fit: cover; object-position: 50% 50%; will-change: transform;
+  -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent); mask-image: linear-gradient(to bottom, black 80%, transparent); }
+/* 只在放字的一侧轻压暗：从左上的画面边起，到字块外侧消失 */
+.shade { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 74% 84% at 0% 34%, color-mix(in srgb, var(--shade) 62%, transparent) 0%, color-mix(in srgb, var(--shade) 46%, transparent) 62%, transparent 100%); }
+.arc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.arc path { fill: none; stroke: var(--color-on-photo); stroke-opacity: 0.6; stroke-width: var(--rule-width); vector-effect: non-scaling-stroke; }
+.arc.tall { display: none; }
+
+/* 照片上的导航：一行字，整行靠在左上的安静处（右上是一排亮窗） */
+.topnav { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: var(--space-7); height: 88px; padding: 0 var(--margin); }
+.brand { display: flex; align-items: baseline; gap: 12px; text-decoration: none; }
+.brand .en { font-family: var(--font-display); font-weight: var(--weight-text); text-transform: uppercase; letter-spacing: 0.38em; font-size: 15px; }
+.brand .zh { font-size: var(--size-meta); letter-spacing: 0.3em; }
+.links { display: flex; gap: var(--space-5); list-style: none; }
+.links a { display: inline-block; font-size: var(--size-meta); letter-spacing: 0.16em; text-decoration: none; padding: 4px 0; border-bottom: var(--rule-width) solid transparent; transition: border-color var(--motion-state), color var(--motion-state); }
+.links a:hover { border-bottom-color: currentColor; }
+.pill { display: inline-block; border: var(--rule-width) solid currentColor; border-radius: var(--radius-pill); padding: 8px 22px; font-size: var(--size-meta); letter-spacing: 0.1em; text-decoration: none; transition: background-color var(--motion-state); }
+.menu-btn { display: none; margin-left: auto; font: inherit; font-size: var(--size-meta); letter-spacing: 0.2em; color: inherit; background: none; border: 0; height: var(--control-height); padding: 0 4px; cursor: pointer; }
+:focus-visible { outline: var(--rule-state) solid var(--color-focus); outline-offset: 3px; }
+.topnav :focus-visible, .on-photo :focus-visible { outline-color: var(--color-glow); }
+
+.hero-text { position: absolute; z-index: 1; left: var(--margin); top: 17svh; }
+h1 { font-weight: var(--weight-display-cjk); font-size: min(var(--size-display), 13vw, 10svh); line-height: var(--leading-display); letter-spacing: var(--tracking-display-cjk); }
+h1 span { display: block; white-space: nowrap; }
+h1 .glow { color: var(--color-glow); }
+.dash { display: block; width: 52px; border-top: var(--rule-width) solid currentColor; margin: var(--space-5) 0 var(--space-4); }
+.hero-more { max-width: 34em; }
+.hero-more .latin { margin-bottom: var(--space-4); }
+.lead { font-size: var(--size-title); line-height: var(--leading-title); letter-spacing: 0.08em; }
+.when { margin-top: var(--space-2); letter-spacing: 0.1em; }
+.cta { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: var(--control-height); padding: 0 24px; font: inherit; font-size: var(--size-ui); font-weight: var(--weight-strong); letter-spacing: 0.12em; text-decoration: none; border: var(--control-border) solid var(--color-field-border); border-radius: var(--radius-control); background: transparent; color: var(--color-ink); cursor: pointer; transition: background-color var(--motion-state), border-color var(--motion-state), color var(--motion-state); }
+.btn:hover { border-color: var(--color-ink); background: var(--color-hover); }
+.btn.primary { background: var(--color-action); border-color: var(--color-action); color: var(--color-on-action); }
+.btn.primary:hover { background: color-mix(in srgb, var(--color-action) 86%, var(--color-paper)); }
+/* 导语和按钮在照片上（横屏）时：on-photo 的细线框和 glow 实底 */
+.on-photo .btn { border-color: var(--color-on-photo); color: var(--color-on-photo); }
+.on-photo .btn:hover { background: color-mix(in srgb, var(--color-on-photo) 12%, transparent); }
+.on-photo .btn.primary { background: var(--color-glow); border-color: var(--color-glow); color: var(--color-on-glow); }
+.on-photo .btn.primary:hover { background: color-mix(in srgb, var(--color-glow) 86%, var(--color-on-photo)); }
+
+/* 竖屏（平板竖放和手机）：照片换竖构图，标题仍在左上的安静处；竖图下部是亮的地面，导语和按钮移到照片下方的墙上 */
+@media (max-aspect-ratio: 1/1) {
+  .hero { height: auto; min-height: 0; overflow: visible; color: var(--color-ink); }
+  .frame { position: relative; height: 72svh; min-height: 520px; overflow: hidden; color: var(--color-on-photo); }
+  .shade { background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--shade) 50%, transparent) 0, transparent 96px),
+    radial-gradient(ellipse 110% 44% at 0% 16%, color-mix(in srgb, var(--shade) 66%, transparent) 0%, color-mix(in srgb, var(--shade) 52%, transparent) 55%, transparent 100%); }
+  .arc.wide { display: none; }
+  .arc.tall { display: block; }
+  .topnav { color: var(--color-on-photo); }
+  .hero-text { position: static; }
+  .hero-title { position: absolute; z-index: 1; left: var(--margin); right: var(--margin); top: calc(88px + 4svh); color: var(--color-on-photo); }
+  .hero-more { margin: 0; max-width: 40em; padding: var(--space-3) var(--margin) 0; }
+  .hero-more .dash { margin-top: 0; }
+}
+
+/* 墙上滚出首屏后出现的吸顶条 */
+.bar { position: fixed; z-index: 20; top: 0; left: 0; right: 0; height: var(--bar-height); display: flex; align-items: center; gap: var(--space-6); padding: 0 var(--margin);
+  background: color-mix(in srgb, var(--color-paper) 82%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: var(--rule-width) solid var(--color-rule); visibility: hidden; opacity: 0; transition: opacity var(--motion-state), visibility 0s linear 200ms; }
+.bar.on { visibility: visible; opacity: 1; transition: opacity var(--motion-state); }
+.bar .brand .zh { color: var(--color-ink-muted); }
+.bar .links a { color: var(--color-ink-muted); }
+.bar .links a:hover, .bar .links a[aria-current="true"] { color: var(--color-ink); border-bottom-color: var(--color-accent); }
+
+/* 手机菜单面板 */
+.panel { position: fixed; z-index: 30; top: 0; left: 0; right: 0; padding: var(--space-3) var(--margin) var(--space-5); background: var(--color-paper); border-bottom: var(--rule-width) solid var(--color-rule); color: var(--color-ink); }
+.panel[hidden] { display: none; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+.panel ul { list-style: none; margin-top: var(--space-3); }
+.panel li a { display: block; padding: 12px 0; border-bottom: var(--rule-width) solid var(--color-rule); text-decoration: none; letter-spacing: 0.12em; }
+
+/* 墙上的各节：12 栏，节与节之间一条发丝线和大段留白 */
+main > section, .foot { padding: var(--space-9) var(--margin); }
+main > section + section { border-top: var(--rule-width) solid var(--color-rule); }
+.grid { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); column-gap: var(--gutter); max-width: 1312px; margin: 0 auto; }
+.label { color: var(--color-ink-muted); }
+.label .ex { margin-left: 1em; letter-spacing: 0.1em; text-transform: none; }
+h2 { font-weight: var(--weight-display-cjk); font-size: var(--size-headline); line-height: var(--leading-headline); letter-spacing: 0.16em; }
+.head .dash { margin: var(--space-3) 0 var(--space-4); }
+.intro { color: var(--color-ink-muted); max-width: 22em; margin-top: var(--space-4); }
+
+.about .head { grid-column: 1 / span 5; }
+.about .body { grid-column: 7 / span 5; align-self: end; color: var(--color-ink-muted); max-width: 30em; }
+.stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: var(--space-8); border-top: var(--rule-width) solid var(--color-rule); border-bottom: var(--rule-width) solid var(--color-rule); }
+.stat { padding: var(--space-5) var(--space-5) var(--space-5) 0; }
+.stat + .stat { padding-left: var(--space-5); border-left: var(--rule-width) solid var(--color-rule); }
+.stat dt { font-size: var(--size-meta); color: var(--color-ink-muted); letter-spacing: 0.1em; }
+.stat dd { font-family: var(--font-text); font-weight: var(--weight-display); font-size: var(--size-figure); line-height: 1.1; letter-spacing: var(--tracking-display); }
+.stat dd small { font-family: var(--font-cjk); font-weight: var(--weight-text); font-size: var(--size-body); letter-spacing: 0.1em; margin-left: 6px; }
+
+/* 日程：六个时刻按栏等分，栏与栏之间竖的发丝线 */
+.programme .head { grid-column: 1 / span 5; }
+.times { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: var(--space-7); border-top: var(--rule-width) solid var(--color-rule); list-style: none; }
+.time { padding: var(--space-5) var(--space-4) 0 0; }
+.time + .time { padding-left: var(--space-4); border-left: var(--rule-width) solid var(--color-rule); }
+.time b { display: block; font-family: var(--font-text); font-weight: var(--weight-display); font-size: var(--size-headline); line-height: 1.1; letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; }
+.time b.lit { color: var(--color-accent); }
+.time p { margin-top: var(--space-3); font-size: var(--size-ui); }
+
+/* 须知：四条并排 */
+.notes { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--space-7); border-top: var(--rule-width) solid var(--color-rule); }
+.note-item { padding: var(--space-5) var(--space-4) 0 0; }
+.note-item + .note-item { padding-left: var(--space-4); border-left: var(--rule-width) solid var(--color-rule); }
+.note-item dt { font-size: var(--size-meta); color: var(--color-ink-muted); letter-spacing: 0.1em; }
+.note-item dd { margin-top: var(--space-2); font-size: var(--size-ui); }
+.ex { color: var(--color-ink-muted); font-size: var(--size-meta); letter-spacing: 0.1em; margin-left: 0.5em; white-space: nowrap; }
+
+/* 报名：左边说明，右边表单 */
+.join .grid { grid-template-rows: auto 1fr; }
+.join .head { grid-column: 1 / span 4; }
+.join .side { grid-column: 1 / span 4; color: var(--color-ink-muted); margin-top: var(--space-4); }
+.form-wrap { grid-column: 6 / span 7; grid-row: 1 / span 2; }
+form { display: grid; gap: var(--space-6); }
+form[hidden] { display: none; }
+fieldset { border: 0; min-width: 0; }
+legend, .flabel { display: block; font-size: var(--size-meta); color: var(--color-ink-muted); letter-spacing: 0.1em; margin-bottom: var(--space-3); }
+.req { margin-left: 0.5em; }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); }
+.choice .sub { display: block; color: var(--color-ink-muted); font-size: var(--size-meta); letter-spacing: 0.04em; }
+.choice.two { align-items: flex-start; padding-top: 10px; }
+.choice.two .box { margin-top: 5px; }
+.select-wrap { position: relative; }
+.select-wrap::after { content: ""; position: absolute; right: 4px; top: 14px; width: 7px; height: 7px; border-right: var(--rule-width) solid var(--color-ink); border-bottom: var(--rule-width) solid var(--color-ink); rotate: 45deg; pointer-events: none; }
+select.input { appearance: none; -webkit-appearance: none; cursor: pointer; }
+select.input option { background: var(--color-surface); color: var(--color-ink); }
+.piece[hidden] { display: none; }
+.choice { position: relative; display: flex; align-items: center; gap: 12px; min-height: var(--control-height); cursor: pointer; font-size: var(--size-ui); letter-spacing: 0.06em; }
+.choice input { position: absolute; opacity: 0; width: 14px; height: 14px; margin: 0; }
+.box { position: relative; width: 14px; height: 14px; border: var(--control-border) solid var(--color-field-border); border-radius: var(--radius-badge); flex: none; transition: border-color var(--motion-state); }
+.box.round { border-radius: 50%; }
+.choice input:checked + .box { border-color: var(--color-accent); }
+.choice input[type="checkbox"]:checked + .box::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid var(--color-accent); border-width: 0 var(--rule-width) var(--rule-width) 0; rotate: 45deg; }
+.choice input[type="radio"]:checked + .box::after { content: ""; position: absolute; left: 3px; top: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
+.choice input:focus-visible + .box, .bad .choice input:focus + .box { outline: var(--rule-state) solid var(--color-focus); outline-offset: 3px; }
+.choice small { color: var(--color-ink-muted); font-size: var(--size-meta); margin-left: auto; }
+.choice:hover .box { border-color: var(--color-ink); }
+.input { display: block; width: 100%; height: 40px; font: inherit; color: var(--color-ink); background: transparent; border: 0; border-bottom: var(--control-border) solid var(--color-field-border); border-radius: var(--radius-control); padding: 0; transition: border-color var(--motion-state); }
+.input::placeholder { color: var(--color-ink-muted); }
+.input:focus { outline: none; border-bottom: var(--rule-state) solid var(--color-focus); }
+.bad .input, .bad .input:focus { border-bottom: var(--rule-state) solid var(--color-error); }
+.hint { display: block; margin-top: var(--space-2); font-size: var(--size-meta); font-weight: var(--weight-strong); color: var(--color-error); letter-spacing: 0.04em; }
+.hint[hidden] { display: none; }
+.hint::before { content: "✕  "; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--gutter); }
+.submit { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+.submit p { color: var(--color-ink-muted); font-size: var(--size-meta); }
+.receipt { background: var(--color-surface); border: var(--rule-width) solid var(--color-rule); padding: var(--space-5); }
+.receipt[hidden] { display: none; }
+.receipt h3 { display: flex; align-items: center; gap: 12px; font-weight: var(--weight-strong); font-size: var(--size-title); letter-spacing: 0.1em; color: var(--color-success); }
+.receipt h3::before { content: ""; width: 24px; border-top: var(--rule-state) solid var(--color-success); }
+.receipt dd { overflow-wrap: anywhere; }
+.receipt dl { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: var(--space-2) var(--space-4); margin: var(--space-4) 0; font-size: var(--size-ui); }
+.receipt dt { color: var(--color-ink-muted); }
+.receipt .note { font-size: var(--size-ui); color: var(--color-ink-muted); margin-bottom: var(--space-4); }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-6); padding-bottom: var(--space-6); border-top: var(--rule-width) solid var(--color-rule); font-size: var(--size-meta); color: var(--color-ink-muted); letter-spacing: 0.08em; }
+
+@media (max-width: 1100px) {
+  .links { gap: var(--space-4); }
+  .about .head, .about .body { grid-column: 1 / -1; }
+  .about .body { margin-top: var(--space-5); }
+  .times { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .time:nth-child(4) { padding-left: 0; border-left: 0; }
+  .time:nth-child(n+4) { border-top: var(--rule-width) solid var(--color-rule); margin-top: var(--space-5); }
+  .notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .note-item:nth-child(3) { padding-left: 0; border-left: 0; }
+  .note-item:nth-child(n+3) { border-top: var(--rule-width) solid var(--color-rule); margin-top: var(--space-5); }
+  .join .head, .join .side { grid-column: 1 / -1; }
+  .form-wrap { grid-column: 1 / -1; grid-row: auto; margin-top: var(--space-7); max-width: 40em; }
+}
+@media (max-width: 767px) {
+  .topnav { height: 64px; gap: var(--space-4); }
+  .topnav .links, .bar .links, .bar .pill { display: none; }
+  .menu-btn { display: inline-block; }
+  .hero-title { top: calc(64px + 3svh); }
+  .frame { height: max(60svh, min(72svh, 100vw)); min-height: 420px; }
+  .receipt dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .receipt dd + dt { margin-top: var(--space-3); }
+  .lead { font-size: var(--size-body); }
+  .when { font-size: var(--size-ui); }
+  .cta .btn { flex: 1 1 0; padding: 0 12px; }
+  main > section { padding-top: var(--space-8); padding-bottom: var(--space-8); }
+  .grid > * { grid-column: 1 / -1 !important; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(3) { padding-left: 0; border-left: 0; border-top: var(--rule-width) solid var(--color-rule); }
+  .times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .time:nth-child(n) { padding-left: 0; border-left: 0; }
+  .time:nth-child(2n) { padding-left: var(--space-4); border-left: var(--rule-width) solid var(--color-rule); }
+  .time:nth-child(n+3) { border-top: var(--rule-width) solid var(--color-rule); margin-top: var(--space-5); }
+  .time:nth-child(4) { margin-top: var(--space-5); }
+  .notes { grid-template-columns: 1fr; }
+  .note-item:nth-child(n) { padding-left: 0; border-left: 0; }
+  .note-item + .note-item { border-top: var(--rule-width) solid var(--color-rule); margin-top: var(--space-4); }
+  .fields { grid-template-columns: 1fr; }
+  .choices { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="wall" aria-hidden="true"></div>
+<a class="sr" href="#main">跳到正文</a>
+
+<header class="hero" id="top">
+  <div class="frame">
+    <picture>
+      <source media="(max-aspect-ratio: 1/1)" srcset="hero-tall-dark.jpg">
+      <img src="hero-dark.jpg" alt="夜里的旧粮仓长厅：木屋架一榀接一榀收向尽头，尽头的石砌壁炉里生着火，是厅里唯一的光；火光沿着地板铺过来，一个人站在炉边。" fetchpriority="high">
+    </picture>
+    <div class="shade" aria-hidden="true"></div>
+    <!-- 屋里没有弧：一条发丝线顺着右墙脚收向炉火。照片是 cover 裁切，线用同样的 slice 裁切，竖图另一条 -->
+    <svg class="arc wide" viewBox="0 0 1920 1072" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M 1920 905 L 1300 722"/></svg>
+    <svg class="arc tall" viewBox="0 0 900 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M 900 835 L 563 697"/></svg>
+  </div>
+  <nav class="topnav" aria-label="主导航" data-mk="photo">
+    <a class="brand" href="#top"><span class="en">Fireside</span><span class="zh">冬夜炉边朗读会</span></a>
+    <ul class="links"><li><a href="#about">关于</a></li><li><a href="#programme">日程与须知</a></li><li><a href="#join">报名</a></li></ul>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="panel">菜单</button>
+  </nav>
+  <div class="hero-text">
+    <div class="hero-title" data-mk="photo">
+      <h1><span class="glow">冬夜</span><span>炉边朗读会</span></h1>
+    </div>
+    <div class="hero-more on-photo" data-mk="photo">
+      <span class="dash" aria-hidden="true"></span>
+      <p class="latin">Fireside Readings<br>on a Winter Night</p>
+      <p class="lead">一炉火，轮流读一段，其余的人听。</p>
+      <p class="when"><span class="num nw">2027.12.18 周六</span> <span class="num nw">19:00—21:30</span> · <span class="nw">白桦坡旧粮仓 二楼长厅</span></p>
+      <div class="cta"><a class="btn primary" href="#join">报名</a><a class="btn" href="#programme">查看日程</a></div>
+    </div>
+  </div>
+</header>
+
+<div class="bar" aria-hidden="true" inert>
+  <a class="brand" href="#top"><span class="en">Fireside</span><span class="zh">冬夜炉边朗读会</span></a>
+  <ul class="links"><li><a href="#about">关于</a></li><li><a href="#programme">日程与须知</a></li><li><a href="#join">报名</a></li></ul>
+  <a class="pill" href="#join">报名</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="panel">菜单</button>
+</div>
+
+<div class="panel" id="panel" hidden>
+  <div class="panel-head"><span class="brand"><span class="en">Fireside</span><span class="zh">冬夜炉边朗读会</span></span><button class="menu-btn close" type="button">收起</button></div>
+  <ul><li><a href="#about">关于</a></li><li><a href="#programme">日程与须知</a></li><li><a href="#join">报名</a></li></ul>
+</div>
+
+<main id="main">
+  <section class="about" id="about" aria-labelledby="about-h">
+    <div class="grid">
+      <div class="head">
+        <p class="latin label">About · 关于</p><span class="dash" aria-hidden="true"></span>
+        <h2 id="about-h">一炉火，<br>围着它读一段</h2>
+      </div>
+      <p class="body">天黑以后在旧粮仓的二楼长厅生一炉火。大家围着火坐，轮流读一段自己带来的文字，小说、诗、信都可以；不想读的人就坐着听。<span class="ex">示例</span></p>
+      <dl class="stats">
+        <div class="stat"><dt>听众</dt><dd>40<small>席</small></dd></div>
+        <div class="stat"><dt>朗读</dt><dd>12<small>位</small></dd></div>
+        <div class="stat"><dt>每位朗读（示例）</dt><dd>5<small>分钟</small></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="programme" id="programme" aria-labelledby="programme-h">
+    <div class="grid">
+      <div class="head">
+        <p class="latin label">Programme · 日程<span class="ex">示例</span></p><span class="dash" aria-hidden="true"></span>
+        <h2 id="programme-h">从入场到散场</h2>
+      </div>
+      <ol class="times">
+        <li class="time"><b>18:30</b><p>入场，每人领一条毯子</p></li>
+        <li class="time"><b class="lit">19:00</b><p>生火</p></li>
+        <li class="time"><b>19:15</b><p>第一轮朗读，6 位</p></li>
+        <li class="time"><b>20:15</b><p>热饮，休息一刻钟</p></li>
+        <li class="time"><b>20:30</b><p>第二轮朗读，6 位</p></li>
+        <li class="time"><b>21:30</b><p>散场</p></li>
+      </ol>
+      <dl class="notes" aria-label="须知">
+        <div class="note-item"><dt>费用</dt><dd>待公布</dd></div>
+        <div class="note-item"><dt>朗读</dt><dd>每位 5 分钟。带纸质书或打印稿，不用麦克风。<span class="ex">示例</span></dd></div>
+        <div class="note-item"><dt>穿着</dt><dd>粮仓里只有炉火取暖，离火远的座位冷，穿厚外套。<span class="ex">示例</span></dd></div>
+        <div class="note-item"><dt>主办</dt><dd>松间读书会</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="join" id="join" aria-labelledby="join-h">
+    <div class="grid">
+      <div class="head">
+        <p class="latin label">Sign up · 报名</p><span class="dash" aria-hidden="true"></span>
+        <h2 id="join-h">来听，<br>或者来读一段</h2>
+      </div>
+      <p class="side">来听的预约一个座位；来读的再写下想读的书名或篇名。<span class="ex">示例</span></p>
+      <div class="form-wrap">
+        <form id="form" novalidate aria-labelledby="join-h">
+          <fieldset id="f-way" aria-describedby="e-way">
+            <legend>参加方式<span class="req">必选</span></legend>
+            <div class="choices">
+              <label class="choice two"><input type="radio" name="way" value="来听" required><span class="box round"></span><span>来听<span class="sub">预约一个座位</span></span></label>
+              <label class="choice two"><input type="radio" name="way" value="来读"><span class="box round"></span><span>来读<span class="sub">报名朗读一段，5 分钟</span></span></label>
+            </div>
+            <span class="hint" id="e-way" hidden>选一种参加方式</span>
+          </fieldset>
+          <div class="fields">
+            <div id="f-name"><label class="flabel" for="name">称呼<span class="req">必填</span></label><input class="input" id="name" name="name" autocomplete="nickname" maxlength="40" required aria-describedby="e-name" placeholder="怎么称呼你"><span class="hint" id="e-name" hidden>写一个称呼</span></div>
+            <div id="f-count"><label class="flabel" for="count">到场人数<span class="req">含自己</span></label><div class="select-wrap"><select class="input" id="count" name="count"><option>1 位</option><option>2 位</option><option>3 位</option><option>4 位</option></select></div></div>
+          </div>
+          <div class="piece" id="f-piece" hidden><label class="flabel" for="piece">想读的篇目<span class="req">书名或篇名，不超过 30 字</span></label><input class="input" id="piece" name="piece" aria-describedby="e-piece" placeholder="例如：一封写给冬天的信"><span class="hint" id="e-piece" hidden>写下想读的篇目</span></div>
+          <div id="f-mail"><label class="flabel" for="mail">电子邮箱<span class="req">必填</span></label><input class="input" id="mail" name="mail" type="email" autocomplete="email" required aria-describedby="e-mail" placeholder="用来发座位确认"><span class="hint" id="e-mail" hidden>写一个电子邮箱</span></div>
+          <div class="submit"><button class="btn primary" type="submit">提交报名</button><p>示例页面：提交后不发送、不保存。</p></div>
+        </form>
+        <div class="receipt" id="receipt" hidden tabindex="-1" aria-labelledby="receipt-h">
+          <h3 id="receipt-h">报名已填好</h3>
+          <dl id="echo"></dl>
+          <p class="note">这是示例页面，信息没有发送，也没有保存，主办方收不到这份报名。</p>
+          <button class="btn" type="button" id="again">重新填写</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><span>冬夜炉边朗读会 · 主办 松间读书会</span><span>虚构示例活动 · 照片由 AI 生成</span></footer>
+
+<script>
+// 吸顶条：首屏离开视口后出现；首屏的导航同时设 inert，Tab 不会回到滚出去的地方
+const hero = document.querySelector(".hero"), bar = document.querySelector(".bar");
+const heroNav = hero.querySelectorAll(".topnav, .cta");
+const more = hero.querySelector(".hero-more"), tall = matchMedia("(max-aspect-ratio: 1/1)");
+const place = () => { more.classList.toggle("on-photo", !tall.matches); more.toggleAttribute("data-mk", !tall.matches); if (!tall.matches) more.dataset.mk = "photo"; };
+tall.addEventListener("change", place); place();
+new IntersectionObserver(([e]) => {
+  const out = !e.isIntersecting;
+  bar.classList.toggle("on", out);
+  bar.inert = !out; bar.setAttribute("aria-hidden", String(!out));
+  heroNav.forEach((el) => (el.inert = out));
+}, { rootMargin: "-64px 0px 0px 0px" }).observe(hero);
+
+// 吸顶条里标出当前所在的节
+const links = [...bar.querySelectorAll(".links a")];
+const parts = links.map((a) => document.querySelector(a.hash));
+addEventListener("scroll", () => {
+  let cur = null;
+  for (const p of parts) if (p.getBoundingClientRect().top < innerHeight * 0.4) cur = p;
+  links.forEach((a, i) => a.setAttribute("aria-current", String(parts[i] === cur)));
+}, { passive: true });
+
+// 唯一的持续运动：首屏照片比内容慢（motion-parallax），滚出首屏就停
+const img = hero.querySelector(".frame img");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--motion-parallax"));
+let queued = false;
+addEventListener("scroll", () => {
+  if (queued || still.matches) return;
+  queued = true;
+  requestAnimationFrame(() => {
+    queued = false;
+    const y = scrollY;
+    if (y <= hero.querySelector('.frame').offsetHeight) img.style.transform = y ? `translateY(${(y * k).toFixed(1)}px)` : "";
+  });
+}, { passive: true });
+
+// 手机菜单
+const panel = document.getElementById("panel");
+const openers = document.querySelectorAll(".menu-btn:not(.close)");
+let opener = null;
+function setMenu(open, from) {
+  panel.hidden = !open;
+  openers.forEach((b) => b.setAttribute("aria-expanded", String(open)));
+  if (open) { opener = from; panel.querySelector("a").focus(); }
+  else if (opener) { opener.focus(); opener = null; }
+}
+openers.forEach((b) => b.addEventListener("click", () => setMenu(panel.hidden, b)));
+panel.querySelector(".close").addEventListener("click", () => setMenu(false));
+panel.addEventListener("click", (e) => { if (e.target.closest("a")) { opener = null; setMenu(false); } });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) setMenu(false); });
+panel.addEventListener("focusout", (e) => { if (!panel.hidden && !panel.contains(e.relatedTarget)) { opener = null; setMenu(false); } });
+matchMedia("(min-width: 768px)").addEventListener("change", (e) => { if (e.matches && !panel.hidden) { opener = null; setMenu(false); } });
+
+// 报名表：提交时检查，出错的字段下方写一行「✕ 说明」，焦点到第一个出错处；之后只重查正在改的字段
+const form = document.getElementById("form"), F = form.elements, receipt = document.getElementById("receipt");
+const piece = document.getElementById("f-piece");
+const mailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const reading = () => F.way.value === "来读";
+const checks = {
+  way: () => (F.way.value ? "" : "选一种参加方式"),
+  name: () => (F.name.value.trim() ? (F.name.value.trim().length > 20 ? "称呼不超过 20 个字" : "") : "写一个称呼"),
+  piece: () => (!reading() ? "" : !F.piece.value.trim() ? "写下想读的篇目" : F.piece.value.trim().length > 30 ? `篇目不超过 30 字，现在 ${F.piece.value.trim().length} 字` : ""),
+  mail: () => (!F.mail.value.trim() ? "写一个电子邮箱" : mailOk(F.mail.value.trim()) ? "" : "邮箱格式不对，例如 name@example.com"),
+};
+const boxes = { way: "f-way", name: "f-name", piece: "f-piece", mail: "f-mail" };
+const firstControl = { way: () => form.querySelector("[name=way]"), name: () => F.name, piece: () => F.piece, mail: () => F.mail };
+let tried = false;
+function show(key) {
+  const msg = checks[key](), box = document.getElementById(boxes[key]), hint = document.getElementById("e-" + key);
+  box.classList.toggle("bad", !!msg);
+  hint.hidden = !msg; hint.textContent = msg;
+  if (key !== "way") firstControl[key]().setAttribute("aria-invalid", String(!!msg));
+  return !msg;
+}
+// 篇目只在选「来读」时出现，也只在那时必填
+function syncPiece() { piece.hidden = !reading(); F.piece.required = reading(); if (!reading()) show("piece"); }
+form.addEventListener("change", (e) => { if (e.target.name === "way") { syncPiece(); if (tried) show("way"); } });
+form.addEventListener("input", (e) => { if (!tried) return; const key = e.target.name; if (key in checks) show(key); });
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  tried = true;
+  const bad = Object.keys(checks).filter((k) => !show(k));
+  if (bad.length) { firstControl[bad[0]]().focus(); return; }
+  const rows = [["参加方式", F.way.value], ["称呼", F.name.value.trim()], ["到场人数", F.count.value]];
+  if (reading()) rows.push(["篇目", F.piece.value.trim()]);
+  rows.push(["电子邮箱", F.mail.value.trim()]);
+  const echo = document.getElementById("echo");
+  echo.replaceChildren(...rows.flatMap(([k, v]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; return [dt, dd]; }));
+  form.hidden = true; receipt.hidden = false; receipt.focus();
+});
+document.getElementById("again").addEventListener("click", () => {
+  receipt.hidden = true; form.hidden = false; form.querySelector("[name=way]:checked, [name=way]").focus();
+});
+</script>
+</body>
+</html>
