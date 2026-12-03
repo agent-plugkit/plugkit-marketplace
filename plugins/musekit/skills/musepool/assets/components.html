@@ -1,0 +1,218 @@
+<!--
+  组件样张的基准片段：按组件清单画 12 个区块，文字取自应用界面标准 Brief（河岸图书节志愿者排班后台）。
+  它只把形态角色和界面色套在通用画法上，不属于任何风格，用作两件事：
+  1. 骨架：风格的 <id>.components.html 照这份写，区块的名字和顺序、每块里的文字、每块画出的状态（data-state）都要有，
+     怎么排、怎么画由风格决定；
+  2. 零号：去色对照时用被对照风格的 token 画它，看风格自己的画法比「只换 token」多了什么。
+  片段放进样张的 shadow root，样式不会和样张页互相影响；颜色只用 var(--color-*)，圆角、线宽、阴影只用形态角色。
+-->
+<style>
+[data-component] { font-family: var(--font-text); font-size: var(--size-body, 16px); line-height: 1.5; color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.row + .row { margin-top: 16px; }
+.label { display: block; font-size: var(--size-meta, 13px); color: var(--color-ink-muted, var(--color-ink)); margin-bottom: 4px; }
+
+.btn { font: inherit; font-weight: var(--weight-strong, 600); min-height: var(--control-height); padding: 0 20px; border: var(--control-border) solid var(--color-ink); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--elevation-raised); cursor: pointer; }
+.btn.primary { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); }
+.btn.danger { color: var(--color-error); border-color: var(--color-error); }
+.btn[data-state="hover"] { background: var(--color-hover); }
+.btn.primary[data-state="hover"] { background: var(--color-accent); color: var(--color-on-accent); text-decoration: underline; }
+.btn[data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: var(--rule-state); }
+.btn[data-state="disabled"], .btn:disabled { background: transparent; color: var(--color-disabled); border-color: var(--color-disabled); box-shadow: none; cursor: default; }
+
+.field { display: inline-block; min-width: 240px; }
+.input { display: block; width: 100%; font: inherit; min-height: var(--control-height); padding: 0 12px; border: var(--control-border) solid var(--color-field-border); border-radius: var(--radius-control); background: var(--color-field); color: var(--color-ink); }
+.field[data-state="focus"] .input { outline: var(--rule-state) solid var(--color-focus); outline-offset: 0; }
+.field[data-state="error"] .input { border-color: var(--color-error); }
+.field[data-state="disabled"] .input { color: var(--color-disabled); border-color: var(--color-disabled); background: transparent; }
+.hint { font-size: var(--size-meta, 13px); margin-top: 4px; }
+.field[data-state="error"] .hint { color: var(--color-error); }
+
+.choice { display: inline-flex; gap: 8px; align-items: center; }
+.box { width: 20px; height: 20px; border: var(--control-border) solid var(--color-field-border); border-radius: var(--radius-badge); background: var(--color-field); display: inline-grid; place-items: center; font-size: 14px; line-height: 1; }
+.box.round { border-radius: 50%; }
+.choice[data-state="selected"] .box { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+.choice[data-state="selected"] .box::after { content: "✓"; }
+.choice[data-state="selected"] .box.round::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--color-on-accent); }
+.choice[data-state="focus"] .box { outline: var(--rule-state) solid var(--color-focus); outline-offset: var(--rule-state); }
+.choice[data-state="disabled"] { color: var(--color-disabled); }
+.choice[data-state="disabled"] .box { border-color: var(--color-disabled); background: transparent; }
+.switch { width: 40px; height: 22px; border: var(--control-border) solid var(--color-field-border); border-radius: var(--radius-badge); background: var(--color-field); position: relative; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--color-ink-muted, var(--color-ink)); }
+.choice[data-state="selected"] .switch { background: var(--color-accent); border-color: var(--color-accent); }
+.choice[data-state="selected"] .switch::after { left: 20px; background: var(--color-on-accent); }
+
+.segmented { display: inline-flex; border: var(--control-border) solid var(--color-field-border); border-radius: var(--radius-control); }
+.segmented span { padding: 6px 16px; }
+.segmented span + span { border-left: var(--rule-width) solid var(--color-field-border); }
+.segmented [data-state="selected"] { background: var(--color-selected); font-weight: var(--weight-strong, 600); }
+.segmented [data-state="hover"] { background: var(--color-hover); }
+.tabs { display: flex; gap: 24px; border-bottom: var(--rule-width) solid var(--color-rule); }
+.tabs span { padding: 8px 0; border-bottom: var(--rule-state) solid transparent; }
+.tabs [data-state="selected"] { border-bottom-color: var(--color-accent); font-weight: var(--weight-strong, 600); }
+.tabs [data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
+
+.nav { display: flex; gap: 32px; align-items: center; padding: 12px 24px; background: var(--color-surface); border-bottom: var(--rule-width) solid var(--color-rule); }
+.nav .brand { font-family: var(--font-display); font-weight: var(--weight-strong, 600); margin-right: auto; }
+.nav a { color: inherit; text-decoration: none; padding: 6px 0; }
+.nav [data-state="selected"] { font-weight: var(--weight-strong, 600); border-bottom: var(--rule-state) solid var(--color-accent); }
+.nav [data-state="hover"] { color: var(--color-accent); }
+
+table { width: 100%; border-collapse: collapse; background: var(--color-surface); }
+th, td { text-align: left; padding: 0 12px; height: var(--row-height); border-bottom: var(--rule-width) solid var(--color-rule); }
+th { font-size: var(--size-meta, 13px); font-weight: var(--weight-strong, 600); color: var(--color-ink-muted, var(--color-ink)); }
+tr[data-state="hover"] td { background: var(--color-hover); }
+tr[data-state="selected"] td { background: var(--color-selected); }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: var(--radius-badge); font-size: var(--size-meta, 13px); font-weight: var(--weight-strong, 600); border: var(--rule-width) solid currentColor; }
+.badge.ok { color: var(--color-success); background: var(--color-success-surface); }
+.badge.wait { color: var(--color-warning); background: var(--color-warning-surface); }
+.badge.bad { color: var(--color-error); background: var(--color-error-surface); }
+.badge.count { color: var(--color-ink); }
+
+.notice { display: flex; gap: 16px; align-items: center; padding: 12px 16px; border-left: var(--rule-state) solid var(--color-warning); background: var(--color-warning-surface); border-radius: var(--radius-container); }
+.notice a { color: inherit; font-weight: var(--weight-strong, 600); }
+.inline { margin-top: 16px; font-size: var(--size-meta, 13px); color: var(--color-info); }
+
+.stage { position: relative; width: 100%; min-height: 320px; padding: 32px 120px; background: var(--color-paper); border: var(--rule-width) solid var(--color-rule); }
+.stage.side { display: flex; justify-content: flex-end; padding: 0; }
+.scrim { position: absolute; inset: 0; background: var(--color-overlay); }
+.dialog { position: relative; width: 440px; padding: 24px; background: var(--color-surface); border-radius: var(--radius-overlay); box-shadow: var(--elevation-overlay); }
+.dialog h4, .drawer h4 { font-family: var(--font-display); font-size: var(--size-title, 22px); margin-bottom: 16px; }
+.dialog .close { position: absolute; top: 16px; right: 16px; font: inherit; font-size: var(--size-title, 22px); line-height: 1; padding: 4px 8px; background: none; border: 0; color: var(--color-ink); cursor: pointer; }
+.dialog .close::before { content: "×"; }
+.dialog .row { justify-content: flex-end; }
+.drawer { position: relative; width: 320px; padding: 24px; background: var(--color-surface); box-shadow: var(--elevation-overlay); border-left: var(--rule-width) solid var(--color-rule); }
+
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { padding: 20px; background: var(--color-surface); border: var(--rule-width) solid var(--color-rule); border-radius: var(--radius-container); box-shadow: var(--elevation-raised); }
+.card .big { font-family: var(--font-display); font-size: var(--size-title, 22px); font-weight: var(--weight-strong, 600); }
+
+.skeleton { height: 12px; margin-top: 12px; background: var(--color-hover); border-radius: var(--radius-badge); }
+.empty { margin-top: 24px; padding: 32px; text-align: center; border: var(--rule-width) dashed var(--color-rule); border-radius: var(--radius-container); }
+.empty .btn { margin-top: 12px; }
+
+.result { padding: 12px 16px; border-radius: var(--radius-container); }
+.result.ok { color: var(--color-success); background: var(--color-success-surface); }
+.result.bad { color: var(--color-error); background: var(--color-error-surface); }
+</style>
+
+<div data-component="按钮">
+  <div class="row">
+    <button class="btn primary" type="button">批量确认</button>
+    <button class="btn primary" type="button" data-state="hover">批量确认</button>
+    <button class="btn primary" type="button" data-state="focus">批量确认</button>
+    <button class="btn primary" type="button" data-state="disabled" disabled>批量确认</button>
+  </div>
+  <div class="row">
+    <button class="btn" type="button">发通知</button>
+    <button class="btn" type="button" data-state="hover">发通知</button>
+    <button class="btn" type="button" data-state="disabled" disabled>发通知</button>
+    <button class="btn danger" type="button">移出排班</button>
+  </div>
+</div>
+
+<div data-component="输入框">
+  <div class="row">
+    <label class="field"><span class="label">搜索志愿者</span><input class="input" placeholder="输入姓名"></label>
+    <label class="field" data-state="focus"><span class="label">搜索志愿者</span><input class="input" value="吕逗"></label>
+  </div>
+  <div class="row">
+    <label class="field" data-state="error"><span class="label">05.04 岗位</span><select class="input"><option>物资搬运</option></select><span class="hint">吕逗号报名时说 05.04 来不了</span></label>
+    <label class="field" data-state="disabled"><span class="label">05.05 岗位</span><select class="input" disabled><option>不能来</option></select></label>
+  </div>
+</div>
+
+<div data-component="选择控件">
+  <div class="row">
+    <span class="choice"><span class="box"></span>只看冲突</span>
+    <span class="choice" data-state="selected"><span class="box"></span>宋书签</span>
+    <span class="choice" data-state="focus"><span class="box"></span>程墨点</span>
+    <span class="choice" data-state="disabled"><span class="box"></span>周书脊</span>
+  </div>
+  <div class="row">
+    <span class="choice" data-state="selected"><span class="box round"></span>按日期</span>
+    <span class="choice"><span class="box round"></span>按岗位</span>
+    <span class="choice" data-state="selected"><span class="switch"></span>发通知前先预览</span>
+    <span class="choice"><span class="switch"></span>只看我负责的岗位</span>
+  </div>
+</div>
+
+<div data-component="分段控件与标签页">
+  <div class="row">
+    <span class="segmented"><span data-state="selected">全部</span><span data-state="hover">待确认</span><span>已确认</span><span>冲突</span></span>
+  </div>
+  <div class="row">
+    <div class="tabs"><span data-state="selected">05.02</span><span>05.03</span><span data-state="focus">05.04</span><span>05.05</span></div>
+  </div>
+</div>
+
+<div data-component="导航">
+  <nav class="nav"><span class="brand">河岸图书节 2027</span><a data-state="selected">志愿者排班</a><a data-state="hover">岗位名额</a><a>通知记录</a></nav>
+</div>
+
+<div data-component="表格行">
+  <table>
+    <thead><tr><th>姓名</th><th>05.02</th><th>05.03</th><th>05.04</th><th>05.05</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td>宋书签</td><td>入口引导</td><td>入口引导</td><td>—</td><td>—</td><td><span class="badge ok">已确认</span></td></tr>
+      <tr data-state="hover"><td>程墨点</td><td>入口引导</td><td>—</td><td>—</td><td>—</td><td><span class="badge wait">待确认</span></td></tr>
+      <tr data-state="selected"><td>周书脊</td><td>—</td><td>入口引导</td><td>—</td><td>—</td><td><span class="badge wait">待确认</span></td></tr>
+      <tr><td>吕逗号</td><td>—</td><td>物资搬运</td><td>物资搬运</td><td>—</td><td><span class="badge bad">冲突</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div data-component="徽标与状态标签">
+  <div class="row">
+    <span class="badge ok">已确认</span>
+    <span class="badge wait">待确认</span>
+    <span class="badge bad">冲突</span>
+    <span class="badge count">剩 1 个名额</span>
+  </div>
+</div>
+
+<div data-component="提示">
+  <div class="notice"><span>05.02 签售协助只剩 1 个名额。</span><a>去调整</a></div>
+  <p class="inline">批量确认只对待确认的志愿者起作用。</p>
+</div>
+
+<div data-component="弹层">
+  <div class="row">
+    <div class="stage">
+      <div class="scrim"></div>
+      <div class="dialog" role="dialog" aria-label="调整排班">
+        <h4>调整排班 · 吕逗号</h4>
+        <button class="close" type="button" aria-label="关闭"></button>
+        <label class="field" data-state="error"><span class="label">05.04 岗位</span><select class="input"><option>物资搬运</option></select><span class="hint">吕逗号报名时说 05.04 来不了</span></label>
+        <div class="row"><button class="btn" type="button">取消</button><button class="btn primary" type="button">保存</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="stage side">
+      <div class="drawer" role="dialog" aria-label="志愿者详情">
+        <h4>志愿者详情 · 程墨点</h4>
+        <p>报名日期 05.02、05.03</p>
+        <p>现在 05.02 入口引导，待确认</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-component="面板与卡片">
+  <div class="panels">
+    <div class="card"><span class="label">05.02 签售协助</span><p class="big">已排 5 / 6</p></div>
+    <div class="card"><span class="label">05.03 儿童阅读角</span><p class="big">已排 4 / 4</p></div>
+  </div>
+</div>
+
+<div data-component="加载与空状态">
+  <div aria-busy="true"><span class="label">正在载入名单</span><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+  <div class="empty"><p>没有符合条件的志愿者</p><button class="btn" type="button">清除筛选</button></div>
+</div>
+
+<div data-component="操作结果">
+  <p class="result ok">已保存吕逗号的排班，状态变回待确认。</p>
+  <div class="row"><p class="result bad">没有保存：05.03 儿童阅读角已满。</p></div>
+</div>

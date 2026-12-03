@@ -23,6 +23,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from html.parser import HTMLParser
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
@@ -34,6 +35,8 @@ PRECEDENTS = LIBRARY / "precedents"
 FONTS = LIBRARY / "fonts.yaml"
 THIRD_PARTY = SKILL / "references" / "third-party-notices.md"
 SPECIMEN = SKILL / "assets" / "specimen.html"
+# 组件样张的基准片段：12 个区块的骨架（文字和要画的状态）和去色对照的零号。
+COMPONENT_SKELETON = SKILL / "assets" / "components.html"
 
 CATEGORIES = (
     "color", "typography", "grid", "spacing", "shape", "depth", "texture",
@@ -1407,6 +1410,76 @@ def literal_shapes(markup: str) -> list[str]:
     return found
 
 
+class _BlockParser(HTMLParser):
+    """把组件样张拆成区块：带 data-component 的元素，收集它里面的文字（含 placeholder、value、aria-label）和 data-state。"""
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+    def __init__(self):
+        super().__init__()
+        self.blocks: list[dict] = []
+        self.depth = 0  # 当前区块里打开的元素层数；0 表示不在区块里
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if self.depth == 0:
+            if "data-component" in attrs:
+                self.blocks.append({"name": attrs["data-component"], "text": [], "states": []})
+                self.depth = 1
+            return
+        block = self.blocks[-1]
+        # 图标按钮的文字写在 aria-label 里，输入框的写在 placeholder、value 里，都算。
+        block["text"] += [attrs[k] for k in ("placeholder", "value", "aria-label") if attrs.get(k)]
+        if attrs.get("data-state"):
+            block["states"].append(attrs["data-state"])
+        if tag not in self.VOID:
+            self.depth += 1
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if self.depth > 1 and tag not in self.VOID:
+            self.depth -= 1
+
+    def handle_endtag(self, tag):
+        if self.depth and tag not in self.VOID:
+            self.depth -= 1
+
+    def handle_data(self, data):
+        if self.depth and data.strip():
+            self.blocks[-1]["text"].append(data.strip())
+
+
+def component_blocks(markup: str) -> list[dict]:
+    """组件样张的区块，按出现顺序：{name, text: [文字片段], states: [data-state]}。"""
+    parser = _BlockParser()
+    parser.feed(markup)
+    return parser.blocks
+
+
+def skeleton_problems(markup: str, skeleton: str | None = None) -> list[str]:
+    """组件样张要照基准片段的骨架：区块按组件清单排，每块里有基准那块的全部文字和要画的状态。怎么排、怎么画不管。"""
+    blocks = component_blocks(markup)
+    names = [b["name"] for b in blocks]
+    if names != list(COMPONENTS):
+        missing = [n for n in COMPONENTS if n not in names]
+        extra = [n for n in names if n not in COMPONENTS]
+        detail = "；".join([*([f"缺少 {'、'.join(missing)}"] if missing else []),
+                           *([f"清单外的 {'、'.join(extra)}"] if extra else [])]) or "顺序不对"
+        return [f"区块要按组件清单的顺序写 {len(COMPONENTS)} 个 data-component：{detail}"]
+    if skeleton is None:
+        skeleton = COMPONENT_SKELETON.read_text(encoding="utf-8")
+    problems = []
+    squash = lambda text: re.sub(r"\s+", "", text)
+    for block, base in zip(blocks, component_blocks(skeleton)):
+        drawn = squash("".join(block["text"]))
+        lost = [t for t in dict.fromkeys(base["text"]) if squash(t) not in drawn]
+        if lost:
+            problems.append(f"「{block['name']}」缺少骨架里的文字 {'、'.join(f'「{t}」' for t in lost)}")
+        unset = [state for state in dict.fromkeys(base["states"]) if state not in block["states"]]
+        if unset:
+            problems.append(f"「{block['name']}」没有画出状态 {'、'.join(unset)}（用 data-state 标出）")
+    return problems
+
+
 def states_path(template) -> Path | None:
     """样张的状态示意：和 Template 文件同名、后缀 .states.html 的 HTML 片段。"""
     path = template.get("_path")
@@ -1418,7 +1491,15 @@ def states_markup(template) -> str:
     return path.read_text(encoding="utf-8") if path and path.exists() else ""
 
 
-def specimen_html(lib: Library, template, variant: str | None, scheme: str | None = None) -> str:
+def components_markup(template, baseline: bool = False) -> str:
+    """样张的组件一节：风格自己的组件样张；baseline 时换成基准片段（零号）。都没有时为空，样张照旧画通用的形态。"""
+    if baseline:
+        return COMPONENT_SKELETON.read_text(encoding="utf-8")
+    path = components_path(template)
+    return path.read_text(encoding="utf-8") if path and path.exists() else ""
+
+
+def specimen_html(lib: Library, template, variant: str | None, scheme: str | None = None, baseline: bool = False) -> str:
     values, roles, owner, variant = template_tokens(lib, template, None, variant, None, scheme)
     # 界面色另取一份：色彩一节只列基础色，界面色一节用它画状态色和其他界面色。
     full, full_roles, full_owner, _ = template_tokens(lib, template, None, variant, ("base", "interface"), scheme)
@@ -1444,8 +1525,11 @@ def specimen_html(lib: Library, template, variant: str | None, scheme: str | Non
         "states": [{"name": s, "value": full[s], "role": full_roles.get(s, "")} for s in STATE_ROLES],
         "statePairs": [{"fg": fg, "bg": bg, "ratio": lowest(fg, bg), "pass": lowest(fg, bg) >= LEVELS["body"]}
                        for s in STATE_ROLES for fg, bg in ((s, f"{s}-surface"), (f"on-{s}", s))],
-        # 这个风格自己画的状态示意：和 Template 同名的 .states.html，没有就只列色样和配对。
-        "statesHtml": states_markup(template),
+        # 组件样张：有了它，组件一节替代通用的「形态」，状态示意并进组件里；baseline 时画基准片段。
+        "componentsHtml": (components := components_markup(template, baseline)),
+        "baseline": baseline,
+        # 还没有组件样张的风格（过渡期）：和 Template 同名的 .states.html 画状态示意，没有就只列色样和配对。
+        "statesHtml": "" if components else states_markup(template),
         "interface": [{"name": n, "value": full[n], "role": full_roles.get(n, "")}
                       for n in INTERFACE_ROLES if n not in values and n not in state_family],
         # 数据色板：三套色样和各色对纸面的对比度；用户的颜色 Seed 没写色板时这一节不出现。
@@ -1554,7 +1638,7 @@ def cmd_fit(args, lib: Library):
 
 def cmd_specimen(args, lib: Library):
     template = lib.template(args.template)
-    Path(args.out).write_text(specimen_html(lib, template, args.variant, args.scheme), encoding="utf-8")
+    Path(args.out).write_text(specimen_html(lib, template, args.variant, args.scheme, args.baseline), encoding="utf-8")
     print(f"已写入 {args.out}")
 
 
@@ -2035,6 +2119,10 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
         shapes = literal_shapes(markup)
         if shapes:
             errors.append(f"{where}：组件样张 {path.name} 写死了形态 {'；'.join(sorted(set(shapes)))}，圆角、阴影和线宽用形态角色的变量")
+        errors += [f"{where}：组件样张 {path.name} {problem}" for problem in skeleton_problems(markup)]
+        # 状态示意已经并进组件样张，两份都在时样张只画组件，旧文件就成了没人看的残留。
+        if states_markup(template):
+            errors.append(f"{where}：有了组件样张，状态示意 {states_path(template).name} 已并进去，删掉它")
     source = template.get("source", "library")
     if source == "library":
         # 库内标准：名单里的风格还在逐个改，先只提示，一个 Template 合成一行。
@@ -2103,6 +2191,19 @@ def check_precedent(entry, used: set[str], errors: list[str]):
             errors.append(f"{where}：第三方来源没有登记在 references/third-party-notices.md")
 
 
+def check_skeleton(errors: list[str]) -> None:
+    """基准片段本身也守组件样张的规矩：它是每个风格的骨架，也是去色对照的零号。"""
+    markup = COMPONENT_SKELETON.read_text(encoding="utf-8")
+    where = f"基准组件片段 {COMPONENT_SKELETON.name}"
+    colors = re.findall(r"#[0-9A-Fa-f]{3,8}\b|\b(?:rgba?|hsla?)\(", markup)
+    if colors:
+        errors.append(f"{where} 写了字面色值 {', '.join(sorted(set(colors)))}")
+    shapes = literal_shapes(markup)
+    if shapes:
+        errors.append(f"{where} 写死了形态 {'；'.join(sorted(set(shapes)))}")
+    errors += [f"{where} {problem}" for problem in skeleton_problems(markup, markup)]
+
+
 def cmd_check(args, lib: Library):
     # 提示不影响结果：写在结论之后，退出码只看 errors。
     errors: list[str] = []
@@ -2118,6 +2219,7 @@ def cmd_check(args, lib: Library):
                 check_seed(lib, meta, None, errors, notes)
     else:
         check_fonts(lib, errors)
+        check_skeleton(errors)
         for seed_id, seed in lib.seeds.items():
             check_seed(lib, seed, lib.seed_paths[seed_id], errors)
         for template in lib.templates.values():
@@ -2203,6 +2305,7 @@ def main(argv=None) -> int:
     p.add_argument("template")
     p.add_argument("--variant")
     p.add_argument("--scheme", choices=SCHEME_VARIANTS, help="声明了深浅轴的风格：画 light 或 dark 那一套")
+    p.add_argument("--baseline", action="store_true", help="组件一节画基准片段（零号），用这个风格的 token，供去色对照")
     p.add_argument("--out", required=True)
     p = sub.add_parser("check", help="机检字体、seed 与 template")
     p.add_argument("paths", nargs="*")

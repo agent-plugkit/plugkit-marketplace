@@ -1132,10 +1132,8 @@ test('components: a template writes each listed component its own way, and its s
   const names = ['按钮', '输入框', '选择控件', '分段控件与标签页', '导航', '表格行', '徽标与状态标签', '提示', '弹层', '面板与卡片', '加载与空状态', '操作结果'];
   const section = (list) => `\n## 组件\n\n${list.map((name) => `- **${name}**：${name}照风格画。`).join('\n')}\n`;
   const base = userTemplate('plain.md').replace('scenes: [web]', 'scenes: [web, graphic]');
-  const drawn = `<style>
-.sx .btn { min-height: var(--control-height); border: var(--control-border) solid var(--color-ink); border-radius: var(--radius-control); box-shadow: var(--elevation-raised); }
-.sx .card { border-top: 0; outline: var(--rule-state) solid var(--color-focus); }
-</style>`;
+  // The baseline fragment keeps every rule a style's own specimen must keep, so it stands in for one here.
+  const drawn = readFileSync(join(musepool, 'assets/components.html'), 'utf8');
   const dir = scratch({
     'plain.md': userSeed('plain', 'pairs:\n  - [ink, paper, body]'),
     'bare-style.md': base,
@@ -1144,6 +1142,13 @@ test('components: a template writes each listed component its own way, and its s
     'shuffled-style.md': base + section([...names.slice(1), '按钮']).replace('**导航**', '**侧栏**'),
     'hard-style.md': base + section(names),
     'hard-style.components.html': drawn.replace('var(--radius-control)', '6px').replace('var(--color-ink)', '#111'),
+    // Layout is the style's own, but the blocks, their text and their states come from the skeleton.
+    'loose-style.md': base + section(names),
+    'loose-style.components.html': drawn.replace('<div data-component="导航">', '<div data-component="侧栏">')
+      .replace('>批量确认只对待确认的志愿者起作用。<', '>只对待确认的起作用。<').replace(' data-state="error"><span class="label">05.04', '><span class="label">05.04'),
+    'twice-style.md': base + section(names),
+    'twice-style.components.html': drawn,
+    'twice-style.states.html': '<div class="sx"></div>',
     'shapeless-style.md': base.replace('  shape: zero-radius-hairline\n', ''),
     // A library template outside the pending list is held to the whole standard.
     'fresh-style.md': base.replace('id: user-test', 'id: fresh').replace('source: user', 'source: library'),
@@ -1167,6 +1172,16 @@ test('components: a template writes each listed component its own way, and its s
     assert.match(hard.stdout, /组件样张 hard-style\.components\.html 写了字面色值 #111/);
     assert.match(hard.stdout, /组件样张 hard-style\.components\.html 写死了形态 border-radius: 6px/);
     assert.doesNotMatch(hard.stdout, /outline|border-top/);
+    const loose = run('check', join(dir, 'loose-style.md'));
+    assert.equal(loose.status, 1);
+    assert.match(loose.stdout, /组件样张 loose-style\.components\.html 区块要按组件清单的顺序写 12 个 data-component：缺少 导航；清单外的 侧栏/);
+    writeFileSync(join(dir, 'loose-style.components.html'), drawn.replace('>批量确认只对待确认的志愿者起作用。<', '>只对待确认的起作用。<')
+      .replace(/<label class="field" data-state="error">(<span class="label">05\.04 岗位<\/span><select class="input"><option>物资搬运<\/option><\/select><span class="hint">吕逗号报名时说 05\.04 来不了<\/span><\/label>\n    <label class="field" data-state="disabled">)/, '<label class="field">$1'));
+    const lost = run('check', join(dir, 'loose-style.md')).stdout;
+    assert.match(lost, /「提示」缺少骨架里的文字 「批量确认只对待确认的志愿者起作用。」/);
+    assert.match(lost, /「输入框」没有画出状态 error（用 data-state 标出）/);
+    // Once the components specimen exists, the old state drawing has been folded into it and must go.
+    assert.match(run('check', join(dir, 'twice-style.md')).stdout, /有了组件样张，状态示意 twice-style\.states\.html 已并进去，删掉它/);
     assert.match(run('check', join(dir, 'shapeless-style.md')).stdout, /缺少必需类别 shape/);
     const fresh = run('check', join(dir, 'fresh-style.md'));
     assert.equal(fresh.status, 1);
@@ -1572,6 +1587,16 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
     assert.ok(!spec.colors.some((color) => color.name === 'error'));
     // A style draws its own states beside the template; without that file the specimen lists the swatches only.
     assert.match(spec.statesHtml, /class="sx-ns"/);
+    assert.equal(spec.componentsHtml, '');
+    // --baseline draws the shared baseline fragment in this style's tokens: the zero column of the grayscale comparison.
+    const zero = join(dir, 'zero.html');
+    cli('specimen', 'neo-swiss', '--baseline', '--out', zero);
+    const zeroHtml = readFileSync(zero, 'utf8');
+    const zeroSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(zeroHtml)[1]);
+    assert.equal(zeroSpec.baseline, true);
+    assert.equal(zeroSpec.statesHtml, '');
+    assert.match(zeroSpec.componentsHtml, /data-component="操作结果"/);
+    assert.match(zeroHtml, /--color-paper: #F2F0EB;/);
     // The data palette follows: all three ramps from the seed, each colour with its contrast against the paper.
     assert.deepEqual(spec.data.map((d) => d.kind), ['categorical', 'sequential', 'diverging']);
     assert.deepEqual(spec.data[0].colors.map((c) => c.value), ['#2A6BC4', '#C9581A', '#13906A', '#70318A', '#97182B', '#375D61']);
@@ -1585,8 +1610,17 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
       cli('specimen', join(user, 'style.md'), '--out', plain);
       const plainSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(plain, 'utf8'))[1]);
       assert.equal(plainSpec.statesHtml, '');
+      assert.equal(plainSpec.componentsHtml, '');
       assert.equal(plainSpec.statePairs.length, 8);
       assert.deepEqual(plainSpec.data, []);
+      // A style with its own components specimen shows that in place of the generic shapes and folds the state drawing in.
+      writeFileSync(join(user, 'style.components.html'), '<div data-component="按钮"><button>批量确认</button></div>');
+      writeFileSync(join(user, 'style.states.html'), '<div class="sx"></div>');
+      cli('specimen', join(user, 'style.md'), '--out', plain);
+      const drawnSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(plain, 'utf8'))[1]);
+      assert.match(drawnSpec.componentsHtml, /data-component="按钮"/);
+      assert.equal(drawnSpec.statesHtml, '');
+      assert.equal(drawnSpec.baseline, false);
     } finally {
       rmSync(user, { recursive: true, force: true });
     }

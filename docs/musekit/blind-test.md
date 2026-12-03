@@ -33,6 +33,20 @@
 
 只做一个场景时，删掉另一件作品的产物和截图要求。slides、diagram、data 的盲测把产物清单换成对应 Workflow 交付说明里列的文件。
 
+## 应用界面盲测
+
+声明了 web 的风格，再用 `briefs.md` 的志愿者排班 Brief 做一个后台。提示词照上面的模板，改这几处：
+
+- 请求原文换成「web 应用界面：河岸图书节志愿者排班」那段。
+- 产物：`app/`（index.html、style.md、facts.txt、volunteer-roster.csv）和 `review/`。开始前把 `briefs/volunteer-roster.facts.txt` 复制成 `app/facts.txt`、`briefs/volunteer-roster.csv` 复制进 `app/`，因为代理不读 `briefs/`。
+- 截图清单换成：`app-1440.png`（1440 × 900 首屏）、`app-1440-full.png`、`app-1440-full-gray.png`（灰度整页）、`app-375.png`、`app-375-full.png`、`app-selected.png`（选中几行，批量按钮可点）、`app-modal-error.png`（弹层里排到不能来的那天）、`app-saved.png`（保存成功的提示）、`app-empty.png`（筛不出结果）、`app-loading.png`（地址加 `?loading`）、`app-chart.png`（各岗位已排人数的图）。
+- 必答第 1 条换成：**去色后还认不认得出风格？** 看 `app-1440-full-gray.png`，写结论；认得出时写靠什么（版面、组件的画法、装置），认不出时写缺了什么。只靠颜色认出的算认不出。
+- 不提颜色组、`--with data`、组件一节这些机制：要测的是代理只凭请求原文和插件文档能不能取对。
+
+声明了深浅轴的风格，深浅各跑一次：一次照请求原文（默认外观），一次把「外观用风格默认的那一套，不用跟着系统切深色」改成「外观跟着系统的深浅色切换」，截图清单的首屏、375 首屏、选中、弹层出错、保存成功各加一张 `-dark` 的。检查脚本的深色只截首屏和整页，状态截图要在任务路径里切到深色再截。
+
+终审评审者的提示词照「终审评审者的提示词」一节，评审对象换成 `<产物目录>/app/index.html`，做法第 2 步换成：按日期、岗位、状态筛选到空状态再清除 → 多选几行、批量确认、发通知 → 点一行开弹层，排到这个人不能来的那天看出错 → 改好保存看提示 → 地址加 `?loading` 看加载中；键盘也走一遍。
+
 ## 摩擦记录格式
 
 盲测代理按这个格式写 `process.md`。
@@ -111,6 +125,18 @@ node docs/musekit/compare.mjs <输出目录> 新风格=<产物目录>/poster/pos
 对照作品优先用那个 Template 随插件分发的制作示例（`skills/graphic-design/references/examples/`、`skills/web-design/references/examples/`）；没有示例时，用同一份标准 Brief 给它也做一次盲测。脚本输出每件作品的灰度截图和并排的 `compare.png`。
 
 判断：只看灰度对照图，能不能一眼分开两种风格，各自靠什么认出（网格、尺度、对齐、留白、装置）。分不开时回到 `style-builder` 的「写精神与文法」。
+
+### 组件对照
+
+组件样张逐个区块去色、去阴影，拼成一行一个组件、一列一个风格的对照图：
+
+```bash
+node docs/musekit/compare-components.mjs <输出目录> <id>[/<变体>][@light|@dark] ...
+```
+
+第一个写正在精修的风格。最左边自动加一列「零号」：用它的 token 画基准片段，也就是只换 token 的通用画法。例：`node docs/musekit/compare-components.mjs <输出目录> light-field@light light-field@dark neo-swiss mono-print`。还没有组件样张的风格会跳过。
+
+判断：每一行，风格那一格要和零号一眼分得开，靠的是形状、线、材质、排法，不只是灰阶深浅；和已经精修过的风格并排时也要分得开。分不开的组件回到 Template 的 `## 组件` 重写那一条。
 
 ## 交给用户验收
 

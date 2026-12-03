@@ -31,7 +31,9 @@ try {
     const clipped = await page.evaluate(() => {
       const found = [];
       const pageWidth = document.documentElement.clientWidth;
-      for (const el of document.querySelectorAll('body *')) {
+      // 组件一节在 shadow root 里，一起查。
+      const all = (root) => [...root.querySelectorAll('*')].flatMap((el) => [el, ...(el.shadowRoot ? all(el.shadowRoot) : [])]);
+      for (const el of all(document.body)) {
         const style = getComputedStyle(el);
         const box = el.getBoundingClientRect();
         if (box.width === 0) continue;
