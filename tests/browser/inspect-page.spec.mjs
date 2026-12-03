@@ -818,9 +818,11 @@ test("a deck run checks each slide alone, counts facts over the deck and exports
   expect(report.problems.some((p) => p.startsWith('text clipped @slide 3: "出画布的一行字很长"'))).toBe(true);
   expect(report.problems.some((p) => p.startsWith("text below size-meta (16px) @slide 3: 12px"))).toBe(true);
   // Rules measured where their roles are; a role on no slide at all is reported once.
-  expect(report.views[0].rules.map((r) => r.status)).toEqual(["pass", "pass", "unmarked", "error"]);
-  // A rule read off screenshots is not measured on slides, and says so rather than passing.
-  expect(report.problems).toContain("layout rule backdrop not measured @slide 1: backdrop is measured on posters and web pages, not on slides");
+  expect(report.views[0].rules.map((r) => r.status)).toEqual(["pass", "pass", "unmarked", "fail"]);
+  // A rule read off screenshots is measured on the slide alone: the title's white ground is brighter than ink.
+  expect(report.views[0].rules[3].items[0]).toMatchObject({ line: "城市里的植物", ok: false });
+  expect(report.problems.some((p) => p.startsWith('layout rule backdrop fails @slide 1: div under "城市里的植物"'))).toBe(true);
+  expect(report.problems.some((p) => /backdrop .*@slide [234]/.test(p))).toBe(false);
   expect(report.problems).toContain('layout rule max-size not measured on any slide: no element marked data-mk="ghost", "hero"');
   expect(report.problems.some((p) => /seams|covers/.test(p))).toBe(false);
 });

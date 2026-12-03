@@ -38,8 +38,8 @@ The short screens the sweep visits (1366x768, 1280x720, 1024x768, 375x667) are a
 (web-<WxH>-fold.png) unless --viewports already lists them.
 The sweep also visits both sides of every width the page's own @media rules switch at (container queries are not swept).
 Layout rules listed under "机检" in style.md are measured on elements marked data-mk="<role>"; unmarked roles are
-reported as not measured. sink and backdrop are read off screenshots on posters and web pages (each viewport and the
-sweep), not on slides; in the dark run only backdrop is measured again, at each viewport.
+reported as not measured. sink and backdrop are read off screenshots: on posters, on each slide of a deck, and on web
+pages at each viewport and in the sweep; in the dark run only backdrop is measured again, at each viewport.
 Mark intentionally clipped or decorative text (a marquee strip) with data-inspect-ignore. Text the page folds on
 purpose and lets the reader open (a result line collapsed to two lines) may carry it while folded; take it off when
 opened and check the opened state in the flow. Never mark stickers or
@@ -1399,7 +1399,8 @@ async function inspectSlides({ browser, url, opts, out, at, name, facts, style, 
     }, n);
     if (rules.length) {
       view.rules = await page.evaluate(measureRules, { rules, judgeFill: true, canvas: opts.canvas });
-      for (const r of view.rules) if (r.status === "deferred") Object.assign(r, { status: "error", note: `${r.kind} is measured on posters and web pages, not on slides` });
+      // The slide sits alone at the top-left of a canvas-sized viewport, so the poster shots apply.
+      await shotRules(page, rules, view.rules, { canvas: opts.canvas });
     }
     if (report.minSize) view.small = view.fontSizes.filter((f) => parseFloat(f.value) < report.minSize - 0.5);
     for (const f of await renderedFonts(page, view.fontSamples)) {
