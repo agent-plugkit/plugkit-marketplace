@@ -4,7 +4,7 @@ kind: template
 name: 光场
 name_en: Light Field
 family: light-field
-status: draft
+status: verified
 source: library
 scenes: [graphic, web, slides, diagram, data]
 mood: [光, 光影, 空间, 建筑, 安静, 晨光, 黄昏, 留白, 纵深, 细字, 发丝线, 展览, 文化, light, space, architecture, calm, airy, hairline]
