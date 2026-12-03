@@ -44,7 +44,7 @@ Seed 和 Template 都是 Markdown 文件：frontmatter 放结构化字段，正�
 
 正文必须有 `## 要点`：每条一个短句，说明怎样用、用多少。可以再加 `## 适用与边界`，写限制条件与缺少素材时的退路。两节都会原样进入 `style.md`。
 
-token 名在一个 Template 内不能重复。通用名称：颜色用角色名（`paper`、`ink`、`ink-muted`、`accent`、`on-accent`）；字体用 `font-*`、`weight-*`、`size-*`（展示层级依次为 `display`、`headline`、`title`，文字层级为 `body`、`meta`）、`leading-*`、`tracking-*`（中文与西文不同时，加 `-cjk` 后缀给中文单独的值，如 `leading-display-cjk`）；网格用 `canvas-width`、`canvas-height`、`columns`、`gutter`、`margin`；间距用 `space-unit`、`space-scale`；形态用 `radius`、`rule-width`、`rule-state`、`rule-heavy`、`shadow`。颜色 token 和界面色的角色导出为 `--color-<名>`，`space-scale` 导出为 `--space-1…n`，其余导出为 `--<名>`。数据色板在取了数据色板组时导出，依次为 `--data-cat-<n>`、`--data-seq-<n>`、`--data-div-<n>`。
+token 名在一个 Template 内不能重复。通用名称：颜色用角色名（`paper`、`ink`、`ink-muted`、`accent`、`on-accent`）；字体用 `font-*`、`weight-*`、`size-*`（展示层级依次为 `display`、`headline`、`title`，文字层级为 `body`、`meta`）、`leading-*`、`tracking-*`（中文与西文不同时，加 `-cjk` 后缀给中文单独的值，如 `leading-display-cjk`）；网格用 `canvas-width`、`canvas-height`、`columns`、`gutter`、`margin`；间距用 `space-unit`、`space-scale`；形态用下方「形态角色」清单里的名字，清单之外的形态 token（如 `rule-heavy`、悬停阴影）由 Seed 自己命名。颜色 token 和界面色的角色导出为 `--color-<名>`，`space-scale` 导出为 `--space-1…n`，其余导出为 `--<名>`。数据色板在取了数据色板组时导出，依次为 `--data-cat-<n>`、`--data-seq-<n>`、`--data-div-<n>`。
 
 ## 颜色组
 
@@ -115,6 +115,28 @@ variants:
 半透明的颜色先叠在所在的底上再算对比度：半透明的背景（如 `hover`、`selected`、`error-surface`）叠在 `paper` 上，`surface` 和 `paper` 不同时两种底都算；半透明的前景（如 `field-border`）叠在背景上。叠色像浏览器一样取整到 8 位通道。
 
 `check` 对每个变体检查全部配对，包括界面色和推导值。`resolve` 只列出两端都在已取颜色组里的配对：文字配对进「文字配对」表，`ui` 配对进「非文字配对」表，写作「控件边界与焦点，3:1」。
+
+## 形态角色
+
+组件的形态由一组全库统一的形态角色给值（见 [ADR 0007](../../../docs/adr/0007-styles-draw-their-own-components.md)）。形态 Seed（`shape`）和深度 Seed（`depth`）写这些角色；没写的在解析时推导，所以 Seed 只写和推导不同的地方。其他类别的 Seed 不能拿角色名做 token 名。
+
+| 角色 | 用途 | 默认推导 |
+| --- | --- | --- |
+| `radius-control` | 按钮、输入框、选择控件的圆角 | 0 |
+| `radius-container` | 面板、卡片的圆角 | 同 `radius-control` |
+| `radius-overlay` | 弹层的圆角 | 同 `radius-container` |
+| `radius-badge` | 徽标、状态标签的圆角 | 同 `radius-control` |
+| `rule-width` | 分隔线、表格行线的粗细 | 1px |
+| `control-border` | 控件边线的粗细 | 同 `rule-width` |
+| `rule-state` | 焦点、出错描边的粗细 | 2px |
+| `elevation-raised` | 抬起的面板或按钮的阴影 | none |
+| `elevation-overlay` | 弹层的阴影 | none |
+| `control-height` | 按钮、输入框的高度 | 40px |
+| `row-height` | 表格行高 | 40px |
+
+- 「同某个角色」的跟着它变：场景覆盖或断点改了 `radius-control`，没写的 `radius-container`、`radius-badge` 一起变，`resolve` 把跟着变的值也写进那个断点。场景覆盖值可以直接写角色名，Seed 没写的也行。
+- 只有一两个风格才有的形态（磨砂、纱面的 filter，悬停和按下的阴影，导航条的圆角）不进清单，作为风格自有 token 写在 Seed 里，由 Template 的组件写法引用。
+- 旧名 `radius`、`shadow` 不再使用：它们不喂给任何角色，组件会悄悄画成直角、无阴影，所以 `check` 报错并给出对应的角色名。
 
 ## Template
 

@@ -8,7 +8,7 @@ scenes: [graphic, web, slides]
 affinity: [neo-brutalism]
 conflicts: []
 tokens:
-  shadow:
+  elevation-raised:
     value: "6px 6px 0 0 #0A0A0A"
     role: 按钮与贴片的实心错位阴影
   shadow-hover:

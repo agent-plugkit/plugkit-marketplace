@@ -165,7 +165,8 @@ test('neo-brutalism lays out a zero-gap panel wall with checkable layout rules',
   assert.match(graphic, /dominant-ratio: 2/);
   assert.match(graphic, /fill-ratio: 0\.9/);
   assert.match(graphic, /sticker-tilt: "6deg"/);
-  assert.match(graphic, /radius: "0px"/);
+  assert.match(graphic, /radius-control: 0\n/);
+  assert.match(graphic, /control-border: "3px"/);
   assert.doesNotMatch(graphic, /堆叠块面/);
   for (const scene of ['graphic', 'web']) {
     const adaptation = cli('resolve', 'neo-brutalism', '--scene', scene).split('## 本场景适配')[1].split('## Seed 要点')[0];
@@ -884,7 +885,7 @@ scenes: [web, graphic]
 affinity: [test]
 conflicts: []
 tokens:
-  shadow:
+  elevation-raised:
     value: "0 8px 24px rgba(0, 0, 0, 0.2)"
   highlight:
     value: "inset 0 1px 0 rgba(255, 255, 255, 0.66)"
@@ -1058,6 +1059,69 @@ pairs:
   }
 });
 
+test('shape roles are derived where no seed writes them, and a follower moves with the role it follows', () => {
+  const shapeSeed = (id, tokens, category = 'shape') => `---
+id: ${id}
+category: ${category}
+nature: value
+name: 测试形态
+status: draft
+scenes: [web, graphic]
+affinity: [test]
+conflicts: []
+tokens:
+${tokens}
+---
+
+## 要点
+
+- 测试用。
+`;
+  const template = (shape, extra = '') => userTemplate('soft-color.md').replace('scenes: [web]', 'scenes: [web, graphic]')
+    .replace('  spacing: baseline-8', `  spacing: baseline-8\n  shape: ${shape}${extra}`);
+  const dir = scratch({
+    'soft-color.md': userSeed('soft-color', 'pairs:\n  - [ink, paper, body]'),
+    // Only the control radius is written: panels, overlays and badges follow it.
+    'soft.md': shapeSeed('soft', '  radius-control:\n    value: 8px\n    role: 按钮'),
+    'style.md': template('soft.md', `\noverrides:
+  web:
+    radius-container: 12px
+    breakpoints:
+      mobile:
+        max-width: 767px
+        radius-control: 4px`),
+    'old.md': shapeSeed('old', '  radius:\n    value: 4px\n  shadow:\n    value: none'),
+    'squat.md': shapeSeed('squat', '  row-height:\n    value: 32px', 'spacing'),
+  });
+  const meta = (text) => parse(/^---\n([\s\S]*?)\n---/.exec(text)[1]);
+  try {
+    const checked = run('check', join(dir, 'style.md'));
+    assert.equal(checked.status, 0, checked.stdout);
+    const graphic = meta(cli('resolve', join(dir, 'style.md'), '--scene', 'graphic')).tokens;
+    assert.deepEqual(
+      ['radius-control', 'radius-container', 'radius-overlay', 'radius-badge', 'rule-width', 'control-border', 'rule-state',
+        'elevation-raised', 'elevation-overlay', 'control-height', 'row-height'].map((name) => graphic[name]),
+      ['8px', '8px', '8px', '8px', '1px', '1px', '2px', 'none', 'none', '40px', '40px']);
+    // A scene override of a followed role carries its followers; a breakpoint does too, in its own block.
+    const web = cli('resolve', join(dir, 'style.md'), '--scene', 'web');
+    assert.deepEqual([meta(web).tokens['radius-container'], meta(web).tokens['radius-overlay'], meta(web).tokens['radius-badge']],
+      ['12px', '12px', '8px']);
+    const mobile = web.split('/* mobile */')[1];
+    assert.match(mobile, /--radius-control: 4px;/);
+    assert.match(mobile, /--radius-badge: 4px;/);
+    assert.doesNotMatch(mobile, /--radius-container|--radius-overlay/);
+    assert.match(web, /\| `radius-overlay` \| 弹层的圆角（推导：同 `radius-container`） \|/);
+    // The old names no longer feed any role, so check names the new ones instead of drawing square corners quietly.
+    const old = run('check', join(dir, 'old.md'));
+    assert.equal(old.status, 1);
+    assert.match(old.stdout, /token radius 已改成形态角色，按钮、输入框写 `radius-control`/);
+    assert.match(old.stdout, /token shadow 已改成形态角色，抬起的面板或按钮写 `elevation-raised`/);
+    assert.match(run('check', join(dir, 'squat.md')).stdout, /token row-height 是形态角色，只能由形态或深度 Seed 给值/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('a light and dark variant pair lets a web page follow the system, and any seed may change with the variant', () => {
   const duo = (dark) => userSeed('duo', `variants:
   light:
@@ -1069,7 +1133,7 @@ pairs:
   - [accent, paper, large]`).replace('scenes: [web]', 'scenes: [web, graphic]');
   const glow = glowSeed(`variants:
   dark:
-    shadow: "0 8px 24px rgba(0, 0, 0, 0.6)"
+    elevation-raised: "0 8px 24px rgba(0, 0, 0, 0.6)"
     highlight: "inset 0 1px 0 rgba(255, 255, 255, 0.06)"`);
   const template = (color, depth) => userTemplate(color).replace('scenes: [web]', 'scenes: [web, graphic]')
     .replace('seeds:', 'variants:\n  default: light\n  options: [light, dark]\nseeds:')
@@ -1079,13 +1143,13 @@ pairs:
     'glow.md': glow,
     'style.md': template('duo.md', 'glow.md'),
     'dim.md': duo('    paper: "#121311"\n    ink: "#3A3A3A"').replace('id: duo', 'id: dim'),
-    'dusk.md': glowSeed('variants:\n  dusk:\n    shadow: "none"').replace('id: glow', 'id: dusk'),
+    'dusk.md': glowSeed('variants:\n  dusk:\n    elevation-raised: "none"').replace('id: glow', 'id: dusk'),
     'dusk-style.md': template('duo.md', 'dusk.md'),
     'glare.md': glowSeed('variants:\n  dark:\n    glare: "none"').replace('id: glow', 'id: glare'),
     // The template offers a variant its colour seed does not have.
     'dawn-style.md': template('duo.md', 'glow.md').replace('options: [light, dark]', 'options: [light, dark, dawn]'),
     // A scene override or breakpoint that sets a token the dark variant changes would win in dark too.
-    'pinned-style.md': template('duo.md', 'glow.md').replace('  web:\n', '  web:\n    shadow: none\n'),
+    'pinned-style.md': template('duo.md', 'glow.md').replace('  web:\n', '  web:\n    elevation-raised: none\n'),
     'narrow-style.md': template('duo.md', 'glow.md').replace('        columns: 4', '        columns: 4\n        highlight: none'),
     // A dashboard that follows the system: the dark variant brings its own data palette for the dark paper,
     // its ramps starting near that paper and growing lighter.
@@ -1107,13 +1171,13 @@ pairs:`),
     const meta = parse(/^---\n([\s\S]*?)\n---/.exec(web)[1]);
     assert.equal(meta.variant, 'auto');
     assert.equal(meta.tokens.paper, '#FFFFFF');
-    assert.equal(meta.tokens.shadow, '0 8px 24px rgba(0, 0, 0, 0.2)');
+    assert.equal(meta.tokens['elevation-raised'], '0 8px 24px rgba(0, 0, 0, 0.2)');
     // Only what the dark variant changes goes into the dark block, colour and non-colour alike;
     // the derived interface colours are worked out again from the dark paper and ink.
     // White paper alone needs 45%; a selected row is a shade darker, so the border takes 50%.
     assert.equal(meta.tokens['field-border'], 'rgba(17, 17, 17, 0.5)');
     assert.deepEqual(meta.dark, { paper: '#121311', ink: '#ECEBE5', accent: '#8FB0FF',
-      shadow: '0 8px 24px rgba(0, 0, 0, 0.6)', highlight: 'inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+      'elevation-raised': '0 8px 24px rgba(0, 0, 0, 0.6)', highlight: 'inset 0 1px 0 rgba(255, 255, 255, 0.06)',
       // On the dark paper the surface is lifted one step, and the state colours are solved again, lighter.
       surface: '#1F201E', field: '#121311', overlay: 'rgba(18, 19, 17, 0.5)', rule: 'rgba(236, 235, 229, 0.16)',
       'field-border': 'rgba(236, 235, 229, 0.4)', hover: 'rgba(236, 235, 229, 0.04)', selected: 'rgba(236, 235, 229, 0.08)',
@@ -1124,7 +1188,7 @@ pairs:`),
       error: '#FF9F97', 'error-surface': 'rgba(255, 159, 151, 0.16)', 'on-error': '#121311' });
     assert.match(web, /\| `field-border` \| `paper` \| 3\.\d\d:1 \| 3\.\d\d:1 \| 控件边界与焦点，3:1 \|/);
     assert.match(web, /:root \{\n  color-scheme: light dark;\n/);
-    assert.match(web, /@media \(prefers-color-scheme: dark\) \{\n  :root \{\n    --color-paper: #121311;\n    --color-ink: #ECEBE5;\n    --color-accent: #8FB0FF;\n    --shadow: 0 8px 24px rgba\(0, 0, 0, 0\.6\);/);
+    assert.match(web, /@media \(prefers-color-scheme: dark\) \{\n  :root \{\n    --color-paper: #121311;\n    --color-ink: #ECEBE5;\n    --color-accent: #8FB0FF;\n    --elevation-raised: 0 8px 24px rgba\(0, 0, 0, 0\.6\);/);
     // Breakpoints come after the dark block, so on a phone they win as they do for a single variant.
     assert.ok(web.indexOf('prefers-color-scheme: dark') < web.indexOf('@media (max-width: 767px)'));
     assert.match(web, /\| 文字 \| 背景 \| 浅色对比 \| 深色对比 \| 可用字号 \|/);
@@ -1150,13 +1214,13 @@ pairs:`),
     const graphic = cli('resolve', join(dir, 'style.md'), '--scene', 'graphic');
     assert.equal(parse(/^---\n([\s\S]*?)\n---/.exec(graphic)[1]).variant, 'light');
     assert.doesNotMatch(graphic, /prefers-color-scheme|color-scheme/);
-    assert.match(graphic, /--shadow: 0 8px 24px rgba\(0, 0, 0, 0\.2\);/);
+    assert.match(graphic, /--elevation-raised: 0 8px 24px rgba\(0, 0, 0, 0\.2\);/);
     const expect = {
       'dim.md': /dark 中 ink\/paper 对比 1\.\d+ 低于 body 要求 4\.5/,
       'dusk-style.md': /dusk 的变体 dusk 不是颜色 Seed duo 的变体/,
       'glare.md': /变体 dark 改写了不存在的 token glare/,
       'dawn-style.md': /变体 dawn 不是颜色 Seed duo 的变体/,
-      'pinned-style.md': /web 的覆盖值 shadow 也被 dark 变体改写/,
+      'pinned-style.md': /web 的覆盖值 elevation-raised 也被 dark 变体改写/,
       'narrow-style.md': /web\/mobile 的覆盖值 highlight 也被 dark 变体改写/,
     };
     for (const [file, pattern] of Object.entries(expect)) {

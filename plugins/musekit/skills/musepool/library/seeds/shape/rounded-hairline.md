@@ -8,18 +8,21 @@ scenes: [graphic, web]
 affinity: [frosted-grid]
 conflicts: [zero-radius-hairline, thick-border]
 tokens:
-  radius:
-    value: 14px
-    role: 顶层玻璃面板（代表值）
-  radius-sm:
+  radius-control:
     value: 6px
     role: 按钮、输入框、tooltip
+  radius-container:
+    value: 14px
+    role: 顶层玻璃面板
+  radius-overlay:
+    value: 18px
+    role: 弹窗
+  radius-badge:
+    value: 5px
+    role: chip
   radius-md:
     value: 10px
     role: 导航条、分段轨道、二级分组
-  radius-xl:
-    value: 18px
-    role: 弹窗
   rule-width:
     value: 0.5px
     role: Retina hairline：玻璃边、分组行、字段边界

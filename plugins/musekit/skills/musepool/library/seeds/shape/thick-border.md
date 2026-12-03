@@ -8,9 +8,6 @@ scenes: [graphic, web, slides]
 affinity: [neo-brutalism]
 conflicts: []
 tokens:
-  radius:
-    value: 0px
-    role: 全部直角：拼板墙的板要直接相接，圆角会在接缝处留下缺口
   rule-width:
     value: 3px
     role: 板、按钮、输入框的边框；相接的板共用一条
@@ -30,7 +27,7 @@ tokens:
 ## 要点
 
 - 所有板、按钮、输入框、图片都有 `rule-width` 黑色实线边框；边框是风格的骨架。相接的两块板只画一条线，不叠成双线；网页上出血到视口边缘的那一侧不画边框。
-- 全部直角，不用胶囊形按钮。
+- 全部直角，不用胶囊形按钮：拼板墙的板要直接相接，圆角会在接缝处留下缺口。
 - 焦点框用 `rule-state` 黑线，与元素边框隔开 `focus-offset`，保证在色块上也清楚可见；出错字段的边框同样加粗到 `rule-state`。
 
 ## 适用与边界

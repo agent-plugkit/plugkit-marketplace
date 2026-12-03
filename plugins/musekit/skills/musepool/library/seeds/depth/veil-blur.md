@@ -11,9 +11,6 @@ tokens:
   veil-filter:
     value: "blur(12px) saturate(1.05)"
     role: 纱面唯一的模糊值
-  shadow:
-    value: none
-    role: 纱面不投影
 ---
 
 # 贴在照片上的纱

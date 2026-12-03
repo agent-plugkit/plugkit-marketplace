@@ -109,6 +109,44 @@ for _state, _label in STATE_LABELS.items():
     INTERFACE_ROLES[f"on-{_state}"] = f"{_label}实底上的文字，例如实心徽标" + ("和危险按钮" if _state == "error" else "")
 
 
+# 形态角色：全库统一的组件形态，由形态、深度 Seed 给值；没写的按这里推导，所以 Seed 只写和推导不同的地方。
+# 默认值是字面值，或者「同另一个角色」（跟随它，写在它后面）。按这个顺序推导和导出。见 ADR 0007。
+SHAPE_ROLES = {
+    "radius-control": ("按钮、输入框、选择控件的圆角", 0),
+    "radius-container": ("面板、卡片的圆角", "=radius-control"),
+    "radius-overlay": ("弹层的圆角", "=radius-container"),
+    "radius-badge": ("徽标、状态标签的圆角", "=radius-control"),
+    "rule-width": ("分隔线、表格行线的粗细", "1px"),
+    "control-border": ("控件边线的粗细", "=rule-width"),
+    "rule-state": ("焦点、出错描边的粗细", "2px"),
+    "elevation-raised": ("抬起的面板或按钮的阴影", "none"),
+    "elevation-overlay": ("弹层的阴影", "none"),
+    "control-height": ("按钮、输入框的高度", "40px"),
+    "row-height": ("表格行高", "40px"),
+}
+SHAPE_CATEGORIES = ("shape", "depth")
+# 形态角色之前的旧 token 名：改名后旧名不再喂给任何角色，组件会悄悄画成直角、无阴影，所以 check 报错并给出新名。
+RETIRED_SHAPE_TOKENS = {
+    "radius": "按钮、输入框写 `radius-control`，面板、卡片写 `radius-container`，弹层写 `radius-overlay`，徽标写 `radius-badge`",
+    "shadow": "抬起的面板或按钮写 `elevation-raised`，弹层写 `elevation-overlay`",
+}
+
+
+def derive_shape(values) -> dict[str, tuple[object, str]]:
+    """values 里还没有的形态角色按默认推导；返回 {角色: (值, 说明)}，跟随的角色取被跟随者当前的值。"""
+    found, current = {}, dict(values)
+    for name, (usage, default) in SHAPE_ROLES.items():
+        if name in values:
+            continue
+        if isinstance(default, str) and default.startswith("="):
+            value, note = current[default[1:]], f"推导：同 `{default[1:]}`"
+        else:
+            value, note = default, f"推导：{css_value(default)}"
+        current[name] = value
+        found[name] = (value, f"{usage}（{note}）")
+    return found
+
+
 class MuseError(Exception):
     """用户可读的错误，退出码 2。"""
 
@@ -741,9 +779,15 @@ def template_tokens(lib: Library, template, scene: str | None, variant: str | No
         for name, value in ((template.get("overrides") or {}).get(scene) or {}).items():
             if name == "breakpoints":
                 continue
-            if name not in values:
+            if name not in values and name not in SHAPE_ROLES:
                 raise MuseError(f"场景覆盖值 {name} 不对应任何 token")
             values[name] = value
+    # 形态角色在覆盖值之后推导：覆盖了 radius-control，跟随它的角色也跟着变。
+    for name, (value, role) in derive_shape(values).items():
+        values[name], roles[name], owner[name] = value, role, "derived"
+    for name in SHAPE_ROLES:
+        if name in values and not roles.get(name):
+            roles[name] = SHAPE_ROLES[name][0]
     if "interface" in groups:
         colors = {name: value for name, value in values.items() if owner.get(name) == "color"}
         for name, (value, role) in interface_colors(lib.seed(template["seeds"]["color"], template), colors, combine(variant, scheme)).items():
@@ -758,8 +802,10 @@ def template_tokens(lib: Library, template, scene: str | None, variant: str | No
     return values, roles, owner, variant
 
 
-def scene_breakpoints(template, scene: str | None, values) -> dict[str, dict]:
-    """返回 {断点名: {"max-width": ..., "tokens": {名: 值}}}，token 必须已存在于场景值中。"""
+def scene_breakpoints(template, scene: str | None, values, owner=None) -> dict[str, dict]:
+    """返回 {断点名: {"max-width": ..., "tokens": {名: 值}}}，token 必须已存在于场景值中。
+
+    给了 owner 时，断点改了被跟随的形态角色（如 radius-control），推导出来跟随它的角色也写进这个断点。"""
     found = {}
     raw = ((template.get("overrides") or {}).get(scene) or {}).get("breakpoints") or {} if scene else {}
     for name, entry in raw.items():
@@ -770,6 +816,10 @@ def scene_breakpoints(template, scene: str | None, values) -> dict[str, dict]:
         for token in entry:
             if token not in values or token == "column-width":
                 raise MuseError(f"断点 {name} 的覆盖值 {token} 不对应任何 token")
+        if owner is not None:
+            base = {token: value for token, value in {**values, **entry}.items() if owner.get(token) != "derived" or token in entry}
+            entry.update({token: value for token, (value, _) in derive_shape(base).items()
+                          if value != values.get(token)})
         found[name] = {"max-width": width, "tokens": entry}
     return found
 
@@ -1094,7 +1144,7 @@ def cmd_resolve(args, lib: Library):
     if data:
         out.append("data:")
         out += [f"  {kind}: {json.dumps(data[kind])}" for kind in DATA_KINDS]
-    breakpoints = scene_breakpoints(template, args.scene, values)
+    breakpoints = scene_breakpoints(template, args.scene, values, owner)
     if breakpoints:
         out.append("breakpoints:")
         for name, entry in breakpoints.items():
@@ -1590,6 +1640,11 @@ def check_seed(lib: Library, seed, path: Path | None, errors: list[str], notes: 
     for name in REQUIRED_TOKENS.get(category, ()):
         if name not in tokens:
             errors.append(f"{where}：{category} seed 必须定义 {name}")
+    for name in sorted(set(tokens) & set(RETIRED_SHAPE_TOKENS)):
+        errors.append(f"{where}：token {name} 已改成形态角色，{RETIRED_SHAPE_TOKENS[name]}（见 musepool 字段约定的「形态角色」）")
+    if category not in SHAPE_CATEGORIES:
+        for name in sorted(set(tokens) & set(SHAPE_ROLES)):
+            errors.append(f"{where}：token {name} 是形态角色，只能由形态或深度 Seed 给值，换一个名字")
     interface = seed.get("interface") or {}
     if not isinstance(interface, dict) or (interface and category != "color"):
         errors.append(f"{where}：interface 只用于颜色 Seed，是界面色角色到颜色的映射")

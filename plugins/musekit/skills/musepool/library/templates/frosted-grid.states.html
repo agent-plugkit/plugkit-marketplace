@@ -3,29 +3,29 @@
 .sx-fg { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); padding: var(--space-7) 0; font-family: var(--font-text); background-color: var(--color-paper); background-image: linear-gradient(var(--color-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-grid-line) 1px, transparent 1px); background-size: var(--grid-size) var(--grid-size); }
 .sx-fg .title { grid-column: 3 / span 8; font: var(--weight-display) var(--size-headline)/var(--leading-headline) var(--font-display); letter-spacing: var(--tracking-headline); }
 .sx-fg .meta { grid-column: 3 / span 8; margin-top: var(--space-2); font: var(--size-meta)/var(--leading-meta) var(--font-mono); color: var(--color-ink-muted); }
-.sx-fg .glass { padding: var(--panel-padding); background: var(--color-glass); backdrop-filter: var(--glass-filter); border: var(--rule-width) solid var(--color-glass-border); border-radius: var(--radius); box-shadow: var(--shadow), var(--highlight); }
+.sx-fg .glass { padding: var(--panel-padding); background: var(--color-glass); backdrop-filter: var(--glass-filter); border: var(--rule-width) solid var(--color-glass-border); border-radius: var(--radius-container); box-shadow: var(--elevation-raised), var(--highlight); }
 .sx-fg .roster { grid-column: 3 / span 5; margin-top: var(--space-6); }
 .sx-fg .form { grid-column: 8 / span 3; margin-top: var(--space-6); display: grid; row-gap: var(--space-4); align-content: start; }
 .sx-fg h4 { font: var(--weight-strong) var(--size-title)/var(--leading-title) var(--font-text); margin-bottom: var(--space-2); }
 .sx-fg .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-2); border-top: var(--rule-width) solid var(--color-rule); }
-.sx-fg .row.is-on { background: var(--color-selected); border-radius: var(--radius-sm); }
+.sx-fg .row.is-on { background: var(--color-selected); border-radius: var(--radius-control); }
 .sx-fg .row .who { color: var(--color-ink-muted); }
-.sx-fg .chip { padding: 2px var(--space-2); border-radius: var(--radius-sm); font: var(--size-meta)/1.5 var(--font-mono); white-space: nowrap; }
+.sx-fg .chip { padding: 2px var(--space-2); border-radius: var(--radius-badge); font: var(--size-meta)/1.5 var(--font-mono); white-space: nowrap; }
 .sx-fg .chip.success { background: var(--color-success-surface); color: var(--color-success); }
 .sx-fg .chip.warning { background: var(--color-warning-surface); color: var(--color-warning); }
 .sx-fg .chip.error { background: var(--color-error-surface); color: var(--color-error); }
 .sx-fg .chip.info { background: var(--color-info-surface); color: var(--color-info); }
 .sx-fg .actions { display: flex; gap: var(--space-2); margin-top: var(--space-4); }
-.sx-fg .btn { height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: var(--radius-sm); font-weight: var(--weight-strong); }
+.sx-fg .btn { height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: var(--radius-control); font-weight: var(--weight-strong); }
 .sx-fg .btn.primary { background: var(--color-accent); color: var(--color-on-accent); }
 .sx-fg .btn.ghost { box-shadow: inset 0 0 0 var(--rule-width) var(--color-field-border); }
 .sx-fg .btn.off { background: var(--color-selected); color: var(--color-ink-subtle); box-shadow: inset 0 0 0 var(--rule-width) var(--color-glass-border); }
 .sx-fg .lab { display: block; margin-bottom: var(--space-1); font-size: var(--size-label); color: var(--color-ink-muted); }
-.sx-fg .input { display: block; height: 40px; padding: 0 var(--space-3); line-height: 40px; background: var(--color-field); border: var(--rule-width) solid var(--color-field-border); border-radius: var(--radius-sm); }
+.sx-fg .input { display: block; height: 40px; padding: 0 var(--space-3); line-height: 40px; background: var(--color-field); border: var(--rule-width) solid var(--color-field-border); border-radius: var(--radius-control); }
 .sx-fg .is-err .input { border-color: var(--color-error); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-error) 16%, transparent); }
 .sx-fg .is-focus .input { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
 .sx-fg .err { margin-top: var(--space-2); font-size: var(--size-meta); color: var(--color-error); }
-.sx-fg .note { display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--color-info-surface); font-size: var(--size-meta); }
+.sx-fg .note { display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--color-info-surface); font-size: var(--size-meta); }
 .sx-fg .note b { color: var(--color-info); font-family: var(--font-mono); }
 </style>
 <p class="title">周六排班</p>

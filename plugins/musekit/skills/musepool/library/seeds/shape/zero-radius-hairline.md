@@ -8,8 +8,6 @@ scenes: [graphic, web, slides, diagram, data]
 affinity: [neo-swiss, swiss, editorial, japanese-ma, editorial-serif, mono-print, broadsheet]
 conflicts: [soft-rounded]
 tokens:
-  radius:
-    value: 0
   rule-width:
     value: 1px
     role: 分隔线、表格线、边框
@@ -19,8 +17,6 @@ tokens:
   rule-heavy:
     value: 6px
     role: 每个版面最多一条粗线，标记最重要的分界
-  shadow:
-    value: none
 ---
 
 # 零圆角细线
