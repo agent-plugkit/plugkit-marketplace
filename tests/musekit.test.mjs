@@ -42,6 +42,11 @@ function cli(...args) {
   return execFileSync('python3', [script, ...args], { cwd: root, encoding: 'utf8' });
 }
 
+// 还没改到组件标准的库内风格在 check 里只有一行「待精修」提示；其余提示照旧不该出现。
+function withoutPending(stdout) {
+  return stdout.replace(/^- template [\w-]+：还没达到组件标准（待精修）：.*\n?/gm, '');
+}
+
 function scratch(files) {
   const dir = mkdtempSync(join(tmpdir(), 'musepool-test-'));
   for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
@@ -85,6 +90,7 @@ seeds:
   typography: grotesk-cjk
   grid: asymmetric-modular
   spacing: baseline-8
+  shape: zero-radius-hairline
 ---
 
 ## 精神
@@ -773,7 +779,7 @@ test('library colour seeds keep their state colours apart, and no other seed may
     assert.match(result.stdout, /template neo-swiss：baseline-8 的 token hover 和界面色角色重名，换一个名字/);
     assert.match(result.stdout, /template neo-swiss：web：token hover 同时来自 spacing 和界面色/);
     assert.match(result.stdout, /seed paper-ink-signal：default 中 状态色 warning 和 error 分不开（ΔE 0\.0，至少 10）/);
-    assert.doesNotMatch(result.stdout, /提示：/);
+    assert.doesNotMatch(withoutPending(result.stdout), /提示：\n-/);
   } finally {
     rmSync(copy, { recursive: true, force: true });
   }
@@ -844,7 +850,7 @@ test('state colours and control borders hold on translucent selected and hovered
     const result = spawnSync('python3', [join(copy, 'skills/musepool/scripts/muse.py'), 'check'], { encoding: 'utf8' });
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stdout, /seed paper-ink-signal：default 中 warning\/selected（叠在 paper 上）对比 4\.39 低于 body 要求 4\.5/);
-    assert.doesNotMatch(result.stdout, /提示：/);
+    assert.doesNotMatch(withoutPending(result.stdout), /提示：\n-/);
   } finally {
     rmSync(copy, { recursive: true, force: true });
   }
@@ -1078,7 +1084,7 @@ ${tokens}
 - 测试用。
 `;
   const template = (shape, extra = '') => userTemplate('soft-color.md').replace('scenes: [web]', 'scenes: [web, graphic]')
-    .replace('  spacing: baseline-8', `  spacing: baseline-8\n  shape: ${shape}${extra}`);
+    .replace('  shape: zero-radius-hairline', `  shape: ${shape}${extra}`);
   const dir = scratch({
     'soft-color.md': userSeed('soft-color', 'pairs:\n  - [ink, paper, body]'),
     // Only the control radius is written: panels, overlays and badges follow it.
@@ -1122,6 +1128,68 @@ ${tokens}
   }
 });
 
+test('components: a template writes each listed component its own way, and its specimen draws them with roles only', () => {
+  const names = ['按钮', '输入框', '选择控件', '分段控件与标签页', '导航', '表格行', '徽标与状态标签', '提示', '弹层', '面板与卡片', '加载与空状态', '操作结果'];
+  const section = (list) => `\n## 组件\n\n${list.map((name) => `- **${name}**：${name}照风格画。`).join('\n')}\n`;
+  const base = userTemplate('plain.md').replace('scenes: [web]', 'scenes: [web, graphic]');
+  const drawn = `<style>
+.sx .btn { min-height: var(--control-height); border: var(--control-border) solid var(--color-ink); border-radius: var(--radius-control); box-shadow: var(--elevation-raised); }
+.sx .card { border-top: 0; outline: var(--rule-state) solid var(--color-focus); }
+</style>`;
+  const dir = scratch({
+    'plain.md': userSeed('plain', 'pairs:\n  - [ink, paper, body]'),
+    'bare-style.md': base,
+    'written-style.md': base + section(names),
+    'written-style.components.html': drawn,
+    'shuffled-style.md': base + section([...names.slice(1), '按钮']).replace('**导航**', '**侧栏**'),
+    'hard-style.md': base + section(names),
+    'hard-style.components.html': drawn.replace('var(--radius-control)', '6px').replace('var(--color-ink)', '#111'),
+    'shapeless-style.md': base.replace('  shape: zero-radius-hairline\n', ''),
+    // A library template outside the pending list is held to the whole standard.
+    'fresh-style.md': base.replace('id: user-test', 'id: fresh').replace('source: user', 'source: library'),
+  });
+  try {
+    // A user template that declares web is told what is missing, and style.md says the components are unverified.
+    const bare = run('check', join(dir, 'bare-style.md'));
+    assert.equal(bare.status, 0, bare.stdout);
+    assert.match(bare.stdout, /声明了 web，建议补上组件的写法：正文缺少「## 组件」；缺少组件样张 user-test\.components\.html/);
+    assert.match(cli('resolve', join(dir, 'bare-style.md'), '--scene', 'web'), /## 组件\n\n未验证：本风格还没有写组件的做法/);
+    // Components come with the interface colours: web takes them, a poster does not unless it asks.
+    assert.doesNotMatch(cli('resolve', join(dir, 'bare-style.md'), '--scene', 'graphic'), /## 组件/);
+    assert.match(cli('resolve', join(dir, 'bare-style.md'), '--scene', 'graphic', '--with', 'interface'), /## 组件/);
+    const written = run('check', join(dir, 'written-style.md'));
+    assert.equal(written.status, 0, written.stdout);
+    assert.doesNotMatch(written.stdout, /组件/);
+    assert.match(cli('resolve', join(dir, 'written-style.md'), '--scene', 'web'), /## 组件\n\n- \*\*按钮\*\*：按钮照风格画。[\s\S]*- \*\*操作结果\*\*/);
+    assert.match(run('check', join(dir, 'shuffled-style.md')).stdout, /「## 组件」要按组件清单的顺序写 12 条粗体条目[^\n]*：缺少 导航；清单外的 侧栏/);
+    const hard = run('check', join(dir, 'hard-style.md'));
+    assert.equal(hard.status, 1);
+    assert.match(hard.stdout, /组件样张 hard-style\.components\.html 写了字面色值 #111/);
+    assert.match(hard.stdout, /组件样张 hard-style\.components\.html 写死了形态 border-radius: 6px/);
+    assert.doesNotMatch(hard.stdout, /outline|border-top/);
+    assert.match(run('check', join(dir, 'shapeless-style.md')).stdout, /缺少必需类别 shape/);
+    const fresh = run('check', join(dir, 'fresh-style.md'));
+    assert.equal(fresh.status, 1);
+    for (const shortfall of [/没有声明场景 slides, diagram, data/, /「## 场景适配」缺少/, /正文缺少「## 组件」/, /缺少组件样张 fresh\.components\.html/]) {
+      assert.match(fresh.stdout, shortfall);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the pending list only shrinks: each style on it is a library template still short of the component standard', () => {
+  const pending = JSON.parse(execFileSync('python3', ['-c', 'import json, muse; print(json.dumps(muse.PENDING_COMPONENT_STANDARD))'],
+    { cwd: join(musepool, 'scripts'), encoding: 'utf8' }));
+  const templates = readdirSync(join(library, 'templates')).filter((name) => name.endsWith('.md')).map((name) => name.slice(0, -3));
+  const checked = run('check');
+  assert.equal(checked.status, 0, checked.stdout);
+  for (const id of pending) {
+    assert.ok(templates.includes(id), id);
+    assert.match(checked.stdout, new RegExp(`- template ${id}：还没达到组件标准（待精修）：`), id);
+  }
+});
+
 test('a light and dark variant pair lets a web page follow the system, and any seed may change with the variant', () => {
   const duo = (dark) => userSeed('duo', `variants:
   light:
@@ -1137,7 +1205,7 @@ pairs:
     highlight: "inset 0 1px 0 rgba(255, 255, 255, 0.06)"`);
   const template = (color, depth) => userTemplate(color).replace('scenes: [web]', 'scenes: [web, graphic]')
     .replace('seeds:', 'variants:\n  default: light\n  options: [light, dark]\nseeds:')
-    .replace('  spacing: baseline-8', `  spacing: baseline-8\n  depth: ${depth}\noverrides:\n  web:\n    breakpoints:\n      mobile:\n        max-width: 767px\n        columns: 4`);
+    .replace('  shape: zero-radius-hairline', `  shape: zero-radius-hairline\n  depth: ${depth}\noverrides:\n  web:\n    breakpoints:\n      mobile:\n        max-width: 767px\n        columns: 4`);
   const dir = scratch({
     'duo.md': duo('    paper: "#121311"\n    ink: "#ECEBE5"\n    accent: "#8FB0FF"'),
     'glow.md': glow,
@@ -1341,6 +1409,7 @@ seeds:
   typography: grotesk-cjk
   grid: asymmetric-modular
   spacing: baseline-8
+  shape: zero-radius-hairline
   technique: scale-contrast
 overrides:
   web:

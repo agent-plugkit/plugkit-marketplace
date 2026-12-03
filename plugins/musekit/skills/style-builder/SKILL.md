@@ -55,7 +55,7 @@ Template 用相对自己的路径引用用户 Seed，例如 `color: seeds/color/
 
 ### 落成
 
-1. **选或写 Seed。** 逐个类别对照库内 Seed（`muse.py list seeds --category <类别>`）：值一致就引用 id；不一致时，用户终点在 `musekit/<id>/seeds/` 里写用户 Seed，维护者终点在风格库里写新 Seed（`status: draft`）。`color`、`typography`、`grid`、`spacing` 是必需类别。
+1. **选或写 Seed。** 逐个类别对照库内 Seed（`muse.py list seeds --category <类别>`）：值一致就引用 id；不一致时，用户终点在 `musekit/<id>/seeds/` 里写用户 Seed，维护者终点在风格库里写新 Seed（`status: draft`）。`color`、`typography`、`grid`、`spacing`、`shape` 是必需类别：`shape` 给组件的形态角色赋值（圆角、线宽、阴影、控件高度），只写和推导默认不同的，见 musepool 字段约定的「形态角色」。
    - **颜色**：`paper`、`ink`、`accent` 必填；`pairs` 里每一组在每个变体下都要过对比度。成对的浅色和深色 token 做成 `light` 和 `dark` 两个变体，`default` 取用户最常用的外观；阴影、高光这类颜色以外的深色值，写进对应 Seed 自己的 `variants.dark`。有了这两个变体，网页可以跟随系统深浅色切换，海报和演示文稿每次取其中一个（见 [ADR 0002](../../docs/adr/0002-dark-tokens-become-color-variants.md)）。风格另有强调色变体时，深色写进 `variants.dark`，Template 用 `variants.schemes: [light, dark]` 声明深浅轴，`options` 只列强调色；`check` 会把每种组合都检查一遍（见 [ADR 0006](../../docs/adr/0006-dark-is-a-second-axis.md)）。
    - **界面色**：声明了 web 时，[界面色清单](../musepool/references/schema.md#界面色清单)的 21 个角色在解析时都能从纸和墨推导，Seed 的 `interface` 只写文法有要求的角色，以及推导出来分不开的状态色；风格自己的颜色正好就是某种状态时，用 `ref` 指向它。每个风格都有四种分得开的状态色（信息、成功、待注意、出错，见 [ADR 0004](../../docs/adr/0004-every-style-has-distinct-state-colors.md)）：风格的颜色规则只决定它们怎么表达（彩度高低、用细线还是实底、借不借用已有颜色），不决定有没有。`check` 量状态色之间、状态色和 `accent`、`ink` 之间的色差：用户 Seed 撞色只得到提示，库内 Seed 撞色是错误。
    - **字体**：字体值只能用注册表里的开源字体（`muse.py list fonts`）。用户指定版权字体时，先问对方有没有授权：有授权，Template 正文写明「有授权时用原字体」，token 仍填开源替代；没有授权，换成注册表登记的开源替代，并写明差异。用户终点不能改注册表：要用的开源字体没登记，或要用的字重不在它的加载地址里时，选注册表里最接近的字体和字重并写明差异；维护者终点可以把它登记进注册表，再跑 `muse.py check --links`。

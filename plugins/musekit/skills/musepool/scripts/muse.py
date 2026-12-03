@@ -132,6 +132,17 @@ RETIRED_SHAPE_TOKENS = {
 }
 
 
+# 组件清单：全库统一，Template 的「## 组件」按这个顺序逐条写这个风格怎么画；清单只定有哪些，长什么样由风格决定。
+COMPONENTS = ("按钮", "输入框", "选择控件", "分段控件与标签页", "导航", "表格行",
+              "徽标与状态标签", "提示", "弹层", "面板与卡片", "加载与空状态", "操作结果")
+# 库内 Template 的标准：这些 Seed 类别、全部场景的适配、组件一节和组件样张。用户 Template 只要求多一个 shape。
+LIBRARY_CATEGORIES = ("color", "typography", "grid", "spacing", "shape")
+# 还没改到组件标准的库内 Template：上面的标准对它们只提示。每个风格达标后移出，清空后删掉这个名单和它的测试；
+# 达标了却还在名单里时 check 报错，名单只能变短。
+PENDING_COMPONENT_STANDARD = ("broadsheet", "dark-stage", "editorial-serif", "frosted-grid", "japanese-ma",
+                              "mono-print", "neo-brutalism", "neo-swiss", "veiled-frame")
+
+
 def derive_shape(values) -> dict[str, tuple[object, str]]:
     """values 里还没有的形态角色按默认推导；返回 {角色: (值, 说明)}，跟随的角色取被跟随者当前的值。"""
     found, current = {}, dict(values)
@@ -1243,7 +1254,13 @@ def cmd_resolve(args, lib: Library):
     for font in used_fonts(lib, values):
         links = f"网页加载 {font['css']}" if font.get("css") else "无网页加载地址，本地安装使用"
         out.append(f"- {font['family']}（{font.get('license', font['kind'])}）：{links}；下载 {font.get('download', '无')}。")
-    out += ["", "## 文法", "", parts.get("文法", ""), "", "## 本场景适配", ""]
+    out += ["", "## 文法", "", parts.get("文法", "")]
+    if "interface" in groups:
+        # 取了界面色就有交互组件：web 默认取，画了应用界面的演示文稿用 --with interface 也取。
+        out += ["", "## 组件", "", parts.get("组件") or (
+            "未验证：本风格还没有写组件的做法。由 Workflow 按上面的文法和「Tokens」里的形态角色推导每个组件，"
+            "并在交付时说明推导了哪些决定。")]
+    out += ["", "## 本场景适配", ""]
     out.append(adaptation or f"未验证适配：本风格没有为 {args.scene} 写过适配。由 Workflow 按上面的文法推导，并在交付时说明推导了哪些决定。")
     out += ["", "## Seed 要点", ""]
     for category, seed_id in template["seeds"].items():
@@ -1327,6 +1344,67 @@ def cmd_compose(args, lib: Library):
     else:
         print(text, end="")
     return 0
+
+
+def components_path(template) -> Path | None:
+    """组件样张：和 Template 文件同名、后缀 .components.html 的 HTML 片段。"""
+    path = template.get("_path")
+    return path.with_name(f"{path.stem}.components.html") if path else None
+
+
+def component_entries(template) -> list[str] | None:
+    """「## 组件」里粗体引导的条目名，按出现顺序；没有这一节时为 None。"""
+    part = sections(template.get("_body", "")).get("组件")
+    if part is None:
+        return None
+    return re.findall(r"^- \*\*(.+?)\*\*[：:]", part, re.M)
+
+
+def component_problems(template) -> list[str]:
+    """「## 组件」要按组件清单逐条写，一条不多一条不少，顺序和名字都照清单。"""
+    found = component_entries(template)
+    if found is None:
+        return ["正文缺少「## 组件」"]
+    if found != list(COMPONENTS):
+        missing = [name for name in COMPONENTS if name not in found]
+        extra = [name for name in found if name not in COMPONENTS]
+        detail = "；".join([*([f"缺少 {'、'.join(missing)}"] if missing else []), *([f"清单外的 {'、'.join(extra)}"] if extra else [])]) or "顺序不对"
+        return [f"「## 组件」要按组件清单的顺序写 {len(COMPONENTS)} 条粗体条目（{'、'.join(COMPONENTS)}）：{detail}"]
+    return []
+
+
+def standard_shortfalls(lib: Library, template) -> list[str]:
+    """库内 Template 离组件标准还差什么：必需的 Seed 类别、全部场景及其适配、web 的应用界面、组件一节与组件样张。"""
+    found = []
+    seeds = template.get("seeds") or {}
+    missing = [category for category in LIBRARY_CATEGORIES if category not in seeds]
+    if missing:
+        found.append(f"缺少必需类别 {', '.join(missing)}")
+    scenes = template.get("scenes") or []
+    undeclared = [scene for scene in SCENES if scene not in scenes]
+    if undeclared:
+        found.append(f"没有声明场景 {', '.join(undeclared)}（库内 Template 五个场景都要声明并写适配）")
+    adaptations = sections(sections(template.get("_body", "")).get("场景适配", ""), 3)
+    unwritten = [scene for scene in SCENES if scene in scenes and scene not in adaptations]
+    if unwritten:
+        found.append(f"「## 场景适配」缺少 {', '.join(f'### {scene}' for scene in unwritten)}")
+    if "web" in adaptations and "**应用界面**" not in adaptations["web"]:
+        found.append("「### web」缺少粗体引导的「**应用界面**」一条")
+    found += component_problems(template)
+    path = components_path(template)
+    if not (path and path.exists()):
+        found.append(f"缺少组件样张 {template.get('id')}.components.html")
+    return found
+
+
+def literal_shapes(markup: str) -> list[str]:
+    """组件样张里写死的形态：圆角、阴影、边线和描边的宽度要取形态角色的变量，写死了换风格值也不跟着变。"""
+    found = []
+    for prop, value in re.findall(r"(border-radius|box-shadow|outline(?:-width)?|border(?:-(?:top|right|bottom|left))?(?:-width)?)\s*:\s*([^;{}]+)", markup):
+        bare = re.sub(r"var\([^()]*(?:\([^()]*\)[^()]*)*\)", "", value)
+        if re.search(r"(?<![\w-])\d*\.?\d+(?:px|rem|em)\b", bare):
+            found.append(f"{prop}: {value.strip()}")
+    return found
 
 
 def states_path(template) -> Path | None:
@@ -1947,6 +2025,36 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
     literal = re.findall(r"#[0-9A-Fa-f]{3,8}\b|\b(?:rgba?|hsla?)\(", states_markup(template))
     if literal:
         errors.append(f"{where}：样张的状态示意 {states_path(template).name} 写了字面色值 {', '.join(sorted(set(literal)))}，颜色只用 var(--color-*)")
+    # 组件样张同理：颜色只用 var(--color-*)，圆角、阴影和线宽只用形态角色的变量。
+    path = components_path(template)
+    if path and path.exists():
+        markup = path.read_text(encoding="utf-8")
+        colors = re.findall(r"#[0-9A-Fa-f]{3,8}\b|\b(?:rgba?|hsla?)\(", markup)
+        if colors:
+            errors.append(f"{where}：组件样张 {path.name} 写了字面色值 {', '.join(sorted(set(colors)))}，颜色只用 var(--color-*)")
+        shapes = literal_shapes(markup)
+        if shapes:
+            errors.append(f"{where}：组件样张 {path.name} 写死了形态 {'；'.join(sorted(set(shapes)))}，圆角、阴影和线宽用形态角色的变量")
+    source = template.get("source", "library")
+    if source == "library":
+        # 库内标准：名单里的风格还在逐个改，先只提示，一个 Template 合成一行。
+        shortfalls = standard_shortfalls(lib, template)
+        if template.get("id") in PENDING_COMPONENT_STANDARD:
+            if shortfalls:
+                notes.append(f"{where}：还没达到组件标准（待精修）：{'；'.join(shortfalls)}")
+        else:
+            errors += [f"{where}：{problem}" for problem in shortfalls]
+    elif source == "user":
+        if "shape" not in seeds:
+            errors.append(f"{where}：缺少必需类别 shape（组件的圆角、线宽、阴影由它给值，见 musepool 字段约定的「形态角色」）")
+        if "web" in (template.get("scenes") or []):
+            # 用户 Template 放在用户自己的项目里，插件更新时改不到，组件一节和组件样张只提示。
+            missing = component_problems(template)
+            path = components_path(template)
+            if not (path and path.exists()):
+                missing.append(f"缺少组件样张 {template.get('id')}.components.html")
+            if missing:
+                notes.append(f"{where}：声明了 web，建议补上组件的写法：{'；'.join(missing)}")
 
 
 def check_links(lib: Library) -> list[str]:
@@ -2016,6 +2124,11 @@ def cmd_check(args, lib: Library):
             if template["_path"].stem != template.get("id"):
                 errors.append(f"template {template.get('id')}：文件名应为 {template.get('id')}.md")
             check_template(lib, template, errors, notes)
+        for template_id in PENDING_COMPONENT_STANDARD:
+            if template_id not in lib.templates:
+                errors.append(f"待精修名单里的 {template_id} 不是库内 Template，从名单里删掉")
+            elif not standard_shortfalls(lib, lib.templates[template_id]):
+                errors.append(f"template {template_id} 已经达到组件标准，从待精修名单里移出")
         used = {e for template in lib.templates.values() for e in template.get("exemplars") or []}
         for entry in lib.precedents.values():
             check_precedent(entry, used, errors)
