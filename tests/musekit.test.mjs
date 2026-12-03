@@ -202,7 +202,6 @@ test('templates link workflow examples per scene and resolve points to the curre
     'japanese-ma': ['graphic', 'web'],
     'neo-swiss': ['data', 'diagram'],
     'mono-print': ['slides'],
-    'dark-stage': ['graphic', 'web'],
     'veiled-frame': ['graphic', 'web'],
   };
   for (const [id, scenes] of Object.entries(expected)) {
@@ -288,11 +287,22 @@ test('layout rules declared by seeds and templates reach style.md as roles, rule
   assert.match(veiled, /每块 `veil` 落在所在 `frame` 里的面积，占 `frame` 的 `veil-min` 到 `veil-max`/);
   assert.match(veiled, /组里没有 `figure` 时不比较；整件作品没有 `figure` 时这条不适用/);
   assert.doesNotMatch(veiled, /整件作品没有 `title`/);
-  // Dark stage: rules read off screenshots, the foreground's cut and the brightness under the frame's text.
-  const stage = cli('resolve', 'dark-stage', '--scene', 'web', '--variant', 'ember');
-  assert.deepEqual(block(stage).map((r) => r.kind), ['fill', 'sink', 'backdrop']);
-  assert.deepEqual(block(stage)[2], { kind: 'backdrop', item: 'frame', ceiling: 'edge-floor' });
-  assert.match(stage, /同时标了 `across` 的前景（横贯画框）要压住每一个字/);
+  // Light field: the text on a photo is read off a screenshot, against the quiet tone its colour seed allows.
+  const field = cli('resolve', 'light-field', '--scene', 'web', '--scheme', 'light');
+  assert.deepEqual(block(field), [{ kind: 'backdrop', item: 'photo', ceiling: 'photo-quiet' }]);
+  // A foreground pressed into a wordmark: a cut running across the frame has to press every letter.
+  const sunk = scratch({
+    'stage.md': userSeed('stage', 'checks:\n  roles:\n    mark: 字标\n    front: 前景\n    across: 横贯画框的前景\n  rules:\n'
+      + '    - kind: sink\n      item: mark\n      over: front\n      every: across\n      min: 0.2\n      max: 0.33'),
+    'style.md': userTemplate('stage.md'),
+  });
+  try {
+    const stage = cli('resolve', join(sunk, 'style.md'), '--scene', 'web');
+    assert.deepEqual(block(stage).map((r) => r.kind), ['sink']);
+    assert.match(stage, /同时标了 `across` 的前景（横贯画框）要压住每一个字/);
+  } finally {
+    rmSync(sunk, { recursive: true, force: true });
+  }
   // Only the scenes the page inspector serves get the section.
   assert.doesNotMatch(cli('resolve', 'neo-brutalism', '--scene', 'diagram'), /## 机检/);
   assert.doesNotMatch(cli('resolve', 'neo-swiss', '--scene', 'web'), /## 机检/);
@@ -483,7 +493,8 @@ test('color seeds carry checked data palettes that the data scene takes by defau
   const followed = cli('resolve', 'frosted-grid', '--scene', 'web', '--with', 'data');
   assert.equal(metaOf(followed).variant, 'auto');
   assert.match(followed.split('/* 深色：跟随系统 */')[1].split('@media (max-width')[0], /--data-cat-1: #6894BD;/);
-  assert.match(cli('resolve', 'dark-stage', '--scene', 'web', '--variant', 'moon', '--with', 'data'), /--data-cat-1: #A9C4E6;/);
+  // A combination patch has its own palette: cool light at dusk starts from the cool light colour.
+  assert.match(cli('resolve', 'light-field', '--scene', 'web', '--scheme', 'dark', '--variant', 'cool', '--with', 'data'), /--data-cat-1: #9DBBD9;/);
   // Only a user's colour seed can lack a palette: asking for the data group says to add one, not to switch styles.
   const bare = scratch({ 'bare.md': userSeed('bare', 'pairs:\n  - [ink, paper, body]'), 'style.md': userTemplate('bare.md') });
   try {
@@ -659,8 +670,8 @@ test('web takes the interface colours: unwritten roles are derived from paper an
   assert.match(web, /\| `ink-muted` \| `selected` \| 5\.15:1 \| 任意字号 \|/);
   assert.match(web, /## 非文字配对\n[\s\S]*?\| `field-border` \| `paper` \| 3\.45:1 \| 控件边界与焦点，3:1 \|/);
   assert.match(web, /\| `focus` \| `surface` \| 16\.58:1 \| 控件边界与焦点，3:1 \|/);
-  // The overlay takes whichever of paper and ink is darker, so a dark stage dims with its own paper.
-  assert.equal(metaOf(cli('resolve', 'dark-stage', '--scene', 'web')).tokens.overlay, 'rgba(13, 12, 11, 0.5)');
+  // The overlay takes whichever of paper and ink is darker, so a dark page dims with its own paper.
+  assert.equal(metaOf(cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'dark')).tokens.overlay, 'rgba(20, 20, 19, 0.5)');
   // field-border is the lowest 5% step that reaches 3:1 on paper and on a selected row, so a coloured ink needs more of it.
   const border = (variant) => metaOf(cli('resolve', 'mono-print', '--scene', 'web', '--variant', variant)).tokens['field-border'];
   assert.equal(border('cobalt-terracotta'), 'rgba(33, 72, 184, 0.65)');
@@ -810,9 +821,9 @@ test('state colours and control borders hold on translucent selected and hovered
   assert.match(swiss, /\| `error` \| `selected` \| 4\.\d\d:1 \| 任意字号 \|/);
   // A focused checkbox on a selected row: the focus ring is checked on the row grounds too.
   assert.match(swiss, /\| `focus` \| `selected` \| \d+\.\d\d:1 \| 控件边界与焦点，3:1 \|/);
-  // dark-stage turns a clickable name to the light colour on a row, and declares that pair itself.
-  const stage = cli('resolve', 'dark-stage', '--scene', 'web');
-  assert.match(stage, /\| `accent` \| `selected` \| \d\.\d\d:1 \| 任意字号 \|/);
+  // light-field marks a selected row with the light colour, and declares that pair itself.
+  const field = cli('resolve', 'light-field', '--scene', 'web', '--scheme', 'light');
+  assert.match(field, /\| `accent` \| `selected` \| \d\.\d\d:1 \| 任意字号 \|/);
   assert.match(swiss, /\| `field-border` \| `selected` \| 3\.\d\d:1 \| 控件边界与焦点，3:1 \|/);
   // neo-brutalism fills a selected or hovered cell with the primary colour; its grammar keeps states off it,
   // so nothing requires those pairs, they fall short and are not listed, and the library still passes.
@@ -874,9 +885,9 @@ test('every style has four state colours told apart, each with a tint and a colo
   const ai = metaOf(cli('resolve', 'japanese-ma', '--scene', 'web', '--variant', 'ai')).tokens;
   assert.deepEqual([ai.info, ai.error], ['#2F4A7A', '#B83A2E']);
   // On a dark paper the surface is lifted one step, so a dialog stands off the page.
-  const stage = metaOf(cli('resolve', 'dark-stage', '--scene', 'web')).tokens;
-  assert.equal(stage.surface, '#1B1918');
-  assert.equal(stage['on-error'], '#0D0C0B');
+  const dark = metaOf(cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'dark')).tokens;
+  assert.equal(dark.surface, '#212120');
+  assert.equal(dark['on-error'], '#141413');
   // Other scenes leave the state colours out.
   assert.doesNotMatch(cli('resolve', 'neo-swiss', '--scene', 'graphic'), /--color-error/);
 });
@@ -1481,7 +1492,7 @@ ${overrides}
 
 test('every library template resolves for each declared scene and ranks by curated mood words', () => {
   const ids = readdirSync(join(library, 'templates')).filter((name) => name.endsWith('.md')).map((name) => name.slice(0, -3));
-  assert.deepEqual(new Set(ids), new Set(['neo-swiss', 'japanese-ma', 'editorial-serif', 'neo-brutalism', 'mono-print', 'broadsheet', 'frosted-grid', 'veiled-frame', 'dark-stage']));
+  assert.deepEqual(new Set(ids), new Set(['neo-swiss', 'japanese-ma', 'editorial-serif', 'neo-brutalism', 'mono-print', 'broadsheet', 'frosted-grid', 'veiled-frame', 'light-field']));
   for (const id of ids) {
     const meta = frontmatter(join(library, `templates/${id}.md`));
     assert.ok(existsSync(join(library, `templates/${id}.png`)), `${id} specimen`);
