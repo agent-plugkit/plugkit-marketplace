@@ -1,0 +1,316 @@
+<!--
+  隔纱的组件样张（第三稿）：控件是纱做的，不是墨和框做的。
+  - 纱：带照片色的半透明白，一圈发丝亮边，下面一层柔影；主按钮是更厚、更暗的烟色纱。
+  - 光：状态靠光说话。聚焦是一圈光，选中是一道更亮的纱带，状态标签前面是一粒发光的点。
+  - 字：衬线正文，斜体西文作小标签（中文 · Latin），数字用斜体衬线。
+  - 照片进组件：卡片就是照片，纱带压在照片下缘；弹窗打开时整片世界隔上一层褶纱。
+  - 常驻的东西贴边：导航是贴左的竖纱，抽屉贴右；只有弹窗和操作结果这种短暂的层浮起来。
+  样张里没有照片：每个区块铺一层影像场的替身（photo-light、photo-deep 的光斑压上 haze-wash），
+  照片卡片和弹层的舞台用 photo-light 到 photo-deep 的渐变代替清楚的照片。
+-->
+<style>
+[data-component], [data-component] *, [data-component] *::before, [data-component] *::after { box-sizing: border-box; }
+[data-component] { position: relative; padding: 32px; font-family: var(--font-text), var(--font-cjk); font-size: var(--size-body); line-height: 1.6; letter-spacing: var(--tracking-body); color: var(--color-ink); font-variant-numeric: tabular-nums;
+  background: radial-gradient(36% 60% at 78% 22%, color-mix(in srgb, var(--color-glow) 80%, transparent), transparent 70%),
+    linear-gradient(var(--color-haze-wash), var(--color-haze-wash)),
+    linear-gradient(115deg, var(--color-photo-light) 0%, color-mix(in srgb, var(--color-photo-light) 70%, var(--color-paper)) 45%, color-mix(in srgb, var(--color-photo-deep) 40%, var(--color-photo-light)) 100%); }
+p, h4 { margin: 0; }
+.it { font-family: var(--font-text); font-style: italic; font-weight: var(--weight-text); letter-spacing: 0; }
+.caps { font-family: var(--font-text); font-size: 11px; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-ink-muted); }
+.row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.row + .row { margin-top: 20px; }
+.label { display: flex; align-items: baseline; gap: 8px; font-size: var(--size-meta); color: var(--color-ink-muted); margin-bottom: 8px; }
+.label .it { font-size: calc(var(--size-meta) + 1px); }
+
+/* 纱：所有控件共用的一层材质，上厚下薄 */
+.veil { background: linear-gradient(180deg, var(--color-veil-strong), color-mix(in srgb, var(--color-veil) 68%, transparent) 70%);
+  backdrop-filter: var(--veil-filter); -webkit-backdrop-filter: var(--veil-filter);
+  border: var(--control-border) solid var(--color-veil-edge); box-shadow: var(--elevation-raised); }
+.box.veil, .switch.veil { border-color: var(--color-field-border); }
+.input.veil { border-bottom-color: var(--color-field-border); }
+
+/* 按钮：纱做的。主按钮是烟色厚纱、奶白字；次按钮是清纱；危险是清纱上的 error 字和一圈带 error 的亮边 */
+.btn { white-space: nowrap; font: inherit; letter-spacing: .1em; height: var(--control-height); padding: 0 22px; border-radius: var(--radius-control); color: var(--color-ink); cursor: pointer; display: inline-flex; align-items: center; gap: 10px; }
+.btn .it { font-size: var(--size-meta); opacity: .7; }
+.btn.primary { background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 76%, transparent), color-mix(in srgb, var(--color-accent) 88%, transparent));
+  color: var(--color-on-accent); border-color: color-mix(in srgb, var(--color-on-accent) 30%, transparent); }
+.btn[data-state="hover"] { background: var(--color-veil-strong); }
+.btn.primary[data-state="hover"] { background: var(--color-accent); box-shadow: var(--elevation-raised), var(--elevation-glow); }
+.btn[data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: 4px; box-shadow: var(--elevation-raised), var(--elevation-glow); }
+.btn.danger { color: var(--color-error); border-color: color-mix(in srgb, var(--color-error) 40%, var(--color-veil-edge)); }
+.btn[data-state="disabled"], .btn:disabled { background: color-mix(in srgb, var(--color-veil) 40%, transparent); color: var(--color-disabled); border-color: color-mix(in srgb, var(--color-veil-edge) 50%, transparent); box-shadow: none; cursor: default; backdrop-filter: none; }
+
+/* 输入框：一块纱，聚焦时纱变亮、外面一圈光；出错是 error 的亮边和斜体提示；不可用是薄纱 */
+.field { display: inline-block; width: 280px; align-self: flex-start; }
+.input { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; height: var(--control-height); padding: 0 14px; font: inherit; color: var(--color-ink); border-radius: var(--radius-control); }
+.input .ph { color: var(--color-ink-muted); font-family: var(--font-text); font-style: italic; letter-spacing: 0; }
+.input .caret { width: 1px; height: 18px; background: var(--color-ink); margin-right: auto; margin-left: -8px; }
+.select::after { content: ""; width: 6px; height: 6px; border-right: var(--rule-width) solid currentColor; border-bottom: var(--rule-width) solid currentColor; rotate: 45deg; translate: 0 -3px; flex: none; }
+.field[data-state="focus"] .input { background: var(--color-veil-strong); box-shadow: var(--elevation-raised), var(--elevation-glow); outline: var(--rule-state) solid var(--color-focus); outline-offset: 3px; }
+.field[data-state="error"] .input { border-color: var(--color-error); border-bottom-width: var(--rule-state); }
+.field[data-state="disabled"] .input { background: transparent; border-style: dashed; border-color: var(--color-disabled); color: var(--color-disabled); box-shadow: none; backdrop-filter: none; }
+.hint { display: block; margin-top: 8px; font-size: var(--size-meta); color: var(--color-error); }
+.hint::before { content: "— "; }
+
+/* 选择控件：小块纱；选中是烟色纱里一个奶白勾；单选是纱圈里一粒墨点；开关的旋钮是一粒发光的珠子 */
+.choice { display: inline-flex; align-items: center; gap: 10px; }
+.box { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: var(--radius-badge); font-size: 12px; line-height: 1; }
+.box.round { border-radius: 50%; }
+.choice[data-state="selected"] .box, tr[data-state="selected"] .box { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+.choice[data-state="selected"] .box::after, tr[data-state="selected"] .box::after { content: "✓"; }
+.choice[data-state="selected"] .box.round { background: var(--color-veil-strong); }
+.choice[data-state="selected"] .box.round::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--color-ink); }
+.choice[data-state="focus"] .box { outline: var(--rule-state) solid var(--color-focus); outline-offset: 3px; box-shadow: var(--elevation-raised), var(--elevation-glow); }
+.choice[data-state="disabled"] { color: var(--color-disabled); }
+.choice[data-state="disabled"] .box { background: transparent; border-style: dashed; border-color: var(--color-disabled); box-shadow: none; backdrop-filter: none; }
+.switch { position: relative; width: 42px; height: 24px; flex: none; border-radius: var(--radius-overlay); }
+.switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--color-ink-muted); transition: left .25s; }
+.choice[data-state="selected"] .switch { background: var(--color-accent); }
+.choice[data-state="selected"] .switch::after { left: 21px; background: var(--color-glow); box-shadow: var(--elevation-glow); }
+
+/* 分段控件：一条纱轨，当前段是轨里一块更亮、浮起的纱。标签页：斜体日期，当前的下面是一道光 */
+.segmented { display: inline-flex; padding: 4px; gap: 2px; border-radius: var(--radius-container); }
+.segmented span { padding: 5px 18px; border-radius: var(--radius-control); color: var(--color-ink-muted); letter-spacing: .1em; }
+.segmented [data-state="selected"] { background: var(--color-veil-strong); color: var(--color-ink); box-shadow: var(--elevation-raised); border: var(--control-border) solid var(--color-veil-edge); }
+.segmented [data-state="hover"] { background: var(--color-hover); }
+.tabs { display: flex; gap: 44px; width: 100%; border-bottom: var(--rule-width) solid var(--color-rule); }
+.tabs span { position: relative; font-family: var(--font-text); font-style: italic; font-size: var(--size-subtitle); line-height: 1.2; padding: 4px 0 14px; color: var(--color-ink-muted); }
+.tabs span small { font-size: 13px; margin-right: 2px; }
+.tabs [data-state="selected"] { color: var(--color-ink); }
+.tabs [data-state="selected"]::after { content: ""; position: absolute; left: -12px; right: -12px; bottom: -1px; height: 2px; background: linear-gradient(90deg, transparent, var(--color-glow) 30%, var(--color-ink) 50%, var(--color-glow) 70%, transparent); }
+.tabs [data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-badge); padding-left: 6px; padding-right: 6px; margin: 0 -6px; }
+
+/* 导航：贴左边、上下贯通的竖纱，编号、品牌、当前项前面一条短墨线 */
+.nav { display: flex; flex-direction: column; gap: 4px; width: 320px; min-height: 360px; margin: -32px 0 -32px -32px; padding: 36px 32px 28px 40px; border-width: 0 var(--control-border) 0 0; border-style: solid; border-radius: 0; box-shadow: none; }
+.nav .no { font-family: var(--font-text); font-size: 22px; letter-spacing: 0; }
+.nav .no i { font-style: italic; }
+.nav .brand { font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-title); letter-spacing: .12em; margin: 2px 0 22px; }
+.nav a { display: flex; align-items: center; gap: 12px; color: var(--color-ink-muted); text-decoration: none; letter-spacing: .14em; padding: 3px 0; }
+.nav a::before { content: ""; width: 0; border-top: var(--rule-width) solid var(--color-ink); transition: width .2s; }
+.nav a[data-state="selected"] { color: var(--color-ink); }
+.nav a[data-state="selected"]::before { width: 22px; }
+.nav a[data-state="hover"] { color: var(--color-ink); }
+.nav a[data-state="hover"]::before { width: 8px; }
+.nav a .it { margin-left: auto; font-size: var(--size-meta); }
+.nav .foot { margin-top: auto; }
+
+/* 表格行：铺在一整块纱上，分行用光线；表头是斜体日期；05.04 这一列罩一道竖纱（冲突所在）；
+   悬停是一道淡光，选中是一条更亮的纱带，行首一条短墨线 */
+.sheet { position: relative; margin: 0 -32px -32px 0; padding: 8px 32px 12px 20px; border-radius: var(--radius-container) 0 0 0; border-right-width: 0; border-bottom-width: 0; overflow: hidden; }
+.sheet th:nth-child(4), .sheet td:nth-child(4) { background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-glow) 30%, transparent), color-mix(in srgb, var(--color-glow) 10%, transparent)); }
+table { position: relative; width: 100%; border-collapse: collapse; }
+th, td { height: var(--row-height); padding: 0 14px; text-align: left; white-space: nowrap; border-bottom: var(--rule-width) solid var(--color-rule); }
+tbody tr:last-child td { border-bottom: 0; }
+th { font-weight: var(--weight-text); height: 52px; }
+th .it { font-size: var(--size-subtitle); }
+th .caps { display: block; font-size: 11px; margin-top: -4px; }
+td.who { letter-spacing: .14em; }
+td .box { margin-right: 12px; vertical-align: -4px; }
+td.none { color: var(--color-disabled); }
+td.clash { color: var(--color-error); }
+td.clash span { padding: 2px 8px; border-radius: var(--radius-badge); background: var(--color-veil-edge); }
+tr[data-state="hover"] td { background: var(--color-hover); }
+tr[data-state="selected"] td { background: var(--color-selected); }
+tr[data-state="selected"] td:first-child { box-shadow: inset var(--rule-state) 0 0 var(--color-ink); }
+
+/* 徽标与状态标签：一小块纱，前面一粒发光的点；名额是一个斜体大数字 */
+.badge { display: inline-flex; align-items: center; gap: 8px; padding: 2px 12px 2px 10px; border-radius: var(--radius-badge); font-size: var(--size-meta); letter-spacing: .12em; }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: var(--elevation-dot); }
+.badge:not(.count) { background: var(--color-veil-edge); }
+.badge.ok { color: var(--color-ink-muted); }
+.badge.ok::before { background: var(--color-success); color: var(--color-success); }
+.badge.wait { color: var(--color-warning); }
+.badge.bad { color: var(--color-error); }
+.badge.count { background: none; border: 0; box-shadow: none; backdrop-filter: none; padding: 0; color: var(--color-ink); gap: 6px; }
+.badge.count::before { display: none; }
+.badge.count b { font-family: var(--font-text); font-style: italic; font-weight: var(--weight-text); font-size: 30px; line-height: 1; letter-spacing: 0; }
+
+/* 提示：一条从左边伸出来的纱带，前面一粒 warning 色的光点和斜体 Notice；行内说明是斜体小字 */
+.notice { display: flex; gap: 18px; align-items: center; height: 52px; padding: 0 22px 0 32px; margin-left: -32px; border-radius: 0 var(--radius-control) var(--radius-control) 0; border-left: 0; }
+.notice .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-warning); box-shadow: var(--elevation-dot); color: var(--color-warning); }
+.notice .it { color: var(--color-warning); }
+.notice a { margin-left: auto; color: var(--color-ink); letter-spacing: .1em; cursor: pointer; }
+.notice a::after { content: " →"; font-family: var(--font-text); }
+.inline { margin-top: 14px; font-size: var(--size-meta); color: var(--color-info); }
+.inline .it { margin-right: 8px; }
+
+/* 弹层：弹窗是浮起来的厚纱；打开时整个世界隔上一层褶纱（遮罩是模糊加竖向的褶）。抽屉贴右边、上下贯通，只在左缘一条亮边 */
+.stage { position: relative; width: 100%; height: 360px; overflow: hidden; border-radius: var(--radius-container);
+  background: radial-gradient(40% 60% at 70% 30%, var(--color-glow), transparent 70%), linear-gradient(100deg, var(--color-photo-light) 0 38%, var(--color-photo-deep) 72%); }
+.stage.side { height: 320px; }
+.scrim { position: absolute; inset: 0; backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-veil-strong) 30%, transparent) 0 18px, color-mix(in srgb, var(--color-veil) 8%, transparent) 30px, color-mix(in srgb, var(--color-veil-strong) 34%, transparent) 46px 52px, color-mix(in srgb, var(--color-veil) 6%, transparent) 66px), var(--color-overlay); }
+.dialog { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 460px; padding: 28px 30px 24px; border-radius: var(--radius-overlay); background: linear-gradient(180deg, var(--color-veil-strong), color-mix(in srgb, var(--color-veil-strong) 80%, transparent)); box-shadow: var(--elevation-overlay); }
+.dialog .caps, .drawer .caps { display: block; margin-bottom: 4px; }
+.dialog h4, .drawer h4 { font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-title); letter-spacing: .1em; margin-bottom: 18px; }
+.dialog h4 .it, .drawer h4 .it { font-weight: var(--weight-text); font-size: calc(var(--size-title) - 2px); margin-left: 8px; color: var(--color-ink-muted); letter-spacing: 0; }
+.dialog .field { width: 100%; }
+.dialog .close { position: absolute; top: 18px; right: 18px; width: 32px; height: 32px; padding: 0; border-radius: 50%; color: var(--color-ink); cursor: pointer; display: grid; place-items: center; font: inherit; }
+.dialog .close::before { content: "×"; font-size: 20px; line-height: 1; }
+.dialog .row { justify-content: flex-end; margin-top: 22px; }
+.drawer { position: absolute; right: 0; top: 0; bottom: 0; width: 360px; padding: 30px 32px; border-radius: 0; border-width: 0 0 0 var(--control-border); border-style: solid; box-shadow: none; }
+.drawer p { letter-spacing: .08em; }
+.drawer p + p { margin-top: 6px; }
+.drawer .badge { margin-left: 8px; }
+
+/* 面板与卡片：卡片就是一张照片，纱带压在照片下缘，数字是衬线大字 */
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.card { position: relative; height: 220px; border-radius: var(--radius-container); overflow: hidden; display: flex; align-items: flex-end;
+  background: radial-gradient(30% 40% at 75% 30%, var(--color-glow), transparent 70%), linear-gradient(160deg, var(--color-photo-light) 0 30%, var(--color-photo-deep) 75%); }
+.card + .card { background: radial-gradient(30% 40% at 25% 35%, var(--color-glow), transparent 70%), linear-gradient(200deg, var(--color-photo-light) 0 35%, var(--color-photo-deep) 80%); }
+.card .band { width: 100%; padding: 14px 20px 16px; border-width: var(--control-border) 0 0 0; border-style: solid; box-shadow: none; }
+.card .label { margin-bottom: 2px; color: var(--color-ink); }
+.card .big { font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-figure); line-height: 1.05; letter-spacing: .02em; }
+.card .big .it { font-family: var(--font-text); font-weight: var(--weight-text); font-size: calc(var(--size-figure) * .5); color: var(--color-ink-muted); }
+
+/* 加载与空状态：纱条里有一道光慢慢扫过；空状态是一个淡的巨字和一句斜体 */
+.skeleton { position: relative; height: 14px; margin-top: 12px; border-radius: var(--radius-badge); clip-path: inset(0 round var(--radius-badge)); }
+.skeleton:nth-child(3) { width: 82%; }
+.skeleton:nth-child(4) { width: 64%; }
+.skeleton::after { content: ""; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, var(--color-glow), transparent); filter: blur(4px); opacity: .9; animation: sweep 2.4s ease-in-out infinite; }
+@keyframes sweep { from { translate: -100% 0; } to { translate: 260% 0; } }
+.empty { position: relative; margin: 26px -32px -32px 0; padding: 30px 28px; display: flex; align-items: center; gap: 28px; border-radius: var(--radius-container) 0 0 0; border-right-width: 0; border-bottom-width: 0; }
+.empty .glyph { font-family: var(--font-display); font-weight: var(--weight-display); font-size: 96px; line-height: 1; color: var(--color-disabled); }
+.empty p { letter-spacing: .1em; }
+.empty p .it { display: block; color: var(--color-ink-muted); margin-bottom: 4px; }
+.empty .btn { margin-top: 14px; }
+
+/* 操作结果：浮起来的一小条纱，光点、一句话、斜体时间 */
+.result { display: inline-flex; align-items: center; gap: 14px; padding: 12px 20px 12px 16px; border-radius: var(--radius-control); letter-spacing: .06em; box-shadow: var(--elevation-overlay); }
+.result::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: var(--elevation-dot); flex: none; }
+.result.ok::before { color: var(--color-success); }
+.result.bad::before { color: var(--color-error); }
+.result .it { color: var(--color-ink-muted); margin-left: 6px; }
+.result.bad span:first-of-type { color: var(--color-error); }
+</style>
+
+<div data-component="按钮">
+  <div class="row">
+    <button class="btn primary veil" type="button">批量确认</button>
+    <button class="btn primary veil" type="button" data-state="hover">批量确认</button>
+    <button class="btn primary veil" type="button" data-state="focus">批量确认</button>
+    <button class="btn primary veil" type="button" data-state="disabled" disabled>批量确认</button>
+  </div>
+  <div class="row">
+    <button class="btn veil" type="button">发通知</button>
+    <button class="btn veil" type="button" data-state="hover">发通知</button>
+    <button class="btn veil" type="button" data-state="disabled" disabled>发通知</button>
+    <button class="btn danger veil" type="button">移出排班</button>
+  </div>
+</div>
+
+<div data-component="输入框">
+  <div class="row">
+    <label class="field"><span class="label">搜索志愿者<span class="it">Search</span></span><span class="input veil"><span class="ph">输入姓名</span></span></label>
+    <label class="field" data-state="focus"><span class="label">搜索志愿者<span class="it">Search</span></span><span class="input veil">吕逗<span class="caret"></span></span></label>
+  </div>
+  <div class="row">
+    <label class="field" data-state="error"><span class="label">05.04 岗位<span class="it">Post</span></span><span class="input select veil">物资搬运</span><span class="hint">吕逗号报名时说 05.04 来不了</span></label>
+    <label class="field" data-state="disabled"><span class="label">05.05 岗位<span class="it">Post</span></span><span class="input select veil">不能来</span></label>
+  </div>
+</div>
+
+<div data-component="选择控件">
+  <div class="row">
+    <span class="choice"><span class="box veil"></span>只看冲突</span>
+    <span class="choice" data-state="selected"><span class="box veil"></span>宋书签</span>
+    <span class="choice" data-state="focus"><span class="box veil"></span>程墨点</span>
+    <span class="choice" data-state="disabled"><span class="box veil"></span>周书脊</span>
+  </div>
+  <div class="row">
+    <span class="choice" data-state="selected"><span class="box round veil"></span>按日期</span>
+    <span class="choice"><span class="box round veil"></span>按岗位</span>
+    <span class="choice" data-state="selected"><span class="switch veil"></span>发通知前先预览</span>
+    <span class="choice"><span class="switch veil"></span>只看我负责的岗位</span>
+  </div>
+</div>
+
+<div data-component="分段控件与标签页">
+  <div class="row">
+    <span class="segmented veil"><span data-state="selected">全部</span><span data-state="hover">待确认</span><span>已确认</span><span>冲突</span></span>
+  </div>
+  <div class="row">
+    <div class="tabs"><span data-state="selected"><small>05.</small>02</span><span><small>05.</small>03</span><span data-state="focus"><small>05.</small>04</span><span><small>05.</small>05</span></div>
+  </div>
+</div>
+
+<div data-component="导航">
+  <nav class="nav veil">
+    <span class="no">No. <i>05</i></span>
+    <span class="brand">河岸图书节 2027</span>
+    <a data-state="selected">志愿者排班<span class="it">Shifts</span></a>
+    <a data-state="hover">岗位名额<span class="it">Posts</span></a>
+    <a>通知记录<span class="it">Notices</span></a>
+    <span class="foot caps">May 02 — 05</span>
+  </nav>
+</div>
+
+<div data-component="表格行">
+  <div class="sheet veil">
+        <table>
+      <thead><tr><th><span class="caps">Name</span>姓名</th><th><span class="it">05.02</span></th><th><span class="it">05.03</span></th><th><span class="it">05.04</span></th><th><span class="it">05.05</span></th><th><span class="caps">Status</span>状态</th></tr></thead>
+      <tbody>
+        <tr><td class="who"><span class="box veil"></span>宋书签</td><td>入口引导</td><td>入口引导</td><td class="none">—</td><td class="none">—</td><td><span class="badge ok veil">已确认</span></td></tr>
+        <tr data-state="hover"><td class="who"><span class="box veil"></span>程墨点</td><td>入口引导</td><td class="none">—</td><td class="none">—</td><td class="none">—</td><td><span class="badge wait veil">待确认</span></td></tr>
+        <tr data-state="selected"><td class="who"><span class="box veil"></span>周书脊</td><td class="none">—</td><td>入口引导</td><td class="none">—</td><td class="none">—</td><td><span class="badge wait veil">待确认</span></td></tr>
+        <tr><td class="who"><span class="box veil"></span>吕逗号</td><td class="none">—</td><td>物资搬运</td><td class="clash"><span>物资搬运</span></td><td class="none">—</td><td><span class="badge bad veil">冲突</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div data-component="徽标与状态标签">
+  <div class="row">
+    <span class="badge ok veil">已确认</span>
+    <span class="badge wait veil">待确认</span>
+    <span class="badge bad veil">冲突</span>
+    <span class="badge count">剩 <b>1</b> 个名额</span>
+  </div>
+</div>
+
+<div data-component="提示">
+  <div class="notice veil"><span class="dot"></span><span class="it">Notice</span><span>05.02 签售协助只剩 1 个名额。</span><a>去调整</a></div>
+  <p class="inline"><span class="it">Note</span>批量确认只对待确认的志愿者起作用。</p>
+</div>
+
+<div data-component="弹层">
+  <div class="row">
+    <div class="stage">
+      <div class="scrim"></div>
+      <div class="dialog veil" role="dialog" aria-label="调整排班">
+        <span class="caps">Edit shift</span>
+        <h4>调整排班 · 吕逗号</h4>
+        <button class="close veil" type="button" aria-label="关闭"></button>
+        <label class="field" data-state="error"><span class="label">05.04 岗位<span class="it">Post</span></span><span class="input select veil">物资搬运</span><span class="hint">吕逗号报名时说 05.04 来不了</span></label>
+        <div class="row"><button class="btn veil" type="button">取消</button><button class="btn primary veil" type="button">保存</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="stage side">
+      <div class="drawer veil" role="dialog" aria-label="志愿者详情">
+        <span class="caps">Volunteer</span>
+        <h4>志愿者详情 · 程墨点</h4>
+        <p>报名日期 05.02、05.03</p>
+        <p>现在 05.02 入口引导，待确认</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-component="面板与卡片">
+  <div class="panels">
+    <div class="card"><div class="band veil"><span class="label">05.02 签售协助</span><p class="big">已排 5 <span class="it">/ 6</span></p></div></div>
+    <div class="card"><div class="band veil"><span class="label">05.03 儿童阅读角</span><p class="big">已排 4 <span class="it">/ 4</span></p></div></div>
+  </div>
+</div>
+
+<div data-component="加载与空状态">
+  <div aria-busy="true"><span class="label">正在载入名单<span class="it">Loading</span></span><div class="skeleton veil"></div><div class="skeleton veil"></div><div class="skeleton veil"></div></div>
+  <div class="empty veil"><span class="glyph" aria-hidden="true">空</span><div><p><span class="it">Nothing here</span>没有符合条件的志愿者</p><button class="btn veil" type="button">清除筛选</button></div></div>
+</div>
+
+<div data-component="操作结果">
+  <p class="result ok veil"><span>已保存吕逗号的排班，状态变回待确认。</span><span class="it">14:32</span></p>
+  <div class="row"><p class="result bad veil"><span>没有保存：05.03 儿童阅读角已满。</span><span class="it">14:33</span></p></div>
+</div>
