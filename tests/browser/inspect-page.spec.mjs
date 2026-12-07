@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -210,6 +210,59 @@ svg{position:absolute;left:10px;top:140px}
   ]);
   for (const line of ["border rgb(204, 204, 204) (1×, e.g. div.card)", "outline rgb(51, 102, 255) (1×, e.g. input)", "stroke rgb(153, 153, 153) (1×, e.g. polyline)"])
     expect(report.problems).toContain(`colour not in style.md: ${line}`);
+});
+
+test("a data figure's SVG is checked at its own size: facts, substitute fonts, and the colours its marks paint", async () => {
+  test.setTimeout(60000);
+  // Shaped like matplotlib output: pt units (300 pt = 400 px), a grid in ink-muted at 35 % opacity, markers drawn
+  // with <use>, a tick label nobody styled (black), one marker in a colour style.md does not have.
+  const dir = join(work, "figure");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "style.md"), "```css\n:root {\n  --color-paper: #ffffff;\n  --color-ink: #111111;\n  --color-ink-muted: #5a5a5a;\n  --color-accent: #2f62e8;\n  --font-text: \"Inter\", \"Noto Sans SC\", sans-serif;\n  --font-cjk: \"Noto Sans SC\", sans-serif;\n  --font-mono: \"IBM Plex Mono\", monospace;\n}\n```\n");
+  writeFileSync(join(dir, "facts.txt"), "北渡 8 月约是 2 月的 4.4 倍\n虚构示例数据。\n");
+  writeFileSync(join(dir, "figure.svg"), `<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="300pt" height="150pt" viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><dc:type xmlns:dc="http://purl.org/dc/elements/1.1/">StillImage</dc:type></rdf:RDF></metadata>
+ <defs><style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style><path id="m1" d="M 0 -3 A 3 3 0 1 0 0 3 A 3 3 0 1 0 0 -3 z"/><path id="t1" d="M 0 0 L 0 3"/></defs>
+ <path d="M 0 150 L 300 150 L 300 0 L 0 0 z" style="fill: #ffffff"/>
+ <path d="M 0 100 L 300 100" style="fill: none; stroke: #5a5a5a; stroke-opacity: 0.35; stroke-width: 0.75"/>
+ <path d="M 20 90 L 150 60 L 280 40" style="fill: none; stroke: #2f62e8; stroke-width: 2.25"/>
+ <use xlink:href="#m1" x="20" y="90" style="fill: #2f62e8"/>
+ <use xlink:href="#m1" x="150" y="60" style="fill: #ffffff; stroke: #123456; stroke-width: 1"/>
+ <use xlink:href="#t1" x="20" y="120" style="stroke: #5a5a5a; stroke-width: 0.75"/>
+ <text x="0" y="20" style="font-size: 21px; font-family: 'Arial'; fill: #111111">北渡 8 月约是 2 月的 4.4 倍</text>
+ <text x="20" y="132" style="font-size: 9.75px; font-family: 'Arial'">01</text>
+ <text x="0" y="146" style="font-size: 9.75px; font-family: 'Arial'; fill: #5a5a5a">虚构示例数据。</text>
+</svg>`);
+  const report = await inspectPage(parseArgs([join(dir, "figure.svg"), "--facts", join(dir, "facts.txt")]));
+  expect(report.canvas).toEqual({ width: 400, height: 200 });
+  // Every file lands in review/: the PNG the plotting script wrote next to the SVG is never replaced.
+  expect(report.files.png).toBe(join(dir, "review", "figure-svg.png"));
+  expect(png(report.files.png)).toEqual({ width: 400, height: 200 });
+  expect(existsSync(report.files.page)).toBe(true);
+  expect(readdirSync(dir).sort()).toEqual(["facts.txt", "figure.svg", "review", "style.md"]);
+
+  const facts = Object.fromEntries(report.views[0].facts.map((f) => [f.text, f]));
+  // Sizes are what the reader sees: 21 user units in a pt viewBox shown in px are 28 px, 9.75 are 13 px.
+  expect(facts["北渡 8 月约是 2 月的 4.4 倍"]).toMatchObject({ count: 1, exact: true, lines: 1, fontSize: 28 });
+  expect(facts["虚构示例数据。"]).toMatchObject({ count: 1, fontSize: 13 });
+  expect(report.views[0].fontSizes.map((f) => f.value).sort()).toEqual(["13px", "28px"]);
+  expect(JSON.stringify(report.views[0])).not.toContain("StillImage");
+
+  // The tick nobody styled is painted black; the off-palette marker edge is found on its <use>. The grid's opacity,
+  // the marker that only sets a stroke, and the text's inherited CSS color are not findings.
+  expect(report.offPalette.map((o) => `${o.value} ×${o.count} ${o.sample}`).sort()).toEqual(["fill rgb(0, 0, 0) ×1 text", "stroke rgb(18, 52, 86) ×1 use"]);
+  expect(report.svg).toEqual({ liveText: true, styleFonts: ["Inter", "Noto Sans SC", "IBM Plex Mono"] });
+  expect(report.problems.some((p) => /^font not named in style\.md: Arial 400 rendered with .+ \(style\.md names Inter, Noto Sans SC, IBM Plex Mono\)/.test(p))).toBe(true);
+
+  // Outlined text (svg.fonttype "path") cannot be read back: one finding, not every fact missing.
+  writeFileSync(join(dir, "outlined.svg"), `<svg xmlns="http://www.w3.org/2000/svg" width="200px" height="100px"><path d="M 0 0 L 10 10" style="stroke: #111111"/></svg>`);
+  const outlined = await inspectPage(parseArgs([join(dir, "outlined.svg"), "--facts", join(dir, "facts.txt"), "--style", join(dir, "style.md")]));
+  expect(outlined.canvas).toEqual({ width: 200, height: 100 });
+  expect(outlined.problems.filter((p) => /fact missing/.test(p))).toEqual([]);
+  expect(outlined.problems.some((p) => /^the SVG has no live text/.test(p))).toBe(true);
 });
 
 test("thumbnails show the real reduced size at any export scale, and a fact may break only where it is marked", async () => {

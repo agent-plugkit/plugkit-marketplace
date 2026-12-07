@@ -91,7 +91,7 @@ def main():
     ax.set_xlabel("Condition", fontsize=9)
     ax.set_ylabel("Response (ms)", fontsize=9)
     ax.spines[["top", "right"]].set_visible(False)
-    ax.yaxis.grid(True, color=tokens["ink-muted"], alpha=0.3, linewidth=0.5)
+    ax.yaxis.grid(True, color=tokens["ink-muted"], alpha=0.35, linewidth=0.5)
     ax.set_axisbelow(True)
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     # 图注与纵轴起在同一条竖线上。

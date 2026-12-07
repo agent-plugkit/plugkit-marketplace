@@ -6,10 +6,14 @@ import test from 'node:test';
 import {
   environmentFailure,
   fontLabel,
+  ofFamily,
   parseArgs,
   pdfPages,
   readFacts,
   readStyle,
+  styleFonts,
+  svgPage,
+  svgSize,
   sweepSizes,
   tokensAt,
 } from '../plugins/musekit/scripts/inspect_page.mjs';
@@ -42,8 +46,53 @@ test('a canvas run and a web run take different options', () => {
     ['p.html', '--browser', 'firefox'],
     ['p.html', '--unknown', 'x'],
     ['p.html', '--out'],
+    ['figure.svg', '--canvas', '680x505'],
+    ['figure.svg', '--viewports', '680x505'],
   ])
     assert.throws(() => parseArgs(bad), /Usage|expects|--scale|--flow|--slides|not both|Unknown/, bad.join(' '));
+});
+
+test('an SVG figure is checked at its own size, shown inline in a page of that size', () => {
+  const figure = parseArgs(['figure.svg', '--facts', 'facts.txt']);
+  assert.equal(figure.svg, true);
+  assert.equal(figure.canvas, undefined);
+  assert.equal(figure.viewports, undefined);
+  assert.equal(parseArgs(['https://example.org/a.svg']).svg, false);
+
+  // matplotlib writes the size in pt (96 dpi design: 680 px = 510 pt); a figure may give only a viewBox.
+  assert.deepEqual(svgSize('<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="510pt" height="378.75pt" viewBox="0 0 510 378.75">'), { width: 680, height: 505 });
+  assert.deepEqual(svgSize('<svg stroke-width="3" viewBox="0 0 400 300">'), { width: 400, height: 300 });
+  assert.deepEqual(svgSize('<svg width="100%" viewBox="0,0,400,300">'), { width: 400, height: 300 });
+  assert.deepEqual(svgSize('<svg width="160mm" height="100mm">'), { width: 605, height: 378 });
+  assert.throws(() => svgSize('<html></html>'), /Not an SVG/);
+  assert.throws(() => svgSize('<svg width="auto">'), /no width and height/);
+
+  const page = svgPage('<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"\n  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n<svg viewBox="0 0 10 10"/>', { width: 680, height: 505 }, 'file:///work/');
+  assert.match(page, /^<!doctype html>/);
+  assert.match(page, /<base href="file:\/\/\/work\/">/);
+  assert.match(page, /width:680px;height:505px/);
+  assert.doesNotMatch(page, /<\?xml|DOCTYPE svg/);
+});
+
+test('the faces style.md names are the first family of each font token', () => {
+  const style = readStyle(`\`\`\`css
+:root {
+  --color-ink: #111111;
+  --font-text: "Inter", "Noto Sans SC", "Helvetica Neue", sans-serif;
+  --font-display: "Inter", sans-serif;
+  --font-cjk: 'Noto Sans SC', sans-serif;
+  --font-mono: IBM Plex Mono, monospace;
+}
+\`\`\``);
+  assert.deepEqual(styleFonts(style.tokens), ['Inter', 'Noto Sans SC', 'IBM Plex Mono']);
+  assert.deepEqual(styleFonts([]), []);
+});
+
+test('a system face named with its style still belongs to its family; a longer family name does not', () => {
+  assert.equal(ofFamily('Source Han Sans CN Bold', 'Source Han Sans CN'), true);
+  assert.equal(ofFamily('pingfang sc', 'PingFang SC'), true);
+  assert.equal(ofFamily('Source Han Sans CNX', 'Source Han Sans CN'), false);
+  assert.equal(ofFamily('Helvetica Neue', 'Inter'), false);
 });
 
 test('style.md gives breakpoint edges and the palette', () => {
