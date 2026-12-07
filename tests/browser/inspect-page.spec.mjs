@@ -212,7 +212,7 @@ svg{position:absolute;left:10px;top:140px}
     expect(report.problems).toContain(`colour not in style.md: ${line}`);
 });
 
-test("a data figure's SVG is checked at its own size: facts, substitute fonts, and the colours its marks paint", async () => {
+test("a data figure's SVG is checked at its own size: facts, substitute fonts, and the colours its marks paint", async ({ page }) => {
   test.setTimeout(60000);
   // Shaped like matplotlib output: pt units (300 pt = 400 px), a grid in ink-muted at 35 % opacity, markers drawn
   // with <use>, a tick label nobody styled (black), one marker in a colour style.md does not have.
@@ -243,6 +243,15 @@ test("a data figure's SVG is checked at its own size: facts, substitute fonts, a
   expect(png(report.files.png)).toEqual({ width: 400, height: 200 });
   expect(existsSync(report.files.page)).toBe(true);
   expect(readdirSync(dir).sort()).toEqual(["facts.txt", "figure.svg", "review", "style.md"]);
+  // The render draws what the SVG references: a marker <use> sits at (20 pt, 90 pt) = (27 px, 120 px) in accent.
+  await page.setContent(`<img src="data:image/png;base64,${readFileSync(report.files.png).toString("base64")}">`);
+  const marker = await page.evaluate(() => {
+    const img = document.querySelector("img");
+    const c = Object.assign(document.createElement("canvas"), { width: img.naturalWidth, height: img.naturalHeight });
+    c.getContext("2d").drawImage(img, 0, 0);
+    return [...c.getContext("2d").getImageData(27, 120, 1, 1).data.slice(0, 3)];
+  });
+  expect(marker).toEqual([47, 98, 232]);
 
   const facts = Object.fromEntries(report.views[0].facts.map((f) => [f.text, f]));
   // Sizes are what the reader sees: 21 user units in a pt viewBox shown in px are 28 px, 9.75 are 13 px.

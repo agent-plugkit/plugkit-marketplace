@@ -1027,8 +1027,15 @@ function runningAnimations() {
 
 // ---------------------------------------------------------------------------
 
-// A system font may report its face ("Source Han Sans CN Bold"); it still belongs to the family it starts with.
-export const ofFamily = (face, family) => { const f = face.toLowerCase(), n = family.toLowerCase(); return f === n || f.startsWith(`${n} `); };
+// A system font may report its face ("Source Han Sans CN Bold"): the family followed by weight and style words only.
+// Any other word makes another family ("Helvetica Neue" is not "Helvetica", "Noto Sans SC" is not "Noto Sans").
+const FACE_WORDS = /^(thin|hairline|extralight|ultralight|light|book|regular|normal|medium|semibold|demibold|bold|extrabold|ultrabold|heavy|black|italic|oblique|extra|ultra|semi|demi|w\d)$/;
+export function ofFamily(face, family) {
+  const f = face.toLowerCase().trim(), n = family.toLowerCase().trim();
+  if (f === n) return true;
+  if (!f.startsWith(`${n} `)) return false;
+  return f.slice(n.length).trim().split(/[\s-]+/).every((w) => FACE_WORDS.test(w));
+}
 
 // A variable webfont reports its default instance ("Noto Sans SC Thin"); name it by the family that asked for it.
 export function fontLabel(name, custom, stack) {

@@ -88,10 +88,15 @@ test('the faces style.md names are the first family of each font token', () => {
   assert.deepEqual(styleFonts([]), []);
 });
 
-test('a system face named with its style still belongs to its family; a longer family name does not', () => {
+test('a system face named with its weight or style still belongs to its family; another family that starts the same does not', () => {
   assert.equal(ofFamily('Source Han Sans CN Bold', 'Source Han Sans CN'), true);
   assert.equal(ofFamily('pingfang sc', 'PingFang SC'), true);
+  assert.equal(ofFamily('Inter Semi Bold Italic', 'Inter'), true);
+  assert.equal(ofFamily('Hiragino Sans W6', 'Hiragino Sans'), true);
   assert.equal(ofFamily('Source Han Sans CNX', 'Source Han Sans CN'), false);
+  assert.equal(ofFamily('Helvetica Neue', 'Helvetica'), false);
+  assert.equal(ofFamily('Noto Sans SC', 'Noto Sans'), false);
+  assert.equal(ofFamily('Inter Tight', 'Inter'), false);
   assert.equal(ofFamily('Helvetica Neue', 'Inter'), false);
 });
 
