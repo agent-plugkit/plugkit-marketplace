@@ -314,6 +314,33 @@ export function route(from, to, spec, obstacles) {
   };
 }
 
+// Where an author asked for a label: beside the first segment for "start" or
+// the last one for "end", 12 px along it and 8 px off the line. A segment no
+// longer than a port stub turns at once, so the label goes beside the next
+// one. The named side comes first, then the other; a side that does not fit
+// the segment's direction leaves the usual order, above or right first.
+export function labelBeside(points, size, at, side) {
+  const path = at === "end" ? [...points].reverse() : points;
+  let i = 0;
+  while (i < path.length - 2 && distance(path[i], path[i + 1]) <= 14 + EPS) i++;
+  const a = path[i],
+    b = path[i + 1];
+  const index = at === "end" ? path.length - 2 - i : i;
+  if (!b) return { index, candidates: [] };
+  if (Math.abs(b.y - a.y) < EPS) {
+    const x = b.x >= a.x ? a.x + 12 : a.x - 12 - size.w,
+      above = { x, y: a.y - size.h - 8 },
+      below = { x, y: a.y + 8 };
+    return {
+      index,
+      candidates: side === "bottom" ? [below, above] : [above, below],
+    };
+  }
+  const y = b.y >= a.y ? a.y + 12 : a.y - 12 - size.h,
+    right = { x: a.x + 8, y },
+    left = { x: a.x - size.w - 8, y };
+  return { index, candidates: side === "left" ? [left, right] : [right, left] };
+}
 export function labelPosition(points, size, obstacles, preferred) {
   const candidates = [];
   if (preferred) candidates.push({ x: preferred.x, y: preferred.y });

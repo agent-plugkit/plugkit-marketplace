@@ -11,6 +11,7 @@ export const quality = Object.freeze({
 });
 const fixes = {
   bounds: ["move-node", "move-label", "edit-bends", "grow-canvas"],
+  "canvas-height": ["move-node", "resize-node"],
   header: ["move-body", "move-label", "edit-bends"],
   overflow: ["resize-node"],
   overlap: ["move-node"],
@@ -19,6 +20,7 @@ const fixes = {
   crossing: ["move-node", "edit-bends"],
   label: ["move-label", "move-node"],
   "label-line": ["move-label", "edit-bends"],
+  "label-position": ["move-label", "edit-bends", "move-node"],
   sequence: ["move-row"],
   "shared-route": ["edit-ports", "edit-bends"],
   "border-run": ["edit-bends", "move-node"],
@@ -171,6 +173,42 @@ function align(entries, groups, records, obstacles) {
     unit.members.push([from, to].filter((p) => !p.fixed));
     units.set(key, unit);
   }
+  // Free relations that pass straight through a node, entering one side and
+  // leaving the opposite one, form a run that takes one coordinate: the one
+  // of its best-centered relation, kept within what every relation of the
+  // run allows. A side with several free relations ends the run.
+  const free = [...units.values()].filter(
+      (u) => u.members.length === 1 && !u.from.fixed && !u.to.fixed,
+    ),
+    bySide = new Map();
+  for (const u of free)
+    for (const p of [u.from, u.to])
+      bySide.set(p.key, [...(bySide.get(p.key) || []), u]);
+  const root = new Map(free.map((u) => [u, u]));
+  const find = (u) => (root.get(u) === u ? u : find(root.get(u)));
+  for (const u of free)
+    for (const p of [u.from, u.to]) {
+      const mine = bySide.get(p.key),
+        theirs = bySide.get(`${p.id}\0${opposite[p.side]}`);
+      if (mine.length === 1 && theirs?.length === 1)
+        root.set(find(u), find(theirs[0]));
+    }
+  const runs = new Map();
+  for (const u of free) runs.set(find(u), [...(runs.get(find(u)) || []), u]);
+  for (const run of runs.values()) {
+    if (run.length < 2) continue;
+    const lo = Math.max(...run.map((u) => u.lo)),
+      hi = Math.min(...run.map((u) => u.hi));
+    if (hi < lo - G.EPS) continue;
+    const best = run.reduce((a, b) =>
+      b.cost < a.cost - G.EPS ||
+      (Math.abs(b.cost - a.cost) <= G.EPS &&
+        b.members[0][0].edge < a.members[0][0].edge)
+        ? b
+        : a,
+    );
+    for (const u of run) u.run = Math.min(hi, Math.max(lo, best.target));
+  }
   // Well-centered relations go first; later ones may continue their lines through a node.
   const sorted = [...units.values()]
     .map((u) => ({
@@ -270,7 +308,12 @@ function align(entries, groups, records, obstacles) {
                 Math.abs(a - unit.target) - Math.abs(b - unit.target) || a - b,
             )
         : [];
-    const center = rails.length ? rails[0] : closest(unit.target);
+    const center =
+      unit.run !== undefined && Math.abs(closest(unit.run) - unit.run) < G.EPS
+        ? unit.run
+        : rails.length
+          ? rails[0]
+          : closest(unit.target);
     unit.members.forEach((member, i) => {
       for (const p of member) p.aligned = center - half + i * gap;
     });

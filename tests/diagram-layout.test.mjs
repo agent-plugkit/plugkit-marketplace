@@ -145,8 +145,46 @@ test("straight links make room for their labels and a wrapping group moves with 
       [link("e", "a", "b", { label: { w: 80, h: 20 } })],
     ),
   );
-  // 80 px label + 12 px on each side, measured from a.right to b.left.
-  assert.deepEqual(result, { lane: { dx: 44 } });
+  // 80 px label + 12 px on each side, measured from a.right to b.left, needs
+  // 44 px more; the room comes in whole steps of the 8 px grid.
+  assert.deepEqual(result, { lane: { dx: 48 } });
+});
+
+test("inserted room keeps section starts on the 8 px grid", () => {
+  const section = (id, y, h) =>
+    node(id, 0, y, 600, h, { group: true, peer: null });
+  const sections = [
+    section("s1", 112, 224),
+    node("first", 116, 128, 266, 40, { parent: "s1" }),
+    node("step", 116, 208, 266, 85, { parent: "s1" }),
+    section("s2", 336, 264),
+    node("second", 116, 392, 266, 85, { parent: "s2" }),
+    // Padded by 16 px, the aside grows its section 2 px into the next one.
+    node("aside", 470, 552, 150, 34, { parent: "s2", peer: "DIV.aside" }),
+    section("s3", 600, 100),
+    node("last", 116, 616, 266, 58, { parent: "s3", peer: "DIV.last" }),
+  ];
+  // The label needs 4 px more than the 40 px gap above the second step.
+  const relations = [
+    link("e1", "first", "step", { ...down, label: { w: 68, h: 20 } }),
+  ];
+  const result = changes(tidyLayout(sections, relations));
+  assert.deepEqual(result, {
+    step: { dy: 8 },
+    s2: { dy: 8 },
+    s3: { dy: 16 },
+  });
+  for (const id of ["s2", "s3"]) {
+    const start = sections.find((o) => o.id === id).box.y + result[id].dy;
+    assert.equal(start % 8, 0);
+  }
+  // Where only the exact room fits, it takes the exact room.
+  const row = [node("a", 0, 0, 100, 60), node("b", 140, 0, 100, 60)];
+  const labelled = [link("e", "a", "b", { label: { w: 20, h: 20 } })];
+  assert.deepEqual(changes(tidyLayout(row, labelled, { width: 245 })), {
+    b: { dx: 4 },
+  });
+  assert.deepEqual(changes(tidyLayout(row, labelled)), { b: { dx: 8 } });
 });
 
 test("locks, fixed canvases, authored routes, staggers and drifting decorations keep the composition", () => {
@@ -154,12 +192,19 @@ test("locks, fixed canvases, authored routes, staggers and drifting decorations 
     n.id === "Store" ? { ...n, movable: false } : n,
   );
   // Only the top row's gaps of 150 and 160 even out, within its extent; the
-  // locked store ends where it began.
+  // locked store keeps the gaps around the branches as drawn.
   const sideways = { Consent: { dx: 5 }, Mask: { dx: 5 } };
   assert.deepEqual(changes(tidyLayout(locked, relations)), sideways);
+  // A fixed canvas cannot grow down, but the gaps around the branches, 255
+  // after the row moved and 170, even out within their extent.
+  const across = {
+    ...sideways,
+    Store: { dx: -42.5 },
+    Aggregate: { dx: -42.5 },
+  };
   assert.deepEqual(
     changes(tidyLayout(flow, relations, { fixedSize: true })),
-    sideways,
+    across,
   );
   // A relation with authored bends or one authored port keeps its nodes.
   const routed = relations.map((e) =>
@@ -182,7 +227,7 @@ test("locks, fixed canvases, authored routes, staggers and drifting decorations 
         fixtures: [{ box: { x: 10, y: 600, w: 20, h: 20 } }],
       }),
     ),
-    sideways,
+    across,
   );
   // Content above every change is unaffected.
   assert.equal(
@@ -208,6 +253,7 @@ test("layout issues report near misses and uneven peers, not deliberate staggers
     "geometry/unbalanced Report",
     "geometry/misaligned e2",
     "geometry/uneven-gaps Events",
+    "geometry/uneven-gaps Mask",
   ]);
   const [mask, , discard] = layoutIssues(flow, relations);
   assert.equal(discard.severity, "warning");
@@ -356,6 +402,55 @@ test("a label that needs room, a lock, a divider or an even neighbor keeps the a
   assert.deepEqual(changes(tidyLayout(pair, both)), {});
 });
 
+// A column split into two parallel branches and merged again; the branch
+// ends keep the authored "at": 0.5 the protocol asks for, and a summary in
+// the next section follows the merge.
+const stage = { parent: "s3" };
+const parallel = [
+  node("hub", 0, 0, 340, 80, { ...stage, peer: "SECTION.step" }),
+  node("left", 0, 132, 160, 60, stage),
+  node("right", 180, 132, 160, 60, stage),
+  node("join", 0, 236, 340, 80, { ...stage, peer: "DIV.end" }),
+  node("next", 0, 380, 340, 60, { parent: "s4", peer: "DIV.end" }),
+];
+const split = { ...down, fixed: true, toAt: true },
+  merge = { ...down, fixed: true, fromAt: true };
+const branches = [
+  link("e7", "hub", "left", split),
+  link("e8", "hub", "right", split),
+  link("e9", "left", "join", merge),
+  link("e10", "right", "join", merge),
+  link("e11", "join", "next", down),
+];
+test("the branches of a split and merge count as one step, so gaps across them even out", () => {
+  const [gaps] = layoutIssues(parallel, branches);
+  assert.equal(gaps.code, "geometry/uneven-gaps");
+  assert.equal(gaps.id, "hub");
+  assert.deepEqual(gaps.relatedIds, ["join", "left", "right"]);
+  assert.deepEqual(gaps.evidence.gaps, [52, 44]);
+  // The next section is another parent; the chain stops at its border.
+  assert.deepEqual(gaps.evidence.region, { x: 0, y: 0, w: 340, h: 316 });
+  assert.deepEqual(changes(tidyLayout(parallel, branches)), {
+    left: { dy: -4 },
+    right: { dy: -4 },
+  });
+  assert.deepEqual(layoutIssues(tidied(parallel, branches), branches), []);
+  // A hand-routed branch or a port ratio at the hub makes the relation the
+  // author's own, and the column ends there, as a single step with a port
+  // ratio always did.
+  for (const change of [{ e9: { bent: true } }, { e7: { fromAt: true } }]) {
+    const authored = branches.map((e) => ({ ...e, ...change[e.id] }));
+    assert.deepEqual(layoutIssues(parallel, authored), []);
+  }
+  assert.deepEqual(
+    layoutIssues(
+      column([40, 60]),
+      chainDown(["a", "b", "c"], { c: { fixed: true, toAt: true } }),
+    ),
+    [],
+  );
+});
+
 test("authored port ratios on facing sides line up their ports unless set apart on purpose", () => {
   const ratios = { fixed: true, ratios: [0.35, 0.35] };
   // The verify step's port sits at 42 px, the fix step's at 10 + 35 = 45 px.
@@ -491,10 +586,11 @@ test("frames the runtime pads into each other are not new overlaps", () => {
   ];
   // The row lines up, and the right lane makes room, moving what lies right
   // of it, the upper row included.
+  // The room comes in whole steps of the 8 px grid; lining up does not.
   assert.deepEqual(changes(tidyLayout(lanes, [link("pq", "p", "q")])), {
     p: { dy: 6 },
-    q: { dx: 10 },
-    lane1: { dy: 6 },
-    lane2: { dx: 10, dy: 6 },
+    q: { dx: 16 },
+    lane1: { dy: 8 },
+    lane2: { dx: 16, dy: 8 },
   });
 });

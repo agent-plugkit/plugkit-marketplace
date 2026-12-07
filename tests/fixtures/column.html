@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.5 Arial,
+          sans-serif;
+        color: #223;
+      }
+      .step {
+        position: absolute;
+        height: 64px;
+        padding: 16px;
+        background: #fff;
+        border: 1px solid #567;
+      }
+      .wide {
+        position: absolute;
+        height: 64px;
+        padding: 16px;
+        background: #e8eef5;
+      }
+      .branch {
+        position: absolute;
+        height: 64px;
+        padding: 16px;
+        background: #fff;
+        border: 1px dashed #567;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      data-diagram
+      style="
+        width: 640px;
+        height: 720px;
+        position: relative;
+        background: #f4f4f0;
+      "
+    >
+      <main data-diagram-region="body" style="position: absolute; inset: 0">
+        <div class="step" data-diagram-node="n1" style="left: 40px; top: 40px; width: 260px">
+          第一步
+        </div>
+        <div class="step" data-diagram-node="n2" style="left: 40px; top: 140px; width: 260px">
+          第二步
+        </div>
+        <section class="wide" data-diagram-node="n3" style="left: 40px; top: 240px; width: 560px">
+          第三步
+        </section>
+        <article class="wide" data-diagram-node="n4" style="left: 40px; top: 360px; width: 320px">
+          第四步
+        </article>
+        <aside class="branch" data-diagram-node="left" style="left: 40px; top: 476px; width: 150px">
+          支路甲
+        </aside>
+        <aside class="branch" data-diagram-node="right" style="left: 210px; top: 476px; width: 150px">
+          支路乙
+        </aside>
+        <article class="wide" data-diagram-node="n5" style="left: 40px; top: 584px; width: 320px">
+          第五步
+        </article>
+      </main>
+    </div>
+    <script type="application/json" id="diagram-config">
+      {
+        "version": 1,
+        "name": "column",
+        "portDistribution": "spread",
+        "layout": "tidy",
+        "edges": [
+          { "id": "e0", "from": "n1", "to": "n2", "fromPort": { "side": "bottom" }, "toPort": { "side": "top" } },
+          { "id": "e1", "from": "n2", "to": "n3", "fromPort": { "side": "bottom" }, "toPort": { "side": "top" } },
+          { "id": "e2", "from": "n3", "to": "n4", "fromPort": { "side": "bottom" }, "toPort": { "side": "top" } },
+          { "id": "e3", "from": "n4", "to": "left", "fromPort": { "side": "bottom" }, "toPort": { "side": "top", "at": 0.5 } },
+          { "id": "e4", "from": "n4", "to": "right", "fromPort": { "side": "bottom" }, "toPort": { "side": "top", "at": 0.5 } },
+          { "id": "e5", "from": "left", "to": "n5", "fromPort": { "side": "bottom", "at": 0.5 }, "toPort": { "side": "top" } },
+          { "id": "e6", "from": "right", "to": "n5", "fromPort": { "side": "bottom", "at": 0.5 }, "toPort": { "side": "top" } }
+        ]
+      }
+    </script>
+  </body>
+</html>
