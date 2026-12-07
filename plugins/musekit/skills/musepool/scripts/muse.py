@@ -160,7 +160,7 @@ LIBRARY_CATEGORIES = ("color", "typography", "grid", "spacing", "shape")
 # 还没改到组件标准的库内 Template：上面的标准对它们只提示。每个风格达标后移出，清空后删掉这个名单和它的测试；
 # 达标了却还在名单里时 check 报错，名单只能变短。
 PENDING_COMPONENT_STANDARD = ("broadsheet", "editorial-serif", "frosted-grid", "japanese-ma",
-                              "mono-print", "neo-brutalism", "neo-swiss")
+                              "mono-print", "neo-brutalism")
 
 
 def derive_shape(values) -> dict[str, tuple[object, str]]:

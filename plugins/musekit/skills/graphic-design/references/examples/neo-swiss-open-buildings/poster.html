@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>开放建筑 2027 · 社媒海报（虚构示例）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Tokens：逐字取自 style.md（neo-swiss · graphic · signal-red · light） */
+:root {
+  --color-paper: #FFFFFF;
+  --color-ink: #111111;
+  --color-ink-muted: #5A5A5A;
+  --color-accent: #E1251B;
+  --color-on-accent: #FFFFFF;
+  --font-display: "Inter", "Noto Sans SC", "Helvetica Neue", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-text: "Inter", "Noto Sans SC", "Helvetica Neue", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-cjk: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans SC", "Menlo", "Consolas", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", monospace;
+  --weight-display: 600;
+  --weight-text: 400;
+  --weight-strong: 600;
+  --size-display: 200px;
+  --size-headline: 72px;
+  --size-title: 32px;
+  --size-body: 22px;
+  --size-meta: 16px;
+  --leading-display: 0.92;
+  --leading-display-cjk: 1.08;
+  --leading-headline: 1.08;
+  --leading-title: 1.2;
+  --leading-body: 1.55;
+  --tracking-display: -0.035em;
+  --tracking-display-cjk: 0em;
+  --tracking-meta: 0.04em;
+  --canvas-width: 1080px;
+  --canvas-height: 1440px;
+  --columns: 12;
+  --gutter: 16px;
+  --margin: 64px;
+  --space-unit: 8px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+  --space-9: 128px;
+  --space-10: 192px;
+  --radius-control: 0;
+  --rule-width: 1px;
+  --rule-group: 2px;
+  --rule-current: 6px;
+  --rule-state: 2px;
+  --control-height: 44px;
+  --row-height: 44px;
+  --column-width: 64.67px;
+}
+
+/* 栏线：第 n 栏起点 = margin + (n − 1) × (栏宽 + gutter) */
+:root {
+  --col-step: calc(var(--column-width) + var(--gutter));
+  --c7: calc(var(--margin) + 6 * var(--col-step));   /* 548 */
+  --c9: calc(var(--margin) + 8 * var(--col-step));   /* 709.3 */
+  --c10: calc(var(--margin) + 9 * var(--col-step));  /* 790 */
+  --c8-end: calc(var(--margin) + 7 * var(--col-step) + var(--column-width)); /* 693.3 */
+  --title-size: 242px; /* fit 给 238px（字身跨满 12 栏）；实测墨迹比字身窄 16px，放大到墨迹跨满 */
+  --title-ink-inset: 11px; /* 242px 下「开」的墨迹离字身左缘 11px，左移让墨迹压在左轴上 */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--color-paper); }
+body { width: var(--canvas-width); height: var(--canvas-height); overflow: hidden; }
+
+.poster {
+  position: relative;
+  width: var(--canvas-width);
+  height: var(--canvas-height);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-text);
+  font-weight: var(--weight-text);
+  font-size: var(--size-body);
+  line-height: var(--leading-body);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+.mono { font-family: var(--font-mono); letter-spacing: var(--tracking-meta); }
+.muted { color: var(--color-ink-muted); }
+
+/* 01 页眉行：通栏细线，英文名齐左 */
+.head {
+  position: absolute; left: var(--margin); right: var(--margin); top: var(--margin);
+  border-top: var(--rule-width) solid var(--color-ink);
+  padding-top: var(--space-3);
+}
+.head p {
+  font-family: var(--font-display);
+  font-weight: var(--weight-strong);
+  font-size: var(--size-title);
+  line-height: var(--leading-title);
+}
+
+/* 02 强调色面：第 1–8 栏，出血到左、下两边；上沿 y = 480，标题压在交界上 */
+.field {
+  position: absolute; left: 0; top: 480px; bottom: 0;
+  width: var(--c8-end);
+  background: var(--color-accent);
+}
+
+/* 03 标题：跨满 12 栏，一行 */
+.title {
+  position: absolute; left: calc(var(--margin) - var(--title-ink-inset)); top: 344px;
+  font-family: var(--font-cjk);
+  font-weight: var(--weight-display);
+  font-size: var(--title-size);
+  line-height: var(--leading-display-cjk);
+  letter-spacing: var(--tracking-display-cjk);
+  white-space: nowrap;
+}
+
+/* 04 色面里的日期：只放大字；含长破折号，用正文字体加等宽数字 */
+.dates {
+  position: absolute; left: var(--margin); top: 672px;
+  color: var(--color-on-accent);
+}
+.dates .big {
+  margin-left: -0.11em; /* Inter「1」在 72px 下左侧留白约 8px，左移让墨迹压在左轴上 */
+  font-family: var(--font-display);
+  font-size: var(--size-headline);
+  line-height: var(--leading-headline);
+  white-space: nowrap;
+}
+.dates .sub {
+  margin-top: var(--space-3);
+  font-size: var(--size-title);
+  line-height: var(--leading-title);
+  white-space: nowrap;
+}
+
+/* 05 元数据表：标题下方第 9–12 栏；标签和编号在第 9 栏，值从第 10 栏起 */
+.meta { position: absolute; left: var(--c9); right: var(--margin); top: 672px; }
+.meta .row {
+  display: grid;
+  grid-template-columns: calc(var(--c10) - var(--c9)) 1fr;
+  border-top: var(--rule-width) solid var(--color-ink);
+  padding: var(--space-2) 0 var(--space-3);
+}
+.meta dt { color: var(--color-ink-muted); }
+.meta .lead {
+  font-weight: var(--weight-strong);
+  font-size: var(--size-title);
+  line-height: var(--leading-title);
+}
+.meta .times { list-style: none; }
+.meta .times li { display: grid; grid-template-columns: calc(var(--c10) - var(--c9)) 1fr; margin-left: calc(var(--c9) - var(--c10)); align-items: baseline; }
+.meta .times .n { font-family: var(--font-mono); font-size: var(--size-meta); letter-spacing: var(--tracking-meta); color: var(--color-ink-muted); }
+.meta .times .t { font-family: var(--font-mono); font-size: var(--size-title); line-height: var(--leading-title); }
+
+/* 06 虚构声明：最下方一组信息的末尾 */
+.note {
+  position: absolute; left: var(--c9); right: var(--margin); bottom: var(--margin);
+  color: var(--color-ink-muted);
+}
+</style>
+</head>
+<body>
+<main class="poster">
+  <header class="head"><p>Open Buildings 2027</p></header>
+
+  <div class="field" aria-hidden="true"></div>
+  <h1 class="title">开放建筑</h1>
+
+  <div class="dates">
+    <p class="big">10.16—10.17</p>
+    <p class="sub">2027 · 周六、周日</p>
+  </div>
+
+  <dl class="meta">
+    <div class="row"><dt>开放</dt><dd><span class="lead">12 座建筑</span><br>东岸片区</dd></div>
+    <div class="row"><dt>费用</dt><dd>免费，需预约导览</dd></div>
+    <div class="row"><dt>导览</dt><dd>每座每天三场
+      <ol class="times">
+        <li><span class="n">01</span><span class="t">10:00</span></li>
+        <li><span class="n">02</span><span class="t">13:30</span></li>
+        <li><span class="n">03</span><span class="t">15:30</span></li>
+      </ol>
+      每场限 20 人</dd></div>
+    <div class="row"><dt>主办</dt><dd>东岸城市档案馆</dd></div>
+  </dl>
+
+  <p class="note">虚构示例活动</p>
+</main>
+</body>
+</html>

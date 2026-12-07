@@ -200,7 +200,7 @@ test('templates link workflow examples per scene and resolve points to the curre
     'neo-brutalism': ['graphic', 'web'],
     'editorial-serif': ['data', 'graphic', 'web'],
     'japanese-ma': ['graphic', 'web'],
-    'neo-swiss': ['data', 'diagram'],
+    'neo-swiss': ['data', 'diagram', 'graphic', 'web'],
     'mono-print': ['slides'],
     'veiled-frame': ['graphic', 'web'],
     'light-field': ['graphic', 'web'],
@@ -661,18 +661,18 @@ test('web takes the interface colours: unwritten roles are derived from paper an
   assert.deepEqual(metaOf(web)['color-groups'], ['base', 'interface']);
   const derived = ['surface', 'field', 'overlay', 'rule', 'field-border', 'hover', 'selected', 'focus', 'disabled'];
   assert.deepEqual(Object.fromEntries(derived.map((name) => [name, tokens[name]])), {
-    surface: '#F2F0EB', field: '#F2F0EB', overlay: 'rgba(17, 17, 17, 0.5)', rule: 'rgba(17, 17, 17, 0.16)',
+    surface: '#FFFFFF', field: '#FFFFFF', overlay: 'rgba(17, 17, 17, 0.5)', rule: 'rgba(17, 17, 17, 0.16)',
     'field-border': 'rgba(17, 17, 17, 0.5)', hover: 'rgba(17, 17, 17, 0.04)', selected: 'rgba(17, 17, 17, 0.08)',
     focus: '#111111', disabled: 'rgba(17, 17, 17, 0.4)',
   });
   assert.match(web, /--color-hover: rgba\(17, 17, 17, 0\.04\);/);
   assert.match(web, /\| `hover` \| 悬停底（推导：`ink` 4%） \|/);
   // The checklist adds its own pairs; translucent backgrounds are laid on paper before the ratio is taken.
-  assert.match(web, /\| `ink-muted` \| `selected` \| 5\.15:1 \| 任意字号 \|/);
-  assert.match(web, /## 非文字配对\n[\s\S]*?\| `field-border` \| `paper` \| 3\.45:1 \| 控件边界与焦点，3:1 \|/);
-  assert.match(web, /\| `focus` \| `surface` \| 16\.58:1 \| 控件边界与焦点，3:1 \|/);
+  assert.match(web, /\| `ink-muted` \| `selected` \| 5\.84:1 \| 任意字号 \|/);
+  assert.match(web, /## 非文字配对\n[\s\S]*?\| `field-border` \| `paper` \| 3\.54:1 \| 控件边界与焦点，3:1 \|/);
+  assert.match(web, /\| `focus` \| `surface` \| 18\.88:1 \| 控件边界与焦点，3:1 \|/);
   // The overlay takes whichever of paper and ink is darker, so a dark page dims with its own paper.
-  assert.equal(metaOf(cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'dark')).tokens.overlay, 'rgba(20, 20, 19, 0.5)');
+  assert.equal(metaOf(cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'dark')).tokens.overlay, 'rgba(20, 20, 20, 0.5)');
   // field-border is the lowest 5% step that reaches 3:1 on paper and on a selected row, so a coloured ink needs more of it.
   const border = (variant) => metaOf(cli('resolve', 'mono-print', '--scene', 'web', '--variant', variant)).tokens['field-border'];
   assert.equal(border('cobalt-terracotta'), 'rgba(33, 72, 184, 0.65)');
@@ -784,10 +784,10 @@ test('library colour seeds keep their state colours apart, and no other seed may
     assert.match(text, / {2}warning:\n {4}value: "#875900"\n/);
     writeFileSync(color, text.replace('  warning:\n    value: "#875900"\n', '  warning:\n    value: "#A4424E"\n'));
     // A style's own state drawing takes its colours from the variables, so the specimen follows the values.
-    writeFileSync(join(copy, 'skills/musepool/library/templates/neo-swiss.states.html'), '<p style="color: #FFF; background: rgb(0, 0, 0)">x</p>');
+    writeFileSync(join(copy, 'skills/musepool/library/templates/broadsheet.states.html'), '<p style="color: #FFF; background: rgb(0, 0, 0)">x</p>');
     const result = spawnSync('python3', [join(copy, 'skills/musepool/scripts/muse.py'), 'check'], { encoding: 'utf8' });
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.match(result.stdout, /template neo-swiss：样张的状态示意 neo-swiss\.states\.html 写了字面色值 #FFF, rgb\(，颜色只用 var\(--color-\*\)/);
+    assert.match(result.stdout, /template broadsheet：样张的状态示意 broadsheet\.states\.html 写了字面色值 #FFF, rgb\(，颜色只用 var\(--color-\*\)/);
     assert.match(result.stdout, /template neo-swiss：baseline-8 的 token hover 和界面色角色重名，换一个名字/);
     assert.match(result.stdout, /template neo-swiss：web：token hover 同时来自 spacing 和界面色/);
     assert.match(result.stdout, /seed paper-ink-signal：default 中 状态色 warning 和 error 分不开（ΔE 0\.0，至少 10）/);
@@ -819,7 +819,7 @@ test('style.md marks the categorical colours that sit close to the error colour,
 test('state colours and control borders hold on translucent selected and hovered rows; solid fills are left to the grammar', () => {
   // neo-swiss lists the pairs, so a table can put a state label or a checkbox on a selected row.
   const swiss = cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'light');
-  assert.match(swiss, /\| `error` \| `selected` \| 4\.\d\d:1 \| 任意字号 \|/);
+  assert.match(swiss, /\| `error` \| `selected` \| 5\.\d\d:1 \| 任意字号 \|/);
   // A focused checkbox on a selected row: the focus ring is checked on the row grounds too.
   assert.match(swiss, /\| `focus` \| `selected` \| \d+\.\d\d:1 \| 控件边界与焦点，3:1 \|/);
   // light-field marks a selected row with the light colour, and declares that pair itself.
@@ -858,10 +858,10 @@ test('state colours and control borders hold on translucent selected and hovered
   try {
     cpSync(plugin, copy, { recursive: true });
     const color = join(copy, 'skills/musepool/library/seeds/color/paper-ink-signal.md');
-    writeFileSync(color, readFileSync(color, 'utf8').replace('    value: "#875900"', '    value: "#895B00"'));
+    writeFileSync(color, readFileSync(color, 'utf8').replace('    value: "#875900"', '    value: "#936300"'));
     const result = spawnSync('python3', [join(copy, 'skills/musepool/scripts/muse.py'), 'check'], { encoding: 'utf8' });
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.match(result.stdout, /seed paper-ink-signal：default 中 warning\/selected（叠在 paper 上）对比 4\.39 低于 body 要求 4\.5/);
+    assert.match(result.stdout, /seed paper-ink-signal：default 中 warning\/selected（叠在 paper 上）对比 4\.42 低于 body 要求 4\.5/);
     assert.doesNotMatch(withoutPending(result.stdout), /提示：\n-/);
   } finally {
     rmSync(copy, { recursive: true, force: true });
@@ -874,7 +874,7 @@ test('every style has four state colours told apart, each with a tint and a colo
   const swiss = metaOf(cli('resolve', 'neo-swiss', '--scene', 'web')).tokens;
   assert.deepEqual([swiss.info, swiss.success, swiss.warning, swiss.error], ['#2763AB', '#0A7234', '#875900', '#A4424E']);
   assert.equal(swiss['error-surface'], 'rgba(164, 66, 78, 0.1)');
-  assert.equal(swiss['on-error'], '#F2F0EB');
+  assert.equal(swiss['on-error'], '#FFFFFF');
   // A state may borrow the style's own colour: 朱 is the error colour, and its tint steps down until 朱 still reads on it.
   const ma = cli('resolve', 'japanese-ma', '--scene', 'web');
   assert.equal(metaOf(ma).tokens.error, '#B83A2E');
@@ -887,8 +887,8 @@ test('every style has four state colours told apart, each with a tint and a colo
   assert.deepEqual([ai.info, ai.error], ['#2F4A7A', '#B83A2E']);
   // On a dark paper the surface is lifted one step, so a dialog stands off the page.
   const dark = metaOf(cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'dark')).tokens;
-  assert.equal(dark.surface, '#212120');
-  assert.equal(dark['on-error'], '#141413');
+  assert.equal(dark.surface, '#212121');
+  assert.equal(dark['on-error'], '#141414');
   // Other scenes leave the state colours out.
   assert.doesNotMatch(cli('resolve', 'neo-swiss', '--scene', 'graphic'), /--color-error/);
 });
@@ -1356,8 +1356,8 @@ test('scene overrides carry breakpoints, derived column width and text pairs int
   assert.equal(meta.breakpoints.mobile.columns, 4);
   assert.match(web, /@media \(max-width: 767px\) \{\n  :root \{\n    --columns: 4;/);
   assert.match(web, /\| `ink` \| `accent` \| 4\.03:1 \| 仅大字 \|/);
-  assert.match(web, /\| `ink` \| `paper` \| 16\.58:1 \| 任意字号 \|/);
-  assert.match(web, /\| `paper` \| `ink` \| 16\.58:1 \| 任意字号 \|/);
+  assert.match(web, /\| `ink` \| `paper` \| 18\.88:1 \| 任意字号 \|/);
+  assert.match(web, /\| `paper` \| `ink` \| 18\.88:1 \| 任意字号 \|/);
   const graphic = cli('resolve', 'neo-swiss', '--scene', 'graphic');
   assert.match(graphic, /--column-width: 64\.67px;/);
   assert.match(graphic, /--canvas-width: 1080px;/);
@@ -1600,7 +1600,7 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
     const out = join(dir, 'neo-swiss.html');
     cli('specimen', 'neo-swiss', '--out', out);
     const html = readFileSync(out, 'utf8');
-    assert.match(html, /--color-paper: #F2F0EB;/);
+    assert.match(html, /--color-paper: #FFFFFF;/);
     assert.match(html, /fonts\.googleapis\.com\/css2\?family=Inter/);
     const spec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(html)[1]);
     assert.equal(spec.id, 'neo-swiss');
@@ -1613,9 +1613,15 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
     assert.ok(spec.statePairs.length === 8 && spec.statePairs.every((pair) => pair.pass));
     assert.ok(spec.interface.some((role) => role.name === 'field-border'));
     assert.ok(!spec.colors.some((color) => color.name === 'error'));
-    // A style draws its own states beside the template; without that file the specimen lists the swatches only.
-    assert.match(spec.statesHtml, /class="sx-ns"/);
-    assert.equal(spec.componentsHtml, '');
+    // A style with a components page draws it in place of the old states sketch.
+    assert.match(spec.componentsHtml, /data-component="按钮"/);
+    assert.equal(spec.statesHtml, '');
+    // A style still waiting for its components page draws its own states beside the template.
+    const pending = join(dir, 'broadsheet.html');
+    cli('specimen', 'broadsheet', '--out', pending);
+    const pendingSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(pending, 'utf8'))[1]);
+    assert.match(pendingSpec.statesHtml, /class="sx-bs"/);
+    assert.equal(pendingSpec.componentsHtml, '');
     // --baseline draws the shared baseline fragment in this style's tokens: the zero column of the grayscale comparison.
     const zero = join(dir, 'zero.html');
     cli('specimen', 'neo-swiss', '--baseline', '--out', zero);
@@ -1624,7 +1630,7 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
     assert.equal(zeroSpec.baseline, true);
     assert.equal(zeroSpec.statesHtml, '');
     assert.match(zeroSpec.componentsHtml, /data-component="操作结果"/);
-    assert.match(zeroHtml, /--color-paper: #F2F0EB;/);
+    assert.match(zeroHtml, /--color-paper: #FFFFFF;/);
     // The data palette follows: all three ramps from the seed, each colour with its contrast against the paper.
     assert.deepEqual(spec.data.map((d) => d.kind), ['categorical', 'sequential', 'diverging']);
     assert.deepEqual(spec.data[0].colors.map((c) => c.value), ['#2A6BC4', '#C9581A', '#13906A', '#70318A', '#97182B', '#375D61']);
