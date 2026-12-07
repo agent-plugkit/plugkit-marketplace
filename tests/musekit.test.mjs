@@ -671,8 +671,8 @@ test('web takes the interface colours: unwritten roles are derived from paper an
   assert.match(web, /\| `ink-muted` \| `selected` \| 5\.84:1 \| 任意字号 \|/);
   assert.match(web, /## 非文字配对\n[\s\S]*?\| `field-border` \| `paper` \| 3\.54:1 \| 控件边界与焦点，3:1 \|/);
   assert.match(web, /\| `focus` \| `surface` \| 18\.88:1 \| 控件边界与焦点，3:1 \|/);
-  // The overlay takes whichever of paper and ink is darker, so a dark page dims with its own paper.
-  assert.equal(metaOf(cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'dark')).tokens.overlay, 'rgba(20, 20, 20, 0.5)');
+  // A dark page is already as dark as its paper, so its overlay is black and heavier, or the flat paper would not dim.
+  assert.equal(metaOf(cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'dark')).tokens.overlay, 'rgba(0, 0, 0, 0.6)');
   // field-border is the lowest 5% step that reaches 3:1 on paper and on a selected row, so a coloured ink needs more of it.
   const border = (variant) => metaOf(cli('resolve', 'mono-print', '--scene', 'web', '--variant', variant)).tokens['field-border'];
   assert.equal(border('cobalt-terracotta'), 'rgba(33, 72, 184, 0.65)');
@@ -1294,7 +1294,7 @@ pairs:`),
     assert.deepEqual(meta.dark, { paper: '#121311', ink: '#ECEBE5', accent: '#8FB0FF',
       'elevation-raised': '0 8px 24px rgba(0, 0, 0, 0.6)', highlight: 'inset 0 1px 0 rgba(255, 255, 255, 0.06)',
       // On the dark paper the surface is lifted one step, and the state colours are solved again, lighter.
-      surface: '#1F201E', field: '#121311', overlay: 'rgba(18, 19, 17, 0.5)', rule: 'rgba(236, 235, 229, 0.16)',
+      surface: '#1F201E', field: '#121311', overlay: 'rgba(0, 0, 0, 0.6)', rule: 'rgba(236, 235, 229, 0.16)',
       'field-border': 'rgba(236, 235, 229, 0.4)', hover: 'rgba(236, 235, 229, 0.04)', selected: 'rgba(236, 235, 229, 0.08)',
       focus: '#ECEBE5', disabled: 'rgba(236, 235, 229, 0.4)',
       info: '#8ABDFF', 'info-surface': 'rgba(138, 189, 255, 0.16)', 'on-info': '#121311',

@@ -279,10 +279,13 @@ html,body{margin:0;background:#fff;color:#111;font-family:Arial,sans-serif}
 #b{top:300px;height:60px}
 #b p{margin:0;font-size:60px;line-height:1;position:relative;top:8px}
 #c{top:420px;left:20px;margin:0;font-size:60px;line-height:1;position:absolute;right:-30px;text-align:right}
-</style><div class="frame" id="a"><p>HE</p></div><div class="frame" id="b"><p>gypsy</p></div><p id="c">EH</p>`);
-  const report = await inspectPage(parseArgs([join(work, "glyph.html"), "--canvas", "600x500", "--out", join(work, "glyph-review")]));
+#d{top:520px;height:200px}
+#d p{margin:0;font-size:200px;line-height:1;letter-spacing:-16px}
+</style><div class="frame" id="a"><p>HE</p></div><div class="frame" id="b"><p>gypsy</p></div><p id="c">EH</p><div class="frame" id="d"><p>EF</p></div>`);
+  const report = await inspectPage(parseArgs([join(work, "glyph.html"), "--canvas", "600x750", "--out", join(work, "glyph-review")]));
   const [view] = report.views;
-  // HE at line-height 1: the em box runs past the 200px frame, the capitals do not.
+  // HE at line-height 1: the em box runs past the 200px frame, the capitals do not. EF the same, set tight:
+  // the letter spacing is measured as the page lays it out, so its ink is still read.
   // gypsy: the descenders are cut by the frame's bottom edge, so it stays reported.
   expect(view.clipped.map((c) => c.text)).toEqual(["gypsy"]);
   // EH: the box runs past the canvas by 30px, and so does the ink.
@@ -669,6 +672,37 @@ panel.addEventListener("focusout", (e) => { if (!panel.contains(e.relatedTarget)
   // A breakpoint the page adds on its own, nested in @supports, is swept on both sides.
   expect(report.pageBreakpoints).toEqual([1179, 1180]);
   expect(report.sweep.filter((s) => s.height === 900).map((s) => s.width)).toEqual(expect.arrayContaining([1179, 1180]));
+});
+
+test("a local page takes a query for its state, and a page with none of the facts is named as maybe the wrong one", async () => {
+  test.setTimeout(60000);
+  write("state.html", `<!doctype html><meta charset="utf-8"><title>排班后台</title><style>body{margin:0;font:16px/1.5 Arial,sans-serif;background:#fff;color:#111}</style>
+<p id="s">Ready</p><script>if (location.search.includes("loading")) document.getElementById("s").textContent = "Loading roster";</script>`);
+  write("state-facts.txt", "Loading roster\n");
+  const loading = await inspectPage(parseArgs([join(work, "state.html") + "?loading", "--viewports", "800x600", "--facts", join(work, "state-facts.txt"), "--out", join(work, "state-review")]));
+  expect(loading.page.url.endsWith("state.html?loading")).toBe(true);
+  expect(loading.page.title).toBe("排班后台");
+  expect(loading.views[0].facts[0].count).toBe(1);
+  write("other-facts.txt", "River Book Fair\n2027.05.02\n");
+  const other = await inspectPage(parseArgs([join(work, "state.html"), "--viewports", "800x600", "--facts", join(work, "other-facts.txt"), "--out", join(work, "other-review")]));
+  expect(other.problems.some((p) => p.startsWith("none of the 2 facts is on the page @800x600") && p.includes('"排班后台"'))).toBe(true);
+});
+
+test("a flow check reports colours and fallback fonts that only a later state shows", async () => {
+  test.setTimeout(60000);
+  write("later.html", `<!doctype html><meta charset="utf-8"><style>body{margin:0;font:16px/1.5 Arial,sans-serif;background:#fff;color:#111}
+button{background:#fff;color:#111;border:1px solid #111;font:inherit}
+#err{display:none;border:2px solid #00aa00;font-family:Arial}</style>
+<button id="go">Save</button><p id="err">已保存</p>
+<script>document.getElementById("go").addEventListener("click", () => { document.getElementById("err").style.display = "block"; });</script>`);
+  write("later-flow.mjs", `export default async ({ page, check }) => { await page.click("#go"); await check("saved"); };`);
+  const report = await inspectPage(parseArgs([join(work, "later.html"), "--viewports", "800x600", "--style", join(work, "style.md"), "--flow", join(work, "later-flow.mjs"), "--out", join(work, "later-review")]));
+  // The first screen is clean: plain Arial in the palette.
+  expect(report.offPalette).toEqual([]);
+  expect(report.fonts.every((f) => !f.fallback.length)).toBe(true);
+  // After the click: the green border and the Chinese text Arial has no glyphs for.
+  expect(report.problems.some((p) => p.startsWith('colour not in style.md in flow @800x600 "saved": border rgb(0, 170, 0)'))).toBe(true);
+  expect(report.problems.some((p) => p.startsWith('font fallback in flow @800x600 "saved": Arial 400 rendered with'))).toBe(true);
 });
 
 test("a style that follows the system is also shot in dark, and a page that ignores dark or hardcodes light colours is told so", async () => {

@@ -6,9 +6,10 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { realpathSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const usage = `Usage: node inspect_page.mjs <page.html|URL> [options]
+A local page may carry a query or a hash for a state: index.html?loading.
 
 Poster or cover (fixed canvas):
   --canvas WxH          viewport equals the canvas; exports <name>.png next to the HTML
@@ -21,7 +22,8 @@ Web page:
   --viewports LIST      e.g. 1440x900,768x1024,375x812 (the default)
   --flow FILE.mjs       optional task path, run at the first and last viewport; default export
                         async ({ page, viewport, shot, check, tabs, log }). check(label) looks for covered, clipped
-                        and overflowing text and for facts broken where they should not be
+                        and overflowing text, for facts broken where they should not be, and for colours
+                        off the palette and fallback fonts the first screen did not show
 Both:
   --out DIR             screenshots and report.json (default: review/ next to the HTML)
   --facts FILE          one exact fact per line; counted in the rendered text. A "|" marks where the fact may
@@ -367,9 +369,9 @@ async function audit({ facts, palette, canvas, scroll }) {
     inkCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     inkCtx.letterSpacing = cs.letterSpacing === "normal" ? "0px" : cs.letterSpacing;
     const m = inkCtx.measureText(text);
-    // The canvas must lay the text out as the page did: same advance and same em box height.
-    const spacing = parseFloat(inkCtx.letterSpacing) || 0;
-    if (Math.abs(m.width - spacing - (x1 - x0)) > 2 + 0.02 * (x1 - x0)) return null;
+    // The canvas must lay the text out as the page did: same advance and same em box height. Both widths
+    // carry the letter spacing after every character, the last one included.
+    if (Math.abs(m.width - (x1 - x0)) > 2 + 0.02 * (x1 - x0)) return null;
     if (Math.abs(m.fontBoundingBoxAscent + m.fontBoundingBoxDescent - r.height) > 2) return null;
     const baseline = r.top + m.fontBoundingBoxAscent;
     return { left: x0 - m.actualBoundingBoxLeft, right: x0 + m.actualBoundingBoxRight, top: baseline - m.actualBoundingBoxAscent, bottom: baseline + m.actualBoundingBoxDescent };
@@ -1293,6 +1295,9 @@ function summarize(report) {
       if (r.status === "error") p.push(`layout rule ${r.kind} not measured${at(v)}: ${r.note}`);
       if (r.status === "fail") for (const item of r.items.filter((x) => !x.ok)) p.push(`layout rule ${r.kind} fails${at(v)}: ${item.where} ${itemDetail(r, item)}`);
     }
+    // Not one fact on the page: most likely another page answered (a busy port, a stale server).
+    if (!slides && v.facts.length > 1 && v.facts.every((f) => !f.count))
+      p.push(`none of the ${v.facts.length} facts is on the page${at(v)}: check that this is the page you meant (${report.page?.title ? `"${report.page.title}" ` : ""}${report.page?.url || ""})`);
     for (const f of v.facts) {
       if (!f.count) p.push(`fact missing${at(v)}: "${f.text}"`);
       else if (f.unmarkedBreak) p.push(`fact breaks across ${f.lines} lines${at(v)}: "${f.text}" in ${f.breaksIn} (fine only at a semantic boundary; mark it with | in the facts file)`);
@@ -1457,8 +1462,10 @@ async function inspectSlides({ browser, url, opts, out, at, name, facts, style, 
 
 export async function inspectPage(opts) {
   const remote = /^https?:\/\//.test(opts.input);
-  const source = remote ? opts.input : resolve(opts.input);
-  const url = remote ? source : pathToFileURL(source).href;
+  // A local page may carry a query or a hash for a state (index.html?loading, file:///…/index.html#empty).
+  const [, path = "", suffix = ""] = /^([^?#]*)([?#].*)?$/.exec(opts.input) || [];
+  const source = remote ? opts.input : resolve(path.startsWith("file://") ? fileURLToPath(path) : path);
+  const url = remote ? source : pathToFileURL(source).href + suffix;
   const base = remote ? process.cwd() : dirname(source);
   const name = remote ? "page" : basename(source, extname(source));
   const out = resolve(opts.out || join(base, "review"));
@@ -1500,6 +1507,7 @@ export async function inspectPage(opts) {
         view.rules = await page.evaluate(measureRules, { rules, judgeFill: true, canvas: opts.canvas });
         await shotRules(page, rules, view.rules, { canvas: opts.canvas });
       }
+      report.page = { url: page.url(), title: await page.title() };
       report.fonts = await renderedFonts(page, view.fontSamples);
       report.offPalette = view.offPalette;
       report.views.push(strip(view));
@@ -1537,6 +1545,7 @@ export async function inspectPage(opts) {
           await shotRules(page, rules, view.rules, { canvas: null });
         }
         if (i === 0) {
+          report.page = { url: page.url(), title: await page.title() };
           report.fonts = await renderedFonts(page, view.fontSamples);
           report.offPalette = view.offPalette;
         }
@@ -1634,10 +1643,15 @@ export async function inspectPage(opts) {
             await page.evaluate(prepare);
             // Facts are read here for their breaks only: a result line or an error assembled by the page
             // splits a name or a status word the first screen never showed. A fact absent here is not news.
-            const v = strip(await page.evaluate(audit, auditArgs(null, false)));
+            const raw = await page.evaluate(audit, auditArgs(null, false));
+            // Colours and fonts are read again: an error outline, a tick or a marker drawn only after a
+            // click never reached the first-screen checks.
+            const fonts = await renderedFonts(page, raw.fontSamples);
+            const v = strip(raw);
             await page.evaluate(() => document.getElementById("__inspect_pe")?.remove());
             const breaks = v.facts.filter((f) => f.count && f.unmarkedBreak).map(({ text, lines, breaksIn }) => ({ text, lines, breaksIn }));
-            entry.checks.push({ label, overflowX: v.overflowX, occlusions: v.occlusions, clipped: v.clipped, outside: v.outside, breaks });
+            const fallback = fonts.filter((f) => f.fallback.length).map(({ stack, weight, fallback }) => ({ stack, weight, fallback }));
+            entry.checks.push({ label, overflowX: v.overflowX, occlusions: v.occlusions, clipped: v.clipped, outside: v.outside, breaks, offPalette: v.offPalette, fallback });
             return v;
           };
           try {
@@ -1662,6 +1676,14 @@ export async function inspectPage(opts) {
     for (const o of c.clipped) report.problems.push(`text clipped in flow @${k} "${c.label}": "${o.text}" by ${o.by}`);
     if (c.overflowX) report.problems.push(`horizontal overflow in flow @${k} "${c.label}": ${c.overflowX}px`);
     for (const f of c.breaks || []) report.problems.push(`fact breaks across ${f.lines} lines in flow @${k} "${c.label}": "${f.text}" in ${f.breaksIn}`);
+    // Only what the first screen did not already report.
+    const seenColours = new Set(report.offPalette.map((o) => o.value));
+    for (const o of c.offPalette || []) if (!seenColours.has(o.value)) report.problems.push(`colour not in style.md in flow @${k} "${c.label}": ${o.value} (${o.count}×, e.g. ${o.sample})`);
+    const seenFonts = new Set(report.fonts.flatMap((f) => f.fallback.map((n) => `${f.stack}|${f.weight}|${n}`)));
+    for (const f of c.fallback || []) {
+      const fresh = f.fallback.filter((n) => !seenFonts.has(`${f.stack}|${f.weight}|${n}`));
+      if (fresh.length) report.problems.push(`font fallback in flow @${k} "${c.label}": ${f.stack} ${f.weight} rendered with ${fresh.join(", ")}`);
+    }
   }
   for (const [k, v] of Object.entries(report.flow || {})) for (const [label, stops] of Object.entries(v.keyboard || {})) {
     for (const s of stops) if (!s.visibleFocus) report.problems.push(`no visible focus change in flow @${k} "${label}": ${s.element} "${s.label}"`);
@@ -1674,6 +1696,7 @@ export async function inspectPage(opts) {
 
 function printSummary(report) {
   const lines = [`report: ${report.files.report}`];
+  if (report.page) lines.push(`page: ${report.page.title ? `"${report.page.title}" ` : ""}${report.page.url}`);
   for (const [k, v] of Object.entries(report.files)) if (k !== "report" && !k.startsWith("slide-")) lines.push(`${k}: ${v}`);
   if (report.mode === "slides") lines.push(`slides: ${report.views.length} PNG in ${dirname(report.files["slide-1"])}; PDF ${report.pdf.pages} pages`);
   lines.push(`fonts (requested → rendered): ${report.fonts.map((f) => `${f.stack.split(",")[0]} ${f.weight} → ${f.rendered.map((r) => `${r.name}${r.custom ? ` [webfont${r.loadedWeights?.length ? ` ${r.loadedWeights.join("/")}` : ""}]` : " [system]"}`).join(" + ") || "none"}`).join("; ")}`);

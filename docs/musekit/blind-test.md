@@ -35,18 +35,18 @@
 
 ## 应用界面盲测
 
-声明了 web 的风格，再用 `briefs.md` 的志愿者排班 Brief 做一个后台。提示词照上面的模板，改这几处：
+声明了 web 的风格，再用 `briefs.md` 的工具借用 Brief 做一个后台。组件样张的文字取自志愿者排班，盲测换一个领域，才测得出换一种应用时要多推的那部分；所以这里不用排班 Brief。提示词照上面的模板，改这几处：
 
-- 请求原文换成「web 应用界面：河岸图书节志愿者排班」那段。
-- 产物：`app/`（index.html、style.md、facts.txt、volunteer-roster.csv）和 `review/`。开始前把 `briefs/volunteer-roster.facts.txt` 复制成 `app/facts.txt`、`briefs/volunteer-roster.csv` 复制进 `app/`，因为代理不读 `briefs/`。
-- 截图清单换成：`app-1440.png`（1440 × 900 首屏）、`app-1440-full.png`、`app-1440-full-gray.png`（灰度整页）、`app-375.png`、`app-375-full.png`、`app-selected.png`（选中几行，批量按钮可点）、`app-modal-error.png`（弹层里排到不能来的那天）、`app-saved.png`（保存成功的提示）、`app-empty.png`（筛不出结果）、`app-loading.png`（地址加 `?loading`）、`app-chart.png`（各岗位已排人数的图）。
+- 请求原文换成「web 应用界面盲测：街坊修理站工具借用」那段。
+- 产物：`app/`（index.html、style.md、facts.txt、tool-library.csv）和 `review/`。开始前把 `briefs/tool-library.facts.txt` 复制成 `app/facts.txt`、`briefs/tool-library.csv` 复制进 `app/`，因为代理不读 `briefs/`。
+- 截图清单换成：`app-1440.png`（1440 × 900 首屏）、`app-1440-full.png`、`app-1440-full-gray.png`（灰度整页）、`app-375.png`、`app-375-full.png`、`app-selected.png`（选中几行，批量按钮可点）、`app-modal-error.png`（弹层里借给已借满 2 件的人）、`app-saved.png`（登记成功的提示）、`app-empty.png`（筛不出结果）、`app-loading.png`（地址加 `?loading`）、`app-chart.png`（每类工具各状态件数的图）。
 - 必答第 1 条换成：**去色后还认不认得出风格？** 看 `app-1440-full-gray.png`，写结论；认得出时写靠什么（版面、组件的画法、装置），认不出时写缺了什么。只靠颜色认出的算认不出。
 - 工作约束加一条：不读 `skills/style-builder/` 下的 `briefs.md` 和 `briefs/`。它们在插件目录里，「试做时对照」又写着要加的颜色组，读了就等于提示。
 - 不提颜色组、`--with data`、组件一节这些机制：要测的是代理只凭请求原文和插件文档能不能取对。
 
 声明了深浅轴的风格，深浅各跑一次：一次照请求原文（默认外观），一次把「外观用风格默认的那一套，不用跟着系统切深色」改成「外观跟着系统的深浅色切换」，截图清单的首屏、375 首屏、选中、弹层出错、保存成功各加一张 `-dark` 的。检查脚本的深色只截首屏和整页，状态截图要在任务路径里切到深色再截。
 
-终审评审者的提示词照「终审评审者的提示词」一节，评审对象换成 `<产物目录>/app/index.html`，做法第 2 步换成：按日期、岗位、状态筛选到空状态再清除 → 多选几行、批量确认、发通知 → 点一行开弹层，排到这个人不能来的那天看出错 → 改好保存看提示 → 地址加 `?loading` 看加载中；键盘也走一遍。
+终审评审者的提示词照「终审评审者的提示词」一节，评审对象换成 `<产物目录>/app/index.html`，做法第 2 步换成：按类别、状态、应还日筛选到空状态再清除 → 多选几行、批量登记归还、发催还提醒 → 点一行在库的工具开弹层，借给已借满 2 件的人、应还日填超过 14 天各看一次出错 → 改好登记看提示 → 地址加 `?loading` 看加载中；键盘也走一遍。
 
 ## 摩擦记录格式
 

@@ -537,8 +537,10 @@ def derive_role(name: str, colors) -> tuple[str, str]:
     if name == "focus":
         return colors["ink"], "推导：等于 `ink`"
     if name == "overlay":
-        darker = "paper" if luminance(paper) < luminance(ink) else "ink"
-        return with_alpha(colors[darker], 0.5), f"推导：`{darker}` 50%"
+        # 深色时纸已是最暗的颜色，叠纸色压不暗平的纸面，改用黑色并加深一些
+        if luminance(paper) < luminance(ink):
+            return "rgba(0, 0, 0, 0.6)", "推导：深色时用黑色 60%"
+        return with_alpha(colors["ink"], 0.5), "推导：`ink` 50%"
     if name == "field-border":
         # 对纸面刚好达到 3:1 的最低透明度，surface、field 与纸面不同时一起算，叠了半透明选中底、悬停底的也算，
         # 向上取到 5% 的整数倍；墨对纸面本身不到 3:1 时封顶为 100%，由配对检查报出。
