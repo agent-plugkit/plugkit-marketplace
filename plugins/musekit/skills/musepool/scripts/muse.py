@@ -1282,6 +1282,12 @@ def cmd_resolve(args, lib: Library):
         out += ["", "## 组件", "", parts.get("组件") or (
             "未验证：本风格还没有写组件的做法。由 Workflow 按上面的文法和「Tokens」里的形态角色推导每个组件，"
             "并在交付时说明推导了哪些决定。")]
+        specimen = components_path(template)
+        if parts.get("组件") and specimen and specimen.exists():
+            where = (f"插件内的 `{specimen.relative_to(PLUGIN).as_posix()}`" if specimen.is_relative_to(PLUGIN)
+                     else f"`{specimen}`")
+            out += ["", f"组件样张：{where} 画出了上面每个组件和它的状态。取它的 CSS 画法（线、框、字重、状态怎么画）；"
+                    "字号是缩小的示意，作品里按「Tokens」和本场景适配；内容和布局不照抄；和上面的文字冲突时以文字为准。"]
     out += ["", "## 本场景适配", ""]
     out.append(adaptation or f"未验证适配：本风格没有为 {args.scene} 写过适配。由 Workflow 按上面的文法推导，并在交付时说明推导了哪些决定。")
     out += ["", "## Seed 要点", ""]

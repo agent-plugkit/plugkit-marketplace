@@ -1187,6 +1187,10 @@ test('components: a template writes each listed component its own way, and its s
     assert.equal(written.status, 0, written.stdout);
     assert.doesNotMatch(written.stdout, /组件/);
     assert.match(cli('resolve', join(dir, 'written-style.md'), '--scene', 'web'), /## 组件\n\n- \*\*按钮\*\*：按钮照风格画。[\s\S]*- \*\*操作结果\*\*/);
+    // The components page travels with style.md as a path: a maker borrows its CSS drawing, not its sizes, copy or layout.
+    assert.match(cli('resolve', join(dir, 'written-style.md'), '--scene', 'web'), /组件样张：`\/[^`]*\/written-style\.components\.html` 画出了上面每个组件和它的状态/);
+    assert.doesNotMatch(cli('resolve', join(dir, 'bare-style.md'), '--scene', 'web'), /组件样张/);
+    assert.match(cli('resolve', 'mono-print', '--scene', 'web'), /组件样张：插件内的 `skills\/musepool\/library\/templates\/mono-print\.components\.html` 画出了上面每个组件和它的状态。取它的 CSS 画法[^\n]*字号是缩小的示意[^\n]*内容和布局不照抄[^\n]*以文字为准/);
     assert.match(run('check', join(dir, 'shuffled-style.md')).stdout, /「## 组件」要按组件清单的顺序写 12 条粗体条目[^\n]*：缺少 导航；清单外的 侧栏/);
     const hard = run('check', join(dir, 'hard-style.md'));
     assert.equal(hard.status, 1);

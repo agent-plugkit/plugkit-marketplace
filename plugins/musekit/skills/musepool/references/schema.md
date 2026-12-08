@@ -160,7 +160,7 @@ variants:
 
 **库内标准。** 库内 Template 必须有 `shape`；五个场景都要声明并写 `### <场景>` 适配（diagram 和 data 至少一段），`### web` 有「应用界面」一条；有 `## 组件` 和组件样张。`depth`、`motion`、`iconography` 可以不声明，这时按默认做：没有阴影和材质（`elevation-*` 推导为 none），状态切换只用短而安静的过渡，图标用线形。还在逐个改到这套标准的库内 Template 由 `muse.py` 里的待精修名单暂缓，`check` 对它们只给一行提示；达标的 Template 必须移出名单。用户 Template 声明了 web 时，缺组件一节或组件样张只提示。
 
-库内 `verified` 的 Template 必须附同名样张 `<id>.png`。样张的「界面色」一节先照「色彩」一节列出状态色的色样和配对。有组件样张的 Template，样张画「组件」一节，替代通用的「形态」一节；组件样张只进样张，不进 `resolve` 的输出。还没有组件样张的 Template 照旧：样张画通用的「形态」，同名的 `<id>.states.html`（可选）在「界面色」一节画这个风格的状态示意，颜色只能用 `var(--color-*)`。状态示意已经并进组件样张，两份都在时 `check` 报错，要删掉 `states.html`。`muse.py specimen <id> --baseline` 把组件一节换成基准片段、套这个风格的 token，是去色对照里的零号：风格自己的画法要比它多出东西。
+库内 `verified` 的 Template 必须附同名样张 `<id>.png`。样张的「界面色」一节先照「色彩」一节列出状态色的色样和配对。有组件样张的 Template，样张画「组件」一节，替代通用的「形态」一节；组件样张的 HTML 不进 `resolve` 的输出；style.md 写了组件一节时，节末一行给出样张的路径，说明取它的 CSS 画法，字号是缩小的示意，内容和布局不照抄，和文字冲突时以文字为准。还没有组件样张的 Template 照旧：样张画通用的「形态」，同名的 `<id>.states.html`（可选）在「界面色」一节画这个风格的状态示意，颜色只能用 `var(--color-*)`。状态示意已经并进组件样张，两份都在时 `check` 报错，要删掉 `states.html`。`muse.py specimen <id> --baseline` 把组件一节换成基准片段、套这个风格的 token，是去色对照里的零号：风格自己的画法要比它多出东西。
 
 ### 场景覆盖
 
