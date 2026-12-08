@@ -4,7 +4,7 @@ category: technique
 nature: rule
 name: 标题分档
 status: draft
-scenes: [graphic, web, data]
+scenes: [graphic, web, slides, diagram, data]
 affinity: [broadsheet]
 conflicts: [scale-contrast]
 tokens:

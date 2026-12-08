@@ -1,0 +1,314 @@
+<!--
+  报纸大版的组件样张：头版的结构，编排说明做导航、提醒和状态。
+  - 状态写成词，靠字重和字体分：常态宋体常规，要处理的粗宋，出了问题的粗宋加 error 和「！」。不做标签和色块；反白只给栏目名（分类）。
+  - 线只有四种（shape「报线」）：正线、文武线（只在报头）、双细线（数据框、启事、对话框标题下）、状态线（当前、焦点、出错、框住选中行）。
+  - 主按钮是文武线的放大：墨块下面隔 rule-gap 一条细线；次按钮是上下两条正线夹住的一行字，像报眉。
+  - 选中的行被同一个 rule-state 框框起来，像报上框起来的推荐稿；快讯栏只放提醒；操作结果是批量操作条下面的一行快讯，只留最新一条。
+  - 样张按 880px 一块缩小着画，里面的字号和间距是示意；作品的字号、间距取 style.md 的 token 和阶梯。
+-->
+<style>
+[data-component], [data-component] *, [data-component] *::before, [data-component] *::after { box-sizing: border-box; }
+[data-component] { font-family: var(--font-text), var(--font-cjk); font-size: 15px; line-height: 1.55; color: var(--color-ink); background: var(--color-paper); padding: 24px 0; font-variant-numeric: tabular-nums; }
+p, h4, dl, dd { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+.mono { font-family: var(--font-mono); font-size: 12px; letter-spacing: .02em; }
+.lbl { font-family: var(--font-label); font-size: 13px; letter-spacing: .04em; }
+.muted { color: var(--color-ink-muted); }
+.row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.row + .row { margin-top: 20px; }
+.lnk { font-family: var(--font-label); font-size: 13px; font-weight: var(--weight-strong); color: var(--color-ink); text-decoration: underline; text-underline-offset: 4px; }
+
+/* 按钮：主按钮是墨块加下面一条细线（文武线的放大）；次按钮是上下两条正线夹住的字 */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: var(--control-height); padding: 0 20px; margin-bottom: calc(var(--rule-gap) + var(--rule-width)); border: 0; background: none; font-family: var(--font-label); font-size: 15px; font-weight: var(--weight-strong); white-space: nowrap; cursor: pointer; }
+.btn.primary { background: var(--color-ink); color: var(--color-paper); }
+.btn.primary::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(-1 * (var(--rule-gap) + var(--rule-width))); border-bottom: var(--rule-width) solid var(--color-ink); }
+.btn.primary[data-state="hover"] { text-decoration: underline; text-underline-offset: 5px; }
+.btn[data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: var(--rule-gap); }
+.btn.primary[data-state="focus"] { box-shadow: 0 calc(var(--rule-gap) + var(--rule-width)) 0 0 var(--color-paper); }
+.btn.secondary, .btn.danger { padding: 0 6px; margin-left: 8px; margin-right: 8px; border-top: var(--rule-width) solid currentColor; border-bottom: var(--rule-width) solid currentColor; }
+.btn.secondary[data-state="hover"] { border-bottom: var(--rule-double) double currentColor; }
+.btn.danger { color: var(--color-error); }
+.btn:disabled { background: none; color: var(--color-disabled); border-top: var(--rule-width) dotted var(--color-disabled); border-bottom: var(--rule-width) dotted var(--color-disabled); cursor: default; }
+.btn.primary:disabled { padding: 0 20px; }
+.btn.primary:disabled::after { content: none; }
+
+/* 输入框：细线框，标签是框上方的引题；聚焦加粗并加一圈描边；出错换 error，下一行「！」说明 */
+.field { display: inline-flex; flex-direction: column; gap: 4px; width: 260px; }
+.field .lbl { font-weight: var(--weight-strong); }
+.input { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--control-height); padding: 0 12px; border: var(--control-border) solid var(--color-ink); background: var(--color-field); font-family: var(--font-label); font-size: 15px; }
+.input::placeholder { color: var(--color-disabled); }
+select.input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--color-ink) 50%), linear-gradient(-45deg, transparent 50%, var(--color-ink) 50%); background-size: 5px 5px; background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%; background-repeat: no-repeat; }
+.field[data-state="focus"] .input { border-width: var(--rule-state); outline: var(--rule-state) solid var(--color-focus); outline-offset: var(--rule-gap); }
+.field[data-state="error"] .input { border: var(--rule-state) solid var(--color-error); }
+.msg { font-family: var(--font-label); font-size: 13px; color: var(--color-error); }
+.msg::before { content: "！"; }
+.field[data-state="disabled"] .lbl { color: var(--color-disabled); }
+.field[data-state="disabled"] .input { border-style: dotted; border-color: var(--color-disabled); color: var(--color-disabled); background: transparent; }
+/* 可选形式：回执上的填写线（报名、登记这类单子式表单） */
+.slip { width: 400px; padding: 12px 18px 16px; border: var(--rule-width) dashed var(--color-ink); }
+.slip .kick { color: var(--color-ink-muted); margin-bottom: 4px; }
+.wline { display: flex; align-items: baseline; gap: 12px; padding-top: 10px; }
+.wline .lbl { width: 72px; flex: none; }
+.wline span:last-child { flex: 1; padding: 0 4px 4px; border-bottom: var(--rule-width) solid var(--color-ink); font-family: var(--font-label); }
+
+/* 选择控件：方格打勾（不填底）、圆圈一粒墨点、开关是印好的「开｜关」 */
+.choice { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-label); }
+.box { position: relative; width: 16px; height: 16px; flex: none; border: var(--rule-width) solid var(--color-ink); }
+.box.round { border-radius: 50%; }
+.choice[data-state="selected"] .box:not(.round)::after { content: ""; position: absolute; left: 4px; top: 0; width: 5px; height: 10px; border-right: var(--rule-state) solid var(--color-ink); border-bottom: var(--rule-state) solid var(--color-ink); transform: rotate(45deg); }
+.choice[data-state="selected"] .box.round::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--color-ink); }
+.choice[data-state="focus"] .box { outline: var(--rule-state) solid var(--color-focus); outline-offset: var(--rule-gap); }
+.choice[data-state="disabled"] { color: var(--color-disabled); }
+.choice[data-state="disabled"] .box { border-style: dotted; border-color: var(--color-disabled); }
+.switch { display: inline-flex; gap: 4px; }
+.switch b, .switch i { font-style: normal; font-weight: 400; color: var(--color-ink-muted); }
+.switch .on { font-weight: 700; color: var(--color-ink); text-decoration: underline; text-decoration-thickness: var(--rule-state); text-underline-offset: 5px; }
+
+/* 分段：竖线隔开的词加计数，当前项粗加下划线；标签页：当前项头上一条状态线 */
+.seg { display: inline-flex; font-family: var(--font-label); }
+.seg span { padding: 4px 14px; border-left: var(--rule-width) solid var(--color-ink); }
+.seg span:first-child { border-left: 0; padding-left: 0; }
+.seg .mono { padding: 0; border: 0; margin-left: 4px; }
+.seg [data-state="selected"] { font-weight: 700; text-decoration: underline; text-decoration-thickness: var(--rule-state); text-underline-offset: 7px; }
+.seg [data-state="hover"] { text-decoration: underline; text-underline-offset: 7px; }
+.tabs { display: flex; gap: 28px; border-bottom: var(--rule-width) solid var(--color-ink); font-family: var(--font-label); }
+.tabs span { padding: 6px 2px 6px; border-top: var(--rule-state) solid transparent; }
+.tabs [data-state="selected"] { font-weight: 700; border-top-color: var(--color-ink); }
+.tabs [data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
+
+/* 导航：报头（文武线、报耳、刊名）下一行版目，每项前是版次 */
+.mast { display: grid; grid-template-columns: 150px 1fr 150px; align-items: center; gap: 16px; padding: calc(var(--rule-heavy) + var(--rule-gap) + var(--rule-width) + 10px) 0 calc(var(--rule-heavy) + var(--rule-gap) + var(--rule-width) + 10px); position: relative; }
+.mast::before, .mast::after { content: ""; position: absolute; left: 0; right: 0; height: calc(var(--rule-heavy) + var(--rule-gap) + var(--rule-width)); }
+.mast::before { top: 0; border-top: var(--rule-heavy) solid var(--color-ink); border-bottom: var(--rule-width) solid var(--color-ink); }
+.mast::after { bottom: 0; border-top: var(--rule-width) solid var(--color-ink); border-bottom: var(--rule-heavy) solid var(--color-ink); }
+.ear { padding: 4px 10px; border: var(--rule-width) solid var(--color-ink); font-family: var(--font-label); font-size: 12px; line-height: 1.4; }
+.ear b { display: block; font: 700 17px/1.3 var(--font-display); }
+.ear.r { text-align: right; }
+.brand { text-align: center; font: var(--weight-display) 34px/1.1 var(--font-display); color: var(--color-accent); letter-spacing: .04em; }
+.dateline { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: var(--rule-width) solid var(--color-ink); }
+.index { display: flex; justify-content: center; gap: 32px; padding: 8px 0; border-bottom: var(--rule-width) solid var(--color-ink); font-family: var(--font-label); }
+.index a { display: inline-flex; gap: 6px; align-items: baseline; padding-bottom: 2px; color: inherit; text-decoration: none; }
+.index .mono { color: var(--color-ink-muted); }
+.index [data-state="selected"] { font-weight: 700; border-bottom: var(--rule-state) solid var(--color-ink); }
+.index [data-state="selected"] .mono { color: var(--color-ink); }
+.index [data-state="hover"] { text-decoration: underline; text-underline-offset: 5px; }
+
+/* 表格：列落在栏线上，栏线就是竖线；相邻的选中行被同一个状态线框框起来 */
+table { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: var(--font-label); font-size: 14px; }
+th, td { text-align: left; height: var(--row-height); padding: 0 10px; border-bottom: var(--rule-width) solid var(--color-rule); }
+th + th, td + td { border-left: var(--rule-width) solid var(--color-ink); }
+thead th { height: 32px; font-size: 12px; font-weight: 400; letter-spacing: .04em; color: var(--color-ink-muted); border-top: var(--rule-state) solid var(--color-ink); border-bottom: var(--rule-width) solid var(--color-ink); }
+.nm { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+td .no { color: var(--color-ink-muted); }
+.bad { text-decoration: underline wavy var(--color-error); text-underline-offset: 5px; }
+tr[data-state="hover"] td { background: var(--color-hover); }
+tr[data-state="hover"] .nm { text-decoration: underline; text-underline-offset: 4px; }
+tr[data-state="selected"] td { background: var(--color-selected); border-top: var(--rule-state) solid var(--color-ink); border-bottom: var(--rule-state) solid var(--color-ink); }
+tr[data-state="selected"] td:first-child { box-shadow: inset var(--rule-state) 0 0 0 var(--color-ink); }
+tr[data-state="selected"] td:last-child { box-shadow: inset calc(-1 * var(--rule-state)) 0 0 0 var(--color-ink); }
+.jump { margin-top: 8px; text-align: right; }
+
+/* 状态：词，靠字重和字体分 */
+.st { font-family: var(--font-display); font-size: 15px; font-weight: 400; }
+.st.todo { font-weight: 700; }
+.st.err { font-weight: 700; color: var(--color-error); }
+.st.err::before { content: "！"; }
+.count { font-family: var(--font-label); }
+.count b { font: 700 22px/1 var(--font-display); margin: 0 2px; }
+.legend { display: flex; gap: 28px; align-items: baseline; }
+
+/* 快讯栏：栏目名反白，每条时间加「讯」开头，状态色的词，墨色正文，最新的在上 */
+/* 结果行：批量操作条下面一行，写法同快讯；条下一道双细线 */
+.bulk { width: 640px; display: flex; justify-content: space-between; align-items: center; padding: 8px 0 12px; border-bottom: var(--rule-double) double var(--color-ink); font-family: var(--font-label); }
+.results { width: 640px; }
+.results .brief:last-child { border-bottom: var(--rule-width) solid var(--color-ink); }
+.briefs { width: 400px; }
+.secn { display: inline-block; padding: 0 8px; margin-bottom: 4px; background: var(--color-ink); color: var(--color-paper); font: 700 13px/1.7 var(--font-label); }
+.brief { padding: 8px 0; border-bottom: var(--rule-width) solid var(--color-ink); text-align: justify; }
+.brief:last-child { border-bottom: 0; }
+.brief.new { border-bottom: var(--rule-state) solid var(--color-ink); }
+.brief .w, .brief .ok, .brief .bad2, .brief .i, .brief .plain { font: 700 13px var(--font-label); margin: 0 6px 0 4px; }
+.w { color: var(--color-warning); } .ok { color: var(--color-success); } .bad2 { color: var(--color-error); } .i { color: var(--color-info); }
+.bad2::before { content: "！"; }
+.inline { margin-top: 12px; font-family: var(--font-label); font-size: 13px; color: var(--color-info); }
+/* 启事：双细线夹住，居中 */
+.notice { width: 400px; padding: 4px 0 8px; border-top: var(--rule-double) double var(--color-ink); border-bottom: var(--rule-double) double var(--color-ink); text-align: center; }
+.notice .nh { font: var(--weight-display) 14px/1.8 var(--font-display); letter-spacing: .3em; }
+
+/* 弹层：纸色遮罩；对话框是回执，标题下双细线；抽屉左边一条状态线，排成一条短讯 */
+.stage { position: relative; width: 420px; height: 330px; overflow: hidden; background: var(--color-paper); border: var(--rule-width) dashed var(--color-rule); }
+.fake { padding: 16px 20px; font: var(--weight-display) 30px/1.2 var(--font-display); }
+.fake small { display: block; margin-top: 8px; font: 400 14px/1.8 var(--font-label); }
+.scrim { position: absolute; inset: 0; background: var(--color-overlay); }
+.dialog { position: absolute; left: 24px; right: 24px; top: 28px; padding: 14px 18px 16px; background: var(--color-surface); border: var(--rule-width) solid var(--color-ink); }
+.dialog .head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: var(--rule-double) double var(--color-ink); }
+.dialog h4, .drawer h4 { font: 700 22px/1.3 var(--font-display); }
+.close { position: absolute; top: 12px; right: 16px; padding: 0; border: 0; background: none; font-family: var(--font-label); font-size: 13px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.close::after { content: " ×"; }
+.dialog .field { width: 100%; }
+.dialog .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 260px; padding: 16px 18px; background: var(--color-surface); border-left: var(--rule-state) solid var(--color-ink); }
+.drawer .kick { color: var(--color-ink-muted); }
+.drawer h4 { margin: 2px 0 8px; }
+.drawer p.body { padding-top: 8px; border-top: var(--rule-width) solid var(--color-ink); font-family: var(--font-label); font-size: 14px; line-height: 1.9; }
+
+/* 面板：数据框，上下双细线夹住；并排的数据框之间是栏线 */
+.boxes { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+.figure { position: relative; padding: 8px 0 10px; border-top: var(--rule-double) double var(--color-ink); border-bottom: var(--rule-double) double var(--color-ink); }
+.figure + .figure::before { content: ""; position: absolute; top: 0; bottom: 0; left: -12px; border-left: var(--rule-width) solid var(--color-ink); }
+.figure .big { font: 700 44px/1.15 var(--font-display); margin-top: 2px; }
+.figure .big small { font: 400 15px var(--font-label); margin-left: 4px; }
+.figure .lbl.muted { display: block; margin-top: 2px; }
+
+/* 加载与空状态：栏线照常、细线分好的空行；空状态是一条短讯 */
+.loading { width: 400px; }
+.loading .cols { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 6px; border-top: var(--rule-width) solid var(--color-ink); }
+.loading .cols b + b { border-left: var(--rule-width) solid var(--color-ink); }
+.loading i { display: block; height: 30px; border-bottom: var(--rule-width) solid var(--color-rule); }
+.empty { width: 400px; padding: 10px 0 4px; border-top: var(--rule-width) solid var(--color-ink); }
+.empty .h { font: 700 20px/1.35 var(--font-display); }
+.empty .btn { margin-top: 12px; margin-left: 0; }
+</style>
+
+<div data-component="按钮">
+  <div class="row">
+    <button class="btn primary" type="button">批量确认</button>
+    <button class="btn primary" type="button" data-state="hover">批量确认</button>
+    <button class="btn primary" type="button" data-state="focus">批量确认</button>
+    <button class="btn primary" type="button" data-state="disabled" disabled>批量确认</button>
+  </div>
+  <div class="row">
+    <button class="btn secondary" type="button">发通知</button>
+    <button class="btn secondary" type="button" data-state="hover">发通知</button>
+    <button class="btn secondary" type="button" data-state="disabled" disabled>发通知</button>
+    <button class="btn danger" type="button">移出排班</button>
+  </div>
+</div>
+
+<div data-component="输入框">
+  <div class="row">
+    <label class="field"><span class="lbl">搜索志愿者</span><input class="input" placeholder="输入姓名"></label>
+    <label class="field" data-state="focus"><span class="lbl">搜索志愿者</span><input class="input" value="吕逗"></label>
+  </div>
+  <div class="row">
+    <label class="field" data-state="error"><span class="lbl">05.04 岗位</span><select class="input"><option>物资搬运</option></select><span class="msg">吕逗号报名时说 05.04 来不了</span></label>
+    <label class="field" data-state="disabled"><span class="lbl">05.02 岗位（已结束）</span><select class="input" disabled><option>入口引导</option></select></label>
+  </div>
+  <div class="row">
+    <div class="slip"><p class="lbl kick">回执 · 可选形式：单子式表单</p><p class="wline"><span class="lbl">称呼</span><span>林晓</span></p><p class="wline"><span class="lbl">联系电话</span><span>138 0000 0000</span></p></div>
+  </div>
+</div>
+
+<div data-component="选择控件">
+  <div class="row">
+    <span class="choice"><span class="box"></span>只看冲突</span>
+    <span class="choice" data-state="selected"><span class="box"></span>宋书签</span>
+    <span class="choice" data-state="focus"><span class="box"></span>程墨点</span>
+    <span class="choice" data-state="disabled"><span class="box"></span>周书脊</span>
+  </div>
+  <div class="row">
+    <span class="choice" data-state="selected"><span class="box round"></span>按日期</span>
+    <span class="choice"><span class="box round"></span>按岗位</span>
+    <span class="choice" data-state="selected">发通知前先预览<span class="switch"><b class="on">开</b>｜<i>关</i></span></span>
+    <span class="choice">只看我负责的岗位<span class="switch"><b>开</b>｜<i class="on">关</i></span></span>
+  </div>
+</div>
+
+<div data-component="分段控件与标签页">
+  <div class="row">
+    <span class="seg"><span data-state="selected">全部<span class="mono">12</span></span><span data-state="hover">待确认<span class="mono">4</span></span><span>已确认<span class="mono">7</span></span><span>冲突<span class="mono">1</span></span></span>
+  </div>
+  <div class="row">
+    <div class="tabs"><span data-state="selected">05.02</span><span>05.03</span><span data-state="focus">05.04</span><span>05.05</span></div>
+  </div>
+</div>
+
+<div data-component="导航">
+  <header class="mast">
+    <div class="ear"><span>第一版</span><b>排班</b><span class="mono">05.02—05.05</span></div>
+    <p class="brand">河岸图书节 2027</p>
+    <div class="ear r"><span>更新</span><b class="mono">14:32</b><span>共 12 人</span></div>
+  </header>
+  <p class="dateline lbl"><span>第三届 · 志愿者后台</span><span>2027 年 5 月 2 日 星期日</span><span>示例数据</span></p>
+  <nav class="index"><a data-state="selected"><span class="mono">A1</span>志愿者排班</a><a data-state="hover"><span class="mono">A2</span>岗位名额</a><a><span class="mono">A3</span>通知记录</a></nav>
+</div>
+
+<div data-component="表格行">
+  <table>
+    <thead><tr><th>姓名</th><th>05.02</th><th>05.03</th><th>05.04</th><th>05.05</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td class="nm">宋书签</td><td>入口引导</td><td>入口引导</td><td class="no">—</td><td class="no">—</td><td><span class="st">已确认</span></td></tr>
+      <tr data-state="hover"><td class="nm">程墨点</td><td>入口引导</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td><span class="st todo">待确认</span></td></tr>
+      <tr data-state="selected"><td class="nm">周书脊</td><td class="no">—</td><td>入口引导</td><td class="no">—</td><td class="no">—</td><td><span class="st todo">待确认</span></td></tr>
+      <tr><td class="nm">吕逗号</td><td class="no">—</td><td>物资搬运</td><td><span class="bad">物资搬运</span></td><td class="no">—</td><td><span class="st err">冲突</span></td></tr>
+    </tbody>
+  </table>
+  <p class="jump lbl muted">本版列出 4 人 · <span class="lnk">续见下一页 →</span></p>
+</div>
+
+<div data-component="徽标与状态标签">
+  <div class="legend">
+    <span class="st">已确认</span>
+    <span class="st todo">待确认</span>
+    <span class="st err">冲突</span>
+    <span class="count">剩<b>1</b>个名额</span>
+  </div>
+</div>
+
+<div data-component="提示">
+  <div class="row">
+    <div class="briefs">
+      <p class="secn">快讯</p>
+      <p class="brief"><span class="mono">14:20 讯</span><span class="w">注意</span>05.02 签售协助只剩 1 个名额。<span class="lnk">去调整 →</span></p>
+    </div>
+    <div class="notice"><p class="nh">启事</p><p>05.02 签售协助只剩 1 个名额。<span class="lnk">去调整 →</span></p></div>
+  </div>
+  <p class="inline">批量确认只对待确认的志愿者起作用。</p>
+</div>
+
+<div data-component="弹层">
+  <div class="row">
+    <div class="stage">
+      <p class="fake">志愿者排班<small>待确认 4 · 已确认 7 · 冲突 1</small></p>
+      <div class="scrim"></div>
+      <div class="dialog" role="dialog" aria-label="调整排班">
+        <div class="head"><p class="lbl muted">回执 · 第 05 号</p><h4>调整排班 · 吕逗号</h4></div>
+        <button class="close" type="button" aria-label="关闭">关闭</button>
+        <label class="field" data-state="error"><span class="lbl">05.04 岗位</span><select class="input"><option>物资搬运</option></select><span class="msg">吕逗号报名时说 05.04 来不了</span></label>
+        <div class="acts"><button class="btn secondary" type="button">取消</button><button class="btn primary" type="button">保存</button></div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="fake">志愿者排班<small>待确认 4 · 已确认 7 · 冲突 1</small></p>
+      <div class="drawer" role="dialog" aria-label="志愿者详情">
+        <p class="lbl kick">志愿者详情</p>
+        <h4>志愿者详情 · 程墨点</h4>
+        <p class="body">报名日期 05.02、05.03<br>现在 05.02 入口引导，待确认</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-component="面板与卡片">
+  <div class="boxes">
+    <div class="figure"><span class="lbl">05.02 签售协助</span><p class="big">已排 5<small>/ 6</small></p><span class="lbl muted">还差 1 人</span></div>
+    <div class="figure"><span class="lbl">05.03 儿童阅读角</span><p class="big">已排 4<small>/ 4</small></p><span class="lbl muted">已满</span></div>
+  </div>
+</div>
+
+<div data-component="加载与空状态">
+  <div class="row">
+    <div class="loading" aria-busy="true"><span class="lbl">正在载入名单</span><div class="cols"><b><i></i><i></i><i></i></b><b><i></i><i></i><i></i></b><b><i></i><i></i><i></i></b></div></div>
+    <div class="empty"><p class="h">没有符合条件的志愿者</p><p class="lbl muted">筛选：冲突 · 05.05</p><button class="btn secondary" type="button">清除筛选</button></div>
+  </div>
+</div>
+
+<div data-component="操作结果">
+  <div class="bulk"><span>已选 1 人：吕逗号</span><button class="btn secondary" type="button">退回待确认 1 人</button></div>
+  <div class="results">
+    <p class="brief"><span class="mono">14:32 讯</span><span class="ok">已保存</span>吕逗号的排班，状态变回待确认。<span class="lnk">撤销</span></p>
+  </div>
+  <div class="row">
+    <div class="results"><p class="brief"><span class="mono">14:33 讯</span><span class="bad2">没有保存：</span>05.03 儿童阅读角已满。</p></div>
+  </div>
+</div>

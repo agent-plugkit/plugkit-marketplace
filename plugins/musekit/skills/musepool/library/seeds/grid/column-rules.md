@@ -4,7 +4,7 @@ category: grid
 nature: rule
 name: 栏线分栏
 status: draft
-scenes: [graphic, web, data]
+scenes: [graphic, web, slides, diagram, data]
 affinity: [broadsheet]
 conflicts: [off-center-void, ma-interval, editorial-columns, panel-wall]
 tokens:

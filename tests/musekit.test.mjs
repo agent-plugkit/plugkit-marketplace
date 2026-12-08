@@ -204,6 +204,7 @@ test('templates link workflow examples per scene and resolve points to the curre
     'mono-print': ['graphic', 'slides', 'web'],
     'veiled-frame': ['graphic', 'web'],
     'light-field': ['graphic', 'web'],
+    'broadsheet': ['graphic', 'web'],
   };
   for (const [id, scenes] of Object.entries(expected)) {
     const { examples } = frontmatter(join(library, `templates/${id}.md`));
@@ -399,7 +400,7 @@ test('rules that collided across styles in the tracer rerun are settled in the r
   // 状态反馈不占强调色的次数；没有后端时不盖「已登记」。
   assert.match(cli('resolve', 'editorial-serif', '--scene', 'web'), /出错说明只在出错时出现、改正后消失，不计入这个次数/);
   assert.match(cli('resolve', 'japanese-ma', '--scene', 'web'), /出错说明用 `error`（朱），只在出错时出现、改正后消失，不计入这一种标记/);
-  assert.match(cli('resolve', 'broadsheet', '--scene', 'web'), /出错说明和危险操作的按钮用 `error`（红变体就是报红），只在出错和确认删除时出现，不计入这一处/);
+  assert.match(cli('resolve', 'broadsheet', '--scene', 'web'), /出错的框线和说明、状态词「！冲突」，这些和数据图的数据色板都不计入那一处/);
   const mono = cli('resolve', 'mono-print', '--scene', 'web');
   assert.match(mono, /只做了本地校验时写「已核对」/);
   assert.match(mono, /印刷面积（有墨的面积，不算露出的纸）/);
@@ -784,10 +785,10 @@ test('library colour seeds keep their state colours apart, and no other seed may
     assert.match(text, / {2}warning:\n {4}value: "#875900"\n/);
     writeFileSync(color, text.replace('  warning:\n    value: "#875900"\n', '  warning:\n    value: "#A4424E"\n'));
     // A style's own state drawing takes its colours from the variables, so the specimen follows the values.
-    writeFileSync(join(copy, 'skills/musepool/library/templates/broadsheet.states.html'), '<p style="color: #FFF; background: rgb(0, 0, 0)">x</p>');
+    writeFileSync(join(copy, 'skills/musepool/library/templates/editorial-serif.states.html'), '<p style="color: #FFF; background: rgb(0, 0, 0)">x</p>');
     const result = spawnSync('python3', [join(copy, 'skills/musepool/scripts/muse.py'), 'check'], { encoding: 'utf8' });
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.match(result.stdout, /template broadsheet：样张的状态示意 broadsheet\.states\.html 写了字面色值 #FFF, rgb\(，颜色只用 var\(--color-\*\)/);
+    assert.match(result.stdout, /template editorial-serif：样张的状态示意 editorial-serif\.states\.html 写了字面色值 #FFF, rgb\(，颜色只用 var\(--color-\*\)/);
     assert.match(result.stdout, /template neo-swiss：baseline-8 的 token hover 和界面色角色重名，换一个名字/);
     assert.match(result.stdout, /template neo-swiss：web：token hover 同时来自 spacing 和界面色/);
     assert.match(result.stdout, /seed paper-ink-signal：default 中 状态色 warning 和 error 分不开（ΔE 0\.0，至少 10）/);
@@ -1621,10 +1622,10 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
     assert.match(spec.componentsHtml, /data-component="按钮"/);
     assert.equal(spec.statesHtml, '');
     // A style still waiting for its components page draws its own states beside the template.
-    const pending = join(dir, 'broadsheet.html');
-    cli('specimen', 'broadsheet', '--out', pending);
+    const pending = join(dir, 'editorial-serif.html');
+    cli('specimen', 'editorial-serif', '--out', pending);
     const pendingSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(pending, 'utf8'))[1]);
-    assert.match(pendingSpec.statesHtml, /class="sx-bs"/);
+    assert.match(pendingSpec.statesHtml, /class="sx-es"/);
     assert.equal(pendingSpec.componentsHtml, '');
     // --baseline draws the shared baseline fragment in this style's tokens: the zero column of the grayscale comparison.
     const zero = join(dir, 'zero.html');
