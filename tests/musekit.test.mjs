@@ -140,6 +140,16 @@ test('precedents are flat lowercase records that a template uses or that say why
   assert.match(cli('list', 'precedents'), /^haych1wi {2}fashion archive {2}— {2}An independent European menswear/m);
 });
 
+test('show gives a template summary for choosing it, and the full text only with --full', () => {
+  const summary = cli('show', 'japanese-ma');
+  assert.match(summary, /^场景：.*graphic（已写适配）.*data（未验证适配）$/m);
+  assert.match(summary, /^变体：shu, ai（默认 shu）$/m);
+  assert.match(summary, /^样张：library\/templates\/japanese-ma\.png$/m);
+  assert.doesNotMatch(summary, /^seeds:|## 文法|overrides/m);
+  assert.match(cli('show', 'light-field'), /^深浅：light, dark$/m);
+  assert.equal(cli('show', 'japanese-ma', '--full'), readFileSync(join(library, 'templates', 'japanese-ma.md'), 'utf8'));
+});
+
 test('check rejects a precedent with a dead reference, a broken id, or no reason to stay', () => {
   const copy = mkdtempSync(join(tmpdir(), 'musepool-precedents-'));
   try {

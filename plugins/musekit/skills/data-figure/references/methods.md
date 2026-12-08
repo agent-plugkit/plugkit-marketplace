@@ -33,14 +33,15 @@ style.md 的字号按网页参照尺寸给出（像素）。图按目标宽度�
 
 - 字体：style.md「字体」一节有每款字体的下载地址。本机没有时先问用户能不能下载（说明字体名和来源）；同意就把字体文件放进作品目录，用 `matplotlib.font_manager.fontManager.addfont(路径)` 注册后再设 `font.family`，不依赖系统里碰巧装了什么字体。`font.family` 写成列表（西文字体在前、中文字体在后），中文才不会显示成方框。
 - 取不到字体（用户不同意、问不到或没有网络）时用替代字体，不擅自下载：
-  - `font-text`、`font-cjk`、`font-mono` 各选一款本机已有的开源字体，按 style.md 字体栈的顺序找。同一设计的地区版本可以直接替代，例如 Source Han Sans CN 代 Noto Sans SC。栈里的商业字体（Helvetica Neue、Arial、苹方、微软雅黑等）跳过，替代字体会进 PNG，也可能嵌进 PDF 或转成 SVG 路径。西文和数字都找不到时用 matplotlib 自带的 DejaVu Sans（衬线风格用 DejaVu Serif）；它不装在系统里，浏览器打开活文字的 SVG 时找不到它，所以这时交付的 SVG 用 `"path"`。中文找不到开源字体时停下来告诉用户，不出方框。
+  - style.md 写了哪些字体角色（`font-display`、`font-text`、`font-cjk`、`font-label`、`font-mono` 等），就各选一款本机已有的开源字体，按各自字体栈的顺序找。同一设计的地区版本可以直接替代，例如 Source Han Sans CN 代 Noto Sans SC。栈里的商业字体（Helvetica Neue、Arial、苹方、微软雅黑等）跳过，替代字体会进 PNG，也可能嵌进 PDF 或转成 SVG 路径。西文和数字都找不到时用 matplotlib 自带的 DejaVu Sans（衬线风格用 DejaVu Serif）；它不装在系统里，浏览器打开活文字的 SVG 时找不到它，所以这时交付的 SVG 用 `"path"`。中文找不到开源字体时停下来告诉用户，不出方框。
+  - 中文按类替代：宋体代宋体，黑体代黑体。某个角色要的那一类本机一款开源字体都没有（例如要宋体，只装了开源黑体），而又问不到用户能否下载时，用另一类代替，不停下；交付说明「字体」一项的第一句写明丢了什么，例如标题组靠宋黑对比分层的风格，替代后这层对比没有了，去色后认风格也少了这一条。
   - 缺 style.md 要的字重时，取浏览器按 CSS 字重匹配会选的那一款，例如要 600 而只有 400、500、700 时取 700。
   - PNG 和 SVG 用同一套替代字体：`font.family` 写替代字体的名字和实际字重，SVG 的字体栈以它们开头（matplotlib 写进去的就是这些），后面可以接 style.md 的字体和通用族。不要把 SVG 的字体栈改成以 style.md 的字体开头，也不要把字重改回 style.md 的值，否则装了原字体的电脑上，SVG 和 PNG 会是两套字形。
   - 用 `font_manager.findfont(FontProperties(family=…, weight=…), fallback_to_default=False)` 打印每个角色实际用到的文件和字重。`.ttc` 字体集合只会读到第一个字面，它可能是最粗的一款，要核对实际字重。
   - 交付说明的「字体」一项写：style.md 要的字体、实际用的字体（文件和字重）、为什么没用原字体、替代后看得出的差异（字宽、字重、数字字形），以及换回的办法（把字体文件放进作品目录，重跑脚本）。
 - 文字定位：用 `va="baseline"` 按基线放文字，字面的上下左右沿用 `matplotlib.textpath.TextPath((0, 0), 文字, size=字号磅值, prop=同一个 FontProperties).get_extents()` 算：单位是磅、y 向上，乘 96/72 换成像素后，字面顶 = 基线 − `y1`，字面底 = 基线 − `y0`；齐左时字面左缘 = 锚点 x + `x0`，要让字面贴齐左轴就把锚点左移 `x0`。`va="top"` 和 `get_window_extent()` 对齐的是行框，不是字面。字面比例因字体和字符而异，不要写死一个系数，换了替代字体也要重新算。
 - 导出后检查中文、负号和上下标都正确。
-- 尺寸：`figsize` 以英寸为单位。文章配图按 96 dpi 设计版面：`figsize` = 显示宽度 px ÷ 96，字号 pt = px × 0.75。PNG 导出时 `dpi` = 96 × 倍率，高清屏取 2，例如 680 px 宽的图导出 1360 px；SVG 的原生宽度就是显示宽度。学术出版按毫米设置，见 profile。
+- 尺寸：`figsize` 以英寸为单位。文章配图按 96 dpi 设计版面：`figsize` = 显示宽度 px ÷ 96，字号 pt = px × 0.75。PNG 导出时 `dpi` = 96 × 倍率，高清屏取 2，例如 680 px 宽的图导出 1360 px；SVG 的原生宽度就是显示宽度。matplotlib 写出的 SVG 以 pt 为单位（680 px 宽写成 `width="510pt"`，字号、坐标也是 pt），浏览器按 1 pt = 4/3 px 显示，仍是 680 px，不必改写。学术出版按毫米设置，见 profile。
 - 样式：去掉上、右两条轴线；网格只留数值方向，线宽 `rule-width`，颜色 `ink-muted`，不透明度 0.35（`alpha=0.35`）。
 - 导出：PNG 用 `savefig(..., dpi=..., facecolor=paper)`；SVG 用 `svg.fonttype: "none"` 保留可编辑文字时，打开它的电脑也要装有这些字体，否则改用 `"path"`。`"none"` 不嵌入字体，字体栈里可以留着授权不明的回退字体，栈尾接通用族（`serif` 或 `sans-serif`）；`"path"` 和 PDF 会把字形嵌进文件，只用开源字体。
 - 检查用的 SVG：检查脚本从 SVG 的活文字读事实和字体。交付不含 SVG，或交付的 SVG 用 `"path"` 时，同一张图另导一份 `svg.fonttype: "none"` 的 SVG 放进 `review/`，只给检查用。

@@ -1035,10 +1035,35 @@ def cmd_search(args, lib: Library):
             print(f"    命中：{', '.join(hits)}")
 
 
+def template_summary(template) -> list[str]:
+    """Template 的摘要：选风格和定变体要的事实。值和规则不在这里，制作时从 resolve 出的 style.md 取。"""
+    variants = template.get("variants") or {}
+    options, schemes = variants.get("options") or [], scheme_axis(template)
+    adapted = sections(sections(template["_body"]).get("场景适配", ""), 3)
+    scenes = [f"{scene}（{'已写适配' if scene in adapted else '未验证适配'}）" for scene in template.get("scenes", [])]
+    lines = [f"{template['id']}  {template['name']}  {template.get('name_en', '')}".rstrip(),
+             f"状态：{template.get('status')}",
+             f"场景：{'、'.join(scenes)}",
+             f"变体：{', '.join(options) if options else '无'}"
+             + (f"（默认 {variants['default']}）" if variants.get("default") else ""),
+             f"深浅：{', '.join(schemes) if schemes else '未声明'}",
+             f"气质：{'、'.join(map(str, template.get('mood', [])))}"]
+    specimen = TEMPLATES / f"{template['id']}.png"
+    components = components_path(template)
+    lines.append(f"样张：{specimen.relative_to(SKILL) if specimen.exists() else '无'}")
+    lines.append(f"组件样张：{components.relative_to(SKILL) if components and components.exists() else '无'}")
+    lines.append(f"制作时用 resolve {template['id']} --scene <场景> 取 style.md；看 Template 原文用 show {template['id']} --full。")
+    return lines
+
+
 def cmd_show(args, lib: Library):
     ref = args.ref
     if ref in lib.templates:
-        print(lib.templates[ref]["_path"].read_text(encoding="utf-8"), end="")
+        template = lib.templates[ref]
+        if args.full:
+            print(template["_path"].read_text(encoding="utf-8"), end="")
+        else:
+            print("\n".join(template_summary(template)))
     elif ref in lib.seeds:
         print(lib.seed_paths[ref].read_text(encoding="utf-8"), end="")
     elif ref in lib.precedents:
@@ -2316,8 +2341,9 @@ def main(argv=None) -> int:
     p.add_argument("--scene", choices=SCENES)
     p.add_argument("--seeds", action="store_true")
     p.add_argument("-n", type=int, default=5)
-    p = sub.add_parser("show", help="查看完整内容")
+    p = sub.add_parser("show", help="查看 template 的摘要（--full 看原文），或 seed、precedent、字体的完整内容")
     p.add_argument("ref")
+    p.add_argument("--full", action="store_true", help="template 打印原文；seed、precedent、字体本来就是完整内容")
     p = sub.add_parser("resolve", help="把 template 解析成某个场景的 style.md")
     p.add_argument("template")
     p.add_argument("--scene", required=True)
