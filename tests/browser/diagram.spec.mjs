@@ -362,6 +362,74 @@ test("a column keeps one line through steps of different widths and evens its ga
   expect(g.issues).toEqual([]);
 });
 
+test("a solid arrow head is filled, points along its line and stays solid in the exported PNG", async ({ page }) => {
+  const heads = {};
+  for (const head of ["open", "solid"]) {
+    await open(page, variant(`arrow-${head}`, "diagram", (text) =>
+      text.replace('"name": "editor-regression",', `"name": "editor-regression", "arrowHead": "${head}",`)));
+    heads[head] = await page.evaluate(async () => {
+      const d = window.museDiagram,
+        points = d.getGeometry().edges.e1.points,
+        a = points.at(-2),
+        b = points.at(-1),
+        length = Math.hypot(b.x - a.x, b.y - a.y),
+        u = { x: (b.x - a.x) / length, y: (b.y - a.y) / length };
+      const head = document.querySelector("#mk-arrow-e1 path"),
+        line = document.querySelector('[data-diagram-edge="e1"]'),
+        end = line.getPointAtLength(line.getTotalLength());
+      // Sample the PNG beside the line, inside where a head 7 px long and
+      // 7 px wide with its tip on the end point is filled: the strip an open
+      // head leaves empty between its line and its arms.
+      const scale = 2,
+        bitmap = await createImageBitmap(await d.exportPNG(scale)),
+        canvas = new OffscreenCanvas(bitmap.width, bitmap.height),
+        ctx = canvas.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      const at = (back, side) =>
+        Array.from(
+          ctx.getImageData(
+            Math.floor((b.x - u.x * back - u.y * side) * scale),
+            Math.floor((b.y - u.y * back + u.x * side) * scale),
+            1,
+            1,
+          ).data,
+        );
+      const paper = at(5, 8),
+        inked = (c) => c.slice(0, 3).reduce((s, v, i) => s + Math.abs(v - paper[i]), 0) > 120;
+      const samples = [];
+      for (let back = 5.5; back <= 7; back += 0.5)
+        for (let side = 1.5; side <= back * 0.5 - 1.25; side += 0.25)
+          samples.push(at(back, side), at(back, -side));
+      return {
+        fill: head.getAttribute("fill"),
+        closed: /Z$/.test(head.getAttribute("d")),
+        // How far the drawn line stops short of the end, along the line.
+        short: (b.x - end.x) * u.x + (b.y - end.y) * u.y,
+        off: Math.abs((b.x - end.x) * u.y - (b.y - end.y) * u.x),
+        filled: samples.filter(inked).length / samples.length,
+        samples: samples.length,
+      };
+    });
+  }
+  expect(heads.open).toMatchObject({ fill: "none", closed: false });
+  expect(heads.open.short).toBeCloseTo(0, 1);
+  expect(heads.solid).toMatchObject({ fill: "#334155", closed: true });
+  // The line ends at the head's base, so its tip lands on the end point.
+  expect(heads.solid.short).toBeCloseTo(7, 1);
+  expect(heads.solid.off).toBeCloseTo(0, 1);
+  expect(heads.solid.samples).toBeGreaterThan(10);
+  expect(heads.solid.filled).toBeGreaterThan(0.9);
+  expect(heads.open.filled).toBeLessThan(0.2);
+  const invalid = join(work, "arrow-invalid.html");
+  writeFileSync(invalid, readFileSync("tests/fixtures/diagram.html", "utf8").replace('"name": "editor-regression",', '"name": "editor-regression", "arrowHead": "filled",'));
+  const packed = spawnSync("python3", [
+    "plugins/musekit/skills/diagram-design/scripts/prepare_diagram.py", invalid, "--output", invalid,
+  ], { encoding: "utf8" });
+  expect(packed.status).not.toBe(0);
+  expect(packed.stderr).toContain("arrowHead 只支持 open 或 solid");
+});
+
 test("a height limit lets the canvas grow up to it and reports where it overflows", async ({ page }) => {
   const limit = (name, value) => variant(name, "diagram", (text) =>
     text.replace('"name": "editor-regression",', `"name": "editor-regression", "maxHeight": ${value},`));

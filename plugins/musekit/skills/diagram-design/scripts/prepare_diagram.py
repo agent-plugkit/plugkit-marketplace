@@ -125,6 +125,8 @@ def validate(text):
             raise ValueError('portDistribution 只支持 center 或 spread')
         if config.get('layout', 'authored') not in ('authored', 'tidy'):
             raise ValueError('layout 只支持 authored 或 tidy')
+        if config.get('arrowHead', 'open') not in ('open', 'solid'):
+            raise ValueError('arrowHead 只支持 open 或 solid')
         if 'maxHeight' in config and (not finite(config['maxHeight']) or config['maxHeight'] <= 0):
             raise ValueError('maxHeight 必须是正数')
         ids = set()

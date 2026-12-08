@@ -121,6 +121,8 @@ export class Diagram {
           `连线 ${edge.id} 的 labelSide 需要和 labelAt 一起写，只支持 left、right、top、bottom`,
         );
     }
+    if (![undefined, "open", "solid"].includes(this.config.arrowHead))
+      throw Error("arrowHead 只支持 open 或 solid");
     if (
       this.config.maxHeight !== undefined &&
       !(Number.isFinite(this.config.maxHeight) && this.config.maxHeight > 0)
@@ -917,11 +919,15 @@ export class Diagram {
         }
       }
       const color = edge.color || "#334155",
-        markerId = `mk-arrow-${edge.id}`;
+        markerId = `mk-arrow-${edge.id}`,
+        arrow = edge.arrow !== false,
+        solid = arrow && this.config.arrowHead === "solid";
+      // A solid head is a filled triangle whose tip sits on the end point; the
+      // drawn line stops at its base so the line's cap stays inside it.
       const marker = svg("marker", {
         id: markerId,
         viewBox: "0 0 10 10",
-        refX: "10",
+        refX: solid ? "0" : "10",
         refY: "5",
         markerWidth: "7",
         markerHeight: "7",
@@ -929,16 +935,21 @@ export class Diagram {
         markerUnits: "userSpaceOnUse",
       });
       marker.append(
-        svg("path", {
-          d: "M0 0 L10 5 L0 10",
-          fill: "none",
-          stroke: color,
-          "stroke-width": "1.5",
-        }),
+        svg(
+          "path",
+          solid
+            ? { d: "M0 0 L10 5 L0 10 Z", fill: color, stroke: "none" }
+            : {
+                d: "M0 0 L10 5 L0 10",
+                fill: "none",
+                stroke: color,
+                "stroke-width": "1.5",
+              },
+        ),
       );
       defs.append(marker);
       const p = svg("path", {
-        d: G.pathData(result.points),
+        d: G.pathData(solid ? G.trimEnd(result.points, 7) : result.points),
         fill: "none",
         stroke: color,
         "stroke-width": edge.width || 2,
@@ -946,8 +957,7 @@ export class Diagram {
         "stroke-linecap": "round",
         "data-diagram-edge": edge.id,
       });
-      if (edge.arrow !== false)
-        p.setAttribute("marker-end", `url(#${markerId})`);
+      if (arrow) p.setAttribute("marker-end", `url(#${markerId})`);
       if (edge.dash) p.setAttribute("stroke-dasharray", edge.dash);
       this.layer.append(p);
       const geo = {

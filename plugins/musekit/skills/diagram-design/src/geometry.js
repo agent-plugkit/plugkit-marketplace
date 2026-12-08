@@ -341,6 +341,20 @@ export function labelBeside(points, size, at, side) {
     left = { x: a.x - size.w - 8, y };
   return { index, candidates: side === "left" ? [left, right] : [right, left] };
 }
+// The same route with its last segment shortened by up to `length`, keeping
+// at least a pixel of it so the end direction survives.
+export function trimEnd(points, length) {
+  const a = points.at(-2),
+    b = points.at(-1);
+  if (!a) return points;
+  const d = distance(a, b),
+    cut = Math.min(length, Math.max(0, d - 1));
+  if (cut <= 0) return points;
+  return [
+    ...points.slice(0, -1),
+    { x: b.x - ((b.x - a.x) * cut) / d, y: b.y - ((b.y - a.y) * cut) / d },
+  ];
+}
 export function labelPosition(points, size, obstacles, preferred) {
   const candidates = [];
   if (preferred) candidates.push({ x: preferred.x, y: preferred.y });
