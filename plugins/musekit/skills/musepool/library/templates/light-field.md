@@ -151,7 +151,7 @@ examples:
 
 ### data
 
-数据图落在墙上或 `paper` 平底：坐标轴和网格线是 `rule` 发丝线，刻度和图注是 `size-meta` 的 `ink-muted`，数字用 tabular numbers。区分序列用数据色板，分类色第一色是光色，留给被比较的那一项；只有一个序列时用 `ink`，强调的那一段用 `accent`。线图用 `rule-state` 宽的线，柱子是细柱、柱间留白宽；关键数字照 slides 的数字页写成细的大数字。
+数据图落在墙上或 `paper` 平底：坐标轴和网格线是 `rule-width` 的 `ink` 发丝线，叠 16 % 不透明度（和界面的 `rule` 同一种线），刻度和图注是 `size-meta` 的 `ink-muted`，数字用 tabular numbers。区分序列用数据色板，分类色第一色是光色，留给被比较的那一项；只有一个序列时用 `ink`，强调的那一段用 `accent`。线图用 `rule-state` 宽的线，柱子是细柱、柱间留白宽；关键数字照 slides 的数字页写成细的大数字。
 
 ## 常见误用
 
