@@ -8,8 +8,9 @@
 运行：python3 plot_rides.py [--style style.md] [--data rides.csv] [--out .] [--fonts <字体目录>]
 
 字体：--fonts 指向放着 style.md「字体」一节所列字体文件（Source Serif 4、Noto Serif SC）的目录。
-没给或缺字体时按 style.md 的字体栈取本机已有的衬线字体，最后回退到 matplotlib 自带的 DejaVu Serif，
-并打印实际用到的字体，写进交付说明。
+没给或缺字体时取本机已有的开源衬线字体（Source Han Serif SC、Noto Serif），最后回退到 matplotlib 自带的
+DejaVu Serif；字体栈里的 Georgia、Times New Roman 是商业字体，跳过。PNG 和 SVG 用同一款字体和字重，
+打印实际用到的字体文件，写进交付说明。
 """
 import argparse
 import csv
@@ -71,17 +72,33 @@ def pt(value) -> float:
     return px(value) * 0.75
 
 
-def setup_fonts(tokens: dict, font_dir: Path | None) -> list[str]:
-    """按 style.md 字体栈确定实际使用的西文与中文字体，返回 font.family 列表。"""
+def css_weight(family: str, wanted: int) -> int:
+    """家族里没有要的字重时，取浏览器按 CSS 字重匹配会选的那一款，PNG 和 SVG 才是同一个字面。"""
+    have = sorted({f.weight if isinstance(f.weight, int) else font_manager.weight_dict.get(f.weight, 400)
+                   for f in font_manager.fontManager.ttflist if f.name == family and f.style == "normal"})
+    if not have or wanted in have:
+        return wanted
+    up, down = [w for w in have if w > wanted], [w for w in have if w < wanted][::-1]
+    if wanted > 500:
+        order = up + down
+    elif wanted < 400:
+        order = down + up
+    else:
+        order = [w for w in up if w <= 500] + down + [w for w in up if w > 500]
+    return order[0]
+
+
+def setup_fonts(tokens: dict, font_dir: Path | None) -> tuple[list[str], int]:
+    """确定实际使用的西文与中文字体，返回 font.family 列表和半粗实际用的字重。"""
     for font in sorted(font_dir.glob("*.[ot]tf")) if font_dir else []:
         font_manager.fontManager.addfont(str(font))
     names = {f.name for f in font_manager.fontManager.ttflist}
-    # style.md 的 --font-text 栈：Source Serif 4, Noto Serif SC, Georgia, Times New Roman, ...
-    latin = next((n for n in (tokens["font-text"], "Georgia", "Times New Roman") if n in names), "DejaVu Serif")
+    # style.md 的字体取不到时只用开源替代：Source Han Serif SC 与 Noto Serif SC 是同一设计
+    latin = next((n for n in (tokens["font-text"], "Source Han Serif SC", "Noto Serif") if n in names), "DejaVu Serif")
     cjk = next((n for n in (tokens["font-cjk"], "Source Han Serif SC") if n in names), None)
     if cjk is None:
-        print(f"没有找到 {tokens['font-cjk']}：中文会回退到系统字体，用 --fonts 指向字体目录")
-    return list(dict.fromkeys([latin, cjk or "DejaVu Serif", "DejaVu Serif"]))
+        raise SystemExit(f"没有找到 {tokens['font-cjk']} 或开源的中文衬线字体：用 --fonts 指向字体目录")
+    return list(dict.fromkeys([latin, cjk, "DejaVu Serif"])), css_weight(latin, int(tokens["weight-strong"]))
 
 
 def read_rides(path: Path) -> dict[str, list[float]]:
@@ -115,15 +132,16 @@ def main():
     size_title, size_body, size_meta = px(t["size-title"]), px(t["size-body"]), px(t["size-meta"])
     rule = px(t["rule-width"])
 
-    family = setup_fonts(t, args.fonts)
+    family, strong = setup_fonts(t, args.fonts)
     plt.rcParams.update({
         "font.family": family,
         "font.size": pt(size_meta),
         "svg.fonttype": "none",  # 活文字，不嵌入字形；读者电脑按下面改写的字体栈取字
         "axes.unicode_minus": False,
     })
-    for name in family[:2]:
-        print("font:", name, "->", font_manager.findfont(font_manager.FontProperties(family=name)))
+    for name, weight in ((family[0], int(t["weight-text"])), (family[0], strong), (family[1], int(t["weight-text"]))):
+        print("font:", name, weight, "->", font_manager.findfont(
+            font_manager.FontProperties(family=name, weight=weight), fallback_to_default=False))
 
     rides = read_rides(args.data)
     focus = rides[FOCUS]
@@ -177,7 +195,7 @@ def main():
 
     # 中轴标题组：按整张图的中线居中，不按坐标区。
     fig.text(0.5, fy(title_top), title, ha="center", va="top", color=ink,
-             fontsize=pt(size_title), fontweight=t["weight-strong"], linespacing=t["leading-title"])
+             fontsize=pt(size_title), fontweight=strong, linespacing=t["leading-title"])
     short = px(t["rule-short"]) / W
     for ry in (rule1_y, rule2_y):
         fig.add_artist(Line2D([0.5 - short / 2, 0.5 + short / 2], [fy(ry)] * 2,
@@ -221,7 +239,7 @@ def main():
         ax.annotate(city, (12, rides[city][-1]), xytext=(pt(12), 0), textcoords="offset points",
                     ha="left", va="center", fontsize=pt(size_body),
                     color=ink if city == FOCUS else muted,
-                    fontweight=t["weight-strong"] if city == FOCUS else t["weight-text"])
+                    fontweight=strong if city == FOCUS else t["weight-text"])
 
     # 只标结论需要的两个值：北渡的低谷与高峰。
     ax.annotate(fmt(lo), (lo_month, lo), xytext=(0, -pt(12)), textcoords="offset points",

@@ -32,7 +32,7 @@ Seed 和 Template 都是 Markdown 文件：frontmatter 放结构化字段，正�
 
 检查脚本和制作工具不是一类：它不进成品，只在制作方的机器上运行，检查渲染出来的作品。
 
-- 两个以上 Workflow 共用的检查脚本放在插件级的 `scripts/`，例如平面、演示文稿和网页共用的 `inspect_page.mjs`；由 Workflow 的 SKILL.md 引用，不由 Seed 声明，也不复制进作品目录。
+- 两个以上 Workflow 共用的检查脚本放在插件级的 `scripts/`，例如平面、演示文稿、网页和数据图共用的 `inspect_page.mjs`；由 Workflow 的 SKILL.md 引用，不由 Seed 声明，也不复制进作品目录。
 - 只有一个 Workflow 用的检查脚本放在那个 Workflow 里，例如 diagram-design 的 `inspect_diagram.mjs`。
 - 检查脚本可以依赖 Node.js 和 Playwright。Playwright 从当前工作目录解析；缺失时给出安装命令，并说明作品本身不受影响。脚本里不写机器路径。
 - 报告只列程序能量出的发现，不替目视评审下结论。

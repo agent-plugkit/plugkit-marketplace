@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Shared render-and-check script for page-shaped artwork (posters, covers, slide decks, web pages).
+// Shared render-and-check script for page-shaped artwork (posters, covers, slide decks, web pages) and for
+// data figures exported as SVG.
 // It exports and screenshots the real page, then reports what a machine can measure.
 // It never judges the design: every finding is a lead for the visual review.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -18,6 +19,10 @@ Slide deck (one HTML, every slide a fixed canvas):
   --canvas WxH --slides SELECTOR
                         checks each element matching SELECTOR (e.g. .slide) on its own, in the print layout;
                         exports <name>-slides/01.png…, <name>.pdf and an overview sheet in colour and grey
+Data figure (an SVG with live text, such as matplotlib with svg.fonttype "none"):
+  <figure.svg>          the canvas is the SVG's own size; the SVG is rendered inline in <name>-svg.html in --out and
+                        shot there as <name>-svg.png, so nothing the plotting script wrote is replaced. Fonts are also
+                        compared with the faces style.md names: any other face is reported as a substitute
 Web page:
   --viewports LIST      e.g. 1440x900,768x1024,375x812 (the default)
   --flow FILE.mjs       optional task path, run at the first and last viewport; default export
@@ -73,6 +78,9 @@ export function parseArgs(argv) {
     if (!known.includes(key) || !args.length) throw new Error(`Unknown or incomplete option ${key}\n\n${usage}`);
     opts[key.slice(2)] = args.shift();
   }
+  opts.svg = /\.svg$/i.test(input) && !/^https?:\/\//.test(input);
+  if (opts.svg && (opts.canvas || opts.viewports || opts.slides || opts.flow))
+    throw new Error(`An SVG figure is checked at its own size: --canvas, --viewports, --slides and --flow do not apply\n\n${usage}`);
   if (opts.canvas && opts.viewports) throw new Error(`Use --canvas or --viewports, not both\n\n${usage}`);
   if (opts.canvas && opts.flow) throw new Error(`--flow is for web pages\n\n${usage}`);
   if (opts.slides && !opts.canvas) throw new Error(`--slides needs --canvas WxH\n\n${usage}`);
@@ -80,7 +88,7 @@ export function parseArgs(argv) {
   opts.scale = Number(opts.scale);
   if (![1, 2].includes(opts.scale)) throw new Error(`--scale must be 1 or 2\n\n${usage}`);
   if (opts.canvas) opts.canvas = size(opts.canvas, "--canvas");
-  else opts.viewports = (opts.viewports || DEFAULT_VIEWPORTS).split(",").map((v) => size(v.trim(), "--viewports"));
+  else if (!opts.svg) opts.viewports = (opts.viewports || DEFAULT_VIEWPORTS).split(",").map((v) => size(v.trim(), "--viewports"));
   return opts;
 }
 
@@ -156,6 +164,33 @@ export function resolveRules(rules, blocks, width, scheme = "light") {
     }
     return out;
   });
+}
+
+// The faces style.md names: the first family of each font token. A figure drawn in any other face is a substitute.
+export function styleFonts(blocks) {
+  const vars = blocks?.[0]?.vars || {};
+  const first = (stack) => stack.split(",")[0].trim().replace(/^["']|["']$/g, "");
+  return [...new Set(Object.entries(vars).filter(([k]) => k.startsWith("font-")).map(([, v]) => first(v)).filter(Boolean))];
+}
+
+// The size an SVG is shown at, in CSS px: its width and height (px, pt, pc, in, cm, mm or unitless), else its viewBox.
+export function svgSize(text) {
+  const root = /<svg\b[^>]*>/i.exec(text)?.[0];
+  if (!root) throw new Error("Not an SVG: no <svg> element");
+  const attr = (n) => new RegExp(`\\s${n}\\s*=\\s*["']([^"']*)["']`).exec(root)?.[1];
+  const unit = { "": 1, px: 1, pt: 4 / 3, pc: 16, in: 96, cm: 96 / 2.54, mm: 96 / 25.4 };
+  const length = (v) => { const m = /^\s*([\d.]+)\s*(px|pt|pc|in|cm|mm)?\s*$/.exec(v || ""); return m ? Number(m[1]) * unit[m[2] || ""] : NaN; };
+  const box = (attr("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+  const width = length(attr("width")) || box[2], height = length(attr("height")) || box[3];
+  if (!(width > 0 && height > 0)) throw new Error("The SVG gives no width and height, nor a viewBox, to check it at");
+  return { width: Math.round(width), height: Math.round(height) };
+}
+
+// An HTML page that shows the SVG inline at its size, so its text and paints are in the DOM the checks read.
+// Relative links in the SVG still resolve from the SVG's own folder.
+export function svgPage(text, { width, height }, folderUrl) {
+  const svg = text.replace(/^\uFEFF?\s*(<\?xml[^>]*\?>\s*)?(<!DOCTYPE[^>]*>\s*)?/i, "");
+  return `<!doctype html><meta charset="utf-8"><base href="${folderUrl}"><style>html,body{margin:0}body>svg{display:block;width:${width}px;height:${height}px}</style>\n${svg}`;
 }
 
 export function hexToRgb(hex) {
@@ -266,6 +301,12 @@ async function audit({ facts, palette, canvas, scroll }) {
     return s;
   };
   const snippet = (t) => t.replace(/\s+/g, " ").trim().slice(0, 24);
+  // SVG text is sized in user units; the reader sees that times the drawing's scale (a viewBox in pt shown in px).
+  const fontPx = (el) => {
+    const n = parseFloat(getComputedStyle(el).fontSize);
+    const m = el instanceof SVGGraphicsElement && el.getScreenCTM();
+    return m ? n * Math.hypot(m.a, m.b) : n;
+  };
   const visible = (el) => el.checkVisibility ? el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true }) : !!el.offsetParent;
   const opacity = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); return o; };
   const fixed = (el) => { for (let e = el; e; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === "fixed" || p === "sticky") return true; } return false; };
@@ -349,7 +390,11 @@ async function audit({ facts, palette, canvas, scroll }) {
   const inkOf = (node, el, r) => {
     const cs = getComputedStyle(el);
     if (cs.writingMode !== "horizontal-tb") return null;
-    for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).transform !== "none") return null;
+    // SVG text is measured at its shown size: its own and its ancestors' transforms are in the CTM, which
+    // may scale and move it but not rotate or skew it.
+    const ctm = el instanceof SVGGraphicsElement && el.getScreenCTM();
+    if (ctm && (Math.abs(ctm.b) > 1e-6 || Math.abs(ctm.c) > 1e-6 || ctm.a <= 0 || Math.abs(ctm.a - ctm.d) > 1e-6)) return null;
+    for (let e = el; e; e = e.parentElement) if (!(ctm && e instanceof SVGElement) && getComputedStyle(e).transform !== "none") return null;
     // The characters on this fragment, not the whole node: a node may run over several lines.
     const rg = document.createRange();
     let first = -1, last = -1, x0 = 0, x1 = 0;
@@ -366,8 +411,8 @@ async function audit({ facts, palette, canvas, scroll }) {
     let text = node.data.slice(first, last + 1).replace(/\s+/g, " ");
     if (cs.textTransform === "uppercase") text = text.toUpperCase();
     else if (cs.textTransform === "lowercase") text = text.toLowerCase();
-    inkCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    inkCtx.letterSpacing = cs.letterSpacing === "normal" ? "0px" : cs.letterSpacing;
+    inkCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${ctm ? fontPx(el) + "px" : cs.fontSize} ${cs.fontFamily}`;
+    inkCtx.letterSpacing = cs.letterSpacing === "normal" ? "0px" : ctm ? parseFloat(cs.letterSpacing) * ctm.a + "px" : cs.letterSpacing;
     const m = inkCtx.measureText(text);
     // The canvas must lay the text out as the page did: same advance and same em box height. Both widths
     // carry the letter spacing after every character, the last one included.
@@ -536,12 +581,16 @@ async function audit({ facts, palette, canvas, scroll }) {
 
   // Facts: whitespace-insensitive search over visible text, with the lines each match spans.
   const chars = [];
-  let flat = "";
+  let flat = "", svgText = null;
   const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (tw.nextNode()) {
     const n = tw.currentNode, el = n.parentElement;
     if (!el || ["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"].includes(el.tagName) || !visible(el) || hiddenByClip(el)) continue;
     const t = n.textContent;
+    // Each SVG <text> is placed on its own, so a fact never runs from one into the next (ticks "07" "08" are not "70").
+    const own = el.closest("text");
+    if (own !== svgText && (own || svgText) && flat) { chars.push([n, 0]); flat += "\n"; }
+    svgText = own;
     for (let i = 0; i < t.length; i++) if (!/\s/.test(t[i])) { chars.push([n, i]); flat += t[i]; }
   }
   const spoken = document.body.innerText.replace(/\s+/g, " ");
@@ -578,7 +627,7 @@ async function audit({ facts, palette, canvas, scroll }) {
       out.lines = worst.lines;
       out.unmarkedBreak = worst.unmarked;
       if (worst.unmarked) out.breaksIn = desc(worst.element);
-      const sizeAt = (start) => Math.round(Math.max(...[chars[start][0], chars[start + key.length - 1][0]].map((n) => parseFloat(getComputedStyle(n.parentElement).fontSize))));
+      const sizeAt = (start) => Math.round(Math.max(...[chars[start][0], chars[start + key.length - 1][0]].map((n) => fontPx(n.parentElement))));
       out.fontSize = sizeAt(at[0]);
       // A wordmark repeats a fact as decoration (aria-hidden or data-inspect-ignore) at display size; the size
       // the fact is read at is that of its first occurrence as text.
@@ -608,11 +657,11 @@ async function audit({ facts, palette, canvas, scroll }) {
     const v = rgb(c);
     return !!v && v.alpha > 0 && !pal.has(v.key);
   };
-  // SVG paints from shapes and text only: containers inherit a black fill they never paint. Clip paths, masks,
+  // SVG paints from shapes, text and <use> only: containers inherit a black fill they never paint. Clip paths, masks,
   // symbols and the rest of defs are read where they are defined, not where they are drawn, so they are left out;
   // marker and pattern content paints in its own computed colours.
   const painted = (el) => {
-    if (!(el instanceof SVGGeometryElement || el instanceof SVGTextContentElement)) return false;
+    if (!(el instanceof SVGGeometryElement || el instanceof SVGTextContentElement || el instanceof SVGUseElement)) return false;
     for (let a = el.parentElement; a; a = a.parentElement) {
       if (a.localName === "marker" || a.localName === "pattern") return true;
       if (["clipPath", "mask", "symbol", "defs"].includes(a.localName)) return false;
@@ -623,11 +672,13 @@ async function audit({ facts, palette, canvas, scroll }) {
     if (!visible(el) || ignored(el) || hiddenByClip(el)) continue;
     const cs = getComputedStyle(el);
     const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    // SVG text is painted by its fill, read below with the other SVG paints; its color is only inherited.
+    const svgText = el instanceof SVGElement;
     if (ownText) {
-      note(sizes, cs.fontSize, el);
-      note(colors, cs.color, el);
+      note(sizes, svgText ? `${+fontPx(el).toFixed(2)}px` : cs.fontSize, el);
+      note(colors, svgText ? cs.fill : cs.color, el);
       const c = rgb(cs.color);
-      if (pal.size && c && c.alpha > 0 && !pal.has(c.key)) note(offPalette, `color ${cs.color}`, el);
+      if (!svgText && pal.size && c && c.alpha > 0 && !pal.has(c.key)) note(offPalette, `color ${cs.color}`, el);
     }
     const b = rgb(cs.backgroundColor);
     if (pal.size && b && b.alpha > 0.05 && !pal.has(b.key)) note(offPalette, `background ${cs.backgroundColor}`, el);
@@ -640,8 +691,10 @@ async function audit({ facts, palette, canvas, scroll }) {
     // outline-width keeps its value under outline-style: none, so the style is read first.
     if (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0 && off(cs.outlineColor)) note(offPalette, `outline ${cs.outlineColor}`, el);
     if (painted(el)) {
-      if (el.localName !== "line" && Number(cs.fillOpacity) > 0 && off(cs.fill)) note(offPalette, `fill ${cs.fill}`, el);
-      if (parseFloat(cs.strokeWidth) > 0 && Number(cs.strokeOpacity) > 0 && off(cs.stroke)) note(offPalette, `stroke ${cs.stroke}`, el);
+      // A <use> draws its shape in the colours it sets itself (matplotlib's markers); what it only inherits is the shape's.
+      const sets = (p) => !(el instanceof SVGUseElement) || !!(el.style[p] || el.hasAttribute(p));
+      if (sets("fill") && el.localName !== "line" && Number(cs.fillOpacity) > 0 && off(cs.fill)) note(offPalette, `fill ${cs.fill}`, el);
+      if (sets("stroke") && parseFloat(cs.strokeWidth) > 0 && Number(cs.strokeOpacity) > 0 && off(cs.stroke)) note(offPalette, `stroke ${cs.stroke}`, el);
     }
   }
   const list = (map) => [...map].map(([value, v]) => ({ value, ...v })).sort((a, b) => b.count - a.count);
@@ -982,6 +1035,16 @@ function runningAnimations() {
 
 // ---------------------------------------------------------------------------
 
+// A system font may report its face ("Source Han Sans CN Bold"): the family followed by weight and style words only.
+// Any other word makes another family ("Helvetica Neue" is not "Helvetica", "Noto Sans SC" is not "Noto Sans").
+const FACE_WORDS = /^(thin|hairline|extralight|ultralight|light|book|regular|normal|medium|semibold|demibold|bold|extrabold|ultrabold|heavy|black|italic|oblique|extra|ultra|semi|demi|w\d)$/;
+export function ofFamily(face, family) {
+  const f = face.toLowerCase().trim(), n = family.toLowerCase().trim();
+  if (f === n) return true;
+  if (!f.startsWith(`${n} `)) return false;
+  return f.slice(n.length).trim().split(/[\s-]+/).every((w) => FACE_WORDS.test(w));
+}
+
 // A variable webfont reports its default instance ("Noto Sans SC Thin"); name it by the family that asked for it.
 export function fontLabel(name, custom, stack) {
   if (!custom) return name;
@@ -1208,9 +1271,9 @@ async function renderedFonts(page, samples) {
         }
       }
     }
-    const stack = s.family.split(",").map((f) => f.trim().replace(/^["']|["']$/g, "").toLowerCase());
+    const stack = s.family.split(",").map((f) => f.trim().replace(/^["']|["']$/g, ""));
     const rendered = [...used.values()];
-    const fallback = rendered.filter((f) => !f.custom && !stack.includes(f.name.toLowerCase())).map((f) => f.name);
+    const fallback = rendered.filter((f) => !f.custom && !stack.some((n) => ofFamily(f.name, n))).map((f) => f.name);
     out.push({ stack: s.family, weight: s.weight, style: s.style, rendered, fallback });
   }
   await page.evaluate(() => document.querySelectorAll("[data-inspect-font]").forEach((e) => e.removeAttribute("data-inspect-font")));
@@ -1343,6 +1406,15 @@ function summarize(report) {
     for (const s of report.pdf.sizes) if (!near(s)) p.push(`PDF page size ${s} is not the canvas ${want}: set @page { size: ${report.canvas.width}px ${report.canvas.height}px; margin: 0 }`);
   }
   for (const f of report.fonts) if (f.fallback.length) p.push(`font fallback: ${f.stack} ${f.weight} rendered with ${f.fallback.join(", ")}`);
+  if (report.svg && !report.svg.liveText)
+    p.push(`the SVG has no live text (svg.fonttype "path"?): facts, text colours and fonts were not checked; check an export with svg.fonttype "none"`);
+  // A data figure is drawn by a plotting tool with the fonts it found; any face style.md does not name is a substitute.
+  const named = report.svg?.styleFonts || [];
+  if (named.length)
+    for (const f of report.fonts) {
+      const others = f.rendered.map((r) => r.name).filter((r) => !named.some((n) => ofFamily(r, n)));
+      if (others.length) p.push(`font not named in style.md: ${f.stack.split(",")[0]} ${f.weight} rendered with ${others.join(", ")} (style.md names ${report.svg.styleFonts.join(", ")}); a substitute: the PNG must use the same face, and the delivery says so`);
+    }
   for (const o of report.offPalette) p.push(`colour not in style.md: ${o.value} (${o.count}×, e.g. ${o.sample})`);
   for (const d of report.dark || []) {
     if (d.same) p.push(`dark scheme looks the same as light @${d.viewport}: style.md follows the system, so the page should switch with prefers-color-scheme`);
@@ -1465,7 +1537,7 @@ export async function inspectPage(opts) {
   // A local page may carry a query or a hash for a state (index.html?loading, file:///…/index.html#empty).
   const [, path = "", suffix = ""] = /^([^?#]*)([?#].*)?$/.exec(opts.input) || [];
   const source = remote ? opts.input : resolve(path.startsWith("file://") ? fileURLToPath(path) : path);
-  const url = remote ? source : pathToFileURL(source).href + suffix;
+  let url = remote ? source : pathToFileURL(source).href + suffix;
   const base = remote ? process.cwd() : dirname(source);
   const name = remote ? "page" : basename(source, extname(source));
   const out = resolve(opts.out || join(base, "review"));
@@ -1473,7 +1545,18 @@ export async function inspectPage(opts) {
 
   let style = { breakpoints: [], palette: [], dark: false, darkPalette: [], tokens: [], rules: [] }, stylePath = opts.style ? resolve(opts.style) : join(base, "style.md");
   try { style = readStyle(await readFile(stylePath, "utf8")); } catch { if (opts.style) throw new Error(`Cannot read --style ${opts.style}`); stylePath = null; }
-  const facts = opts.facts ? readFacts(await readFile(resolve(opts.facts), "utf8")) : [];
+  let facts = opts.facts ? readFacts(await readFile(resolve(opts.facts), "utf8")) : [];
+  // A data figure: the SVG is shown inline in a page of its own size in the review folder, and checked as a canvas.
+  let svg = null;
+  if (opts.svg) {
+    const text = await readFile(source, "utf8");
+    opts = { ...opts, canvas: svgSize(text) };
+    svg = { page: join(out, `${name}-svg.html`), liveText: /<text\b/i.test(text), styleFonts: styleFonts(style.tokens) };
+    await writeFile(svg.page, svgPage(text, opts.canvas, pathToFileURL(base).href + "/"));
+    url = pathToFileURL(svg.page).href;
+    // Outlined text cannot be read back: one finding says so instead of every fact reading as missing.
+    if (!svg.liveText) facts = [];
+  }
 
   const require = createRequire(join(process.cwd(), "package.json"));
   let chromium;
@@ -1485,6 +1568,7 @@ export async function inspectPage(opts) {
     input: source,
     mode: opts.slides ? "slides" : opts.canvas ? "canvas" : "web",
     canvas: opts.canvas,
+    ...(svg && { svg: { liveText: svg.liveText, styleFonts: svg.styleFonts } }),
     style: stylePath,
     visualReview: "not-performed",
     files: {},
@@ -1494,6 +1578,7 @@ export async function inspectPage(opts) {
     errors: [],
   };
   const file = (key, path) => { report.files[key] = path; return path; };
+  if (svg) file("page", svg.page);
   const auditArgs = (canvas, scroll) => ({ facts, palette: style.palette, canvas, scroll });
 
   try {
@@ -1512,7 +1597,7 @@ export async function inspectPage(opts) {
       report.offPalette = view.offPalette;
       report.views.push(strip(view));
       const clip = { x: 0, y: 0, ...opts.canvas };
-      const png = file("png", remote ? join(out, `${name}.png`) : join(base, `${name}.png`));
+      const png = file("png", svg ? join(out, `${name}-svg.png`) : remote ? join(out, `${name}.png`) : join(base, `${name}.png`));
       await page.screenshot({ path: png, clip });
       await gray(page);
       await page.screenshot({ path: file("gray", join(out, `${name}-gray.png`)), clip });
