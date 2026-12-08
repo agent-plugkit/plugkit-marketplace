@@ -650,7 +650,10 @@ export function tidyLayout(objects, edges, options = {}) {
   };
   // Restore the room between stacked siblings: each keeps its nearest authored
   // clearance (at least FLOOR when something moved closer), and straight links
-  // keep room for their labels.
+  // keep room for their labels. The clearance is the one drawn, from the end
+  // of a frame the runtime padded: the padding narrows the room and asks for
+  // none, or what follows would move however far the author placed it. Only
+  // a frame padded into what followed it makes room, back to touching.
   const settle = (A, grid) => {
     const pairs = [];
     for (const group of [roots, ...kids.values()])
@@ -661,7 +664,11 @@ export function tidyLayout(objects, edges, options = {}) {
             end(u.base, A) <= l.base[A.p] + G.EPS &&
             crosses(u.base, l.base, A)
           )
-            pairs.push({ u, l, gap: l.base[A.p] - end(u.base, A) });
+            pairs.push({
+              u,
+              l,
+              gap: Math.max(0, l.base[A.p] - end(drawn.get(u), A)),
+            });
     const clearance = new Map();
     for (const { l, gap } of pairs)
       clearance.set(l, Math.min(clearance.get(l) ?? Infinity, gap));
@@ -686,7 +693,7 @@ export function tidyLayout(objects, edges, options = {}) {
             pair.need,
             label[A.s] +
               2 * LABEL -
-              (end(u.base, A) - end(first.base, A)) -
+              (end(drawn.get(u), A) - end(first.base, A)) -
               (second.base[A.p] - l.base[A.p]),
           );
       }

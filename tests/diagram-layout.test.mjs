@@ -594,3 +594,49 @@ test("frames the runtime pads into each other are not new overlaps", () => {
     lane2: { dx: 16, dy: 8 },
   });
 });
+
+test("a frame the runtime pads leaves what follows where the author placed it", () => {
+  // The upper frame ends 6 px below its node; the runtime pads that to 16 px,
+  // which narrows the room below and asks for none.
+  const stacked = (y, short = 10) => [
+    node("upper", 300, 0, 200, 100, { group: true, peer: null }),
+    node("u", 300, 50, 200, 34 + short, { parent: "upper" }),
+    node("lower", 300, y, 200, 100, { group: true, peer: null }),
+    node("v", 300, y + 20, 200, 60, { parent: "lower" }),
+  ];
+  // A main column beside it, whose last step starts level with the lower frame.
+  const main = (y) => [
+    node("a", 0, y - 400, 200, 100),
+    node("b", 0, y - 200, 200, 100),
+    node("c", 0, y, 200, 100),
+  ];
+  const steps = chainDown(["a", "b", "c"]);
+  for (const y of [400, 416, 432]) {
+    assert.deepEqual(changes(tidyLayout(stacked(y), [])), {});
+    assert.deepEqual(changes(tidyLayout([...main(y), ...stacked(y)], steps)), {});
+  }
+  for (const short of [0.5, 4, 16])
+    assert.deepEqual(changes(tidyLayout(stacked(400, short), [])), {});
+  // Side by side, the padding narrows the room between columns the same way.
+  const beside = [
+    node("left", 0, 0, 200, 200, { group: true, peer: null }),
+    node("p", 0, 50, 194, 60, { parent: "left" }),
+    node("right", 224, 0, 200, 200, { group: true, peer: null }),
+    node("q", 224, 50, 180, 60, { parent: "right" }),
+  ];
+  assert.deepEqual(changes(tidyLayout(beside, [])), {});
+  // A label still gets its room, counted from the padded frame: 20 + 2 x 12
+  // between the nodes, which the drawn 40 px lack by 4, rounded to the grid.
+  const labelled = (y) => [
+    node("frame", 0, 0, 200, 100, { group: true, peer: null }),
+    node("first", 0, 40, 200, 60, { parent: "frame" }),
+    node("second", 0, y, 200, 60),
+  ];
+  const tagged = [
+    link("e", "first", "second", { ...down, label: { w: 60, h: 20 } }),
+  ];
+  assert.deepEqual(changes(tidyLayout(labelled(144), tagged)), {});
+  assert.deepEqual(changes(tidyLayout(labelled(140), tagged)), {
+    second: { dy: 8 },
+  });
+});
