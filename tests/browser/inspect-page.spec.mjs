@@ -215,11 +215,12 @@ svg{position:absolute;left:10px;top:140px}
 test("a data figure's SVG is checked at its own size: facts, substitute fonts, and the colours its marks paint", async ({ page }) => {
   test.setTimeout(60000);
   // Shaped like matplotlib output: pt units (300 pt = 400 px), a grid in ink-muted at 35 % opacity, markers drawn
-  // with <use>, a tick label nobody styled (black), one marker in a colour style.md does not have.
+  // with <use>, a tick label nobody styled (black), one marker in a colour style.md does not have; a label whose ink
+  // sits flush with the left edge while its em box pokes past it, ticks "07" "08" side by side, a label past the edge.
   const dir = join(work, "figure");
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "style.md"), "```css\n:root {\n  --color-paper: #ffffff;\n  --color-ink: #111111;\n  --color-ink-muted: #5a5a5a;\n  --color-accent: #2f62e8;\n  --font-text: \"Inter\", \"Noto Sans SC\", sans-serif;\n  --font-cjk: \"Noto Sans SC\", sans-serif;\n  --font-mono: \"IBM Plex Mono\", monospace;\n}\n```\n");
-  writeFileSync(join(dir, "facts.txt"), "北渡 8 月约是 2 月的 4.4 倍\n虚构示例数据。\n");
+  writeFileSync(join(dir, "facts.txt"), "北渡 8 月约是 2 月的 4.4 倍\n虚构示例数据。\n70\n");
   writeFileSync(join(dir, "figure.svg"), `<?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
@@ -235,6 +236,10 @@ test("a data figure's SVG is checked at its own size: facts, substitute fonts, a
  <text x="0" y="20" style="font-size: 21px; font-family: 'Arial'; fill: #111111">北渡 8 月约是 2 月的 4.4 倍</text>
  <text x="20" y="132" style="font-size: 9.75px; font-family: 'Arial'">01</text>
  <text x="0" y="146" style="font-size: 9.75px; font-family: 'Arial'; fill: #5a5a5a">虚构示例数据。</text>
+ <text x="-1.2" y="45" transform="rotate(-0 -1.2 45)" style="font-size: 21px; font-family: 'Arial'; fill: #111111">Hd</text>
+ <text x="100" y="132" style="font-size: 9.75px; font-family: 'Arial'; fill: #5a5a5a">07</text>
+ <text x="120" y="132" style="font-size: 9.75px; font-family: 'Arial'; fill: #5a5a5a">08</text>
+ <text x="270" y="80" style="font-size: 9.75px; font-family: 'Arial'; fill: #5a5a5a">Past the edge</text>
 </svg>`);
   const report = await inspectPage(parseArgs([join(dir, "figure.svg"), "--facts", join(dir, "facts.txt")]));
   expect(report.canvas).toEqual({ width: 400, height: 200 });
@@ -257,6 +262,10 @@ test("a data figure's SVG is checked at its own size: facts, substitute fonts, a
   // Sizes are what the reader sees: 21 user units in a pt viewBox shown in px are 28 px, 9.75 are 13 px.
   expect(facts["北渡 8 月约是 2 月的 4.4 倍"]).toMatchObject({ count: 1, exact: true, lines: 1, fontSize: 28 });
   expect(facts["虚构示例数据。"]).toMatchObject({ count: 1, fontSize: 13 });
+  // Each <text> stands alone: the ticks "07" and "08" do not make the fact "70".
+  expect(facts["70"].count).toBe(0);
+  // Clipping is judged on the ink at the shown size: the flush label is not clipped, the label past the edge is.
+  expect(report.views[0].clipped.map((c) => c.text)).toEqual(["Past the edge"]);
   expect(report.views[0].fontSizes.map((f) => f.value).sort()).toEqual(["13px", "28px"]);
   expect(JSON.stringify(report.views[0])).not.toContain("StillImage");
 

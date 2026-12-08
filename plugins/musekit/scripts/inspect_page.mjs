@@ -390,7 +390,11 @@ async function audit({ facts, palette, canvas, scroll }) {
   const inkOf = (node, el, r) => {
     const cs = getComputedStyle(el);
     if (cs.writingMode !== "horizontal-tb") return null;
-    for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).transform !== "none") return null;
+    // SVG text is measured at its shown size: its own and its ancestors' transforms are in the CTM, which
+    // may scale and move it but not rotate or skew it.
+    const ctm = el instanceof SVGGraphicsElement && el.getScreenCTM();
+    if (ctm && (Math.abs(ctm.b) > 1e-6 || Math.abs(ctm.c) > 1e-6 || ctm.a <= 0 || Math.abs(ctm.a - ctm.d) > 1e-6)) return null;
+    for (let e = el; e; e = e.parentElement) if (!(ctm && e instanceof SVGElement) && getComputedStyle(e).transform !== "none") return null;
     // The characters on this fragment, not the whole node: a node may run over several lines.
     const rg = document.createRange();
     let first = -1, last = -1, x0 = 0, x1 = 0;
@@ -407,8 +411,8 @@ async function audit({ facts, palette, canvas, scroll }) {
     let text = node.data.slice(first, last + 1).replace(/\s+/g, " ");
     if (cs.textTransform === "uppercase") text = text.toUpperCase();
     else if (cs.textTransform === "lowercase") text = text.toLowerCase();
-    inkCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    inkCtx.letterSpacing = cs.letterSpacing === "normal" ? "0px" : cs.letterSpacing;
+    inkCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${ctm ? fontPx(el) + "px" : cs.fontSize} ${cs.fontFamily}`;
+    inkCtx.letterSpacing = cs.letterSpacing === "normal" ? "0px" : ctm ? parseFloat(cs.letterSpacing) * ctm.a + "px" : cs.letterSpacing;
     const m = inkCtx.measureText(text);
     // The canvas must lay the text out as the page did: same advance and same em box height. Both widths
     // carry the letter spacing after every character, the last one included.
@@ -577,12 +581,16 @@ async function audit({ facts, palette, canvas, scroll }) {
 
   // Facts: whitespace-insensitive search over visible text, with the lines each match spans.
   const chars = [];
-  let flat = "";
+  let flat = "", svgText = null;
   const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (tw.nextNode()) {
     const n = tw.currentNode, el = n.parentElement;
     if (!el || ["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"].includes(el.tagName) || !visible(el) || hiddenByClip(el)) continue;
     const t = n.textContent;
+    // Each SVG <text> is placed on its own, so a fact never runs from one into the next (ticks "07" "08" are not "70").
+    const own = el.closest("text");
+    if (own !== svgText && (own || svgText) && flat) { chars.push([n, 0]); flat += "\n"; }
+    svgText = own;
     for (let i = 0; i < t.length; i++) if (!/\s/.test(t[i])) { chars.push([n, i]); flat += t[i]; }
   }
   const spoken = document.body.innerText.replace(/\s+/g, " ");
