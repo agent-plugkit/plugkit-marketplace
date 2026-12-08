@@ -517,10 +517,11 @@ footer{position:absolute;left:20px;width:560px}
       ],
     },
   );
-  expect(html.state.nodes.c.dy).toBe(10);
-  expect(html.state.nodes.d.dy).toBe(10);
+  // a drops 10 px to meet b; the room below is inserted in 8 px steps.
+  expect(html.state.nodes.c.dy).toBe(16);
+  expect(html.state.nodes.d.dy).toBe(16);
   expect(html.state.edges.cd.points).toEqual(
-    bends.map((p) => ({ x: p.x, y: p.y + 10 })),
+    bends.map((p) => ({ x: p.x, y: p.y + 16 })),
   );
   expect(html.geometry.edges.cd.points).toHaveLength(4);
   const { d } = html.geometry.nodes;

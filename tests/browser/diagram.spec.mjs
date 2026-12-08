@@ -296,6 +296,158 @@ test("straight edges expose ports and labels but no ineffective bend controls", 
   await expect(page.locator("muse-diagram-editor").locator("[data-bend-number]")).toHaveCount(0);
 });
 
+test("declared label places sit beside the start or end of their line and fall back when taken", async ({ page }) => {
+  const down = '"fromPort": { "side": "bottom" },\n            "toPort": { "side": "top" }';
+  const declare = (name, e2, e3 = "") => variant(name, "diagram", (text) =>
+    text
+      .replace(down, `${down}, ${e2}`)
+      .replace('{ "id": "e3", "from": "C", "to": "D" }', `{ "id": "e3", "from": "C", "to": "D"${e3} }`));
+  // B to C runs down from B, turns left and drops into C.
+  await open(page, declare("label-start", '"labelAt": "start"', ', "labelAt": "end", "labelSide": "bottom"'));
+  let g = await geo(page);
+  const [start] = g.edges.e2.points;
+  // 12 px down the line from the port, 8 px to its right.
+  expect(g.edges.e2.label.x).toBeCloseTo(start.x + 8, 1);
+  expect(g.edges.e2.label.y).toBeCloseTo(start.y + 12, 1);
+  // The last stretch into D, below the line and ending 12 px before the port.
+  const end = g.edges.e3.points.at(-1);
+  expect(g.edges.e3.label.x + g.edges.e3.label.w).toBeCloseTo(end.x - 12, 1);
+  expect(g.edges.e3.label.y).toBeCloseTo(end.y + 8, 1);
+  expect(g.issues.filter((i) => i.code === "geometry/label-position")).toEqual([]);
+  await open(page, declare("label-left", '"labelAt": "start", "labelSide": "left"'));
+  g = await geo(page);
+  expect(g.edges.e2.label.x + g.edges.e2.label.w).toBeCloseTo(start.x - 8, 1);
+  // The short turn into C is a port stub, so the end label sits on the
+  // horizontal stretch before it, above the line.
+  await open(page, declare("label-end", '"labelAt": "end"'));
+  g = await geo(page);
+  const turn = g.edges.e2.points.at(-2);
+  expect(g.edges.e2.label.x).toBeCloseTo(turn.x + 12, 1);
+  expect(g.edges.e2.label.y + g.edges.e2.label.h).toBeCloseTo(turn.y - 8, 1);
+  // A to B leaves through a stub and climbs past A's corner: both sides of
+  // that climb are taken, so the label keeps its automatic place and says so.
+  await open(page);
+  const automatic = (await geo(page)).edges.e1.label;
+  await open(page, variant("label-taken", "diagram", (text) => text.replace(
+    '{ "id": "e1", "from": "A", "to": "B" }',
+    '{ "id": "e1", "from": "A", "to": "B", "labelAt": "start" }',
+  )));
+  g = await geo(page);
+  expect(g.edges.e1.label).toEqual(automatic);
+  const moved = g.issues.find((i) => i.code === "geometry/label-position");
+  expect(moved).toMatchObject({ id: "e1", severity: "warning", evidence: { region: automatic } });
+  // Invalid declarations stop packaging.
+  const invalid = join(work, "label-invalid.html");
+  writeFileSync(invalid, readFileSync("tests/fixtures/diagram.html", "utf8").replace(down, `${down}, "labelSide": "left"`));
+  const packed = spawnSync("python3", [
+    "plugins/musekit/skills/diagram-design/scripts/prepare_diagram.py", invalid, "--output", invalid,
+  ], { encoding: "utf8" });
+  expect(packed.status).not.toBe(0);
+  expect(packed.stderr).toContain("labelSide 需要和 labelAt 一起写");
+});
+
+test("a column keeps one line through steps of different widths and evens its gaps across a split", async ({ page }) => {
+  await open(page, variant("column", "column", (text) => text));
+  const g = await geo(page);
+  // The main line runs straight from the first step to the split, although
+  // the steps it passes through differ in width.
+  const xs = ["e0", "e1", "e2"].flatMap((id) => g.edges[id].points.map((p) => p.x));
+  expect(new Set(xs).size).toBe(1);
+  // The two centered branches count as one step of the column.
+  const order = ["n1", "n2", "n3", "n4", "left", "n5"];
+  const gaps = order.slice(1).map((id, i) =>
+    g.nodes[id].y - (g.nodes[order[i]].y + g.nodes[order[i]].h));
+  for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0], 1);
+  expect(g.nodes.right.y).toBeCloseTo(g.nodes.left.y, 1);
+  expect(g.issues).toEqual([]);
+});
+
+test("a solid arrow head is filled, points along its line and stays solid in the exported PNG", async ({ page }) => {
+  const heads = {};
+  for (const head of ["open", "solid"]) {
+    await open(page, variant(`arrow-${head}`, "diagram", (text) =>
+      text.replace('"name": "editor-regression",', `"name": "editor-regression", "arrowHead": "${head}",`)));
+    heads[head] = await page.evaluate(async () => {
+      const d = window.museDiagram,
+        points = d.getGeometry().edges.e1.points,
+        a = points.at(-2),
+        b = points.at(-1),
+        length = Math.hypot(b.x - a.x, b.y - a.y),
+        u = { x: (b.x - a.x) / length, y: (b.y - a.y) / length };
+      const head = document.querySelector("#mk-arrow-e1 path"),
+        line = document.querySelector('[data-diagram-edge="e1"]'),
+        end = line.getPointAtLength(line.getTotalLength());
+      // Sample the PNG beside the line, inside where a head 7 px long and
+      // 7 px wide with its tip on the end point is filled: the strip an open
+      // head leaves empty between its line and its arms.
+      const scale = 2,
+        bitmap = await createImageBitmap(await d.exportPNG(scale)),
+        canvas = new OffscreenCanvas(bitmap.width, bitmap.height),
+        ctx = canvas.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      const at = (back, side) =>
+        Array.from(
+          ctx.getImageData(
+            Math.floor((b.x - u.x * back - u.y * side) * scale),
+            Math.floor((b.y - u.y * back + u.x * side) * scale),
+            1,
+            1,
+          ).data,
+        );
+      const paper = at(5, 8),
+        inked = (c) => c.slice(0, 3).reduce((s, v, i) => s + Math.abs(v - paper[i]), 0) > 120;
+      const samples = [];
+      for (let back = 5.5; back <= 7; back += 0.5)
+        for (let side = 1.5; side <= back * 0.5 - 1.25; side += 0.25)
+          samples.push(at(back, side), at(back, -side));
+      return {
+        fill: head.getAttribute("fill"),
+        closed: /Z$/.test(head.getAttribute("d")),
+        // How far the drawn line stops short of the end, along the line.
+        short: (b.x - end.x) * u.x + (b.y - end.y) * u.y,
+        off: Math.abs((b.x - end.x) * u.y - (b.y - end.y) * u.x),
+        filled: samples.filter(inked).length / samples.length,
+        samples: samples.length,
+      };
+    });
+  }
+  expect(heads.open).toMatchObject({ fill: "none", closed: false });
+  expect(heads.open.short).toBeCloseTo(0, 1);
+  expect(heads.solid).toMatchObject({ fill: "#334155", closed: true });
+  // The line ends at the head's base, so its tip lands on the end point.
+  expect(heads.solid.short).toBeCloseTo(7, 1);
+  expect(heads.solid.off).toBeCloseTo(0, 1);
+  expect(heads.solid.samples).toBeGreaterThan(10);
+  expect(heads.solid.filled).toBeGreaterThan(0.9);
+  expect(heads.open.filled).toBeLessThan(0.2);
+  const invalid = join(work, "arrow-invalid.html");
+  writeFileSync(invalid, readFileSync("tests/fixtures/diagram.html", "utf8").replace('"name": "editor-regression",', '"name": "editor-regression", "arrowHead": "filled",'));
+  const packed = spawnSync("python3", [
+    "plugins/musekit/skills/diagram-design/scripts/prepare_diagram.py", invalid, "--output", invalid,
+  ], { encoding: "utf8" });
+  expect(packed.status).not.toBe(0);
+  expect(packed.stderr).toContain("arrowHead 只支持 open 或 solid");
+});
+
+test("a height limit lets the canvas grow up to it and reports where it overflows", async ({ page }) => {
+  const limit = (name, value) => variant(name, "diagram", (text) =>
+    text.replace('"name": "editor-regression",', `"name": "editor-regression", "maxHeight": ${value},`));
+  await open(page, limit("height-fits", 960));
+  expect((await geo(page)).issues.filter((i) => i.code === "geometry/canvas-height")).toEqual([]);
+  await open(page, limit("height-over", 640));
+  const g = await geo(page),
+    over = g.issues.find((i) => i.code === "geometry/canvas-height");
+  const height = await page.evaluate(() => window.museDiagram.root.offsetHeight);
+  // The lowest node leads; the others reaching past the limit follow.
+  expect(over).toMatchObject({
+    id: "C",
+    severity: "error",
+    relatedIds: ["D"],
+    evidence: { height, maxHeight: 640, region: { x: 0, y: 640, h: height - 640 } },
+  });
+});
+
 test("SVG label backgrounds hide their own wire in the exported PNG", async ({
   page,
 }) => {

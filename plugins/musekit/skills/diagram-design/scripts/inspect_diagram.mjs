@@ -77,6 +77,33 @@ export function environmentFailure(
   return undefined;
 }
 
+// Canvas coordinates for the report: every node, endpoint, bend and label as
+// the reader sees them, so reviewers and authors read positions instead of
+// measuring them. Two decimals keep sub-pixel layout visible without noise.
+export function geometryReport(geometry) {
+  const round = (v) => Math.round(v * 100) / 100,
+    rect = (r) =>
+      r && { x: round(r.x), y: round(r.y), w: round(r.w), h: round(r.h) };
+  return {
+    nodes: Object.fromEntries(
+      Object.entries(geometry.nodes).map(([id, r]) => [id, rect(r)]),
+    ),
+    edges: Object.fromEntries(
+      Object.entries(geometry.edges).map(([id, e]) => [
+        id,
+        {
+          from: e.from,
+          to: e.to,
+          points: e.points.map((p) => ({ x: round(p.x), y: round(p.y) })),
+          ...(e.fromPort ? { fromPort: e.fromPort } : {}),
+          ...(e.toPort ? { toPort: e.toPort } : {}),
+          ...(e.label ? { label: rect(e.label) } : {}),
+        },
+      ]),
+    ),
+  };
+}
+
 export const digest = (bytes) => ({
   sha256: createHash("sha256").update(bytes).digest("hex"),
   bytes: Buffer.byteLength(bytes),
@@ -191,12 +218,20 @@ export async function inspectDiagram(input, options) {
         state: d.getState(),
         width: d.root.offsetWidth,
         height: d.root.offsetHeight,
+        authored: { width: d.originalSize.w, height: d.originalSize.h },
       };
     });
     report.checks.initialization = true;
-    report.canvas = { width: initial.width, height: initial.height };
+    report.canvas = {
+      width: initial.width,
+      height: initial.height,
+      authored: initial.authored,
+    };
     report.nodes = Object.keys(initial.geometry.nodes).length;
     report.edges = Object.keys(initial.geometry.edges).length;
+    report.geometry = geometryReport(initial.geometry);
+    // Tidy and editor offsets from the source positions, as saved.
+    report.state = initial.state;
     report.issues = initial.geometry.issues;
     report.errorCount = report.issues.filter(
       (i) => i.severity !== "warning",

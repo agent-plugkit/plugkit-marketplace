@@ -125,6 +125,10 @@ def validate(text):
             raise ValueError('portDistribution 只支持 center 或 spread')
         if config.get('layout', 'authored') not in ('authored', 'tidy'):
             raise ValueError('layout 只支持 authored 或 tidy')
+        if config.get('arrowHead', 'open') not in ('open', 'solid'):
+            raise ValueError('arrowHead 只支持 open 或 solid')
+        if 'maxHeight' in config and (not finite(config['maxHeight']) or config['maxHeight'] <= 0):
+            raise ValueError('maxHeight 必须是正数')
         ids = set()
         for edge in config['edges']:
             identity = edge.get('id')
@@ -149,6 +153,10 @@ def validate(text):
                         d.errors.append(f'{identity}: 无效端口')
             if 'points' in edge and not valid_points(edge['points']):
                 d.errors.append(f'{identity}: 无效折点坐标')
+            if edge.get('labelAt', 'start') not in ('start', 'end'):
+                d.errors.append(f'{identity}: labelAt 只支持 start 或 end')
+            if 'labelSide' in edge and ('labelAt' not in edge or edge['labelSide'] not in ('left', 'right', 'top', 'bottom')):
+                d.errors.append(f'{identity}: labelSide 需要和 labelAt 一起写，只支持 left、right、top、bottom')
         if len(set(d.labels)) != len(d.labels):
             d.errors.append('同一连线只能有一个标签容器')
         for label in d.labels:

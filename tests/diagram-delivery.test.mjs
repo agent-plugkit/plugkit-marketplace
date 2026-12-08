@@ -74,6 +74,23 @@ test("delivery commits exact checked bytes and independent PNG receipts without 
   assert.deepEqual(digest(await fs.readFile(source)), report.source);
   assert.equal(report.visualReview, "not-performed");
   assert.equal(report.semanticReview, "not-performed");
+  // Positions come with the report: node boxes, routes, ports and labels in
+  // canvas pixels, the saved offsets from the source, and the canvas size the
+  // source declared next to the one it grew to.
+  const nodes = Object.values(report.geometry.nodes),
+    edges = Object.values(report.geometry.edges);
+  assert.equal(nodes.length, report.nodes);
+  assert.equal(edges.length, report.edges);
+  for (const box of nodes)
+    assert.deepEqual(Object.keys(box), ["x", "y", "w", "h"]);
+  for (const edge of edges) {
+    assert.ok(edge.from && edge.to && edge.points.length >= 2);
+    assert.ok(edge.fromPort.side && edge.toPort.side);
+  }
+  assert.equal(report.state.initialized, true);
+  assert.deepEqual(first.result.canvas, report.canvas);
+  assert.ok(report.canvas.authored.width <= report.canvas.width);
+  assert.ok(report.canvas.authored.height <= report.canvas.height);
   const oldReport = await fs.readFile(first.result.report),
     oldPNG = await fs.readFile(first.result.png);
   const second = await run(args);
@@ -94,6 +111,10 @@ test("strict warnings, malformed input and geometry failures preserve old artifa
   assert.equal(strict.code, 1);
   assert.equal(strict.result.committed, false);
   assert.ok(strict.result.issues.some((i) => i.severity === "warning"));
+  // A refused delivery still says where everything is.
+  const checked = JSON.parse(readFileSync(good.result.report, "utf8"));
+  assert.deepEqual(strict.result.geometry, checked.geometry);
+  assert.deepEqual(strict.result.canvas, checked.canvas);
   assert.deepEqual(await fs.readFile(output), before);
   await fs.writeFile(source, "<html>incomplete");
   const malformed = await run(args);
