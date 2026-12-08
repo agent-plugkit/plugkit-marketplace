@@ -4,12 +4,12 @@ category: color
 nature: value
 name: 双色印版
 status: draft
-scenes: [graphic, web, slides, data]
+scenes: [graphic, web, slides, diagram, data]
 affinity: [mono-print]
 conflicts: []
 tokens:
   paper:
-    value: "#FAFAF7"
+    value: "#FAFAFA"
     role: 中性白纸面：纸不是印版，但它是构图的一部分
   ink:
     value: "#2148B8"
@@ -18,7 +18,7 @@ tokens:
     value: "#C65F38"
     role: 副印版：每个画面只做一件事，例如大号日期、一处大字注释或一次叠印；只用于大字和大面积
   on-accent:
-    value: "#FAFAF7"
+    value: "#FAFAFA"
     role: 副印版色块上的反白大字
 interface:
   info:
@@ -26,7 +26,7 @@ interface:
     role: 信息说明：钴蓝和群青变体就是主印版，其余变体另加一种蓝
   success:
     value: "#127946"
-    role: 完成的说明文字和「✓」；盖章的副印版大字按文法使用
+    role: 完成的说明文字；完成章用副印版，按文法使用
   warning:
     value: "#876400"
     role: 待注意的说明

@@ -201,7 +201,7 @@ test('templates link workflow examples per scene and resolve points to the curre
     'editorial-serif': ['data', 'graphic', 'web'],
     'japanese-ma': ['graphic', 'web'],
     'neo-swiss': ['data', 'diagram', 'graphic', 'web'],
-    'mono-print': ['slides'],
+    'mono-print': ['graphic', 'slides', 'web'],
     'veiled-frame': ['graphic', 'web'],
     'light-field': ['graphic', 'web'],
   };
@@ -436,7 +436,7 @@ test('resolve applies variants, scene overrides and reports missing adaptations'
 });
 
 test('every template resolves for diagrams, with adaptations only where a direction was translated', () => {
-  const translated = new Set(['neo-swiss', 'neo-brutalism', 'japanese-ma']);
+  const translated = new Set(['neo-swiss', 'neo-brutalism', 'japanese-ma', 'mono-print']);
   for (const id of ['neo-swiss', 'neo-brutalism', 'japanese-ma', 'editorial-serif', 'mono-print']) {
     assert.ok(frontmatter(join(library, `templates/${id}.md`)).scenes.includes('diagram'), id);
     const style = cli('resolve', id, '--scene', 'diagram');

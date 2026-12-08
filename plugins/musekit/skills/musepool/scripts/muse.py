@@ -160,7 +160,7 @@ LIBRARY_CATEGORIES = ("color", "typography", "grid", "spacing", "shape")
 # 还没改到组件标准的库内 Template：上面的标准对它们只提示。每个风格达标后移出，清空后删掉这个名单和它的测试；
 # 达标了却还在名单里时 check 报错，名单只能变短。
 PENDING_COMPONENT_STANDARD = ("broadsheet", "editorial-serif", "frosted-grid", "japanese-ma",
-                              "mono-print", "neo-brutalism")
+                              "neo-brutalism")
 
 
 def derive_shape(values) -> dict[str, tuple[object, str]]:
@@ -1252,7 +1252,7 @@ def cmd_resolve(args, lib: Library):
     if data:
         skipping = near or (auto and dark_near)
         order = ("颜色按顺序取用，不循环；只有下面写明的近出错色可以跳过" if skipping else "颜色按顺序取用，不循环、不跳号")
-        out += ["## 数据色板", "", f"按数据要做的事选一组。{order}；同一序列在各面板里用同一个颜色。", "",
+        out += ["## 数据色板", "", f"按数据要做的事选一组。{order}；同一序列在各面板里用同一个颜色。本场景适配写了焦点怎么画时，按适配，下面的强调做法只在适配没写时用。", "",
                 "| 用途 | 颜色 | 怎么用 |", "| --- | --- | --- |",
                 f"| 分类 `categorical` | {'、'.join(data['categorical'])} | 区分序列身份。序列比颜色多时，把小项合并为「其他」或分面，不另造颜色；除颜色外再配直接标注、形状或线型 |",
                 f"| 顺序 `sequential` | {'、'.join(data['sequential'])} | 表示多少：第一色最接近纸面，越往后离纸面越远 |",
