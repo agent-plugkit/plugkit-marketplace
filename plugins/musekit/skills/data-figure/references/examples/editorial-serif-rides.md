@@ -51,7 +51,7 @@ style.md 的「本场景适配」写了 data：图是书里的一幅图，上方
 
 [绘图代码](editorial-serif-rides/plot_rides.py)读 rides.csv 和 style.md 的 frontmatter，用 matplotlib 按 96 dpi 以像素设计版面：`figsize` = 680 ÷ 96，字号 pt = px × 0.75。图高是各段间距累加出来的（约 680 px）；坐标区高 300 px，让纵轴每 100 万次占 75 px。图题和导语里的数字和月份都由脚本从数据算出，并用断言守住：另两城峰谷之比都不到 2 倍，图题才能说北渡「起落最大」；白沙的两个高点和盛夏回落也先断言再写进导语。
 
-把脚本、rides.csv 和解析出的 style.md 放在同一个作品目录，在那里运行 `python3 plot_rides.py --fonts <字体目录>`；也可以用 `--style`、`--data`、`--out` 分别指定。字体目录里直接放 style.md「字体」一节列出的 Source Serif 4、Noto Serif SC、朱雀仿宋和 IBM Plex Mono 的字体文件（`.otf` 或 `.ttf`）。脚本先注册字体目录里的字体，并删掉系统里装着的同名字体，再逐个角色打印实际用到的文件，不在字体目录里就停下。PNG 导出 1360 px、背景是不透明的 `paper`。交付的 SVG 转成路径：不知道杂志用 `<img>` 还是内联嵌入，`<img>` 不加载外部字体；根元素宽高写成 px，并带 `role="img"`、图题作 `<title>`、导语和图注作 `<desc>`。`review/` 里另有一份活文字的 SVG 给检查脚本读，正文、仿宋、等宽三种文字各自的字体栈末尾都接通用的 `serif`；页面加载了这些网页字体、要内联嵌入时也可以用它。
+把脚本、rides.csv 和解析出的 style.md 放在同一个作品目录，在那里运行 `python3 plot_rides.py --fonts <字体目录>`；也可以用 `--style`、`--data`、`--out` 分别指定。字体目录里直接放 style.md「字体」一节列出的 Source Serif 4、Noto Serif SC、朱雀仿宋和 IBM Plex Mono 的字体文件（`.otf` 或 `.ttf`）。脚本先注册字体目录里的字体，并删掉系统里装着的同名字体，再逐个角色打印实际用到的文件，不在字体目录里就停下。PNG 导出 1360 px、背景是不透明的 `paper`。交付的 SVG 转成路径：不知道杂志用 `<img>` 还是内联嵌入，`<img>` 不加载外部字体；根元素宽高写成 px，并带 `role="img"`、图题作 `<title>`、导语和图注作 `<desc>`。`review/` 里另有一份活文字的 SVG 给检查脚本读，正文、仿宋、等宽三种文字各自的字体栈末尾都接通用的 `serif`；页面加载了这些网页字体、要内联嵌入时也可以用它。给了 `--fonts` 时，这份 SVG 的 `<style>` 里用 `@font-face` 指向字体目录的文件，检查脚本渲染的字形和 PNG 是同一套（报告里写 `webfont`）。
 
 ## 评审发现与修正
 

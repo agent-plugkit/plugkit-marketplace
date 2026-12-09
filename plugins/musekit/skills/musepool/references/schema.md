@@ -148,7 +148,7 @@ variants:
 | `status`、`source` | 状态；来源为 `library`、`user` 或 `composed` |
 | `scenes`、`mood` | 适用场景；用于检索的气质词 |
 | `seeds` | 类别到 Seed id 的映射；`color`、`typography`、`grid`、`spacing` 必填，库内和用户 Template 还必须有 `shape`（组件的形态角色由它给值；混搭 Template 可以没有，按推导默认） |
-| `variants` | `default` 与 `options`，取值来自颜色 Seed 的变体；可选 `schemes: [light, dark]` 声明深浅轴，这时 `options` 只列强调色变体；见下方「跟随系统深浅色」 |
+| `variants` | `default` 与 `options`，取值来自颜色 Seed 的变体；可选 `schemes: [light, dark]` 声明深浅轴，这时 `options` 只列强调色变体；可选 `notes` 按变体名各写一句什么内容选它（如 `ai: 更冷静，适合机构与学术内容`），`show` 和 style.md 的来源一节照写；键只能是 `options` 或 `schemes` 里的名字；见下方「跟随系统深浅色」 |
 | `overrides` | 按场景覆盖 token 值，见下方「场景覆盖」 |
 | `exemplars` | Precedent id 列表 |
 | `examples` | 可选。场景到 Workflow 制作示例的映射，路径相对插件根，例如 `web: skills/web-design/references/examples/<名称>.md`；场景必须在 `scenes` 里，文件必须存在。`resolve` 只输出当前场景那一条 |

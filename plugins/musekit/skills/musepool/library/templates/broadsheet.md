@@ -20,6 +20,9 @@ seeds:
 variants:
   default: red
   options: [red, blue]
+  notes:
+    red: 活动、公告与社区内容
+    blue: 更冷静，用于机构、研究和周报
 overrides:
   graphic:
     canvas-width: 1080px

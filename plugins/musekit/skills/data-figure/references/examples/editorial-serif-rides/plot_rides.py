@@ -16,8 +16,10 @@ Noto Serif），最后回退到 matplotlib 自带的 DejaVu Serif；字体栈里
 import argparse
 import csv
 import json
+import os
 import re
 from pathlib import Path
+from urllib.parse import quote
 
 import matplotlib
 
@@ -327,6 +329,15 @@ def main():
         before = ", ".join(f"'{n}'" for n in used)
         after = ", ".join(f"'{n}'" for n in dict.fromkeys([*extra, *family[:2], *serif])) + ", serif"
         text = text.replace(f"font-family: {before};", f"font-family: {after};")
+    # 检查脚本用浏览器渲染这份 SVG：给了字体目录时用 @font-face 指向那里的文件，
+    # 否则它取系统里的同名字体（或回退），量到的字形和 PNG 不是同一套。
+    if args.fonts:
+        root = args.fonts.resolve()
+        faces = [
+            f"@font-face {{ font-family: '{f.name}'; font-weight: {f.weight}; font-style: {f.style}; "
+            f"src: url('{quote(os.path.relpath(f.fname, svg.parent.resolve()))}'); }}"
+            for f in font_manager.fontManager.ttflist if Path(f.fname).resolve().parent == root]
+        text = text.replace('<style type="text/css">', '<style type="text/css">\n' + "\n".join(faces) + "\n", 1)
     svg.write_text(text, encoding="utf-8")
     fig.savefig(f"{stem}.png", dpi=DPI * PNG_SCALE, facecolor=paper)
     print(f"{stem}.svg（转路径）\n{svg}（活文字，供检查）\n{stem}.png  ({W * PNG_SCALE} x {H * PNG_SCALE} px; display {W} x {H})")

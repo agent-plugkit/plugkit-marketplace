@@ -1123,3 +1123,19 @@ test("fixed canvas diagnostics locate objects, save remains available and invali
   await page.getByRole("button", { name: "导出 PNG" }).click();
   await expect(page.getByRole("alert")).toContainText("图片资源损坏");
 });
+
+test("a body pushed down by the header and gap on first load is reported with the distance", async ({ page }) => {
+  await open(page);
+  let g = await geo(page);
+  expect(g.issues.filter((i) => i.code === "geometry/body-offset")).toEqual([]);
+  // A taller header pushes its bottom plus the default 24 px gap past the
+  // first group's top, so the runtime moves the whole body down.
+  await open(page, variant("body-offset", "diagram", (text) =>
+    text.replace("height: 94px;\n        border-bottom", "height: 194.4px;\n        border-bottom")));
+  g = await geo(page);
+  const offset = await page.evaluate(() => window.museDiagram.getState().bodyOffset);
+  expect(offset).toBeGreaterThan(0);
+  const pushed = g.issues.find((i) => i.code === "geometry/body-offset");
+  expect(pushed).toMatchObject({ severity: "warning", evidence: { distance: Math.round(offset * 100) / 100 } });
+  expect(pushed.message).toContain(`${Math.ceil(offset)} px`);
+});

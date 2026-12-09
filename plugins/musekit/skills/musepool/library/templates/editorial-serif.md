@@ -20,6 +20,9 @@ seeds:
 variants:
   default: burgundy
   options: [burgundy, forest]
+  notes:
+    burgundy: 文学、文化、艺术；两边都沾或拿不准时用它
+    forest: 自然、城市、研究
 overrides:
   graphic:
     canvas-width: 1080px

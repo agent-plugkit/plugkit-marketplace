@@ -163,10 +163,28 @@ test('show gives a template summary for choosing it, and the full text only with
   assert.match(summary, /^场景：.*graphic（已写适配）.*data（已写适配）$/m);
   assert.match(cli('show', 'neo-brutalism'), /^场景：.*graphic（已写适配）.*data（未验证适配）$/m);
   assert.match(summary, /^变体：shu, ai（默认 shu）$/m);
+  // Each variant's choosing note follows the variant line; a style without notes prints none.
+  assert.match(summary, /^变体：shu, ai（默认 shu）\n  shu：.+\n  ai：.+\n深浅：/m);
+  assert.match(cli('show', 'light-field'), /^变体：.*\n深浅：/m);
+  assert.match(cli('resolve', 'japanese-ma', '--scene', 'web', '--variant', 'ai'), /变体 ai（.+）。/);
   assert.match(summary, /^样张：library\/templates\/japanese-ma\.png$/m);
   assert.doesNotMatch(summary, /^seeds:|## 文法|overrides/m);
   assert.match(cli('show', 'light-field'), /^深浅：light, dark$/m);
   assert.equal(cli('show', 'japanese-ma', '--full'), readFileSync(join(library, 'templates', 'japanese-ma.md'), 'utf8'));
+});
+
+test('check rejects a variant note for a variant the template cannot select', () => {
+  const copy = mkdtempSync(join(tmpdir(), 'musepool-notes-'));
+  try {
+    cpSync(plugin, copy, { recursive: true });
+    const path = join(copy, 'skills/musepool/library/templates/japanese-ma.md');
+    writeFileSync(path, readFileSync(path, 'utf8').replace('    ai: ', '    kon: '));
+    const result = spawnSync('python3', [join(copy, 'skills/musepool/scripts/muse.py'), 'check'], { encoding: 'utf8' });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /template japanese-ma：variants\.notes 的 kon 不是能选的变体/);
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
 });
 
 test('check rejects a precedent with a dead reference, a broken id, or no reason to stay', () => {

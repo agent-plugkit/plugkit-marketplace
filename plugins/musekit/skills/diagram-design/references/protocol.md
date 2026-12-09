@@ -153,6 +153,7 @@ SVG 不自动重新断行；运行代码测量所有内容并限制外框最小�
 | `geometry/uneven-peers` | 同一行外形相同的节点高度、或同一列外形相同的节点宽度相差超过 1 px。 |
 | `geometry/uneven-gaps` | 同一行或同一列依次相连的节点间距相差超过 1 px，且平均间距不低于 24 px、容得下链上标签；分叉与汇合的分支算作一级。`evidence` 带链的区域和各段间距。 |
 | `geometry/label-position` | `labelAt` 声明的两侧位置都被占用，标签已改用自动位置。 |
+| `geometry/body-offset` | 首次打开时页眉底加 `gap` 超出主体最上面的对象，运行时把整个主体下移；`evidence.distance` 是下移量。编辑器里手动设的整体下移不报。 |
 
 `geometry/canvas-height` 是错误：画布超过 `maxHeight`，`evidence` 带越界区域、实际高度与上限。
 

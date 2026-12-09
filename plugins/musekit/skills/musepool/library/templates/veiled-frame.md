@@ -19,6 +19,9 @@ seeds:
 variants:
   default: bright
   options: [bright, dusk]
+  notes:
+    bright: 照片明亮时：浅纱、近黑墨
+    dusk: 照片偏暗时：深色纱、近白墨
 overrides:
   graphic:
     canvas-width: 1080px

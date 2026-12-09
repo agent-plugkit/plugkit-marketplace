@@ -20,6 +20,9 @@ seeds:
 variants:
   default: shu
   options: [shu, ai]
+  notes:
+    shu: 温暖，有节庆与手作感
+    ai: 更冷静，适合机构与学术内容
 overrides:
   graphic:
     canvas-width: 1080px

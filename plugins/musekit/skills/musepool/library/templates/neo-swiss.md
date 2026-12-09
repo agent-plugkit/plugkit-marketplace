@@ -20,6 +20,9 @@ seeds:
 variants:
   default: signal-red
   options: [signal-red, cobalt]
+  notes:
+    signal-red: 更热，像活动与宣言
+    cobalt: 更冷，像机构与档案
   schemes: [light, dark]
 overrides:
   graphic:

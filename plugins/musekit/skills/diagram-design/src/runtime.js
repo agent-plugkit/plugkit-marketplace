@@ -262,6 +262,9 @@ export class Diagram {
         this.minimumOffset,
         this.state.bodyOffset,
       );
+      // The author's coordinates put the body closer to the header than
+      // `gap`, so the whole body moved down; report it on this first load.
+      if (this.minimumOffset > 0.5) this.autoOffset = this.state.bodyOffset;
       if (this.config.layout === "tidy") this.tidy();
       this.state.initialized = true;
     }
@@ -1199,6 +1202,26 @@ export class Diagram {
       });
       issues.push(diagnostic);
     };
+    if (this.autoOffset && this.state.bodyOffset === this.autoOffset) {
+      const distance = Math.round(this.autoOffset * 100) / 100;
+      const step = Math.ceil(this.autoOffset);
+      issues.push(
+        issue(
+          "body-offset",
+          "body",
+          `页眉底加 gap 超出主体起点，运行时把整个主体下移了 ${distance} px，坐标不再是源文件里写的值；在源文件里把主体对象整体下移 ${step} px，或把 gap 减小 ${step} px`,
+          {
+            severity: "warning",
+            evidence: {
+              distance,
+              contentTop: this.baseContentTop,
+              gap: this.config.gap ?? 24,
+              header: header,
+            },
+          },
+        ),
+      );
+    }
     for (const n of [...this.nodes.values()].filter((n) => !n.row)) {
       const b = boxes.get(n.id);
       if (

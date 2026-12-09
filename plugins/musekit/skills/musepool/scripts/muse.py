@@ -1035,6 +1035,13 @@ def cmd_search(args, lib: Library):
             print(f"    命中：{', '.join(hits)}")
 
 
+def variant_notes(template) -> dict[str, str]:
+    """Template 给各变体写的选用说明（`variants.notes`），按 options、schemes 的顺序；没写的变体不列。"""
+    variants = template.get("variants") or {}
+    notes = variants.get("notes") if isinstance(variants.get("notes"), dict) else {}
+    return {name: notes[name] for name in [*(variants.get("options") or []), *scheme_axis(template)] if name in notes}
+
+
 def template_summary(template) -> list[str]:
     """Template 的摘要：选风格和定变体要的事实。值和规则不在这里，制作时从 resolve 出的 style.md 取。"""
     variants = template.get("variants") or {}
@@ -1046,6 +1053,7 @@ def template_summary(template) -> list[str]:
              f"场景：{'、'.join(scenes)}",
              f"变体：{', '.join(options) if options else '无'}"
              + (f"（默认 {variants['default']}）" if variants.get("default") else ""),
+             *(f"  {name}：{text}" for name, text in variant_notes(template).items()),
              f"深浅：{', '.join(schemes) if schemes else '未声明'}",
              f"气质：{'、'.join(map(str, template.get('mood', [])))}"]
     specimen = TEMPLATES / f"{template['id']}.png"
@@ -1212,7 +1220,9 @@ def cmd_resolve(args, lib: Library):
         shown_variant = f"{variant or '无'}，深浅{'跟随系统切换' if auto else '取 ' + scheme}"
     else:
         shown_variant = "light / dark，跟随系统深浅色切换" if auto else variant or "无"
-    out.append(f"- Template `{template['id']}`，来源 {template.get('source', 'library')}，状态 {template['status']}，变体 {shown_variant}。")
+    note = variant_notes(template).get(variant)
+    out.append(f"- Template `{template['id']}`，来源 {template.get('source', 'library')}，状态 {template['status']}，变体 {shown_variant}"
+               + (f"（{note}）" if note else "") + "。")
     if auto:
         out.append("- 跟随系统深浅色：`:root` 是浅色值，`@media (prefers-color-scheme: dark)` 块改写深色下变化的值（颜色、阴影等）。"
                    "页面的颜色与阴影都从变量取，不写死；只要一种外观时，用 "
@@ -2080,6 +2090,17 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
     for name in ((template.get("variants") or {}).get("options") or []) if color else []:
         if name not in (color.get("variants") or {}):
             errors.append(f"{where}：变体 {name} 不是颜色 Seed {color['id']} 的变体")
+    advice = (template.get("variants") or {}).get("notes")
+    if advice is not None:
+        selectable = [*((template.get("variants") or {}).get("options") or []), *scheme_axis(template)]
+        if not isinstance(advice, dict):
+            errors.append(f"{where}：variants.notes 要写成「变体名: 一句选用说明」")
+        else:
+            for name, text in advice.items():
+                if name not in selectable:
+                    errors.append(f"{where}：variants.notes 的 {name} 不是能选的变体（可选：{', '.join(selectable)}）")
+                elif not isinstance(text, str) or not text.strip():
+                    errors.append(f"{where}：variants.notes 的 {name} 要写一句选用说明")
     schemes = scheme_axis(template)
     if schemes:
         # 深浅轴只有 light 和 dark；light 可以就是默认值，dark 要由颜色 Seed 给出。强调色和深浅分两条轴，不混写。
