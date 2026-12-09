@@ -5,7 +5,7 @@ nature: value
 name: 墨与朱
 status: draft
 scenes: [graphic, web, slides, diagram, data]
-affinity: [japanese-ma, editorial-serif]
+affinity: [japanese-ma]
 conflicts: []
 tokens:
   paper:
@@ -15,30 +15,33 @@ tokens:
     value: "#1E1D1A"
     role: 墨色：正文与标题
   ink-muted:
-    value: "#6B665D"
-    role: 淡墨：注释、元数据与竖排小字
+    value: "#686660"
+    role: 淡墨：注释、元数据、表头、常态的状态词；和纸一样暖，不另加暖
   accent:
     value: "#B83A2E"
-    role: 朱色：每屏只用在一种标记上，印章、一个关键词或表单的选中状态
+    role: 朱色：每屏只用在一个小记号上：纸面的一枚印章、一个朱点或一处关键词；不标当前、选中和可点的东西
   on-accent:
     value: "#F4F1EA"
     role: 朱色印章上的反白字
 interface:
   selected:
     ref: paper
-    role: 选中项不铺底色，靠墨框和一枚朱色小方点表示
+    role: 选中不铺底色，靠复选格填成的墨色小方块表示
+  overlay:
+    value: "rgba(244, 241, 234, 0.88)"
+    role: 弹层背后的遮罩：纸色 88%，把底下的页面盖淡，不压暗
   info:
     value: "#456793"
-    role: 藍：信息说明，前面一枚同色小方点；藍变体就是强调色
+    role: 藍：「提示」这个状态词和行内说明；藍变体就是强调色
   success:
     value: "#3F7042"
-    role: 松叶：完成确认前的小记号
+    role: 松叶：做成了的结果词（已保存、已预约）
   warning:
     value: "#895B16"
-    role: 黄土：待注意的说明，前面一枚同色小方点
+    role: 黄土：「注意」这个状态词和逾期的天数
   error:
     ref: accent
-    role: 朱：出错说明，字段下一行文字（朱笔即订正）；藍变体照样用朱
+    role: 朱：出错说明，字段下一行文字（朱笔即订正）；朱不标当前和选中，所以不会和出错混读；藍变体照样用朱
 variants:
   shu:
     accent: "#B83A2E"
@@ -68,7 +71,7 @@ pairs:
 
 ## 要点
 
-- 纸与墨占据几乎全部画面；朱色每屏只用在一种标记上，面积小而准确，像一枚印章或一处圈点。
+- 纸与墨占据几乎全部画面；朱色每屏只用在一个小记号上，面积小而准确，像一枚印章或一处圈点。当前、选中、主操作这些界面记号都用墨，不用朱。
 - 层次靠墨的浓淡（`ink` 与 `ink-muted`）建立，不引入第二种彩色；应用界面的状态色（藍、松叶、黄土与朱）只表达状态，不进版面。数据图的数据色板也是例外，只用在数据图上。
 - 两个变体：朱色温暖、有节庆与手作感；藍（ai）更冷静，适合机构与学术内容。
 

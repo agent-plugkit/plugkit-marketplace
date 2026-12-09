@@ -7,18 +7,19 @@
 <meta name="description" content="窑开：北坡窑 2027 秋季柴烧开窑日，2027.10.23—10.24，青梅谷 · 北坡窑。虚构示例活动。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400&family=Noto+Sans+SC:wght@400&display=swap" rel="stylesheet">
 <style>
 :root {
   --color-paper: #F4F1EA;
   --color-ink: #1E1D1A;
-  --color-ink-muted: #6B665D;
+  --color-ink-muted: #686660;
   --color-accent: #B83A2E;
   --color-on-accent: #F4F1EA;
   --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
   --font-text: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
   --font-cjk: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
-  --weight-display: 400;
+  --font-label: "Noto Sans SC", "Noto Serif SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", "Source Han Serif SC", "Songti SC", "SimSun", sans-serif;
+  --weight-display: 300;
   --weight-text: 400;
   --weight-strong: 600;
   --size-display: 88px;
@@ -41,28 +42,52 @@
   --space-unit: 8px;
   --space-1: 4px;
   --space-2: 8px;
-  --space-3: 16px;
-  --space-4: 24px;
-  --space-5: 32px;
-  --space-6: 48px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
   --space-7: 64px;
   --space-8: 96px;
   --space-9: 128px;
   --space-10: 192px;
-  --radius: 0;
+  --space-beat: 12px;
+  --space-pause: 40px;
+  --space-interval: 64px;
   --rule-width: 1px;
   --rule-state: 2px;
-  --rule-heavy: 6px;
-  --shadow: none;
+  --control-height: 40px;
+  --row-height: 32px;
+  --mark-size: 7px;
   --seal-size: 40px;
+  --radius-control: 0;
+  --radius-container: 0;
+  --radius-overlay: 0;
+  --radius-badge: 0;
+  --control-border: 1px;
+  --elevation-raised: none;
+  --elevation-overlay: none;
+  --color-surface: #F4F1EA;
+  --color-field: #F4F1EA;
+  --color-overlay: rgba(244, 241, 234, 0.88);
+  --color-rule: rgba(30, 29, 26, 0.16);
+  --color-field-border: rgba(30, 29, 26, 0.5);
+  --color-hover: rgba(30, 29, 26, 0.04);
+  --color-selected: #F4F1EA;
+  --color-focus: #1E1D1A;
+  --color-disabled: rgba(30, 29, 26, 0.4);
+  --color-info: #456793;
+  --color-info-surface: rgba(69, 103, 147, 0.1);
+  --color-on-info: #F4F1EA;
+  --color-success: #3F7042;
+  --color-success-surface: rgba(63, 112, 66, 0.1);
+  --color-on-success: #F4F1EA;
+  --color-warning: #895B16;
+  --color-warning-surface: rgba(137, 91, 22, 0.1);
+  --color-on-warning: #F4F1EA;
+  --color-error: #B83A2E;
+  --color-error-surface: rgba(184, 58, 46, 0.07);
+  --color-on-error: #F4F1EA;
   --column-width: 76.67px;
-
-  /* 本作品的推导值 */
-  --nav-h: 80px;           /* 导航一行：size-body × leading-body ≈ 33px，上下各 24px，取 8 的倍数 */
-  --chapter-gap: 55svh;    /* 章节之间：半屏到四分之三屏之间取 55% */
-  /* 竖排标题：muse.py fit --scene web --chars 2 --vertical 给出 151.9–202.5px（按 900px 高首屏）。
-     取 184px，整列约占可用高度 644px 的六成；视口更矮时按 184 / 900 = 20.44svh 同比例封顶 */
-  --title-size: min(184px, 20.44svh);
 }
 /* tablet */
 @media (max-width: 1100px) {
@@ -75,11 +100,25 @@
   :root {
     --columns: 4;
     --gutter: 16px;
-    --margin: 32px;
+    --margin: 24px;
     --size-display: 48px;
     --size-headline: 28px;
     --size-title: 20px;
     --size-body: 16px;
+  }
+}
+
+:root {
+  /* 本作品的推导值 */
+  --nav-h: 80px;           /* 导航一行：size-body × leading-body ≈ 33px，上下各约 24px，取 8 的倍数 */
+  --chapter-gap: 55svh;    /* 章节之间：半屏到四分之三屏之间取 55% */
+  /* 竖排标题：muse.py fit --scene web --chars 2 --vertical 给出 151.9–202.5px（按 900px 高首屏）。
+     取 184px，整列约占可用高度 644px 的六成；视口更矮时按 184 / 900 = 20.44svh 同比例封顶 */
+  --title-size: min(184px, 20.44svh);
+  --label-w: 80px;         /* 表单标签栏：约 72px，四个字的「电子邮箱」加字距放得下 */
+}
+@media (max-width: 767px) {
+  :root {
     --chapter-gap: 50svh;  /* 窄屏章节间隔约为半屏 */
     /* 窄屏：竖排的首屏标题整列约占首屏高度的三分之一。两字竖排的墨迹约为 2.05 × 字号，
        所以字号取 100svh / 3 / 2.05 ≈ 16svh（812 高约 130px，墨迹约 266px） */
@@ -91,7 +130,6 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html {
   background: var(--color-paper);
-  scroll-padding-top: var(--nav-h);
   scroll-behavior: smooth;
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -105,17 +143,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
 .nowrap { white-space: nowrap; }
 .muted { color: var(--color-ink-muted); }
 .vertical { writing-mode: vertical-rl; white-space: nowrap; }
+.label { font-family: var(--font-label); letter-spacing: 0.06em; }   /* 控件文字：导航、按钮、表单 */
 .tag {
+  font-family: var(--font-label);
   font-size: var(--size-meta);
   color: var(--color-ink-muted);
-  letter-spacing: var(--tracking-meta);
+  letter-spacing: 0.06em;
+  font-weight: var(--weight-text);   /* 不继承导语的 300：细黑只加载 400 */
   margin-left: var(--space-2);
   white-space: nowrap;
 }
-:focus-visible { outline: var(--rule-state) solid var(--color-ink); outline-offset: var(--space-1); }
+:focus-visible { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
 
 .grid {
   display: grid;
@@ -124,27 +166,35 @@ a { color: inherit; }
   padding-inline: var(--margin);
 }
 
-/* 导航：一行淡墨字，放在左上角；当前章节用细下划线 */
+/* 墨记号：界面里唯一的记号。主按钮、选中的场次前面各一枚 */
+.button.primary::before,
+.option input:checked + label::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: var(--mark-size);
+  height: var(--mark-size);
+  background: var(--color-ink);
+  margin-right: var(--space-2);
+  vertical-align: 0.12em;
+}
+
+/* 导航：左上一行，不吸顶。站名宋体，栏目词淡墨；单页站点不标当前章节 */
 .nav {
-  position: sticky;
-  top: 0;
-  z-index: 10;
   height: var(--nav-h);
-  background: var(--color-paper);
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-5);
   padding-inline: var(--margin);
+}
+.nav .brand {
+  font-family: var(--font-display);
   letter-spacing: var(--tracking-meta);
-}
-.nav a {
-  color: var(--color-ink-muted);
   text-decoration: none;
-  padding-bottom: var(--space-1);
-  border-bottom: var(--rule-state) solid transparent;
+  margin-right: calc(var(--space-pause) - var(--space-5));   /* 站名和栏目之间一顿 */
 }
-.nav a:hover { color: var(--color-ink); }
-.nav a[aria-current="true"] { color: var(--color-ink); border-bottom-color: var(--color-ink); }
+.nav .item { color: var(--color-ink-muted); text-decoration: none; }
+.nav .item:hover { color: var(--color-ink); }
 
 /* 首屏：竖排标题在右侧三分线上，导语与关键信息退到左下 */
 .hero {
@@ -173,6 +223,8 @@ a { color: inherit; }
 .hero .subtitle {
   color: var(--color-ink-muted);   /* 竖排小字用淡墨（窄屏横排时改回墨色） */
   margin-top: calc(var(--title-size) * 1.12);  /* 从标题第二个字的高度起 */
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
   font-size: var(--size-title);
   line-height: 1;   /* 单列竖排的小字：行高只决定列宽 */
   letter-spacing: var(--tracking-display);
@@ -185,153 +237,139 @@ a { color: inherit; }
   flex-direction: column;
   align-items: flex-start;
 }
-.hero .lead { font-size: var(--size-title); line-height: var(--leading-title); }
-.hero .facts { margin-top: var(--space-6); }
-.hero .date { font-size: var(--size-title); line-height: var(--leading-title); font-weight: var(--weight-strong); }
-.hero .actions { margin-top: var(--space-6); }
-.host-row { display: flex; align-items: center; gap: var(--space-4); }   /* 朱印压在主办一行旁：印文是主办方的窑名 */
-.host-row .seal { margin-block: calc((var(--size-body) * var(--leading-body) - var(--seal-size)) / 2); }  /* 不撑高这一行 */
-.seal {
-  flex: none;
-  width: var(--seal-size);
-  height: var(--seal-size);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-size: var(--size-meta);
-  line-height: 1;
-  writing-mode: vertical-rl;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;      /* 印文上下左右居中，四边各留约十分之一 */
-  gap: var(--space-1);
+.hero .lead, .hero .date {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--size-title);
+  line-height: var(--leading-title);
 }
-.seal span { display: block; }
+.hero .facts { margin-top: var(--space-pause); }
+.hero .actions { margin-top: var(--space-pause); }
 
+/* 按钮是一个词，没有框和底。主按钮墨色加墨记号；次按钮墨色加一条细下划线 */
 .button {
-  display: inline-block;
-  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding-inline: var(--space-1);
+  margin-inline: calc(var(--space-1) * -1);   /* 点击区左右各留 4px，字仍和上下文齐左 */
+  font-family: var(--font-label);
   font-size: var(--size-body);
-  line-height: var(--leading-body);
-  letter-spacing: var(--tracking-meta);
-  padding: var(--space-2) var(--space-5);
-  border: var(--rule-width) solid var(--color-ink);
-  border-radius: var(--radius);
-  background: var(--color-ink);
-  color: var(--color-paper);
+  letter-spacing: 0.06em;
+  color: var(--color-ink);
+  background: none;
+  border: 0;
   text-decoration: none;
+  text-underline-offset: 6px;
+  text-decoration-thickness: var(--rule-width);
   cursor: pointer;
 }
-.button.ghost { background: var(--color-paper); color: var(--color-ink); }
+.button.primary:hover { text-decoration-line: underline; }
+.button.secondary { text-decoration-line: underline; }
+.button.secondary:hover { text-decoration-thickness: var(--rule-state); }
 
-/* 章节：停顿 → 一个焦点（竖排章节名）→ 一组信息 */
+/* 章节：停顿 → 一个焦点 → 一组信息；焦点左右交替：首屏右、照片左、场次右、报名左 */
 .chapter { margin-top: var(--chapter-gap); }  /* 用外边距留停顿：锚点落在章节内容上，而不是落在停顿的空白里 */
 .chapter-name {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
   font-size: var(--size-headline);
   line-height: 1;
   letter-spacing: var(--tracking-display);
-  font-weight: var(--weight-display);
   grid-row: 1 / span 3;
   align-self: start;
 }
 .chapter .body { grid-column: 5 / span 6; }   /* 中间偏右：第 5–10 栏 */
+#sessions .chapter-name { grid-column: 12; justify-self: end; }
+#signup .chapter-name { grid-column: 2; }
 
-#sessions .chapter-name { grid-column: 2; }
-#signup .chapter-name { grid-column: 12; justify-self: end; }
+/* 静物：照片小而偏，占这一章的焦点，不出血、不占半屏；图注是一组小字，贴在照片右下 */
+.still { display: contents; }
+.still img { grid-column: 2 / span 4; }
+.still figcaption { grid-column: 6 / span 3; align-self: end; }
 
-.days { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gutter); }
+/* 场次：两天是两组，组间一顿；组内行与行贴着，不画线 */
+.days { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-interval); }   /* 两天是两组：组间隔「间」，不让上一天的「报名此场」和下一天的时段读成一行 */
 .day h3 {
+  font-family: var(--font-display);
   font-size: var(--size-title);
   line-height: var(--leading-title);
   font-weight: var(--weight-display);
   letter-spacing: var(--tracking-display);
-  padding-bottom: var(--space-3);
-  border-bottom: var(--rule-width) solid var(--color-ink-muted);
+  margin-bottom: var(--space-2);
 }
 .day ul { list-style: none; }
 .day li {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding-block: var(--space-3);
-  border-bottom: var(--rule-width) solid var(--color-ink-muted);
+  align-items: center;
+  gap: var(--space-5);
+  min-height: var(--control-height);
 }
-.day li a { white-space: nowrap; font-size: var(--size-body); color: var(--color-ink-muted); letter-spacing: var(--tracking-meta); text-underline-offset: var(--space-1); }
-.day li a:hover { color: var(--color-ink); }
-.notes { margin-top: var(--space-6); }
-.notes dl { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-5); margin-top: var(--space-3); }
-.notes dt { color: var(--color-ink-muted); letter-spacing: var(--tracking-meta); }
+.notes { margin-top: var(--space-pause); }
 
-/* 报名表单：标签在上，输入框只有淡墨底线 */
-form { display: grid; row-gap: var(--space-6); }
+/* 报名表单：标签在左（窄处在上），标签、值、说明和场次的词齐在同一条竖线上；输入框只有一条底线，组间一顿 */
+form { display: grid; row-gap: var(--space-pause); }
 fieldset { border: 0; }
-legend, label.field-label {
-  display: block;
+legend, .field-label {
+  font-family: var(--font-label);
+  letter-spacing: 0.06em;
   color: var(--color-ink-muted);
-  letter-spacing: var(--tracking-meta);
-  margin-bottom: var(--space-2);
 }
-.options { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+legend { float: left; width: var(--label-w); line-height: var(--control-height); }
+.options, fieldset .error { margin-left: calc(var(--label-w) + var(--space-4)); }
+/* 场次是一组词：选中的墨色、前面一枚墨记号（挂在竖线左边，选中前后字不挪），其余淡墨 */
+.options { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-5); }
 .option { position: relative; }
 .option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .option label {
-  display: block;
-  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
-  border: var(--rule-width) solid transparent;
-  border-bottom-color: var(--color-ink-muted);
-  cursor: pointer;
   position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  font-family: var(--font-label);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-muted);
+  cursor: pointer;
 }
-.option label:hover { border-bottom-color: var(--color-ink); }
-.option label .d { display: block; font-size: var(--size-body); letter-spacing: var(--tracking-display); }
-.option label::before {           /* 未选：淡墨空心小方框 */
-  content: "";
-  position: absolute;
-  left: var(--space-4);
-  top: calc(var(--space-3) + 0.98em - var(--space-1));
-  width: var(--space-2); height: var(--space-2);
-  border: var(--rule-width) solid var(--color-ink-muted);
-}
-.option input:checked + label { border-color: var(--color-ink); }
-.option input:checked + label .state { display: inline; }
-.option label .state { display: none; margin-left: var(--space-3); font-size: var(--size-body); color: var(--color-ink-muted); letter-spacing: var(--tracking-meta); }
-.option input:checked + label::before { background: var(--color-accent); border-color: var(--color-accent); }
-.option input:focus-visible + label { outline: var(--rule-state) solid var(--color-ink); outline-offset: var(--space-1); }
-.options-wrap.invalid .option input:focus-visible + label { outline-offset: 0; }   /* 出错且聚焦：框贴住加粗底线，不出现两道平行线 */
-.options-wrap.invalid .option label { border-bottom-width: var(--rule-state); border-bottom-color: var(--color-ink); }
+.option label:hover { color: var(--color-ink); }
+.option input:checked + label { color: var(--color-ink); }
+.option input:checked + label::before { position: absolute; left: calc((var(--mark-size) + var(--space-2)) * -1); top: calc(50% - var(--mark-size) / 2); margin: 0; }
+.option input:focus-visible + label { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
 
+.text-field { display: grid; grid-template-columns: var(--label-w) minmax(0, 1fr); column-gap: var(--space-4); align-items: baseline; }
+.text-field > :not(.field-label) { grid-column: 2; }
 .text-field input {
   display: block;
   width: 100%;
-  font: inherit;
+  font-family: var(--font-label);
   font-size: var(--size-body);
+  letter-spacing: 0.06em;
   color: var(--color-ink);
-  background: var(--color-paper);
+  background: var(--color-field);
   border: 0;
-  border-bottom: var(--rule-width) solid var(--color-ink-muted);
-  border-radius: 0;
-  padding: var(--space-2);   /* 左右也留 8px：聚焦框贴字段外缘时不碰到文字；标签、提示和说明同样缩进 8px 对齐 */
+  border-bottom: var(--rule-width) solid var(--color-field-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) 0;
   outline: none;
 }
-.text-field input:focus-visible { outline: var(--rule-state) solid var(--color-ink); outline-offset: 0; }  /* 聚焦：整框描边，框贴着字段，出错底线落在框内 */
-.text-field input[aria-invalid="true"] { border-bottom: var(--rule-state) solid var(--color-ink); }
-.text-field.short { max-width: 50%; }
-.error { margin-top: var(--space-2); color: var(--color-ink); }
-.text-field .field-label, .text-field .hint, .text-field .error, fieldset legend, fieldset .error { padding-inline: var(--space-2); }
-.hint { margin-top: var(--space-2); font-size: var(--size-meta); letter-spacing: var(--tracking-meta); }
+.text-field input[type="number"] { font-variant-numeric: tabular-nums; max-width: 160px; }
+/* 聚焦：底线换成 rule-state 墨色，外面隔 2px 一圈 rule-state 描边；出错时底线是 rule-state 的 error */
+.text-field input:focus-visible { border-bottom: var(--rule-state) solid var(--color-ink); outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
+.text-field input[aria-invalid="true"] { border-bottom: var(--rule-state) solid var(--color-error); }
+.error, .hint { margin-top: var(--space-2); font-family: var(--font-label); font-size: var(--size-meta); letter-spacing: 0.06em; }
+.error { color: var(--color-error); }
+.hint { color: var(--color-info); font-variant-numeric: tabular-nums; }
 
-.submit-row { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
-.submit-row .note { font-size: var(--size-meta); color: var(--color-ink-muted); letter-spacing: var(--tracking-meta); }
+.submit-row { display: flex; align-items: center; column-gap: var(--space-5); flex-wrap: wrap; }
+.submit-row .note { font-family: var(--font-label); font-size: var(--size-meta); color: var(--color-ink-muted); letter-spacing: 0.06em; }
 
 .done[hidden], form[hidden] { display: none; }
+/* 表单的结果替换表单：第一行墨色的状态词「未发出」，下面两句墨色复述，再下面一个次按钮 */
 .done { outline: none; animation: ink-in 600ms ease-out; }
-.done h3 { font-size: var(--size-title); line-height: var(--leading-title); font-weight: var(--weight-display); letter-spacing: var(--tracking-display); }
-.done p, .done .summary { margin-top: var(--space-4); }
-.summary { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-5); }
-.summary dt { color: var(--color-ink-muted); letter-spacing: var(--tracking-meta); }
-.summary dd { overflow-wrap: anywhere; }
-.done .button { margin-top: var(--space-6); }
+.done .status { font-family: var(--font-label); letter-spacing: 0.06em; }
+.done .recap { margin-top: var(--space-2); }
+.done .button { margin-top: var(--space-5); }
 @keyframes ink-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .done { animation: none; } }
 
@@ -341,77 +379,85 @@ legend, label.field-label {
 }
 .footer .inner {
   grid-column: 1 / -1;
-  padding-top: var(--space-4);
-  border-top: var(--rule-width) solid var(--color-ink-muted);
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-family: var(--font-label);
   font-size: var(--size-meta);
   color: var(--color-ink-muted);
-  letter-spacing: var(--tracking-meta);
+  letter-spacing: 0.06em;
 }
 
 /* 1100px 以下：外边距收窄；章节名缩到 size-title，占 1 栏，与正文隔 1 栏；正文约 7 栏 */
 @media (max-width: 1100px) {
   .chapter-name { font-size: var(--size-title); }
-  #sessions .chapter-name { grid-column: 1; }
   .chapter .body { grid-column: 3 / span 7; }
-  #signup .body { grid-column: 3 / span 7; }
-  #signup .chapter-name { grid-column: 11; }
+  #signup .chapter-name { grid-column: 1; }
+  #sessions .body { grid-column: 3 / span 7; }
+  #sessions .chapter-name { grid-column: 11; }
+  .still img { grid-column: 1 / span 5; }
+  .still figcaption { grid-column: 6 / span 4; }
 }
 @media (max-width: 900px) {
   .chapter .body { grid-column: 3 / span 10; }
-  #signup .body { grid-column: 1 / span 10; }
-  #signup .chapter-name { grid-column: 12; }
+  #sessions .body { grid-column: 1 / span 10; }
+  #sessions .chapter-name { grid-column: 12; }
   .hero .mast { grid-column: 1 / span 11; gap: var(--space-4); }   /* 标题右移一栏，副题贴近标题，与左下信息组之间留出一栏以上的空 */
-  .days { grid-template-columns: 1fr; row-gap: var(--space-6); }
+  .days { grid-template-columns: 1fr; row-gap: var(--space-pause); }
   .hero .info { grid-column: 1 / span 8; }
+  .still img { grid-column: 1 / span 6; }
+  .still figcaption { grid-column: 7 / span 5; }
+  .options { grid-template-columns: 1fr; }   /* 标签栏之后两栏放不下一行最长的场次：改成一栏，不折行 */
 }
 
 /* 窄屏 4 栏：两字标题与栏目名仍竖排 */
 @media (max-width: 767px) {
   .nav { gap: var(--space-5); }
-  .hero { padding-top: var(--space-5); padding-bottom: var(--space-6); }
+  .nav .brand { margin-right: 0; }
+  .hero { padding-top: var(--space-5); padding-bottom: var(--space-pause); }
   /* 长标题改为横排：副题在窄屏横排，接在竖排标题下方，右对齐 */
-  .hero .mast { grid-column: 1 / -1; flex-direction: column; align-items: flex-end; gap: var(--space-3); }
+  .hero .mast { grid-column: 1 / -1; justify-self: stretch; flex-direction: column; align-items: flex-end; gap: var(--space-4); }
+  .hero .subtitle { align-self: flex-start; }   /* 一律齐左：副题不跟着竖排标题靠右 */
   .hero .subtitle { color: var(--color-ink); writing-mode: horizontal-tb; margin-top: 0; line-height: var(--leading-title); letter-spacing: 0; }
   .hero { grid-template-rows: auto 1fr; }
   .hero .info { grid-column: 1 / -1; grid-row: 2; }
   /* 窄屏首屏：导语 → 日期、地点、主办 → 主操作；英文名排到主操作之后 */
-  .hero h1 { margin-right: calc(var(--title-size) * -0.15); }   /* 行高 1.3 的列框比墨迹宽，右移让墨迹右缘与副题右缘对齐 */
+  .hero h1 { margin-right: calc(var(--title-size) * -0.1); }   /* 行高 1.3 的列框比墨迹宽，右移让墨迹右缘贴近外边距；多移会出屏 */
   .hero .info { margin-top: var(--space-5); }
   .hero .facts { display: contents; }          /* 事实各行直接参与排序 */
   .hero .lead { order: 1; }
-  .hero .date, .hero .facts > p, .hero .host-row { order: 2; }
+  .hero .date, .hero .facts > p { order: 2; }
   .hero .date { margin-top: var(--space-5); }
-  .hero .actions { order: 3; margin-top: var(--space-5); }
-  .hero .facts > .en { order: 4; margin-top: var(--space-4); }   /* 英文名紧跟主操作，和信息组算一组，不单独悬在停顿里 */
-  #sessions .chapter-name { grid-column: 1; justify-self: start; }  /* 竖排章节名与正文之间留出接近一栏的空 */
-  .chapter .body, #signup .body { grid-column: 2 / span 3; }
-  #signup .body { grid-column: 1 / span 3; }
-  #signup .chapter-name { grid-column: 4; }
-  .days { grid-template-columns: 1fr; row-gap: var(--space-6); }
+  .hero .actions { order: 3; margin-top: var(--space-4); }
+  #signup .chapter-name { grid-column: 1; justify-self: start; }  /* 竖排章节名与正文之间留出接近一栏的空 */
+  .chapter .body { grid-column: 2 / span 3; }
+  #sessions .body { grid-column: 1 / span 3; }
+  #sessions .chapter-name { grid-column: 4; }
+  .still img { grid-column: 1 / span 3; }
+  .still figcaption { grid-column: 1 / span 4; margin-top: var(--space-4); }
+  .days { grid-template-columns: 1fr; row-gap: var(--space-pause); }
   .options { grid-template-columns: 1fr; }
-  .text-field.short { max-width: none; }
-  .day li { flex-wrap: wrap; }
-  .footer .inner { flex-direction: column; }
-  .foot-notes .sep { display: none; }
-  .foot-notes > .nowrap { display: block; }
+  /* 窄处标签改到上方，仍和值齐左 */
+  legend { float: none; width: auto; line-height: inherit; margin-bottom: var(--space-1); }
+  .options, fieldset .error { margin-left: 0; }
+  .text-field { grid-template-columns: minmax(0, 1fr); }
+  .text-field > *, .text-field > :not(.field-label) { grid-column: 1; }
 }
 /* 窄屏且高度不足约 800px：导语、日期和主操作仍留在首屏，组间距各收一级 */
 @media (max-width: 767px) and (max-height: 799px) {
-  .hero { padding-top: var(--space-3); }
+  .hero { padding-top: var(--space-4); }
   .hero .mast { gap: var(--space-2); }
   .hero .info { margin-top: var(--space-4); }
-  .hero .date, .hero .actions { margin-top: var(--space-4); }
+  .hero .date { margin-top: var(--space-4); }
+  .hero .actions { margin-top: var(--space-4); }
 }
 </style>
 </head>
 <body>
-<nav class="nav" aria-label="页内导航">
-  <a href="#sessions">场次</a>
-  <a href="#signup">报名</a>
+<nav class="nav label" aria-label="页内导航">
+  <a class="brand" href="#top">窑开</a>
+  <a class="item" href="#sessions">场次</a>
+  <a class="item" href="#signup">报名</a>
 </nav>
 
 <main>
@@ -425,12 +471,19 @@ legend, label.field-label {
       <div class="facts">
         <p class="date nowrap">2027.10.23—10.24</p>
         <p class="nowrap">青梅谷 · 北坡窑</p>
-        <div class="host-row"><p class="nowrap">北坡窑工作室<span class="tag">主办</span></p><div class="seal" aria-hidden="true"><span>北坡</span><span>窑</span></div></div>
+        <p class="nowrap">北坡窑工作室<span class="tag">主办</span></p>
         <p class="en muted nowrap">Kiln Opening, North Slope 2027</p>
       </div>
-      <p class="actions"><a class="button" href="#signup">报名一场</a></p>
+      <p class="actions"><a class="button primary" href="#signup">报名一场</a></p>
     </div>
   </header>
+
+  <section class="chapter grid" aria-label="示例照片">
+    <figure class="still">
+      <img src="bowl.jpg" width="805" height="1000" alt="一只柴烧茶碗放在浅灰色的石膏搁板上，碗身有落灰釉和火痕，光从左侧窗户进来，碗的上方和右侧是大片空墙">
+      <figcaption>柴烧茶碗<span class="tag">生成的示例照片</span></figcaption>
+    </figure>
+  </section>
 
   <section class="chapter grid" id="sessions" aria-labelledby="sessions-name">
     <h2 class="chapter-name vertical" id="sessions-name">场次</h2>
@@ -439,24 +492,20 @@ legend, label.field-label {
         <div class="day">
           <h3>10.23</h3>
           <ul>
-            <li><span class="nowrap">上午场 10:00—12:00</span><a href="#signup" data-pick="1023am">报名此场</a></li>
-            <li><span class="nowrap">下午场 14:00—16:00</span><a href="#signup" data-pick="1023pm">报名此场</a></li>
+            <li><span class="nowrap">上午场 10:00—12:00</span><a class="button secondary" href="#signup" data-pick="1023am">报名此场</a></li>
+            <li><span class="nowrap">下午场 14:00—16:00</span><a class="button secondary" href="#signup" data-pick="1023pm">报名此场</a></li>
           </ul>
         </div>
         <div class="day">
           <h3>10.24</h3>
           <ul>
-            <li><span class="nowrap">上午场 10:00—12:00</span><a href="#signup" data-pick="1024am">报名此场</a></li>
-            <li><span class="nowrap">下午场 14:00—16:00</span><a href="#signup" data-pick="1024pm">报名此场</a></li>
+            <li><span class="nowrap">上午场 10:00—12:00</span><a class="button secondary" href="#signup" data-pick="1024am">报名此场</a></li>
+            <li><span class="nowrap">下午场 14:00—16:00</span><a class="button secondary" href="#signup" data-pick="1024pm">报名此场</a></li>
           </ul>
         </div>
       </div>
       <div class="notes">
         <p class="nowrap">两天共四场，每场限 20 人</p>
-        <dl>
-          <dt>费用</dt><dd>待公布</dd>
-          <dt>联系</dt><dd>待公布</dd>
-        </dl>
       </div>
     </div>
   </section>
@@ -468,10 +517,10 @@ legend, label.field-label {
         <fieldset class="options-wrap" id="session-group" aria-describedby="err-session">
           <legend>选择一场</legend>
           <div class="options">
-            <div class="option"><input type="radio" name="session" id="s-1023am" value="10.23 上午场 10:00—12:00"><label for="s-1023am"><span class="d">10.23<span class="state">已选</span></span><span class="nowrap">上午场 10:00—12:00</span></label></div>
-            <div class="option"><input type="radio" name="session" id="s-1023pm" value="10.23 下午场 14:00—16:00"><label for="s-1023pm"><span class="d">10.23<span class="state">已选</span></span><span class="nowrap">下午场 14:00—16:00</span></label></div>
-            <div class="option"><input type="radio" name="session" id="s-1024am" value="10.24 上午场 10:00—12:00"><label for="s-1024am"><span class="d">10.24<span class="state">已选</span></span><span class="nowrap">上午场 10:00—12:00</span></label></div>
-            <div class="option"><input type="radio" name="session" id="s-1024pm" value="10.24 下午场 14:00—16:00"><label for="s-1024pm"><span class="d">10.24<span class="state">已选</span></span><span class="nowrap">下午场 14:00—16:00</span></label></div>
+            <div class="option"><input type="radio" name="session" id="s-1023am" value="10.23 上午场 10:00—12:00"><label for="s-1023am"><span><span class="nowrap">10.23</span> <span class="nowrap">上午场 10:00—12:00</span></span></label></div>
+            <div class="option"><input type="radio" name="session" id="s-1023pm" value="10.23 下午场 14:00—16:00"><label for="s-1023pm"><span><span class="nowrap">10.23</span> <span class="nowrap">下午场 14:00—16:00</span></span></label></div>
+            <div class="option"><input type="radio" name="session" id="s-1024am" value="10.24 上午场 10:00—12:00"><label for="s-1024am"><span><span class="nowrap">10.24</span> <span class="nowrap">上午场 10:00—12:00</span></span></label></div>
+            <div class="option"><input type="radio" name="session" id="s-1024pm" value="10.24 下午场 14:00—16:00"><label for="s-1024pm"><span><span class="nowrap">10.24</span> <span class="nowrap">下午场 14:00—16:00</span></span></label></div>
           </div>
           <p class="error" id="err-session" hidden>请选择一场</p>
         </fieldset>
@@ -482,7 +531,7 @@ legend, label.field-label {
           <p class="error" id="err-name" hidden>请填写称呼</p>
         </div>
 
-        <div class="text-field short">
+        <div class="text-field">
           <label class="field-label" for="count">人数</label>
           <input id="count" name="count" type="number" inputmode="numeric" min="1" max="20" value="1" aria-describedby="hint-count err-count">
           <p class="muted hint" id="hint-count">每场限 20 人</p>
@@ -496,16 +545,15 @@ legend, label.field-label {
         </div>
 
         <div class="submit-row">
-          <button class="button" type="submit">提交报名</button>
+          <button class="button primary" type="submit">提交报名</button>
           <span class="note">虚构示例活动，信息不会发送</span>
         </div>
       </form>
 
       <div class="done" id="done" tabindex="-1" hidden aria-live="polite">
-        <h3>报名信息已填好</h3>
-        <dl class="summary" id="done-summary"></dl>
-        <p class="muted">这是虚构示例活动的页面，<span class="nowrap">报名信息没有发送，</span><span class="nowrap">也没有保存。</span></p>
-        <button class="button ghost" type="button" id="again">重新填写</button>
+        <p class="status">未发出</p>
+        <p class="recap"><span id="done-recap"></span><br>这是虚构示例活动的页面，<span class="nowrap">报名没有发送，</span><span class="nowrap">也没有保存。</span></p>
+        <button class="button secondary" type="button" id="again">重新填写</button>
       </div>
     </div>
   </section>
@@ -514,7 +562,7 @@ legend, label.field-label {
 <footer class="footer grid">
   <div class="inner">
     <span>北坡窑工作室 主办</span>
-    <span class="foot-notes"><span class="nowrap">虚构示例活动</span><span class="sep"> · </span><span class="nowrap">费用、报名网址、联系方式待公布</span></span>
+    <span>虚构示例活动，本页没有提供<span class="nowrap">费用、报名网址和联系方式</span></span>
   </div>
 </footer>
 
@@ -532,7 +580,6 @@ legend, label.field-label {
     const p = document.getElementById(fields[key].err);
     p.textContent = msg; p.hidden = !msg;
     if (key === "session") {
-      document.getElementById("session-group").classList.toggle("invalid", !!msg);
       form.querySelectorAll("input[name=session]").forEach((r) => r.setAttribute("aria-invalid", msg ? "true" : "false"));
     } else {
       fields[key].el().setAttribute("aria-invalid", msg ? "true" : "false");
@@ -563,18 +610,15 @@ legend, label.field-label {
       target.focus();
       return;
     }
-    const s = fields.session.el().value;
-    const dl = document.getElementById("done-summary");
-    dl.replaceChildren();
-    for (const [k, v] of [["场次", s], ["称呼", fields.name.el().value.trim()], ["人数", fields.count.el().value.trim() + " 人"], ["邮箱", fields.email.el().value.trim()]]) {
-      const dt = document.createElement("dt"); dt.textContent = k;
-      const dd = document.createElement("dd");
-      if (k === "场次") {   // 日期与时段各自不断行
-        const [d, ...rest] = v.split(" ");
-        for (const [i, t] of [d, rest.join(" ")].entries()) { const sp = document.createElement("span"); sp.className = "nowrap"; sp.textContent = t; dd.append(sp); if (!i) dd.append(" "); }
-      } else dd.textContent = v;
-      dl.append(dt, dd);
-    }
+    // 复述：场次、称呼、人数、邮箱，各段不断行
+    const [day, ...slot] = fields.session.el().value.split(" ");
+    const parts = [day + " " + slot.join(" "), fields.name.el().value.trim(), fields.count.el().value.trim() + " 人", fields.email.el().value.trim()];
+    const recap = document.getElementById("done-recap");
+    recap.replaceChildren();
+    parts.forEach((t, i) => {
+      const sp = document.createElement("span"); sp.className = "nowrap"; sp.textContent = t;
+      recap.append(sp, i < parts.length - 1 ? "，" : "。");
+    });
     form.hidden = true;
     done.hidden = false;
     done.focus();
@@ -602,18 +646,6 @@ legend, label.field-label {
     if (!done.hidden) { done.hidden = true; form.hidden = false; }
     r.focus({ preventScroll: true });   // 键盘用户接着就停在选中的场次上
   }));
-  // 导航当前章节：细下划线
-  const links = [...document.querySelectorAll(".nav a")];
-  const sections = links.map((a) => document.querySelector(a.getAttribute("href")));
-  const mark = () => {
-    const y = window.innerHeight * 0.6;   // 章节前有大段停顿，顶部越过视口六成时它的内容已占满可见区
-    let cur = -1;
-    sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= y) cur = i; });
-    links.forEach((a, i) => a.setAttribute("aria-current", i === cur ? "true" : "false"));
-  };
-  addEventListener("scroll", mark, { passive: true });
-  addEventListener("resize", mark);
-  mark();
 })();
 </script>
 </body>

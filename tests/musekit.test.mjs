@@ -160,7 +160,8 @@ test('precedents are flat lowercase records that a template uses or that say why
 
 test('show gives a template summary for choosing it, and the full text only with --full', () => {
   const summary = cli('show', 'japanese-ma');
-  assert.match(summary, /^场景：.*graphic（已写适配）.*data（未验证适配）$/m);
+  assert.match(summary, /^场景：.*graphic（已写适配）.*data（已写适配）$/m);
+  assert.match(cli('show', 'neo-brutalism'), /^场景：.*graphic（已写适配）.*data（未验证适配）$/m);
   assert.match(summary, /^变体：shu, ai（默认 shu）$/m);
   assert.match(summary, /^样张：library\/templates\/japanese-ma\.png$/m);
   assert.doesNotMatch(summary, /^seeds:|## 文法|overrides/m);
@@ -824,10 +825,10 @@ test('library colour seeds keep their state colours apart, and no other seed may
     assert.match(text, / {2}warning:\n {4}value: "#875900"\n/);
     writeFileSync(color, text.replace('  warning:\n    value: "#875900"\n', '  warning:\n    value: "#A4424E"\n'));
     // A style's own state drawing takes its colours from the variables, so the specimen follows the values.
-    writeFileSync(join(copy, 'skills/musepool/library/templates/japanese-ma.states.html'), '<p style="color: #FFF; background: rgb(0, 0, 0)">x</p>');
+    writeFileSync(join(copy, 'skills/musepool/library/templates/neo-brutalism.states.html'), '<p style="color: #FFF; background: rgb(0, 0, 0)">x</p>');
     const result = spawnSync('python3', [join(copy, 'skills/musepool/scripts/muse.py'), 'check'], { encoding: 'utf8' });
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.match(result.stdout, /template japanese-ma：样张的状态示意 japanese-ma\.states\.html 写了字面色值 #FFF, rgb\(，颜色只用 var\(--color-\*\)/);
+    assert.match(result.stdout, /template neo-brutalism：样张的状态示意 neo-brutalism\.states\.html 写了字面色值 #FFF, rgb\(，颜色只用 var\(--color-\*\)/);
     assert.match(result.stdout, /template neo-swiss：baseline-8 的 token hover 和界面色角色重名，换一个名字/);
     assert.match(result.stdout, /template neo-swiss：web：token hover 同时来自 spacing 和界面色/);
     assert.match(result.stdout, /seed paper-ink-signal：default 中 状态色 warning 和 error 分不开（ΔE 0\.0，至少 10）/);
@@ -1661,10 +1662,10 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
     assert.match(spec.componentsHtml, /data-component="按钮"/);
     assert.equal(spec.statesHtml, '');
     // A style still waiting for its components page draws its own states beside the template.
-    const pending = join(dir, 'japanese-ma.html');
-    cli('specimen', 'japanese-ma', '--out', pending);
+    const pending = join(dir, 'neo-brutalism.html');
+    cli('specimen', 'neo-brutalism', '--out', pending);
     const pendingSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(pending, 'utf8'))[1]);
-    assert.match(pendingSpec.statesHtml, /class="sx-ma"/);
+    assert.match(pendingSpec.statesHtml, /class="sx-nb"/);
     assert.equal(pendingSpec.componentsHtml, '');
     // --baseline draws the shared baseline fragment in this style's tokens: the zero column of the grayscale comparison.
     const zero = join(dir, 'zero.html');
