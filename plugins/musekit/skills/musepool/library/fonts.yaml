@@ -103,6 +103,16 @@ fonts:
       - "https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5/index.css"
     fallback: ["Source Serif 4", Georgia, "Times New Roman", serif]
 
+  - family: Zhuque Fangsong (technical preview)
+    kind: open
+    license: OFL-1.1
+    scripts: [han-simplified, latin]
+    official: "https://github.com/TrionesType/zhuque"
+    download: "https://github.com/TrionesType/zhuque/releases"
+    css: "https://cdn.jsdelivr.net/npm/@chinese-fonts/zqfs@3.0.0/dist/ZhuqueFangsong-Regular/result.css"
+    fallback: ["Zhuque Fangsong (technical preview)", "STFangsong", "FangSong", "Noto Serif SC", serif]
+    notes: 朱雀仿宋，只有常规一个字重，版本 0.108 是技术预览，family 名照字体文件写。约 8100 字，常用字里缺少「磺硷楞矽」等少数字，缺的字落到回退栈。加载地址是 cn-font-split 按字切片的网页包（npm @chinese-fonts/zqfs，由原始发布包切出），不是官方维护的分发。
+
   - family: Archivo
     kind: open
     license: OFL-1.1

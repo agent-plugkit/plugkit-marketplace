@@ -42,6 +42,24 @@ function cli(...args) {
   return execFileSync('python3', [script, ...args], { cwd: root, encoding: 'utf8' });
 }
 
+// Every library style now writes every scene it declares, so the missing-adaptation path runs on a copy
+// with one scene section taken out.
+function withoutAdaptation(id, scene, fn) {
+  const copy = mkdtempSync(join(tmpdir(), 'musepool-missing-'));
+  try {
+    cpSync(plugin, copy, { recursive: true });
+    const path = join(copy, `skills/musepool/library/templates/${id}.md`);
+    const text = readFileSync(path, 'utf8');
+    const stripped = text.replace(new RegExp(`### ${scene}\\n[\\s\\S]*?(?=\\n##)`), '');
+    assert.notEqual(stripped, text, `${id} has no ${scene} adaptation to remove`);
+    writeFileSync(path, stripped);
+    const muse = join(copy, 'skills/musepool/scripts/muse.py');
+    return fn((...args) => execFileSync('python3', [muse, ...args], { cwd: root, encoding: 'utf8' }));
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
+}
+
 // 还没改到组件标准的库内风格在 check 里只有一行「待精修」提示；其余提示照旧不该出现。
 function withoutPending(stdout) {
   return stdout.replace(/^- template [\w-]+：还没达到组件标准（待精修）：.*\n?/gm, '');
@@ -408,7 +426,7 @@ test('rules that collided across styles in the tracer rerun are settled in the r
   assert.match(nbWeb, /封顶后标题不再要求顶满/);
   assert.doesNotMatch(nbWeb, /--padding <板内边距>/);
   // 状态反馈不占强调色的次数；没有后端时不盖「已登记」。
-  assert.match(cli('resolve', 'editorial-serif', '--scene', 'web'), /出错说明只在出错时出现、改正后消失，不计入这个次数/);
+  assert.match(cli('resolve', 'editorial-serif', '--scene', 'web'), /状态色只染字和线、不铺底，不计入这些次数：`error`、`warning` 只在出事时出现，`info` 只写说明，`success` 只给后端确认过的结果/);
   assert.match(cli('resolve', 'japanese-ma', '--scene', 'web'), /出错说明用 `error`（朱），只在出错时出现、改正后消失，不计入这一种标记/);
   assert.match(cli('resolve', 'broadsheet', '--scene', 'web'), /出错的框线和说明、状态词「！冲突」，这些和数据图的数据色板都不计入那一处/);
   const mono = cli('resolve', 'mono-print', '--scene', 'web');
@@ -438,21 +456,21 @@ test('resolve applies variants, scene overrides and reports missing adaptations'
   assert.match(web, /size-display: "176px"/);
   assert.match(cli('resolve', 'neo-swiss', '--scene', 'slides'), /size-display: "240px"/);
   assert.match(web, /--color-accent: #2F62E8;/);
-  const missing = cli('resolve', 'editorial-serif', '--scene', 'diagram');
-  assert.match(missing, /^adaptation: missing$/m);
-  assert.match(missing, /未验证适配/);
+  withoutAdaptation('editorial-serif', 'diagram', (copied) => {
+    const missing = copied('resolve', 'editorial-serif', '--scene', 'diagram');
+    assert.match(missing, /^adaptation: missing$/m);
+    assert.match(missing, /未验证适配/);
+    assert.match(copied('search', '--scene', 'diagram', 'serif'), /editorial-serif .*diagram 适配：缺失/);
+  });
   const parsed = parse(/^---\n([\s\S]*?)\n---/.exec(web)[1]);
   assert.equal(parsed.tokens.accent, '#2F62E8');
   assert.equal(run('resolve', 'neo-swiss', '--scene', 'web', '--variant', 'pink').status, 2);
 });
 
-test('every template resolves for diagrams, with adaptations only where a direction was translated', () => {
-  const translated = new Set(['neo-swiss', 'neo-brutalism', 'japanese-ma', 'mono-print']);
+test('every template that declares diagrams resolves for them with a written adaptation', () => {
   for (const id of ['neo-swiss', 'neo-brutalism', 'japanese-ma', 'editorial-serif', 'mono-print']) {
     assert.ok(frontmatter(join(library, `templates/${id}.md`)).scenes.includes('diagram'), id);
-    const style = cli('resolve', id, '--scene', 'diagram');
-    assert.match(style, new RegExp(`^adaptation: ${translated.has(id) ? 'provided' : 'missing'}$`, 'm'), id);
-    if (!translated.has(id)) assert.match(style, /未验证适配/, id);
+    assert.match(cli('resolve', id, '--scene', 'diagram'), /^adaptation: provided$/m, id);
   }
   // The editable runtime cannot measure rotated or skewed nodes.
   const brutal = cli('resolve', 'neo-brutalism', '--scene', 'diagram').split('## 本场景适配')[1].split('## Seed 要点')[0];
@@ -795,10 +813,10 @@ test('library colour seeds keep their state colours apart, and no other seed may
     assert.match(text, / {2}warning:\n {4}value: "#875900"\n/);
     writeFileSync(color, text.replace('  warning:\n    value: "#875900"\n', '  warning:\n    value: "#A4424E"\n'));
     // A style's own state drawing takes its colours from the variables, so the specimen follows the values.
-    writeFileSync(join(copy, 'skills/musepool/library/templates/editorial-serif.states.html'), '<p style="color: #FFF; background: rgb(0, 0, 0)">x</p>');
+    writeFileSync(join(copy, 'skills/musepool/library/templates/japanese-ma.states.html'), '<p style="color: #FFF; background: rgb(0, 0, 0)">x</p>');
     const result = spawnSync('python3', [join(copy, 'skills/musepool/scripts/muse.py'), 'check'], { encoding: 'utf8' });
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.match(result.stdout, /template editorial-serif：样张的状态示意 editorial-serif\.states\.html 写了字面色值 #FFF, rgb\(，颜色只用 var\(--color-\*\)/);
+    assert.match(result.stdout, /template japanese-ma：样张的状态示意 japanese-ma\.states\.html 写了字面色值 #FFF, rgb\(，颜色只用 var\(--color-\*\)/);
     assert.match(result.stdout, /template neo-swiss：baseline-8 的 token hover 和界面色角色重名，换一个名字/);
     assert.match(result.stdout, /template neo-swiss：web：token hover 同时来自 spacing 和界面色/);
     assert.match(result.stdout, /seed paper-ink-signal：default 中 状态色 warning 和 error 分不开（ΔE 0\.0，至少 10）/);
@@ -1538,7 +1556,7 @@ test('search is scene-aware and says when nothing matches', () => {
   const found = cli('search', '--scene', 'graphic', '理性', '海报');
   assert.match(found, /neo-swiss/);
   assert.match(found, /graphic 适配：有/);
-  assert.match(cli('search', '--scene', 'diagram', 'serif'), /diagram 适配：缺失/);
+  assert.match(cli('search', '--scene', 'diagram', 'serif'), /editorial-serif .*diagram 适配：有/);
   assert.match(cli('search', '--scene', 'slides', 'swiss'), /slides 适配：有/);
   assert.match(cli('search', 'no-such-style-847261'), /无命中/);
   // 气质词表是封闭的：无命中时给出本场景能用的词，而不是让 Agent 盲猜近义词。
@@ -1632,10 +1650,10 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
     assert.match(spec.componentsHtml, /data-component="按钮"/);
     assert.equal(spec.statesHtml, '');
     // A style still waiting for its components page draws its own states beside the template.
-    const pending = join(dir, 'editorial-serif.html');
-    cli('specimen', 'editorial-serif', '--out', pending);
+    const pending = join(dir, 'japanese-ma.html');
+    cli('specimen', 'japanese-ma', '--out', pending);
     const pendingSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(pending, 'utf8'))[1]);
-    assert.match(pendingSpec.statesHtml, /class="sx-es"/);
+    assert.match(pendingSpec.statesHtml, /class="sx-ma"/);
     assert.equal(pendingSpec.componentsHtml, '');
     // --baseline draws the shared baseline fragment in this style's tokens: the zero column of the grayscale comparison.
     const zero = join(dir, 'zero.html');
