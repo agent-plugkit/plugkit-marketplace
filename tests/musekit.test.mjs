@@ -443,6 +443,17 @@ test('rules that collided across styles in the tracer rerun are settled in the r
     assert.match(shared(`skills/${skill}/SKILL.md`), /Brief 写完后再取，用户点名了风格也一样/);
   }
   assert.match(shared('skills/web-design/references/methods.md'), /行长优先于栏数/);
+  // Brief 先于风格写成：评审按 style.md 判颜色、措辞和画法，Brief 的成功标准不写这些。
+  assert.match(shared('references/critique.md'), /和 style\.md 冲突时按 style\.md 判，记成 Brief 要改/);
+  assert.match(shared('skills/web-design/SKILL.md'), /不写颜色、措辞和画法/);
+  // 注册作品目录的字体后删掉系统里的同名字体；交付的 SVG 默认转路径。
+  const methods = shared('skills/data-figure/references/methods.md');
+  assert.match(methods, /和作品目录字体同名、文件却不在作品目录的条目删掉/);
+  assert.match(methods, /交付的 SVG 默认转路径/);
+  for (const example of ['editorial-serif-rides/plot_rides.py', 'neo-swiss-responses/plot_responses.py']) {
+    assert.match(shared(`skills/data-figure/references/examples/${example}`), /fontManager\.ttflist = \[/, example);
+  }
+  assert.match(shared('skills/diagram-design/references/structures.md'), /没有出边的节点不一定是落点/);
 });
 
 test('resolve applies variants, scene overrides and reports missing adaptations', () => {

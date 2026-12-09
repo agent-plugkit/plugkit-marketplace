@@ -92,10 +92,22 @@ def css_weight(family: str, wanted: int) -> int:
     return order[0]
 
 
-def setup_fonts(tokens: dict, font_dir: Path | None) -> tuple[list[str], int, list[str], list[str]]:
-    """确定实际使用的字体，返回正文的 font.family 列表、半粗实际用的字重，以及仿宋和等宽数字的 family 列表。"""
-    for font in sorted(font_dir.glob("*.[ot]tf")) if font_dir else []:
+def register_fonts(font_dir: Path | None) -> set[str]:
+    """注册字体目录里的字体，删掉系统里的同名字体（否则 findfont 仍可能取系统那份），返回注册的族名。"""
+    if font_dir is None:
+        return set()
+    root = font_dir.resolve()
+    files = sorted(root.glob("*.[ot]tf"))
+    for font in files:
         font_manager.fontManager.addfont(str(font))
+    local = {font_manager.FontProperties(fname=font).get_name() for font in files}
+    font_manager.fontManager.ttflist = [
+        f for f in font_manager.fontManager.ttflist if f.name not in local or Path(f.fname).resolve().parent == root]
+    return local
+
+
+def setup_fonts(tokens: dict) -> tuple[list[str], int, list[str], list[str]]:
+    """确定实际使用的字体，返回正文的 font.family 列表、半粗实际用的字重，以及仿宋和等宽数字的 family 列表。"""
     names = {f.name for f in font_manager.fontManager.ttflist}
     # style.md 的字体取不到时只用开源替代：Source Han Serif SC 与 Noto Serif SC 是同一设计
     latin = next((n for n in (tokens["font-text"], "Source Han Serif SC", "Noto Serif") if n in names), "DejaVu Serif")
@@ -146,17 +158,19 @@ def main():
     size_title, size_body, size_meta = px(t["size-title"]), px(t["size-body"]), px(t["size-meta"])
     rule = px(t["rule-width"])
 
-    family, strong, voice, mono = setup_fonts(t, args.fonts)
+    local = register_fonts(args.fonts)
+    family, strong, voice, mono = setup_fonts(t)
     plt.rcParams.update({
         "font.family": family,
         "font.size": pt(size_meta),
-        "svg.fonttype": "none",  # 活文字，不嵌入字形；读者电脑按下面改写的字体栈取字
         "axes.unicode_minus": False,
     })
     for name, weight in ((family[0], int(t["weight-text"])), (family[0], strong), (family[1], int(t["weight-text"])),
                          (voice[0], int(t["weight-text"])), (mono[0], int(t["weight-text"]))):
-        print("font:", name, weight, "->", font_manager.findfont(
-            font_manager.FontProperties(family=name, weight=weight), fallback_to_default=False))
+        path = Path(font_manager.findfont(font_manager.FontProperties(family=name, weight=weight), fallback_to_default=False))
+        print("font:", name, weight, "->", path)
+        if name in local and path.resolve().parent != args.fonts.resolve():
+            raise SystemExit(f"{name} 取到了字体目录之外的 {path}")
 
     rides = read_rides(args.data)
     focus = rides[FOCUS]
@@ -283,11 +297,26 @@ def main():
 
     args.out.mkdir(parents=True, exist_ok=True)
     stem = args.out / "rides-by-month"
-    fig.savefig(f"{stem}.svg", facecolor=paper)
-    # SVG 是活文字：在实际用到的字体之后接上 style.md 的开源字体与通用 serif，
-    # 读者电脑没有这些字体时仍落到衬线体，而不是系统默认的无衬线。
+    # 交付的 SVG 转成路径：不知道杂志用 <img> 还是内联嵌入，<img> 不加载外部字体。
+    # 根元素的宽高写成 px（matplotlib 写的是 pt，按 pt 读尺寸的排版软件会当成 510 宽）；转路径后读屏读不到字，补 title 和 desc。
+    def save_svg(path: Path, fonttype: str) -> str:
+        with plt.rc_context({"svg.fonttype": fonttype}):
+            fig.savefig(path, facecolor=paper)
+        text = path.read_text(encoding="utf-8")
+        return re.sub(r'(<svg[^>]*?) width="([\d.]+)pt" height="([\d.]+)pt"',
+                      lambda m: f'{m[1]} width="{float(m[2]) * 4 / 3:g}px" height="{float(m[3]) * 4 / 3:g}px"', text, count=1)
+
     svg = Path(f"{stem}.svg")
-    text = svg.read_text(encoding="utf-8")
+    text = save_svg(svg, "path")
+    alt = f"<title>{title}</title><desc>{''.join(lede)}{facts}。{''.join(note)}</desc>"
+    text = re.sub(r"(<svg[^>]*?)>", lambda m: f'{m[1]} role="img">{alt}', text, count=1)
+    svg.write_text(text, encoding="utf-8")
+
+    # 检查用的活文字版放进 review/：在实际用到的字体之后接上 style.md 的开源字体与通用 serif，
+    # 页面加载了这些网页字体、要内联嵌入时也可以用它；没有这些字体的电脑仍落到衬线体，而不是无衬线。
+    (args.out / "review").mkdir(exist_ok=True)
+    svg = args.out / "review" / svg.name
+    text = save_svg(svg, "none")
     serif = [t["font-text"], t["font-cjk"], "Source Han Serif SC"]
     stacks = [(family, [])]
     if voice is not family:
@@ -300,7 +329,7 @@ def main():
         text = text.replace(f"font-family: {before};", f"font-family: {after};")
     svg.write_text(text, encoding="utf-8")
     fig.savefig(f"{stem}.png", dpi=DPI * PNG_SCALE, facecolor=paper)
-    print(f"{stem}.svg\n{stem}.png  ({W * PNG_SCALE} x {H * PNG_SCALE} px; display {W} x {H})")
+    print(f"{stem}.svg（转路径）\n{svg}（活文字，供检查）\n{stem}.png  ({W * PNG_SCALE} x {H * PNG_SCALE} px; display {W} x {H})")
     print(f"{FOCUS}: min {fmt(lo)} ({lo_month} 月), max {fmt(hi)} ({hi_month} 月), ratio {ratio:.2f}")
     for c, r in others.items():
         print(f"{c}: max/min {r:.2f}")
