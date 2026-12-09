@@ -1216,13 +1216,13 @@ def cmd_resolve(args, lib: Library):
             out += [f"  {name}:", f"    max-width: {entry['max-width']}"]
             out += [f"    {token}: {json.dumps(value, ensure_ascii=False)}" for token, value in entry["tokens"].items()]
     out += ["---", "", f"# 风格：{template['name']} · {args.scene}", "", "## 来源与状态", ""]
-    if axis:
-        shown_variant = f"{variant or '无'}，深浅{'跟随系统切换' if auto else '取 ' + scheme}"
-    else:
-        shown_variant = "light / dark，跟随系统深浅色切换" if auto else variant or "无"
     note = variant_notes(template).get(variant)
-    out.append(f"- Template `{template['id']}`，来源 {template.get('source', 'library')}，状态 {template['status']}，变体 {shown_variant}"
-               + (f"（{note}）" if note else "") + "。")
+    named = f"{variant}（{note}）" if variant and note else variant or "无"
+    if axis:
+        shown_variant = f"{named}，深浅{'跟随系统切换' if auto else '取 ' + scheme}"
+    else:
+        shown_variant = "light / dark，跟随系统深浅色切换" if auto else named
+    out.append(f"- Template `{template['id']}`，来源 {template.get('source', 'library')}，状态 {template['status']}，变体 {shown_variant}。")
     if auto:
         out.append("- 跟随系统深浅色：`:root` 是浅色值，`@media (prefers-color-scheme: dark)` 块改写深色下变化的值（颜色、阴影等）。"
                    "页面的颜色与阴影都从变量取，不写死；只要一种外观时，用 "

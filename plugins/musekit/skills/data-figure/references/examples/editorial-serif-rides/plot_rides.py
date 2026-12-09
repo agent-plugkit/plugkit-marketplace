@@ -142,6 +142,13 @@ def ink_extent(text: str, size: float, family: list[str], weight: int = 400) -> 
     return box.y0 / 0.75, box.y1 / 0.75
 
 
+def ink_center(text: str, size: float, family: list[str], weight: int = 400) -> float:
+    """字面左右的中线离锚点多远（px）。ha="center" 按步进宽度居中，行尾的全角句号会把字面往左带约 5 px，
+    所以居中的中文行用 ha="left"，锚点取「中线 − 这个值」。"""
+    box = TextPath((0, 0), text, size=pt(size), prop=font_manager.FontProperties(family=family, weight=weight)).get_extents()
+    return (box.x0 + box.x1) / 2 / 0.75
+
+
 def fmt(value: float) -> str:
     return f"{value:g}"
 
@@ -251,10 +258,11 @@ def main():
         if p_[0] == "rule":
             continue
         text, size, fam, w, color, base = p_
-        fig.text(0.5, fy(base), text, ha="center", va="baseline", color=color,
+        fig.text((W / 2 - ink_center(text, size, fam, w)) / W, fy(base), text, ha="left", va="baseline", color=color,
                  fontsize=pt(size), family=fam, fontweight=w)
     for line, base in zip(note, note_bases):
-        fig.text(0.5, fy(base), line, ha="center", va="baseline", color=muted, fontsize=pt(size_note), family=voice)
+        fig.text((W / 2 - ink_center(line, size_note, voice)) / W, fy(base), line, ha="left", va="baseline",
+                 color=muted, fontsize=pt(size_note), family=voice)
 
     # ---- 图区：齐左，退后的网格，强调一条线 ----
     ax = fig.add_axes((L["plot_left"] / W, fy(plot_bottom),

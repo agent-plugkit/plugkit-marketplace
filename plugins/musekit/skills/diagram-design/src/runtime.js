@@ -1205,17 +1205,18 @@ export class Diagram {
     if (this.autoOffset && this.state.bodyOffset === this.autoOffset) {
       const distance = Math.round(this.autoOffset * 100) / 100;
       const step = Math.ceil(this.autoOffset);
+      const gap = this.config.gap ?? 24;
       issues.push(
         issue(
           "body-offset",
           "body",
-          `页眉底加 gap 超出主体起点，运行时把整个主体下移了 ${distance} px，坐标不再是源文件里写的值；在源文件里把主体对象整体下移 ${step} px，或把 gap 减小 ${step} px`,
+          `页眉底加 gap 超出主体起点，运行时把整个主体下移了 ${distance} px，坐标不再是源文件里写的值；在源文件里把主体对象整体下移 ${step} px${step <= gap ? `，或把 gap 减小 ${step} px` : ""}`,
           {
             severity: "warning",
             evidence: {
               distance,
               contentTop: this.baseContentTop,
-              gap: this.config.gap ?? 24,
+              gap,
               header: header,
             },
           },

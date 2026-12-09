@@ -1138,4 +1138,7 @@ test("a body pushed down by the header and gap on first load is reported with th
   const pushed = g.issues.find((i) => i.code === "geometry/body-offset");
   expect(pushed).toMatchObject({ severity: "warning", evidence: { distance: Math.round(offset * 100) / 100 } });
   expect(pushed.message).toContain(`${Math.ceil(offset)} px`);
+  // The push is larger than the 24 px gap, so shrinking the gap cannot fix it and is not offered.
+  expect(offset).toBeGreaterThan(24);
+  expect(pushed.message).not.toContain("gap 减小");
 });
