@@ -27,7 +27,7 @@ style.md 的 frontmatter 是给工具读的值。读取 `tokens` 和 `data` 两�
 
 style.md 的字号按网页参照尺寸给出（像素）。图按目标宽度导出后会缩放显示，所以按最终展示宽度检查：文章配图在正文宽度下，数值标注要和正文差不多大；刻度退到 `size-meta` 时，缩放后不小于 12 px。缩放后太小时，把整套字号按同一比例放大，不只放大其中一个。学术出版用期刊规定的字号（磅），见[学术出版 profile](academic.md)。`canvas-width`、`columns`、`margin` 是网页的参照值，数据图不用：画布宽取展示宽度，四周留白按刻度和标注所需，取间距阶梯上的值。
 
-间距按看得见的字面量：文字到文字、文字到刻度线或图区边、文字到画布边，都从字形的墨迹边量起，不从文字框或行框量。行框在字形上下多出字体自带的留白，多出多少因字体和字符而异（中文、数字、带降部的西文各不相同）；按行框排，32 px 的间距会排成四十多 px。
+间距按看得见的字面量：文字到文字、文字到刻度线或图区边、文字到画布边，都从字形的墨迹边量起，不从文字框或行框量。行框在字形上下多出字体自带的留白，多出多少因字体和字符而异（中文、数字、带降部的西文各不相同）；按行框排，32 px 的间距会排成四十多 px。风格的间距 Seed 要求区块起点落在 8 的倍数上时，在数据图里只管间距本身：间距取阶梯上的值、按字墨量，区块的绝对起点不必落在 8 的倍数上（按字墨排，起点由字墨上沿决定）。
 
 ### matplotlib
 
@@ -39,6 +39,31 @@ style.md 的字号按网页参照尺寸给出（像素）。图按目标宽度�
   - PNG 和 SVG 用同一套替代字体：`font.family` 写替代字体的名字和实际字重，SVG 的字体栈以它们开头（matplotlib 写进去的就是这些），后面可以接 style.md 的字体和通用族。不要把 SVG 的字体栈改成以 style.md 的字体开头，也不要把字重改回 style.md 的值，否则装了原字体的电脑上，SVG 和 PNG 会是两套字形。
   - 用 `font_manager.findfont(FontProperties(family=…, weight=…), fallback_to_default=False)` 打印每个角色实际用到的文件和字重。`.ttc` 字体集合只会读到第一个字面，它可能是最粗的一款，要核对实际字重。
   - 交付说明的「字体」一项写：style.md 要的字体、实际用的字体（文件和字重）、为什么没用原字体、替代后看得出的差异（字宽、字重、数字字形），以及换回的办法（把字体文件放进作品目录，重跑脚本）。
+- 可变字体和等宽数字：matplotlib 只读可变字体的默认实例（默认字重因字体而异，可能是 100 也可能是 600），也开不了 OpenType 特性，style.md 的 `tabular-nums` 在图里不生效。要用可变字体的某个字重、或要等宽数字时，用 fontTools 做成静态的工作副本，存进作品目录的 `fonts/`，只注册这些副本，不注册可变字体本身；PNG、交付 SVG 和检查 SVG 的 `@font-face` 都指向同一批副本，三处才是同一套字形：
+
+  ```python
+  from fontTools.ttLib import TTFont
+  from fontTools.varLib import instancer
+
+  def working_copy(src, out, weight):
+      font = TTFont(src)
+      if "fvar" in font:  # 可变字体：定在要的字重，其余轴取默认值
+          axes = {a.axisTag: a.defaultValue for a in font["fvar"].axes}
+          font = instancer.instantiateVariableFont(font, {**axes, "wght": weight}, updateFontNames=True)
+          font["OS/2"].usWeightClass = weight
+      swap = {}  # tnum 的单替换：默认数字字形 → 等宽数字字形
+      gsub = font["GSUB"].table if "GSUB" in font else None
+      for record in gsub.FeatureList.FeatureRecord if gsub else []:
+          if record.FeatureTag == "tnum":
+              for index in record.Feature.LookupListIndex:
+                  for sub in gsub.LookupList.Lookup[index].SubTable:
+                      swap.update(getattr(getattr(sub, "ExtSubTable", sub), "mapping", None) or {})
+      for table in font["cmap"].tables:  # 让数字码位直接指向等宽字形
+          table.cmap.update({code: swap[glyph] for code, glyph in table.cmap.items() if glyph in swap})
+      font.save(out)
+  ```
+
+  每个要用的字重做一份（例如 `Archivo-800-tnum.ttf`），做完打印 0–9 的步进宽度（`font["hmtx"][cmap[ord(c)]][0]`），应当全部相等。字体没有 `tnum` 特性时数字保持原样，交付说明写明数字不等宽。
 - 文字定位：用 `va="baseline"` 按基线放文字，字面的上下左右沿用 `matplotlib.textpath.TextPath((0, 0), 文字, size=字号磅值, prop=同一个 FontProperties).get_extents()` 算：单位是磅、y 向上，乘 96/72 换成像素后，字面顶 = 基线 − `y1`，字面底 = 基线 − `y0`；齐左时字面左缘 = 锚点 x + `x0`，要让字面贴齐左轴就把锚点左移 `x0`。齐右和居中的 `ha="right"`、`ha="center"` 对齐的是字的步进宽度：行首行尾是全角标点或空格时（「虚构示例数据。」），步进宽度比字墨多出大半个字宽：17px 字号实测齐右时字墨右缘离对齐线 11px，居中时字墨中线偏左 5px。这时用 `ha="left"`，锚点取「右缘 − `x1`」或「中线 − (`x0` + `x1`) ÷ 2」。数字和不带标点的文字用 `ha="right"`、`ha="center"` 只差约 1px，可以直接用。`va="top"` 和 `get_window_extent()` 对齐的是行框，不是字面。字面比例因字体和字符而异，不要写死一个系数，换了替代字体也要重新算。
 - 导出后检查中文、负号和上下标都正确。
 - 尺寸：`figsize` 以英寸为单位。文章配图按 96 dpi 设计版面：`figsize` = 显示宽度 px ÷ 96，字号 pt = px × 0.75。PNG 导出时 `dpi` = 96 × 倍率，高清屏取 2，例如 680 px 宽的图导出 1360 px；SVG 的原生宽度就是显示宽度。matplotlib 写出的 SVG 以 pt 为单位（680 px 宽写成 `width="510pt"`，字号、坐标也是 pt）。浏览器按 1 pt = 4/3 px 显示，仍是 680 px；排版软件这类按 pt 读尺寸的工具会把它当成 510 宽。所以屏幕上看的图交付 SVG 时，把根元素的 `width`、`height` 改成 px（数值乘 4/3，`width="680px"`），`viewBox` 不动；检查脚本两种单位都认。学术出版按毫米设置，见 profile。
@@ -54,5 +79,6 @@ style.md 的字号按网页参照尺寸给出（像素）。图按目标宽度�
 
 - 序列不超过 4 个时直接在数据旁标注序列名，可以不放图例；更多时用图例，并按图上的顺序排列。分面或矩阵里每个分面、每一行已经写着序列名时，不再另放图例。
 - 只标注结论需要的数值，不给每个点都写数字。
+- 差值和变化量带符号：正值写「+450」，负值用减号「−120」（U+2212，不用连字符），零写「0」；刻度和标注用同一种写法。横向的差值条负值向左画，数值标在条的外端外侧，正负两边离条端的距离相同。
 - 直接标注相撞时（两条标注的字面间距小于 4px），标注让位、数据点不动：沿数值轴把相撞的标注各向外推开一半，字面之间留至少 4px；推开时不越过另一侧，原来在数据点右边的仍在右边。推开的距离超过一行字高时，改用一条细引线连到数据点，或把这几项收进图例。
 - 「示例数据」声明写进图内图注末尾，用 `size-meta` 和 `ink-muted`；学术图见 profile。

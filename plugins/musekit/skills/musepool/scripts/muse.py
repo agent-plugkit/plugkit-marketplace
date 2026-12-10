@@ -1275,7 +1275,8 @@ def cmd_resolve(args, lib: Library):
     rows, note = pair_rows([pair for pair in pairs if pair[2] != "ui"], lambda level: "任意字号" if level == "body" else "仅大字")
     out += ["", "## 文字配对", "", "文字只能按下表放在对应背景上。大字指不小于 24px，或不小于 18.7px 的粗体。" + note, ""]
     out += [f"| 文字 | 背景 | {' | '.join(schemes)} | 可用字号 |", "| --- | --- | " + "--- | " * len(schemes) + "--- |", *rows]
-    out += ["", "未列出的组合不要使用。", ""]
+    out += ["", "未列出的组合不要使用。" + ("`disabled` 不在表里：它写停用控件的文字、输入框的占位字和空格里的「—」，这些不要求对比度；要读的正文、说明和数字不用它。"
+                                    if "disabled" in values else ""), ""]
     ui = [pair for pair in pairs if pair[2] == "ui"]
     if ui:
         rows, note = pair_rows(ui, lambda level: "控件边界与焦点，3:1")
@@ -1310,6 +1311,11 @@ def cmd_resolve(args, lib: Library):
     for font in used_fonts(lib, values):
         links = f"网页加载 {font['css']}" if font.get("css") else "无网页加载地址，本地安装使用"
         out.append(f"- {font['family']}（{font.get('license', font['kind'])}）：{links}；下载 {font.get('download', '无')}。")
+    out += ["", "要离线、内嵌或自包含时，从下载地址取字体文件，自己写 `@font-face`，`font-family` 用字体栈里的名字。"
+            "可变字体（文件名带 `[wght]` 这类轴）写一条，`font-weight` 写它支持的范围（如 `100 900`），各个字重才都对应到这个文件。"
+            "静态字体每个字重一个文件、各写一条，`font-weight` 写这个文件的字重，以字体里的 "
+            "`usWeightClass` 为准（通常 Regular 400、Medium 500、SemiBold 600、Bold 700、ExtraBold 800、Black 900）；"
+            "上面用到的每个字重都要有文件，缺了浏览器会借相邻字重或合成粗体。"]
     out += ["", "## 文法", "", parts.get("文法", "")]
     if "interface" in groups:
         # 取了界面色就有交互组件：web 默认取，画了应用界面的演示文稿用 --with interface 也取。
@@ -1646,8 +1652,15 @@ def specimen_html(lib: Library, template, variant: str | None, scheme: str | Non
 def cmd_fit(args, lib: Library):
     template = lib.template(args.template)
     values = template_tokens(lib, template, args.scene, None)[0]
+    point = None
     if args.breakpoint:
-        values = {**values, **scene_breakpoints(template, args.scene, values)[args.breakpoint]["tokens"]}
+        declared = scene_breakpoints(template, args.scene, values)
+        if args.breakpoint not in declared:
+            names = "、".join(declared) or "没有"
+            raise MuseError(f"--breakpoint {args.breakpoint} 不是 {args.template} 在 {args.scene} 场景声明的断点（已声明：{names}）。"
+                            "它只接受断点名，不接受像素宽；画布宽不是参照画布时，不用 fit，按 style.md 的写法定字号")
+        point = declared[args.breakpoint]
+        values = {**values, **point["tokens"]}
     columns, margin, gutter = values.get("columns"), px(values.get("margin")), px(values.get("gutter"))
     if not isinstance(columns, int) or margin is None or gutter is None:
         raise MuseError("需要 columns、margin、gutter 三个 token")
@@ -1677,7 +1690,8 @@ def cmd_fit(args, lib: Library):
                else f"字数 {args.chars}，字距 {tracking:g}em")
     note = (f"{measure}，{side_note('内边距', padding)}"
             + (f"，{side_note('边框', border)}" if any(border) else "")
-            + ("" if args.em is not None else "（按全角汉字等宽计算；中西混排时改用 --em）"))
+            + ("" if args.em is not None else "（按全角汉字等宽计算；中西混排、或行首行尾有全角标点（引号、句号的墨迹只占半个字宽）时，"
+                                     "改用浏览器实测的 --em，开引号可以悬挂到行外）"))
     if args.sub_length is not None and not args.vertical:
         raise MuseError("--sub-length 只用于竖排（--vertical）")
     if args.vertical:
@@ -1720,7 +1734,7 @@ def cmd_fit(args, lib: Library):
     print(f"流式表达式：calc(({span}) / {units:g})")
     print("表达式里的 100cqi 需要在标题的祖先上声明 container-type: inline-size；这个祖先要和视口同宽、没有左右内边距（通常是包住整页内容的一层，例如 main，把 body 的 margin 设为 0），否则外边距会被扣两次。不要声明在 body 上：它会成为 fixed 元素的包含块，弹层和吸顶条跟着错位。")
     if args.breakpoint:
-        edge = px(scene_breakpoints(template, args.scene, values)[args.breakpoint]["max-width"])
+        edge = px(point["max-width"])
         print(f"这个断点的流式字号在断点上沿 {edge:g}px 时为 {span_width(edge) / units:.1f}px，是它的最大值。"
               "它不应大于断点以上的版面在同一宽度的标题字号；大于时用 min(流式表达式, 那个字号) 封顶，避免窗口变窄时标题反而变大。")
     print("适配要求跨满栏时以这个结果为准，它可以超过参照值；标题设为不换行；汉字墨迹比字身略窄，对齐强左轴时按浏览器实测的墨迹边界微调。")

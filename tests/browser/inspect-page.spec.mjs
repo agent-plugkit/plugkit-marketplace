@@ -340,6 +340,17 @@ span{font:400 20px Georgia,serif}
   expect(names.serif.some((n) => names["sans-serif"].includes(n) || names.monospace.includes(n))).toBe(false);
 });
 
+test("a symbol the face lacks is sampled even after other symbols in the same stack, and its fallback reported", async () => {
+  test.setTimeout(60000);
+  // Arial has © and ®, not ✕: the third symbol-only element is the one that falls back.
+  write("symbols.html", `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#fff;color:#111}p{margin:0;font:20px Arial}</style><p>©</p><p>®</p><p>✕</p>`);
+  const report = await inspectPage(parseArgs([join(work, "symbols.html"), "--canvas", "300x120", "--out", join(work, "symbols-review")]));
+  const [arial] = report.fonts;
+  expect(arial.rendered.some((r) => r.name === "Arial")).toBe(true);
+  expect(arial.fallback.length).toBeGreaterThan(0);
+  expect(report.problems.some((p) => /font fallback: Arial/.test(p))).toBe(true);
+});
+
 test("a display glyph whose em box pokes out of its frame is not clipped while its ink is inside; cut ink still is", async () => {
   test.setTimeout(60000);
   write("glyph.html", `<!doctype html><meta charset="utf-8"><style>
@@ -361,6 +372,42 @@ html,body{margin:0;background:#fff;color:#111;font-family:Arial,sans-serif}
   expect(view.clipped.map((c) => c.text)).toEqual(["gypsy"]);
   // EH: the box runs past the canvas by 30px, and so does the ink.
   expect(view.outside.map((c) => c.text)).toEqual(["EH"]);
+});
+
+test("a number split over lines and a box running past its panel are reported; shared borders, stickers and overhanging titles are not", async () => {
+  test.setTimeout(60000);
+  write("panels.html", `<!doctype html><meta charset="utf-8"><style>
+html,body{margin:0;background:#fff;color:#111;font-family:Arial,sans-serif}
+.cell{position:absolute;left:20px;top:20px;width:40px;font-size:64px;line-height:1;overflow-wrap:anywhere;border:3px solid #111}
+.date{position:absolute;left:200px;top:20px;width:40px;font-size:20px;white-space:nowrap}
+.board{position:absolute;left:20px;top:200px;width:400px;height:100px;border:3px solid #111;background:#ffd23f}
+.row{height:60px;border-bottom:3px solid #111;background:#fff}
+.seam{margin:0 -3px;height:20px;border:3px solid #111;background:#fff}
+.title{margin:0;font-size:80px;line-height:1;white-space:nowrap}
+.sticker{position:absolute;right:-40px;bottom:-30px;width:120px;height:40px;background:#cc2200;transform:rotate(-6deg)}
+</style><div class="cell">17</div><div class="date">2027.03.15</div>
+<div class="board"><div class="seam"></div><div class="row">第一行</div><div class="row">第二行</div><div class="sticker"></div></div>
+<div class="board" style="top:400px;height:90px"><p class="title">超出主板的大标题文字</p></div>`);
+  const report = await inspectPage(parseArgs([join(work, "panels.html"), "--canvas", "800x600", "--out", join(work, "panels-review")]));
+  const [view] = report.views;
+  expect(view.splitNumbers.map((n) => n.text)).toEqual(["17"]);
+  // The board's outer box is 106px tall; the second row ends 3 + 26 + 2 × 63 = 155px down it: 49px past its bottom edge. The seam pulled
+  // over the board's border, the turned sticker and the title that runs past the board are no boxes overflowing.
+  expect(view.overflowsBox.map((o) => [o.element, o.by, o.px])).toEqual([["div.row", "div.board", 49]]);
+  expect(report.problems.some((p) => /number split over 2 lines: "17"/.test(p))).toBe(true);
+  expect(report.problems.some((p) => /box runs 49px past its panel: div\.row out of div\.board \("第二行"\)/.test(p))).toBe(true);
+});
+
+test("a check SVG already in review/ writes its report there and reads style.md from the work above", async () => {
+  test.setTimeout(60000);
+  const dir = join(work, "figure-in-review");
+  mkdirSync(join(dir, "review"), { recursive: true });
+  writeFileSync(join(dir, "style.md"), "```css\n:root {\n  --color-paper: #ffffff;\n  --color-ink: #111111;\n}\n```\n");
+  writeFileSync(join(dir, "review", "figure.svg"), `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100"><rect width="200" height="100" fill="#ffffff"/><text x="10" y="50" style="font-size:20px;font-family:Arial;fill:#111111">图</text></svg>`);
+  const report = await inspectPage(parseArgs([join(dir, "review", "figure.svg")]));
+  expect(existsSync(join(dir, "review", "report.json"))).toBe(true);
+  expect(existsSync(join(dir, "review", "review"))).toBe(false);
+  expect(report.style).toBe(join(dir, "style.md"));
 });
 
 test("the fold is shot after scroll-driven state has settled back at the top", async ({ page }) => {

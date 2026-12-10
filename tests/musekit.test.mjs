@@ -419,6 +419,15 @@ test('every template has a slides adaptation on a 1920 × 1080 canvas, and its l
   assert.match(cli('fit', 'japanese-ma', '--scene', 'slides', '--chars', '4', '--vertical'), /参照画布高 1080px/);
 });
 
+test('fit names the declared breakpoints when it is given one the scene does not have', () => {
+  const pixels = run('fit', 'neo-brutalism', '--scene', 'diagram', '--chars', '8', '--span', '9', '--breakpoint', '816');
+  assert.equal(pixels.status, 2);
+  assert.match(pixels.stderr, /--breakpoint 816 不是 neo-brutalism 在 diagram 场景声明的断点（已声明：没有）/);
+  assert.doesNotMatch(pixels.stderr, /Traceback/);
+  assert.match(run('fit', 'neo-brutalism', '--scene', 'web', '--chars', '8', '--span', '12', '--breakpoint', 'phone').stderr, /已声明：tablet、mobile/);
+  assert.match(cli('fit', 'neo-brutalism', '--scene', 'web', '--chars', '8', '--span', '12', '--breakpoint', 'tablet'), /断点上沿 1100px/);
+});
+
 test('tablet breakpoints narrow the margins that blocked line length, and narrow walls relax the area ratio', () => {
   // 768 宽时原来的 128px / 96px 外边距让正文栏放不下规定的行长。
   for (const [id, margin] of [['japanese-ma', '64px'], ['editorial-serif', '48px'], ['mono-print', '64px']]) {
@@ -728,6 +737,8 @@ test('web takes the interface colours: unwritten roles are derived from paper an
   });
   assert.match(web, /--color-hover: rgba\(17, 17, 17, 0\.04\);/);
   assert.match(web, /\| `hover` \| 悬停底（推导：`ink` 4%） \|/);
+  assert.match(web, /未列出的组合不要使用。`disabled` 不在表里：它写停用控件的文字、输入框的占位字/);
+  assert.doesNotMatch(cli('resolve', 'neo-swiss', '--scene', 'slides'), /`disabled` 不在表里/);
   // The checklist adds its own pairs; translucent backgrounds are laid on paper before the ratio is taken.
   assert.match(web, /\| `ink-muted` \| `selected` \| 5\.84:1 \| 任意字号 \|/);
   assert.match(web, /## 非文字配对\n[\s\S]*?\| `field-border` \| `paper` \| 3\.54:1 \| 控件边界与焦点，3:1 \|/);

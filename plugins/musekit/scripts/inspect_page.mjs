@@ -30,10 +30,12 @@ Web page:
                         and overflowing text, for facts broken where they should not be, and for colours
                         off the palette and fallback fonts the first screen did not show
 Both:
-  --out DIR             screenshots and report.json (default: review/ next to the HTML)
+  --out DIR             screenshots and report.json (default: review/ next to the HTML; a file already in a
+                        review/ folder writes there)
   --facts FILE          one exact fact per line; counted in the rendered text. A "|" marks where the fact may
                         break across lines (e.g. "河岸图书节 |2027"); a break anywhere else is reported
-  --style FILE          style.md for breakpoints and palette (default: style.md next to the HTML)
+  --style FILE          style.md for breakpoints and palette (default: style.md next to the HTML, or next to
+                        the review/ folder it sits in)
   --ready JS            extra condition to wait for, e.g. "document.body.dataset.ready === '1'"
   --browser NAME        chromium (default), chrome or msedge
 
@@ -440,6 +442,40 @@ async function audit({ facts, palette, canvas, scroll }) {
     if (past(r) && past(inkRect())) outside.push({ text: snippet(node.textContent), element: desc(el), box: box(r) });
   }
 
+  // A number split over lines: a run of digits without spaces ("17", "2027.03.15", "+450") whose text node
+  // has fragments on more than one line, as overflow-wrap: anywhere does to a big number in a narrow cell.
+  const splitNumbers = [], rowsOf = new Map();
+  for (const { node, el, r } of lines) {
+    if (!/^[+\-−±]?\d[\d,.:/%‰]*$/.test(node.textContent.trim())) continue;
+    if (!rowsOf.has(node)) rowsOf.set(node, { el, tops: new Set() });
+    rowsOf.get(node).tops.add(Math.round(r.top));
+  }
+  for (const [node, { el, tops }] of rowsOf)
+    if (tops.size > 1) splitNumbers.push({ text: node.textContent.trim(), element: desc(el), lines: tops.size });
+
+  // A box poking out of its box: an in-flow element that paints (a background or a border) reaching past the
+  // painted ancestor it sits in, while that ancestor lets it overflow. Text crossing a seam on purpose is
+  // text, not a box; stickers are positioned or turned and stay out. Shared borders pulled over with a
+  // negative margin reach no further than the ancestor's own border.
+  const paints = (cs) => { const bg = cs.backgroundColor.match(/[\d.]+/g); return (bg && (bg.length < 4 || Number(bg[3]) > 0.05)) || cs.backgroundImage !== "none" || ["Top", "Right", "Bottom", "Left"].some((k) => parseFloat(cs[`border${k}Width`]) > 0 && cs[`border${k}Style`] !== "none"); };
+  const overflowsBox = [];
+  for (const el of document.body.querySelectorAll("*")) {
+    if (el instanceof SVGElement || !visible(el) || ignored(el)) continue;
+    const cs = getComputedStyle(el);
+    if (!paints(cs) || !["static", "relative"].includes(cs.position) || cs.transform !== "none" || cs.display === "contents") continue;
+    let host = el.parentElement;
+    for (; host && host !== document.body && host !== document.documentElement; host = host.parentElement) if (paints(getComputedStyle(host))) break;
+    if (!host || host === document.body || host === document.documentElement) continue;
+    const hs = getComputedStyle(host);
+    if (hs.overflowX !== "visible" || hs.overflowY !== "visible" || hs.transform !== "none") continue;
+    const r = el.getBoundingClientRect(), h = host.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) continue;
+    // How far past the panel's outer edge, on the side it reaches furthest; up to the panel's border width is a shared line.
+    const sides = [[h.left - r.left, hs.borderLeftWidth], [r.right - h.right, hs.borderRightWidth], [h.top - r.top, hs.borderTopWidth], [r.bottom - h.bottom, hs.borderBottomWidth]];
+    const [past] = sides.filter(([d, w]) => d > parseFloat(w) + 1).map(([d]) => d).sort((p, q) => q - p);
+    if (past) overflowsBox.push({ element: desc(el), by: desc(host), px: Math.round(past), text: snippet(el.textContent || "") });
+  }
+
   // Occlusion: sample three points on each line; the first painted element above the text wins.
   // Without withText, only the element's surface counts (background, border, image), not its own text.
   const paintsAt = (el, x, y, withText = true) => {
@@ -706,12 +742,16 @@ async function audit({ facts, palette, canvas, scroll }) {
     const cs = getComputedStyle(el);
     const key = `${cs.fontFamily}|${cs.fontWeight}|${cs.fontStyle}`;
     // Each stack keeps the number it was given when first seen, so two stacks never share an id.
-    const s = samples.get(key) || { n: samples.size, family: cs.fontFamily, weight: cs.fontWeight, style: cs.fontStyle, ids: [], kinds: { cjk: 0, latin: 0, other: 0 } };
+    const s = samples.get(key) || { n: samples.size, family: cs.fontFamily, weight: cs.fontWeight, style: cs.fontStyle, ids: [], kinds: { cjk: 0, latin: 0, other: 0 }, symbols: new Set() };
     // A mixed stack renders Chinese and Latin text in different faces: sample both, not only the first
     // few elements, which on a Chinese page would show the Latin face as never used.
     const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("");
     const kind = /[\u3400-\u9fff\uf900-\ufaff]/.test(own) ? "cjk" : /[A-Za-z0-9]/.test(own) ? "latin" : "other";
-    if (s.kinds[kind] < 2 && !el.hasAttribute("data-inspect-font")) {
+    // Symbols ("✓", "✕", "◆") are where a face most often lacks a glyph: an element bringing one not yet
+    // sampled in this stack is sampled too, however many of its kind came before.
+    const symbols = [...own.replace(/[\s\p{Script=Han}\p{Script=Latin}\p{Nd}\p{P}\u3000-\u303f\uff00-\uffef]/gu, "")].filter((c) => !s.symbols.has(c));
+    if ((s.kinds[kind] < 2 || (symbols.length && s.symbols.size < 40)) && !el.hasAttribute("data-inspect-font")) {
+      symbols.forEach((c) => s.symbols.add(c));
       const id = `f${s.n}-${s.ids.length}`;
       el.setAttribute("data-inspect-font", id);
       s.ids.push(id);
@@ -725,11 +765,11 @@ async function audit({ facts, palette, canvas, scroll }) {
     pageHeight: document.documentElement.scrollHeight,
     overflowX: Math.max(0, document.documentElement.scrollWidth - vw),
     overflowCanvas: canvas ? { right: Math.max(0, document.documentElement.scrollWidth - canvas.width), bottom: Math.max(0, document.documentElement.scrollHeight - canvas.height) } : undefined,
-    occlusions, clipped, outside, underHeader, invisibleAtRest,
+    occlusions, clipped, outside, splitNumbers, overflowsBox, underHeader, invisibleAtRest,
     transitionAll: [...transitionAll].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count),
     facts: factReport,
     fontSizes: list(sizes), textColors: list(colors), offPalette: list(offPalette),
-    fontSamples: [...samples.values()],
+    fontSamples: [...samples.values()].map(({ symbols, ...sample }) => sample),
   };
 }
 
@@ -1347,6 +1387,8 @@ function summarize(report) {
     for (const u of v.invisibleAtRest || []) p.push(`first-screen text invisible after motion settled${at(v)}: "${u.text}" (${u.element} at opacity 0)`);
     for (const c of v.clipped) p.push(`text clipped${at(v)}: "${c.text}" (${c.element}) by ${c.by}`);
     for (const c of v.outside) p.push(`text outside the ${report.mode === "web" ? "viewport" : "canvas"}${at(v)}: "${c.text}" (${c.element})`);
+    for (const o of v.overflowsBox || []) p.push(`box runs ${o.px}px past its panel${at(v)}: ${o.element} out of ${o.by}${o.text ? ` ("${o.text}")` : ""}`);
+    for (const n of v.splitNumbers || []) p.push(`number split over ${n.lines} lines${at(v)}: "${n.text}" (${n.element}; keep it on one line with white-space: nowrap)`);
     for (const r of v.rules || []) {
       // A deck carries a device on some slides only; a role is missing when no slide has it.
       // A role left unmarked is unmarked at every viewport: one line names them all.
@@ -1383,7 +1425,7 @@ function summarize(report) {
   };
   for (const s of report.sweep || []) {
     const kinds = [...new Set((s.ruleFails || []).map((f) => f.split(" ")[0]))];
-    const counts = [s.occlusions && `${s.occlusions} covered`, s.underHeader && `${s.underHeader} under the pinned header`, s.clipped && `${s.clipped} clipped`, s.outside && `${s.outside} outside`, ...kinds.map((k) => `rule ${k} fails`)].filter(Boolean).join(", ");
+    const counts = [s.occlusions && `${s.occlusions} covered`, s.underHeader && `${s.underHeader} under the pinned header`, s.clipped && `${s.clipped} clipped`, s.outside && `${s.outside} outside`, s.splitNumbers && `${s.splitNumbers} split numbers`, ...kinds.map((k) => `rule ${k} fails`)].filter(Boolean).join(", ");
     const key = `${s.height}|${s.overflowX ? "overflow" : ""}|${counts}`;
     if (run && run.id === key) { run.to = s.width; run.overflow = Math.max(run.overflow, s.overflowX); continue; }
     flush();
@@ -1539,11 +1581,13 @@ export async function inspectPage(opts) {
   const source = remote ? opts.input : resolve(path.startsWith("file://") ? fileURLToPath(path) : path);
   let url = remote ? source : pathToFileURL(source).href + suffix;
   const base = remote ? process.cwd() : dirname(source);
+  // A file already in a review folder (a data figure's check SVG) belongs to the work one level up.
+  const home = basename(base) === "review" && !remote ? dirname(base) : base;
   const name = remote ? "page" : basename(source, extname(source));
-  const out = resolve(opts.out || join(base, "review"));
+  const out = resolve(opts.out || join(home, "review"));
   await mkdir(out, { recursive: true });
 
-  let style = { breakpoints: [], palette: [], dark: false, darkPalette: [], tokens: [], rules: [] }, stylePath = opts.style ? resolve(opts.style) : join(base, "style.md");
+  let style = { breakpoints: [], palette: [], dark: false, darkPalette: [], tokens: [], rules: [] }, stylePath = opts.style ? resolve(opts.style) : join(home, "style.md");
   try { style = readStyle(await readFile(stylePath, "utf8")); } catch { if (opts.style) throw new Error(`Cannot read --style ${opts.style}`); stylePath = null; }
   let facts = opts.facts ? readFacts(await readFile(resolve(opts.facts), "utf8")) : [];
   // A data figure: the SVG is shown inline in a page of its own size in the review folder, and checked as a canvas.
@@ -1676,7 +1720,7 @@ export async function inspectPage(opts) {
         const rules = style.rules.length ? await page.evaluate(measureRules, { rules: resolved, judgeFill: false, canvas: null }) : [];
         await shotRules(page, resolved, rules, { canvas: null });
         const ruleFails = rules.filter((r) => r.status === "fail").map((r) => `${r.kind} ${ruleDetail(r, true)}`);
-        report.sweep.push({ width, height, ruleFails, overflowX: v.overflowX, occlusions: v.occlusions.length, underHeader: v.underHeader.length, clipped: v.clipped.length, outside: v.outside.length, examples: [...v.occlusions, ...v.underHeader.map((u) => ({ ...u, by: u.header })), ...v.clipped, ...v.outside].slice(0, 3).map((x) => `${x.text} (${x.element}${x.by ? " / " + x.by : ""})`) });
+        report.sweep.push({ width, height, ruleFails, overflowX: v.overflowX, occlusions: v.occlusions.length, underHeader: v.underHeader.length, clipped: v.clipped.length, outside: v.outside.length, splitNumbers: v.splitNumbers.length, examples: [...v.occlusions, ...v.underHeader.map((u) => ({ ...u, by: u.header })), ...v.clipped, ...v.outside, ...v.splitNumbers].slice(0, 3).map((x) => `${x.text} (${x.element}${x.by ? " / " + x.by : ""})`) });
       }
       await sweepPage.context.close();
 
@@ -1736,7 +1780,7 @@ export async function inspectPage(opts) {
             await page.evaluate(() => document.getElementById("__inspect_pe")?.remove());
             const breaks = v.facts.filter((f) => f.count && f.unmarkedBreak).map(({ text, lines, breaksIn }) => ({ text, lines, breaksIn }));
             const fallback = fonts.filter((f) => f.fallback.length).map(({ stack, weight, fallback }) => ({ stack, weight, fallback }));
-            entry.checks.push({ label, overflowX: v.overflowX, occlusions: v.occlusions, clipped: v.clipped, outside: v.outside, breaks, offPalette: v.offPalette, fallback });
+            entry.checks.push({ label, overflowX: v.overflowX, occlusions: v.occlusions, clipped: v.clipped, outside: v.outside, splitNumbers: v.splitNumbers, breaks, offPalette: v.offPalette, fallback });
             return v;
           };
           try {
@@ -1759,6 +1803,7 @@ export async function inspectPage(opts) {
   for (const [k, v] of Object.entries(report.flow || {})) for (const c of v.checks) {
     for (const o of c.occlusions) report.problems.push(`text covered in flow @${k} "${c.label}": "${o.text}" under ${o.by}`);
     for (const o of c.clipped) report.problems.push(`text clipped in flow @${k} "${c.label}": "${o.text}" by ${o.by}`);
+    for (const n of c.splitNumbers || []) report.problems.push(`number split over ${n.lines} lines in flow @${k} "${c.label}": "${n.text}" (${n.element})`);
     if (c.overflowX) report.problems.push(`horizontal overflow in flow @${k} "${c.label}": ${c.overflowX}px`);
     for (const f of c.breaks || []) report.problems.push(`fact breaks across ${f.lines} lines in flow @${k} "${c.label}": "${f.text}" in ${f.breaksIn}`);
     // Only what the first screen did not already report.

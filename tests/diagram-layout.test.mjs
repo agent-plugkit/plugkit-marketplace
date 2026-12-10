@@ -486,6 +486,17 @@ test("a hub nearer one of three branches than their middle keeps its main line",
   assert.deepEqual(layoutIssues(objects, edges), []);
 });
 
+test("a main step near the middle of two side branches is centered, unless one of its relations names a port or a bend", () => {
+  // The step's top lines up with the first branch on purpose; it sits 20 px off the branches' middle, within a quarter
+  // of their span, and nearer that middle than either branch, so it reads as a split.
+  const objects = [node("check", 0, 100, 200, 120), node("fix", 300, 100, 150, 60), node("bin", 300, 200, 150, 60)];
+  const centered = tidyLayout(objects, [link("e1", "check", "fix"), link("e2", "check", "bin")]);
+  assert.equal(centerOf(objects, centered, "check"), (centerOf(objects, centered, "fix") + centerOf(objects, centered, "bin")) / 2);
+  // The runtime marks a relation with an "at" or authored points as fixed.
+  const kept = tidyLayout(objects, [link("e1", "check", "fix", { fixed: true }), link("e2", "check", "bin")]);
+  assert.equal(kept.get("check"), undefined);
+});
+
 test("port ratios that disagree stay as drawn while the rest of the axis is tidied", () => {
   const ratios = (at) => ({ fixed: true, ratios: [at, at] });
   const objects = [
