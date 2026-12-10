@@ -159,7 +159,7 @@ COMPONENTS = ("按钮", "输入框", "选择控件", "分段控件与标签页",
 LIBRARY_CATEGORIES = ("color", "typography", "grid", "spacing", "shape")
 # 还没改到组件标准的库内 Template：上面的标准对它们只提示。每个风格达标后移出，清空后删掉这个名单和它的测试；
 # 达标了却还在名单里时 check 报错，名单只能变短。
-PENDING_COMPONENT_STANDARD = ("frosted-grid", "neo-brutalism")
+PENDING_COMPONENT_STANDARD = ("frosted-grid",)
 
 
 def derive_shape(values) -> dict[str, tuple[object, str]]:

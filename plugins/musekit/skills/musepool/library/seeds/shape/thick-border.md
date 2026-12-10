@@ -17,9 +17,12 @@ tokens:
   focus-offset:
     value: 4px
     role: 焦点框与元素边框之间的间隙
-  rule-heavy:
-    value: 6px
-    role: 分区的粗分隔线
+  control-height:
+    value: 44px
+    role: 按钮、输入框、筛选格的高度：3px 边框里放 18px 的字，40 会挤
+  row-height:
+    value: 44px
+    role: 表格行高：相邻两条行线之间的距离，含一条 `rule-width` 的线；行和列共用这条线
 ---
 
 # 粗边框
@@ -32,4 +35,4 @@ tokens:
 
 ## 适用与边界
 
-边框围起来的是内容单元，不要给每一行文字都加框。分区的粗分隔线 `rule-heavy` 只用在两面墙之间。
+边框围起来的是内容单元，不要给每一行文字都加框。表格的行线和列线是同一条 `rule-width`，不是每格各画一圈框。

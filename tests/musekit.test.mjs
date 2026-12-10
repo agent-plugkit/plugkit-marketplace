@@ -161,7 +161,7 @@ test('precedents are flat lowercase records that a template uses or that say why
 test('show gives a template summary for choosing it, and the full text only with --full', () => {
   const summary = cli('show', 'japanese-ma');
   assert.match(summary, /^场景：.*graphic（已写适配）.*data（已写适配）$/m);
-  assert.match(cli('show', 'neo-brutalism'), /^场景：.*graphic（已写适配）.*data（未验证适配）$/m);
+  assert.match(cli('show', 'neo-brutalism'), /^场景：.*graphic（已写适配）.*data（已写适配）$/m);
   assert.match(summary, /^变体：shu, ai（默认 shu）$/m);
   // Each variant's choosing note follows the variant line; a style without notes prints none.
   assert.match(summary, /^变体：shu, ai（默认 shu）\n  shu：.+\n  ai：.+\n深浅：/m);
@@ -432,9 +432,11 @@ test('tablet breakpoints narrow the margins that blocked line length, and narrow
 
 test('rules that collided across styles in the tracer rerun are settled in the resolved text', () => {
   // 等宽字体不排中文和长破折号。
-  for (const id of ['mono-print', 'neo-brutalism', 'editorial-serif', 'neo-swiss']) {
+  for (const id of ['mono-print', 'editorial-serif', 'neo-swiss']) {
     assert.match(cli('resolve', id, '--scene', 'web'), /含中文或长破折号「—」的值改用正文字体/, id);
   }
+  // 新粗野不用等宽字体：编号和日期用 Archivo 的等宽数字。
+  assert.doesNotMatch(cli('resolve', 'neo-brutalism', '--scene', 'web'), /--font-mono|Space Mono/);
   // 同一份 style.md 里不能再留「中文回退到等宽栈是预期的」这类相反说法。
   assert.doesNotMatch(cli('resolve', 'editorial-serif', '--scene', 'graphic'), /中文回退到宋体，这是预期的|书眉放一行等宽小字/);
   // 日式留白的 Seed 与 Template 对朱色、章节间隔说法一致。
@@ -843,10 +845,10 @@ test('library colour seeds keep their state colours apart, and no other seed may
     assert.match(text, / {2}warning:\n {4}value: "#875900"\n/);
     writeFileSync(color, text.replace('  warning:\n    value: "#875900"\n', '  warning:\n    value: "#A4424E"\n'));
     // A style's own state drawing takes its colours from the variables, so the specimen follows the values.
-    writeFileSync(join(copy, 'skills/musepool/library/templates/neo-brutalism.states.html'), '<p style="color: #FFF; background: rgb(0, 0, 0)">x</p>');
+    writeFileSync(join(copy, 'skills/musepool/library/templates/frosted-grid.states.html'), '<p style="color: #FFF; background: rgb(0, 0, 0)">x</p>');
     const result = spawnSync('python3', [join(copy, 'skills/musepool/scripts/muse.py'), 'check'], { encoding: 'utf8' });
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.match(result.stdout, /template neo-brutalism：样张的状态示意 neo-brutalism\.states\.html 写了字面色值 #FFF, rgb\(，颜色只用 var\(--color-\*\)/);
+    assert.match(result.stdout, /template frosted-grid：样张的状态示意 frosted-grid\.states\.html 写了字面色值 #FFF, rgb\(，颜色只用 var\(--color-\*\)/);
     assert.match(result.stdout, /template neo-swiss：baseline-8 的 token hover 和界面色角色重名，换一个名字/);
     assert.match(result.stdout, /template neo-swiss：web：token hover 同时来自 spacing 和界面色/);
     assert.match(result.stdout, /seed paper-ink-signal：default 中 状态色 warning 和 error 分不开（ΔE 0\.0，至少 10）/);
@@ -885,13 +887,14 @@ test('state colours and control borders hold on translucent selected and hovered
   const field = cli('resolve', 'light-field', '--scene', 'web', '--scheme', 'light');
   assert.match(field, /\| `accent` \| `selected` \| \d\.\d\d:1 \| 任意字号 \|/);
   assert.match(swiss, /\| `field-border` \| `selected` \| 3\.\d\d:1 \| 控件边界与焦点，3:1 \|/);
-  // neo-brutalism fills a selected or hovered cell with the primary colour; its grammar keeps states off it,
+  // neo-brutalism fills a selected cell with the primary colour and a hovered one with the third; its grammar keeps states off both,
   // so nothing requires those pairs, they fall short and are not listed, and the library still passes.
   // Its black control border does hold on the fill, so that pair is listed.
   const brutal = cli('resolve', 'neo-brutalism', '--scene', 'web');
   assert.doesNotMatch(brutal, /\| `(info|success|warning|error)` \| `(selected|hover)` \|/);
   assert.match(brutal, /\| `field-border` \| `selected` \| 13\.71:1 \| 控件边界与焦点，3:1 \|/);
   assert.match(brutal, /\| `selected` \| [^|\n]*不放状态文字和状态色/);
+  assert.match(brutal, /--color-hover: #3EC5F0;\n\s*--color-selected: #FFD23F;/);
   // japanese-ma's selected item is the paper itself: nothing requires the pairs, but they hold, so they are listed.
   assert.match(cli('resolve', 'japanese-ma', '--scene', 'web'), /\| `error` \| `selected` \| 5\.\d\d:1 \| 任意字号 \|/);
   // A user's state colour tuned only against the paper gets a note, and resolve leaves the pair out.
@@ -1680,10 +1683,10 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
     assert.match(spec.componentsHtml, /data-component="按钮"/);
     assert.equal(spec.statesHtml, '');
     // A style still waiting for its components page draws its own states beside the template.
-    const pending = join(dir, 'neo-brutalism.html');
-    cli('specimen', 'neo-brutalism', '--out', pending);
+    const pending = join(dir, 'frosted-grid.html');
+    cli('specimen', 'frosted-grid', '--out', pending);
     const pendingSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(pending, 'utf8'))[1]);
-    assert.match(pendingSpec.statesHtml, /class="sx-nb"/);
+    assert.match(pendingSpec.statesHtml, /class="sx-fg"/);
     assert.equal(pendingSpec.componentsHtml, '');
     // --baseline draws the shared baseline fragment in this style's tokens: the zero column of the grayscale comparison.
     const zero = join(dir, 'zero.html');

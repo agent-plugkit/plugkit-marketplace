@@ -5,9 +5,8 @@
 <title>造物集市 Maker Fair 2027 · 社媒海报（虚构示例）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* Tokens：逐字取自 style.md（neo-brutalism · graphic · yellow） */
 :root {
@@ -21,7 +20,6 @@
   --font-display: "Archivo", "Noto Sans SC", "Arial Black", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-text: "Archivo", "Noto Sans SC", "Arial Black", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-cjk: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-mono: "Space Mono", "Noto Sans SC", "IBM Plex Mono", "Menlo", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", monospace;
   --weight-display: 900;
   --weight-text: 400;
   --weight-strong: 800;
@@ -39,8 +37,13 @@
   --tracking-meta: 0.02em;
   --canvas-width: 1080px;
   --canvas-height: 1440px;
+  --columns: 12;
   --gutter: 16px;
   --margin: 48px;
+  --panel-gap: 0px;
+  --dominant-ratio: 2;
+  --fill-ratio: 0.9;
+  --space-unit: 8px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;
@@ -48,10 +51,27 @@
   --space-5: 32px;
   --space-6: 48px;
   --space-7: 64px;
-  --radius: 0px;
+  --space-8: 96px;
+  --space-9: 128px;
+  --space-10: 192px;
   --rule-width: 3px;
-  --shadow: 6px 6px 0 0 #0A0A0A;
+  --rule-state: 4px;
+  --focus-offset: 4px;
+  --control-height: 44px;
+  --row-height: 44px;
+  --elevation-raised: 6px 6px 0 0 #0A0A0A;
+  --shadow-hover: 8px 8px 0 0 #0A0A0A;
+  --elevation-overlay: 10px 10px 0 0 #0A0A0A;
+  --shadow-press: 2px 2px 0 0 #0A0A0A;
   --sticker-tilt: 6deg;
+  --ratio-adjacent: 2;
+  --ratio-display: 5;
+  --radius-control: 0;
+  --radius-container: 0;
+  --radius-overlay: 0;
+  --radius-badge: 0;
+  --control-border: 3px;
+  --column-width: 67.33px;
 
   /* 本作品推导值（写进交付说明）：fit --span 12 --padding 32 --tracking -0.04 → 237.1px */
   --title-fit: 237px;
@@ -77,12 +97,12 @@ body {
   top: var(--margin);
   width: calc(var(--canvas-width) - 2 * var(--margin));   /* 984 */
   height: calc(var(--canvas-height) - 2 * var(--margin)); /* 1344 */
-  box-shadow: var(--shadow);
+  box-shadow: var(--elevation-raised);
 }
 .panel {
   position: absolute;
   border: var(--rule-width) solid var(--color-ink);
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
   padding: var(--pad);
 }
 
@@ -100,10 +120,10 @@ body {
 
 .tag {
   display: inline-block;
-  font-family: var(--font-mono);
+  font-family: var(--font-text); font-variant-numeric: tabular-nums;
   font-size: var(--size-body);
   font-weight: 700;
-  letter-spacing: var(--tracking-meta);
+  letter-spacing: 0;
   line-height: 1;
   padding: var(--space-2) var(--space-3);
   border: var(--rule-width) solid var(--color-ink);
@@ -131,10 +151,10 @@ body {
 .date { margin-top: var(--space-6); font-variant-numeric: tabular-nums; }
 
 .label {
-  font-family: var(--font-mono);
+  font-family: var(--font-text); font-variant-numeric: tabular-nums;
   font-size: var(--size-body);
   font-weight: 700;
-  letter-spacing: var(--tracking-meta);
+  letter-spacing: 0;
   line-height: var(--leading-title);
 }
 .title {
@@ -165,9 +185,9 @@ body {
   border-top: var(--rule-width) solid var(--color-ink);
 }
 .num {
-  font-family: var(--font-mono);
+  font-family: var(--font-display); font-variant-numeric: tabular-nums;
   font-size: var(--size-body);
-  font-weight: 700;
+  font-weight: var(--weight-display);
   width: 2.2em;
 }
 
@@ -179,7 +199,7 @@ body {
   padding: var(--space-4) var(--space-5);
   background: var(--color-accent-2);
   border: var(--rule-width) solid var(--color-ink);
-  box-shadow: var(--shadow);
+  box-shadow: var(--elevation-raised);
   transform: rotate(calc(-1 * var(--sticker-tilt)));
   z-index: 2;
 }
