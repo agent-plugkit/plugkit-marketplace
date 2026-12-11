@@ -1247,7 +1247,8 @@ test('components: a template writes each listed component its own way, and its s
     // A user template that declares web is told what is missing, and style.md says the components are unverified.
     const bare = run('check', join(dir, 'bare-style.md'));
     assert.equal(bare.status, 0, bare.stdout);
-    assert.match(bare.stdout, /声明了 web，建议补上组件的写法：正文缺少「## 组件」；缺少组件样张 user-test\.components\.html/);
+    // The page is found by the template's file name, not its id: musekit/<id>/template.md pairs with template.components.html.
+    assert.match(bare.stdout, /声明了 web，建议补上组件的写法：正文缺少「## 组件」；缺少组件样张 bare-style\.components\.html（放在 Template 旁边）/);
     assert.match(cli('resolve', join(dir, 'bare-style.md'), '--scene', 'web'), /## 组件\n\n未验证：本风格还没有写组件的做法/);
     // Components come with the interface colours: web takes them, a poster does not unless it asks.
     assert.doesNotMatch(cli('resolve', join(dir, 'bare-style.md'), '--scene', 'graphic'), /## 组件/);
@@ -1286,7 +1287,7 @@ test('components: a template writes each listed component its own way, and its s
     assert.match(run('check', join(dir, 'shapeless-style.md')).stdout, /缺少必需类别 shape/);
     const fresh = run('check', join(dir, 'fresh-style.md'));
     assert.equal(fresh.status, 1);
-    for (const shortfall of [/没有声明场景 slides, diagram, data/, /「## 场景适配」缺少/, /正文缺少「## 组件」/, /缺少组件样张 fresh\.components\.html/]) {
+    for (const shortfall of [/没有声明场景 slides, diagram, data/, /「## 场景适配」缺少/, /正文缺少「## 组件」/, /缺少组件样张 fresh-style\.components\.html/]) {
       assert.match(fresh.stdout, shortfall);
     }
   } finally {
