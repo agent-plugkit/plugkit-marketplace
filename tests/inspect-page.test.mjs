@@ -48,8 +48,18 @@ test('a canvas run and a web run take different options', () => {
     ['p.html', '--out'],
     ['figure.svg', '--canvas', '680x505'],
     ['figure.svg', '--viewports', '680x505'],
+    ['index.html', '--margin', '40'],
+    ['deck.html', '--canvas', '10x10', '--margin', '40,40'],
+    ['deck.html', '--canvas', '10x10', '--margin', '-4'],
   ])
-    assert.throws(() => parseArgs(bad), /Usage|expects|--scale|--flow|--slides|not both|Unknown/, bad.join(' '));
+    assert.throws(() => parseArgs(bad), /Usage|expects|--scale|--flow|--slides|not both|Unknown|--margin/, bad.join(' '));
+});
+
+test('a margin is one length for every side or four in CSS order; 0 turns the check off', () => {
+  assert.deepEqual(parseArgs(['deck.html', '--canvas', '1920x1080', '--margin', '96']).margin, [96, 96, 96, 96]);
+  assert.deepEqual(parseArgs(['poster.html', '--canvas', '1080x1440', '--margin', '64, 48,80,48']).margin, [64, 48, 80, 48]);
+  assert.deepEqual(parseArgs(['deck.html', '--canvas', '1920x1080', '--margin', '0']).margin, [0, 0, 0, 0]);
+  assert.equal(parseArgs(['deck.html', '--canvas', '1920x1080']).margin, undefined);
 });
 
 test('an SVG figure is checked at its own size, shown inline in a page of that size', () => {

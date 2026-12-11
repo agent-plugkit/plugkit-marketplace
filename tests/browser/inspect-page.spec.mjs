@@ -1047,3 +1047,211 @@ test("the starter deck shows one slide at a time, scaled to the window, and turn
   await page.keyboard.press("Home");
   expect(await shown()).toEqual([1]);
 });
+
+test("facts match whole words and numbers, run into the next block only where marked or whole, and are told when spaced otherwise", async () => {
+  test.setTimeout(60000);
+  write("words.html", `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#fff;color:#111;font:18px/1.4 Arial,sans-serif}p,div,h1{margin:0}</style>
+<p>增长 38%</p><p>占 8%</p><p>图　1</p><p>城市里的植物，<br>南门书房二楼</p><p>第3场</p>
+<div><span style="display:block">电动工具</span><span style="display:block">借用人</span></div>
+<h1 style="font-size:20px"><span style="display:block">河岸</span><span style="display:block">书市</span></h1><p>Fairy tales</p>`);
+  write("words-facts.txt", "8%\n图　1\n城市里的植物，南门书房二楼\n第 3 场\n工具借用\n河岸书市\nFair\n");
+  const report = await inspectPage(parseArgs([join(work, "words.html"), "--canvas", "400x400", "--facts", join(work, "words-facts.txt"), "--out", join(work, "words-review")]));
+  const facts = Object.fromEntries(report.views[0].facts.map((f) => [f.text, f]));
+  // "8%" is not counted again inside "38%"; a Latin word is not found inside a longer one.
+  expect(facts["8%"].count).toBe(1);
+  expect(facts.Fair.count).toBe(0);
+  // An ideographic space is kept as written; a <br> is a line break, not a difference in spacing.
+  expect(facts["图　1"]).toMatchObject({ count: 1, exact: true });
+  expect(facts["城市里的植物，南门书房二楼"]).toMatchObject({ count: 1, exact: true, unmarkedBreak: true });
+  // The same characters spaced otherwise are found, and said to be spaced otherwise.
+  expect(facts["第 3 场"]).toMatchObject({ count: 1, exact: false, shown: "第3场" });
+  expect(report.problems).toContain('fact spaced differently: "第 3 场" reads "第3场" on the page');
+  // Two fields stacked in a row do not make a fact out of their ends; a title set as two block lines is the fact, broken.
+  expect(facts["工具借用"].count).toBe(0);
+  expect(facts["河岸书市"]).toMatchObject({ count: 1, unmarkedBreak: true });
+
+  // A plotting tool writes each line of a title as its own <text>: a mark between them lets the fact run on.
+  const dir = join(work, "lines");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "facts.txt"), "北渡随季节起落最大，|临川每月都最多\n70\n");
+  writeFileSync(join(dir, "figure.svg"), `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="120" viewBox="0 0 400 120">
+ <text x="0" y="24" style="font-size: 20px; font-family: Arial">北渡随季节起落最大，</text>
+ <text x="0" y="52" style="font-size: 20px; font-family: Arial">临川每月都最多</text>
+ <text x="100" y="100" style="font-size: 10px; font-family: Arial">07</text>
+ <text x="111" y="100" style="font-size: 10px; font-family: Arial">08</text>
+</svg>`);
+  const figure = await inspectPage(parseArgs([join(dir, "figure.svg"), "--facts", join(dir, "facts.txt")]));
+  const lines = Object.fromEntries(figure.views[0].facts.map((f) => [f.text, f]));
+  expect(lines["北渡随季节起落最大，|临川每月都最多"]).toMatchObject({ count: 1, exact: true, lines: 2, unmarkedBreak: false });
+  expect(lines["70"].count).toBe(0);
+});
+
+test("a deck's text is kept inside the margin style.md gives, read on its ink; hanging punctuation and a folio may sit outside", async () => {
+  test.setTimeout(60000);
+  write("margin-style.md", "```css\n:root {\n  --color-paper: #ffffff;\n  --color-ink: #111111;\n  --size-meta: 14px;\n  --margin: 40px;\n}\n```\n");
+  const slides = `
+<section class="slide"><p style="position:absolute;left:40px;top:410px;margin:0;font:24px/1 Arial">低过版心底的一行</p>
+<p style="position:absolute;left:20px;top:100px;margin:0;font:40px/1 Arial,sans-serif">「挂进页边的引号</p>
+<p style="position:absolute;right:40px;bottom:34px;margin:0;font:16px/1.6 Arial">02</p>
+<p style="position:absolute;right:12px;bottom:12px;margin:0;font:14px/1 Arial">页码在页边</p></section>
+<section class="slide"><p style="position:absolute;left:40px;top:40px;margin:0;font:24px/1 Arial">版心里的一行</p></section>`;
+  write("margin.html", deck(slides));
+  const report = await inspectPage(parseArgs([join(work, "margin.html"), "--canvas", "800x450", "--slides", ".slide", "--style", join(work, "margin-style.md"), "--out", join(work, "margin-review")]));
+  expect(report.margin).toEqual({ top: 40, right: 40, bottom: 40, left: 40, from: "style.md" });
+  const past = report.problems.filter((p) => p.startsWith("text past the margin"));
+  expect(past).toHaveLength(1);
+  expect(past[0]).toMatch(/^text past the margin @slide 1: "低过版心底的一行" \(p\) \d+px past the bottom margin \(40px from the edge\)$/);
+  // --margin 0 turns it off; a poster is checked only when --margin is given.
+  const off = await inspectPage(parseArgs([join(work, "margin.html"), "--canvas", "800x450", "--slides", ".slide", "--style", join(work, "margin-style.md"), "--margin", "0", "--out", join(work, "margin-off-review")]));
+  expect(off.margin).toBeUndefined();
+  expect(off.problems.some((p) => p.startsWith("text past the margin"))).toBe(false);
+});
+
+test("the axis is read on the ink: a line ending in a full-width comma is off it, one hung by half a character is on it", async () => {
+  test.setTimeout(60000);
+  write("axis-style.md", "```css\n:root {\n  --color-paper: #ffffff;\n  --color-ink: #111111;\n  --axis-tolerance: 0.02;\n}\n```\n\n```json musekit-checks\n" + JSON.stringify({ rules: [{ kind: "axis", item: "axis", tolerance: "axis-tolerance" }] }) + "\n```\n");
+  write("axis.html", `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#fff;color:#111}h1{margin:0;text-align:center;font:80px/1.2 Arial,sans-serif}</style>
+<h1 data-mk="axis">第二程，</h1><h1 data-mk="axis">第二程<span style="margin-right:-0.5em">，</span></h1>`);
+  const report = await inspectPage(parseArgs([join(work, "axis.html"), "--canvas", "800x300", "--style", join(work, "axis-style.md"), "--out", join(work, "axis-review")]));
+  const [plain, hung] = report.views[0].rules[0].items;
+  expect(plain.ok).toBe(false);
+  expect(plain.deviation).toBeGreaterThan(0.025);
+  expect(hung.ok).toBe(true);
+});
+
+test("a pinned bar whose box ends right after it, or that an overflow holds, is told it scrolls away", async () => {
+  test.setTimeout(90000);
+  write("sticky.html", `<!doctype html><meta charset="utf-8"><style>
+body{margin:0;font:16px/1.5 Arial,sans-serif;background:#fff;color:#111}
+.bar{position:sticky;top:0;background:#fff;height:40px;margin:0}
+</style>
+<div class="filters"><p style="margin:0;height:30px">筛选</p><div class="bar" id="lost">批量操作</div></div>
+<div style="height:1500px">长表格</div>
+<div class="wrap"><div class="bar" id="kept">表头</div><div style="height:1500px">表格行</div></div>
+<div style="overflow:hidden"><div class="bar" id="held">被裁的吸顶条</div><div style="height:1500px">行</div></div>
+<div style="overflow:auto;height:300px"><div class="bar" id="framed">框里的表头</div><div style="height:1500px">行</div></div>`);
+  const report = await inspectPage(parseArgs([join(work, "sticky.html"), "--viewports", "800x600", "--out", join(work, "sticky-review")]));
+  const away = report.problems.filter((p) => p.startsWith("pinned element scrolls away"));
+  expect(away).toHaveLength(2);
+  expect(away[0]).toMatch(/^pinned element scrolls away @800x600: div#lost\.bar \(top: 0px\) .* its sticky range ends with div\.filters/);
+  expect(away[1]).toMatch(/^pinned element scrolls away @800x600: div#held\.bar .* div has overflow other than visible/);
+});
+
+test("in a flow, a focus frame the selected rows' fill covers is no visible focus; a shot of an element is whole under scroll-padding", async ({ page }) => {
+  test.setTimeout(90000);
+  const rows = [0, 1, 2].map((i) => `<div class="row"><div class="cell"><input type="checkbox" id="c${i}" aria-label="选择第${i + 1}行"></div><div class="cell">第${i + 1}行</div></div>`).join("");
+  write("selected.html", `<!doctype html><meta charset="utf-8"><style>
+html{scroll-padding-top:150px}
+body{margin:0;font:16px/1.5 Arial,sans-serif;background:#fff;color:#111}
+#start:focus{outline:2px solid #111}
+.row{display:flex}
+.row:focus-within{box-shadow:inset 0 0 0 3px #111}
+.cell{flex:1;padding:8px}
+.row.sel .cell{background:#dddddd}
+.row input{outline:none}
+#chart{height:500px;position:relative;background:#eeeeee}
+#chart p{position:absolute;bottom:0;margin:0;height:40px;width:100%;background:#cc2200;color:#fff}
+</style><button id="start">开始</button>${rows}<div style="height:900px"></div><section id="chart"><p>图注</p></section><div style="height:900px"></div>
+<script>document.querySelectorAll(".row input").forEach((i) => i.addEventListener("change", () => i.closest(".row").classList.toggle("sel", i.checked)));</script>`);
+  write(
+    "selected-flow.mjs",
+    `export default async ({ page, tabs, shot }) => {
+  await page.click("#c0");
+  await page.click("#c1");
+  await page.focus("#start");
+  await tabs("selected");
+  await page.evaluate(() => document.getElementById("chart").scrollIntoView({ block: "center" }));
+  await shot("chart", { selector: "#chart" });
+};`,
+  );
+  const report = await inspectPage(parseArgs([join(work, "selected.html"), "--viewports", "800x600", "--flow", join(work, "selected-flow.mjs"), "--out", join(work, "selected-review")]));
+  // Before anything is selected, the frame shows on every row.
+  expect(report.keyboard.stops.filter((s) => s.label.startsWith("选择")).every((s) => s.visibleFocus)).toBe(true);
+  const walk = Object.fromEntries(report.flow["800x600"].keyboard.selected.map((s) => [s.label, s]));
+  expect(walk["选择第1行"]).toMatchObject({ visibleFocus: false, covered: true });
+  expect(walk["选择第2行"]).toMatchObject({ visibleFocus: false, covered: true });
+  expect(walk["选择第3行"].visibleFocus).toBe(true);
+  expect(report.problems).toContain('no visible focus change in flow @800x600 "selected": input#c0 "选择第1行" (its style changes, but the screen does not: the change is covered, or drawn in the colour behind it)');
+  // The element's foot is in the shot, not a blank band where the screen ended.
+  const path = report.flow["800x600"].shots[0];
+  expect(png(path)).toEqual({ width: 800, height: 500 });
+  await page.setContent(`<img src="data:image/png;base64,${readFileSync(path).toString("base64")}">`);
+  const foot = await page.evaluate(async () => {
+    const img = document.querySelector("img");
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    return [...g.getImageData(790, 495, 1, 1).data.slice(0, 3)];
+  });
+  expect(foot).toEqual([204, 34, 0]);
+});
+
+test("a face asked for first and not there is named, an icon face that has none of the text is not, and a webfont that failed is", async () => {
+  test.setTimeout(60000);
+  const icons = join(dirname(createRequire(import.meta.url).resolve("playwright-core/package.json")), "lib/vite/traceViewer");
+  copyFileSync(join(icons, readdirSync(icons).find((f) => /^codicon.*\.ttf$/.test(f))), join(work, "probe.ttf"));
+  write("preferred.html", `<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:"Probe Icons";src:url(probe.ttf)}
+@font-face{font-family:"Broken Web";src:url(missing-face.woff2)}
+html,body{margin:0;background:#fff;color:#111}p{margin:0}
+.a{font:20px "No Such Face 19",Arial,sans-serif}.b{font:20px "Probe Icons",Arial,sans-serif}.c{font:20px Arial,"Broken Web",sans-serif}
+</style><p class="a">Preferred</p><p class="b">Save &#xEA60;</p><p class="c">中文字</p>`);
+  const report = await inspectPage(parseArgs([join(work, "preferred.html"), "--canvas", "400x200", "--out", join(work, "preferred-review")]));
+  const notLoaded = report.problems.filter((p) => p.startsWith("font not loaded"));
+  expect(notLoaded.some((p) => p.startsWith('font not loaded: "No Such Face 19" 400 is neither installed nor loaded by the page; text in the stack No Such Face 19 400 rendered with Arial'))).toBe(true);
+  expect(notLoaded.some((p) => p.includes('"Broken Web"'))).toBe(true);
+  expect(notLoaded.some((p) => p.includes("Probe Icons"))).toBe(false);
+  // Latin text in a stack that starts with an icon face is set in the next face, as the stack intends.
+  const icon = report.fonts.find((f) => f.stack.includes("Probe Icons"));
+  expect(icon.rendered.find((r) => r.name === "Arial").role).toBe("later");
+});
+
+test("text off the style's colours is held to WCAG next to its strokes; a style colour, a halo, reader-only, disabled and a pinned bar's edge are not", async ({ page }) => {
+  test.setTimeout(90000);
+  write("contrast-style.md", "```css\n:root {\n  --color-paper: #ffffff;\n  --color-ink: #111111;\n  --color-surface: #eeeeee;\n  --color-disabled: rgba(17, 17, 17, 0.4);\n}\n```\n");
+  // Light stripes (white and #ddd), dark stripes (white and #333), a flat grey no token names (the even middle of a
+  // blurred field) and a flat style colour.
+  write("contrast.html", `<!doctype html><meta charset="utf-8"><style>
+html,body{margin:0;background:#fff;color:#111;font-family:Arial,sans-serif}
+.light,.dark,.blur,.flat{position:absolute;left:0;width:800px;height:100px}
+.light{top:0;background:repeating-linear-gradient(90deg,#fff 0 4px,#ddd 4px 8px)}
+.dark{top:100px;background:repeating-linear-gradient(90deg,#fff 0 4px,#333 4px 8px)}
+.blur{top:200px;background:#6a6a6a}.flat{top:300px;background:#eee}
+p,button{position:absolute;margin:0;line-height:1.4}
+.light p{color:#767676}.dark p,.dark button{color:#333;font-size:16px}
+.sr{width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+<div class="light"><p style="left:20px;top:10px;font-size:40px">大字过三</p><p style="left:20px;top:70px;font-size:16px">小字不到四点五</p></div>
+<div class="dark"><p style="left:20px;top:10px">没有衬底的一行</p>
+<p style="left:20px;top:40px;-webkit-text-stroke:6px #fff;paint-order:stroke fill">描边衬底的一行</p>
+<p class="sr">只给读屏的说明</p><button disabled style="left:300px;top:10px;background:none;border:0">停用的按钮</button>
+<div style="position:absolute;left:300px;top:50px;pointer-events:none"><p style="position:static;color:rgba(17,17,17,0.4)">不接点击的层里的字</p></div></div>
+<div class="blur"><p style="left:20px;top:30px;color:#777;font-size:16px">虚化团心上的字</p></div>
+<div class="flat"><p style="left:20px;top:20px;color:#bbb;font-size:16px">单色底上的浅字</p></div>`);
+  const report = await inspectPage(parseArgs([join(work, "contrast.html"), "--canvas", "800x400", "--style", join(work, "contrast-style.md"), "--out", join(work, "contrast-review")]));
+  const low = report.problems.filter((p) => p.startsWith("low contrast"));
+  expect(low.map((p) => /"([^"]+)"/.exec(p)[1]).sort()).toEqual(["不接点击的层里的字", "小字不到四点五", "没有衬底的一行", "虚化团心上的字"].sort());
+  expect(low.find((p) => p.includes("小字不到四点五"))).toMatch(/\(p\) 3\.\d+:1 against the ground around its strokes, at the worst 5%; WCAG asks 4\.5:1$/);
+  expect(report.views[0].contrast).toMatchObject({ read: 5, paired: 2, pinned: 0 });
+  // The exported poster is the page as it is: the check put the text back.
+  await page.setViewportSize({ width: 800, height: 400 });
+  await page.goto(pathToFileURL(join(work, "contrast.html")).href);
+  expect((await page.screenshot()).equals(readFileSync(join(work, "contrast.png")))).toBe(true);
+
+  // On a web page each screen is read where it sits: a line a pinned bar has scrolled up against is left alone,
+  // a line on a busy band further down is read, with the scroll it was read at.
+  write("contrast-web.html", `<!doctype html><meta charset="utf-8"><style>
+body{margin:0;height:1300px;position:relative;background:#fff;font:16px/1.4 Arial,sans-serif;color:#444}
+header{position:sticky;top:0;height:60px;background:#111;color:#fff}
+p{position:absolute;left:20px;margin:0}
+.band{position:absolute;top:900px;left:0;width:100%;height:80px;background:repeating-linear-gradient(90deg,#fff 0 4px,#444 4px 8px)}
+</style><header>页头</header><p style="top:660px;line-height:1">贴着页头下沿的一行</p><div class="band"></div><p style="top:920px">条纹上的一行</p>`);
+  const web = await inspectPage(parseArgs([join(work, "contrast-web.html"), "--viewports", "800x600", "--style", join(work, "contrast-style.md"), "--out", join(work, "contrast-web-review")]));
+  const lowWeb = web.problems.filter((p) => p.startsWith("low contrast"));
+  expect(lowWeb).toHaveLength(1);
+  expect(lowWeb[0]).toMatch(/^low contrast against the ground @800x600: "条纹上的一行" \(p\)/);
+  expect(web.views[0].contrast.low[0].scrollY).toBe(600);
+  expect(web.views[0].contrast.pinned).toBeGreaterThan(0);
+});

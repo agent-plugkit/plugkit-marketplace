@@ -33,7 +33,7 @@ description: 制作演示文稿（幻灯片、讲稿配图、汇报 deck）：�
    node <插件根>/scripts/inspect_page.mjs deck.html --canvas 1920x1080 --slides .slide --facts facts.txt
    ```
 
-   页面有加载后才作画的脚本（如网点模块）时，加 `--ready` 传它画完的条件。它按打印版式逐页检查：每页单独显示，查遮挡、裁切、出画布、小于 `size-meta` 的字、style.md 之外的颜色，以及 PDF 里画不对的效果（带模糊的阴影和 `backdrop-filter`，换法见[制作方法](references/methods.md#阴影与模糊)），并报出实际渲染的字体；事实按整份计数，标出在第几页。它把逐页 PNG 导出到 HTML 旁的 `deck-slides/`，PDF 导出为 `deck.pdf` 并核对页数和页面尺寸，在 `review/` 里留下总览图（全部页面按四分之一缩小排在一张图上，彩色和灰度各一张）和 `report.json`。终端只打印摘要。style.md 有「机检」一节时，先按它给元素加 `data-mk`，摘要里会逐页列出版式规则量到的数值；某种标记只在部分页面出现时，没有它的页面不报，整份都没有才报「not measured」。本媒介的清单是：
+   页面有加载后才作画的脚本（如网点模块）时，加 `--ready` 传它画完的条件。它按打印版式逐页检查：每页单独显示，查遮挡、裁切、出画布、出了 style.md `margin` 的字（按字墨量；不大于 `size-meta` 的页码、来源和悬挂的标点不算，风格的页边距另有规定时用 `--margin` 给出，`--margin 0` 关掉）、小于 `size-meta` 的字、style.md 之外的颜色，以及 PDF 里画不对的效果（带模糊的阴影和 `backdrop-filter`，换法见[制作方法](references/methods.md#阴影与模糊)），并报出实际渲染的字体；事实按整份计数，标出在第几页。它把逐页 PNG 导出到 HTML 旁的 `deck-slides/`，PDF 导出为 `deck.pdf` 并核对页数和页面尺寸，在 `review/` 里留下总览图（全部页面按四分之一缩小排在一张图上，彩色和灰度各一张）和 `report.json`。终端只打印摘要。style.md 有「机检」一节时，先按它给元素加 `data-mk`，摘要里会逐页列出版式规则量到的数值；某种标记只在部分页面出现时，没有它的页面不报，整份都没有才报「not measured」。本媒介的清单是：
    - 看总览图：页型的节奏和讲述线一致，密的页之间有低密度的页；同一页型的区域位置一致，页码和页眉不漂移。
    - 每页只说一件事；页标题单独读也能看懂这一页的结论。
    - 按 100% 看每一页：最小的字是 `size-meta`，只用于页码、来源这类附注；要读的内容至少是 `size-body`。
