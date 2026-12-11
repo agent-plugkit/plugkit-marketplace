@@ -2028,6 +2028,10 @@ async function inspectSlides({ browser, url, opts, out, at, name, facts, style, 
     }
     if (report.minSize) view.small = view.fontSizes.filter((f) => parseFloat(f.value) < report.minSize - 0.5);
     view.pdfRisks = await page.evaluate(pdfRisks);
+    // The slide is exported before the contrast shots, which repaint its text in other fills.
+    const png = file(`slide-${n}`, join(dir, `${String(n).padStart(2, "0")}.png`));
+    await page.screenshot({ path: png, clip });
+    pngs.push(png);
     view.contrast = await contrastOn(page, { canvas: opts.canvas, palette });
     for (const f of await renderedFonts(page, view.fontSamples)) {
       const key = `${f.stack}|${f.weight}|${f.style}`;
@@ -2055,9 +2059,6 @@ async function inspectSlides({ browser, url, opts, out, at, name, facts, style, 
       (total.at ||= []).push({ slide: n, lines: f.lines, unmarkedBreak: f.unmarkedBreak, ...(f.breaksIn && { breaksIn: f.breaksIn }), fontSize: f.fontSize, ...(f.textSize && { textSize: f.textSize }) });
     });
     view.facts = [];
-    const png = file(`slide-${n}`, join(dir, `${String(n).padStart(2, "0")}.png`));
-    await page.screenshot({ path: png, clip });
-    pngs.push(png);
     report.views.push(strip(view));
   }
   report.fonts = [...fonts.values()];
@@ -2153,15 +2154,16 @@ export async function inspectPage(opts) {
         view.rules = await page.evaluate(measureRules, { rules, judgeFill: true, canvas: opts.canvas });
         await shotRules(page, rules, view.rules, { canvas: opts.canvas });
       }
+      const clip = { x: 0, y: 0, ...opts.canvas };
+      const png = file("png", svg ? join(out, `${name}-svg.png`) : remote ? join(out, `${name}.png`) : join(base, `${name}.png`));
+      await page.screenshot({ path: png, clip });
+      // After the export: repainting text in other fills can leave its edges rasterised a little differently.
       // A data figure's text is SVG text, which the contrast shots cannot lift off its ground.
       if (!svg) view.contrast = await contrastOn(page, { canvas: opts.canvas, palette: style.palette });
       report.page = { url: page.url(), title: await page.title() };
       report.fonts = await renderedFonts(page, view.fontSamples);
       report.offPalette = view.offPalette;
       report.views.push(strip(view));
-      const clip = { x: 0, y: 0, ...opts.canvas };
-      const png = file("png", svg ? join(out, `${name}-svg.png`) : remote ? join(out, `${name}.png`) : join(base, `${name}.png`));
-      await page.screenshot({ path: png, clip });
       await gray(page);
       await page.screenshot({ path: file("gray", join(out, `${name}-gray.png`)), clip });
       const data = (await readFile(png)).toString("base64");

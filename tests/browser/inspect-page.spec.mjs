@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, chromium } from "@playwright/test";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -8,13 +8,36 @@ import { inspectPage, parseArgs } from "../../plugins/musekit/scripts/inspect_pa
 
 // Each page carries known problems; the report must name each of them and nothing intended.
 let work;
+// The face this machine draws for Arial: Arial itself on macOS, its metric twin Liberation Sans on Linux.
+// Tests that need a Latin face that is really installed use its name, so they do not turn on the host's fonts.
+let SANS;
+// A stack as the report names it: the computed style quotes a family name that has a space in it.
+const stackName = (face) => (/\s/.test(face) ? `"${face}"` : face);
 const write = (name, text) => writeFileSync(join(work, name), text);
 const png = (path) => {
   const b = readFileSync(path);
   return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
 };
 
-test.beforeAll(() => {
+async function installedFace(family) {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<p style="font:20px ${family}">Ab</p>`);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("DOM.enable");
+    await cdp.send("CSS.enable");
+    const { root } = await cdp.send("DOM.getDocument", { depth: -1 });
+    const text = (n) => (n.nodeType === 3 ? n : (n.children || []).map(text).find(Boolean));
+    const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId: text(root).nodeId });
+    return fonts[0].familyName;
+  } finally {
+    await browser.close();
+  }
+}
+
+test.beforeAll(async () => {
+  SANS = await installedFace("Arial");
   work = realpathSync(mkdtempSync(join(tmpdir(), "musekit-inspect-")));
   write("style.md", ":root { --color-paper: #ffffff; --color-ink: #111111; --color-accent: #cc2200; }\n@media (min-width: 700px) { :root { --margin: 40px; } }\n");
   write("facts.txt", "城市里的植物\n2027.03.06 14:30\n南门书房二楼\n第 3 场\n");
@@ -342,13 +365,13 @@ span{font:400 20px Georgia,serif}
 
 test("a symbol the face lacks is sampled even after other symbols in the same stack, and its fallback reported", async () => {
   test.setTimeout(60000);
-  // Arial has © and ®, not ✕: the third symbol-only element is the one that falls back.
-  write("symbols.html", `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#fff;color:#111}p{margin:0;font:20px Arial}</style><p>©</p><p>®</p><p>✕</p>`);
+  // Arial and Liberation Sans have © and ®, not ✕: the third symbol-only element is the one that falls back.
+  write("symbols.html", `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#fff;color:#111}p{margin:0;font:20px "${SANS}"}</style><p>©</p><p>®</p><p>✕</p>`);
   const report = await inspectPage(parseArgs([join(work, "symbols.html"), "--canvas", "300x120", "--out", join(work, "symbols-review")]));
-  const [arial] = report.fonts;
-  expect(arial.rendered.some((r) => r.name === "Arial")).toBe(true);
-  expect(arial.fallback.length).toBeGreaterThan(0);
-  expect(report.problems.some((p) => /font fallback: Arial/.test(p))).toBe(true);
+  const [sans] = report.fonts;
+  expect(sans.rendered.some((r) => r.name === SANS)).toBe(true);
+  expect(sans.fallback.length).toBeGreaterThan(0);
+  expect(report.problems.some((p) => p.startsWith(`font fallback: ${stackName(SANS)} 400 rendered with`))).toBe(true);
 });
 
 test("a display glyph whose em box pokes out of its frame is not clipped while its ink is inside; cut ink still is", async () => {
@@ -808,19 +831,19 @@ test("a local page takes a query for its state, and a page with none of the fact
 
 test("a flow check reports colours and fallback fonts that only a later state shows", async () => {
   test.setTimeout(60000);
-  write("later.html", `<!doctype html><meta charset="utf-8"><style>body{margin:0;font:16px/1.5 Arial,sans-serif;background:#fff;color:#111}
+  write("later.html", `<!doctype html><meta charset="utf-8"><style>body{margin:0;font:16px/1.5 "${SANS}",sans-serif;background:#fff;color:#111}
 button{background:#fff;color:#111;border:1px solid #111;font:inherit}
-#err{display:none;border:2px solid #00aa00;font-family:Arial}</style>
+#err{display:none;border:2px solid #00aa00;font-family:"${SANS}"}</style>
 <button id="go">Save</button><p id="err">已保存</p>
 <script>document.getElementById("go").addEventListener("click", () => { document.getElementById("err").style.display = "block"; });</script>`);
   write("later-flow.mjs", `export default async ({ page, check }) => { await page.click("#go"); await check("saved"); };`);
   const report = await inspectPage(parseArgs([join(work, "later.html"), "--viewports", "800x600", "--style", join(work, "style.md"), "--flow", join(work, "later-flow.mjs"), "--out", join(work, "later-review")]));
-  // The first screen is clean: plain Arial in the palette.
+  // The first screen is clean: an installed Latin face, in the palette.
   expect(report.offPalette).toEqual([]);
   expect(report.fonts.every((f) => !f.fallback.length)).toBe(true);
-  // After the click: the green border and the Chinese text Arial has no glyphs for.
+  // After the click: the green border and the Chinese text the Latin face has no glyphs for.
   expect(report.problems.some((p) => p.startsWith('colour not in style.md in flow @800x600 "saved": border rgb(0, 170, 0)'))).toBe(true);
-  expect(report.problems.some((p) => p.startsWith('font fallback in flow @800x600 "saved": Arial 400 rendered with'))).toBe(true);
+  expect(report.problems.some((p) => p.startsWith(`font fallback in flow @800x600 "saved": ${stackName(SANS)} 400 rendered with`))).toBe(true);
 });
 
 test("a style that follows the system is also shot in dark, and a page that ignores dark or hardcodes light colours is told so", async () => {
@@ -1109,14 +1132,17 @@ test("a deck's text is kept inside the margin style.md gives, read on its ink; h
 
 test("the axis is read on the ink: a line ending in a full-width comma is off it, one hung by half a character is on it", async () => {
   test.setTimeout(60000);
-  write("axis-style.md", "```css\n:root {\n  --color-paper: #ffffff;\n  --color-ink: #111111;\n  --axis-tolerance: 0.02;\n}\n```\n\n```json musekit-checks\n" + JSON.stringify({ rules: [{ kind: "axis", item: "axis", tolerance: "axis-tolerance" }] }) + "\n```\n");
+  // The comma's ink sits differently in each Chinese face (PingFang on macOS, WenQuanYi on Linux); the tolerance
+  // lies between the two readings, a plain line off by 0.021–0.034 and a hung one by 0.004–0.009.
+  write("axis-style.md", "```css\n:root {\n  --color-paper: #ffffff;\n  --color-ink: #111111;\n  --axis-tolerance: 0.015;\n}\n```\n\n```json musekit-checks\n" + JSON.stringify({ rules: [{ kind: "axis", item: "axis", tolerance: "axis-tolerance" }] }) + "\n```\n");
   write("axis.html", `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#fff;color:#111}h1{margin:0;text-align:center;font:80px/1.2 Arial,sans-serif}</style>
 <h1 data-mk="axis">第二程，</h1><h1 data-mk="axis">第二程<span style="margin-right:-0.5em">，</span></h1>`);
   const report = await inspectPage(parseArgs([join(work, "axis.html"), "--canvas", "800x300", "--style", join(work, "axis-style.md"), "--out", join(work, "axis-review")]));
   const [plain, hung] = report.views[0].rules[0].items;
   expect(plain.ok).toBe(false);
-  expect(plain.deviation).toBeGreaterThan(0.025);
   expect(hung.ok).toBe(true);
+  // Hanging half the comma brings the line's ink at least halfway back to the axis.
+  expect(plain.deviation).toBeGreaterThan(hung.deviation * 2);
 });
 
 test("a pinned bar whose box ends right after it, or that an overflow holds, is told it scrolls away", async () => {
@@ -1196,16 +1222,16 @@ test("a face asked for first and not there is named, an icon face that has none 
 @font-face{font-family:"Probe Icons";src:url(probe.ttf)}
 @font-face{font-family:"Broken Web";src:url(missing-face.woff2)}
 html,body{margin:0;background:#fff;color:#111}p{margin:0}
-.a{font:20px "No Such Face 19",Arial,sans-serif}.b{font:20px "Probe Icons",Arial,sans-serif}.c{font:20px Arial,"Broken Web",sans-serif}
+.a{font:20px "No Such Face 19","${SANS}",sans-serif}.b{font:20px "Probe Icons","${SANS}",sans-serif}.c{font:20px "${SANS}","Broken Web",sans-serif}
 </style><p class="a">Preferred</p><p class="b">Save &#xEA60;</p><p class="c">中文字</p>`);
   const report = await inspectPage(parseArgs([join(work, "preferred.html"), "--canvas", "400x200", "--out", join(work, "preferred-review")]));
   const notLoaded = report.problems.filter((p) => p.startsWith("font not loaded"));
-  expect(notLoaded.some((p) => p.startsWith('font not loaded: "No Such Face 19" 400 is neither installed nor loaded by the page; text in the stack No Such Face 19 400 rendered with Arial'))).toBe(true);
+  expect(notLoaded.some((p) => p.startsWith(`font not loaded: "No Such Face 19" 400 is neither installed nor loaded by the page; text in the stack No Such Face 19 400 rendered with ${SANS}`))).toBe(true);
   expect(notLoaded.some((p) => p.includes('"Broken Web"'))).toBe(true);
   expect(notLoaded.some((p) => p.includes("Probe Icons"))).toBe(false);
   // Latin text in a stack that starts with an icon face is set in the next face, as the stack intends.
   const icon = report.fonts.find((f) => f.stack.includes("Probe Icons"));
-  expect(icon.rendered.find((r) => r.name === "Arial").role).toBe("later");
+  expect(icon.rendered.find((r) => r.name === SANS).role).toBe("later");
 });
 
 test("text off the style's colours is held to WCAG next to its strokes; a style colour, a halo, reader-only, disabled and a pinned bar's edge are not", async ({ page }) => {
