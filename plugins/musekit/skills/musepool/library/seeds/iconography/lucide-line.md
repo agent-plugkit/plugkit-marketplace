@@ -4,7 +4,7 @@ category: iconography
 nature: rule
 name: 细线图标
 status: draft
-scenes: [graphic, web]
+scenes: [graphic, web, slides, diagram, data]
 affinity: [frosted-grid]
 conflicts: []
 ---

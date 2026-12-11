@@ -137,6 +137,20 @@ fonts:
     fallback: [Jost, Futura, "Century Gothic", "Trebuchet MS", sans-serif]
     notes: 几何无衬线，细字重仍然清楚，适合拉开字距的大写小字和细的大数字。
 
+  - family: Manrope
+    kind: open
+    license: OFL-1.1
+    scripts: [latin, greek, cyrillic]
+    official: "https://fonts.google.com/specimen/Manrope"
+    download: "https://github.com/sharanda/manrope/releases"
+    css: "https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&display=swap"
+    mirrors:
+      - "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/300.css"
+      - "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css"
+      - "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/500.css"
+    fallback: [Manrope, "Avenir Next", "Helvetica Neue", Arial, sans-serif]
+    notes: 圆而宽的无衬线，300 的细字在大字号上仍然清楚；镜像按字重分文件，用到几档就引几个。
+
   - family: Space Mono
     kind: open
     license: OFL-1.1

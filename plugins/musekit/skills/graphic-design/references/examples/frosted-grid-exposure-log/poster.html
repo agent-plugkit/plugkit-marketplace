@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>测光本 · 公测海报（虚构示例）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=block">
+<style>
+/* style.md 的 :root，逐字取自 muse.py resolve frosted-grid --scene graphic */
+:root {
+  --color-paper: #f6f6f3;
+  --color-ink: #1b1c19;
+  --color-ink-muted: #4e4f4a;
+  --color-ink-subtle: #5f605a;
+  --color-accent: #1d1e1b;
+  --color-on-accent: #f7f7f3;
+  --color-accent-hover: #3a3b36;
+  --color-surface: #ebebe6;
+  --color-glass: rgba(228, 228, 222, 0.62);
+  --color-glass-border: rgba(28, 29, 26, 0.1);
+  --color-glass-overlay: rgba(240, 240, 235, 0.86);
+  --color-well: rgba(255, 255, 255, 0.44);
+  --color-well-ring: rgba(28, 29, 26, 0.26);
+  --color-rule: rgba(28, 29, 26, 0.07);
+  --color-grid-line: rgba(28, 29, 26, 0.045);
+  --color-tone-slate: #3f5277;
+  --color-tone-lavender: #5a5085;
+  --color-tile-sage: #8aa286;
+  --color-tile-lavender: #a39cc4;
+  --color-tile-slate: #8597b5;
+  --color-tile-ochre: #bf9a6a;
+  --color-tile-clay: #c9948b;
+  --color-tile-ash: #a9a8a1;
+  --font-display: "Manrope", "Noto Sans SC", "Avenir Next", "Helvetica Neue", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-text: "Manrope", "Noto Sans SC", "Avenir Next", "Helvetica Neue", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-cjk: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans SC", "Menlo", "Consolas", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", monospace;
+  --weight-display: 300;
+  --weight-text: 400;
+  --weight-strong: 500;
+  --size-display: 144px;
+  --size-figure: 96px;
+  --size-headline: 48px;
+  --size-title: 28px;
+  --size-body: 22px;
+  --size-label: 18px;
+  --size-ui: 14px;
+  --size-ui-label: 13px;
+  --size-meta: 16px;
+  --leading-display: 1.1;
+  --leading-display-cjk: 1.08;
+  --leading-headline: 1.2;
+  --leading-title: 1.3;
+  --leading-body: 1.55;
+  --leading-meta: 1.4;
+  --tracking-display: -0.03em;
+  --tracking-display-cjk: 0em;
+  --tracking-figure: -0.035em;
+  --tracking-headline: -0.02em;
+  --tracking-title: -0.005em;
+  --tracking-meta: 0.01em;
+  --canvas-width: 1080px;
+  --canvas-height: 1440px;
+  --columns: 12;
+  --gutter: 24px;
+  --margin: 64px;
+  --content-span: 8;
+  --space-unit: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+  --space-9: 64px;
+  --space-10: 96px;
+  --space-11: 128px;
+  --panel-padding: 32px;
+  --radius-control: 6px;
+  --radius-container: 14px;
+  --radius-overlay: 18px;
+  --radius-badge: 5px;
+  --radius-md: 10px;
+  --rule-width: 0.5px;
+  --rule-state: 1.5px;
+  --radius-key: 4px;
+  --radius-tile: 2px;
+  --control-height: 56px;
+  --row-height: 40px;
+  --elevation-raised: 0 1px 2px rgba(24, 24, 18, 0.03), 0 18px 48px -18px rgba(24, 24, 18, 0.2), 0 2px 64px rgba(24, 24, 18, 0.035);
+  --shadow-low: 0 1px 2px rgba(24, 24, 18, 0.06);
+  --shadow-chrome: 0 1px 2px rgba(24, 24, 18, 0.04), 0 8px 20px -8px rgba(24, 24, 18, 0.12);
+  --elevation-overlay: 0 4px 10px rgba(24, 24, 18, 0.05), 0 28px 56px -20px rgba(24, 24, 18, 0.24);
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.66);
+  --well-shadow: inset 0 1px 1px rgba(24, 24, 18, 0.035);
+  --glass-filter: blur(6px) saturate(1.2);
+  --grid-size: 10px;
+  --motion-state: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-enter: 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-field-frame: 66ms;
+  --control-border: 0.5px;
+  --column-width: 57.33px;
+}
+/* 作品推导的值 */
+:root {
+  --hairline: 1px;          /* 按 1 倍导出，hairline 用 1px（graphic 适配） */
+  --axis: 230px;            /* 任务列左边线 226.67px 最近的方格线 */
+  --title-fit: 182px;       /* fit --chars 3 --span 7：181.8px */
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { width: var(--canvas-width); height: var(--canvas-height); }
+body {
+  font: var(--weight-text) var(--size-body)/var(--leading-body) var(--font-text);
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(to right, var(--color-grid-line) var(--hairline), transparent var(--hairline)),
+    linear-gradient(to bottom, var(--color-grid-line) var(--hairline), transparent var(--hairline));
+  background-size: var(--grid-size) var(--grid-size);
+  position: relative; overflow: hidden;
+}
+canvas { position: absolute; z-index: 0; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+/* 直接排在方格上的字带地色光晕 */
+.halo { text-shadow: 0 0 1px var(--color-paper), 0 0 4px var(--color-paper), 0 0 10px var(--color-paper); }
+.on-grid { position: absolute; z-index: 1; left: var(--axis); }
+.maker { top: 96px; font-size: var(--size-label); color: var(--color-ink-muted); }
+h1 {
+  top: 150px; margin-left: -0.04em;                 /* 汉字墨迹比字身窄，左缘收回到轴上 */
+  font: var(--weight-display) var(--title-fit)/var(--leading-display-cjk) var(--font-display);
+  letter-spacing: var(--tracking-display-cjk); white-space: nowrap;
+}
+.sub { top: 378px; font-size: var(--size-title); line-height: var(--leading-title); letter-spacing: var(--tracking-display-cjk); }
+.glass {
+  position: absolute; z-index: 1;
+  border: var(--hairline) solid var(--color-glass-border); border-radius: var(--radius-container);
+  background: var(--color-glass);
+  -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter);
+  box-shadow: var(--elevation-raised), var(--highlight);
+  padding: var(--panel-padding);
+}
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-6); padding: var(--space-4) 0; border-top: var(--hairline) solid var(--color-rule); }
+.row:last-child { padding-bottom: 0; }
+.row .k { flex: none; font-size: var(--size-label); color: var(--color-ink-muted); }
+.row .v { text-align: right; }
+.reading { left: 550px; top: 520px; width: 300px; height: 370px; }   /* 第 7–10 栏，左缘取栏线最近的方格线 */
+.reading .figure { display: flex; align-items: baseline; gap: var(--space-3); padding-bottom: var(--space-5); }
+.reading .figure b { font: var(--weight-display) var(--size-figure)/1 var(--font-display); letter-spacing: var(--tracking-figure); }
+.reading .figure span { font-size: var(--size-body); color: var(--color-ink-muted); }
+.facts { left: var(--axis); top: 910px; width: 460px; height: 310px; }
+.facts h2 { font-size: var(--size-title); line-height: var(--leading-title); font-weight: var(--weight-strong); letter-spacing: var(--tracking-display-cjk); }
+.facts .date { padding: var(--space-2) 0 var(--space-5); }
+.facts .date .mono { font-size: var(--size-headline); line-height: var(--leading-headline); letter-spacing: var(--tracking-headline); }
+.facts .date small { font: var(--weight-text) var(--size-body)/1 var(--font-text); letter-spacing: 0; margin-left: var(--space-2); }
+.note { top: 1336px; font-size: var(--size-meta); letter-spacing: var(--tracking-meta); color: var(--color-ink-muted); }
+</style>
+</head>
+<body>
+<canvas id="field-a" aria-hidden="true"></canvas>
+<canvas id="field-b" aria-hidden="true"></canvas>
+<p class="on-grid maker halo">慢门工作室</p>
+<h1 class="on-grid halo">测光本</h1>
+<p class="on-grid sub halo">给胶片摄影者的<br>测光与曝光记录工具</p>
+
+<section class="glass reading" aria-label="示例读数">
+  <p class="figure"><span class="mono">EV</span><b>13</b></p>
+  <p class="row"><span class="k">光圈</span><span class="v mono">f/8</span></p>
+  <p class="row"><span class="k">快门</span><span class="v mono">1/125</span></p>
+  <p class="row"><span class="k">感光度</span><span class="v mono">ISO 100</span></p>
+</section>
+
+<section class="glass facts" aria-label="公测">
+  <h2>公测</h2>
+  <p class="date"><span class="mono">2027.03.15</span><small>起</small></p>
+  <p class="row"><span class="k">名额</span><span class="v"><span class="mono">300</span> 个</span></p>
+  <p class="row"><span class="k">费用</span><span class="v">公测期间免费</span></p>
+</section>
+
+<p class="on-grid note halo">虚构示例：产品、日期和出品方都是编的。</p>
+
+<script>
+/*
+ * Musekit 密度方块团：在方格上生成一团软边的密度字形方块，对应 density-field Seed。
+ *
+ * 用法：把本文件复制进作品目录，用带 src="density-field.js" 的 script 标签引入（经典脚本，
+ * file:// 下也能运行），得到全局对象 MusekitDensityField。没有依赖，不访问网络。
+ * 单文件交付时，可以把本文件全文原样放进页面的一个 script 标签里；文件里没有会提前
+ * 结束标签的字样。
+ *
+ *   const cells = MusekitDensityField.cluster({ cols, rows, seed, cx, cy, rx, ry });
+ *   MusekitDensityField.draw(canvas, { cols, rows, cells, colors: { core, edge, ink } });
+ *
+ * cluster 返回 cols × rows 的密度表（按行排列，0 是空格，1 最浓）。cx、cy 是团心所在的格，
+ * rx、ry 是横竖半轴（格数）；轮廓按 seed 不规则起伏，团心浓，向外变稀，半轴之外还有零散的
+ * 淡格。同一 seed 在任何页面里结果相同；一个画面里的几团用不同的 seed 和半轴，不要复制。
+ *
+ * draw 按格画：每格一块底色加一个等宽字形。colors 取 style.md 的 token：
+ *   core ← 团心色，默认 --color-tile-ochre（密度大于 0.2 的格）
+ *   edge ← --color-tile-ash（外围与零散的格）
+ *   ink  ← --color-ink（字形）
+ * cell 默认 10（与方格同距），font 默认 9px 的 IBM Plex Mono（等 document.fonts 加载后再画）。
+ * 画布左上角要落在方格的格线上。trail 可选，是一串渐隐短划 [[列, 行, 长度, 不透明度], …]。
+ * strength 可选，是强度系数，或者按格给系数的函数 (列, 行) => 0..1：直接排在方格上的文字
+ * 下方那几行、有小字的玻璃背后那一段压到约 0.42，其余保持 1（海报的玻璃背后不压，见风格的 graphic 适配）。
+ *
+ * bounds(cells, cols) 返回团的外包框 { left, top, right, bottom, count }，单位是格，right 与
+ * bottom 不含；乘以格距、加上画布位置，就能和玻璃面板比面积。
+ *
+ * 网页里让团漂移：每隔一段时间把 cx（或 cy）挪一格重新 cluster 和 draw，方块始终落在格上；
+ * reduced-motion 下只画一帧。海报画一帧静止画面。
+ */
+(function (root) {
+  'use strict';
+
+  const GLYPHS = ['.', "'", ':', 'o', 't', 'x', 's', '%', '$', 'S', '#', '@', '8'];
+
+  // mulberry32：小而确定的随机数序列。
+  function random(seed) {
+    let s = seed | 0;
+    return function () {
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // 64 × 64 的平滑值噪声，取值在 [0, 1]。
+  function noise(seed) {
+    const r = random(seed), grid = [];
+    for (let i = 0; i < 64 * 64; i++) grid.push(r());
+    const at = (x, y) => grid[((y & 63) * 64) + (x & 63)];
+    const ease = (t) => t * t * (3 - 2 * t);
+    return function (x, y) {
+      const xi = Math.floor(x), yi = Math.floor(y), xf = ease(x - xi), yf = ease(y - yi);
+      const a = at(xi, yi), b = at(xi + 1, yi), c = at(xi, yi + 1), d = at(xi + 1, yi + 1);
+      return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf;
+    };
+  }
+
+  function cluster(opts) {
+    const { cols, rows, seed, cx, cy, rx, ry } = opts;
+    const r = random(seed), wobble = noise(seed + 7), grain = noise(seed + 13);
+    const phase = [r() * 6.28, r() * 6.28];
+    const out = [];
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const dx = (i + 0.5 - cx) / rx, dy = (j + 0.5 - cy) / ry;
+        const angle = Math.atan2(dy, dx);
+        // 轮廓：两三道谐波加低频噪声，让软边不圆。
+        const edge = 1 + 0.12 * Math.sin(2 * angle + phase[0]) + 0.07 * Math.sin(3 * angle + phase[1])
+          + 0.12 * (wobble(i * 0.09, j * 0.09) - 0.5);
+        const k = Math.hypot(dx, dy) / edge;
+        let d = 0;
+        if (k < 1) {
+          const t = 1 - k;
+          d = t * t * (3 - 2 * t);
+          d = d * (0.82 + 0.36 * grain(i * 0.35, j * 0.35)) + (r() - 0.5) * 0.08;
+        }
+        // 边缘之外按概率撒零散的淡格。
+        if (d < 0.04) d = (k < 1.25 && r() < 6 * 0.5 * (1.25 - k) * (1.25 - k)) ? (r() < 0.6 ? 0.02 : 0.09) : 0;
+        out.push(Math.max(0, Math.min(1, d)));
+      }
+    }
+    return out;
+  }
+
+  function glyph(v) {
+    return GLYPHS[Math.min(GLYPHS.length - 1, Math.floor(v * GLYPHS.length))];
+  }
+
+  const round = (x) => Math.round(x * 1000) / 1000;
+
+  // 一格的底色与字形强度：团心用 core 色，外围用 edge 色，都随密度变浓；strength 整体压淡。
+  function tone(v, strength) {
+    const k = strength === undefined ? 1 : strength;
+    const core = v > 0.2;
+    return {
+      fill: core ? 'core' : 'edge',
+      fillAlpha: round(k * (core ? Math.min(1, 0.42 + 0.8 * v) : 0.16 + 1.1 * v)),
+      inkAlpha: round(k * Math.min(0.9, 0.38 + 0.55 * v)),
+    };
+  }
+
+  function bounds(cells, cols) {
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity, count = 0;
+    cells.forEach((v, n) => {
+      if (!v) return;
+      const i = n % cols, j = Math.floor(n / cols);
+      count++;
+      left = Math.min(left, i); top = Math.min(top, j);
+      right = Math.max(right, i + 1); bottom = Math.max(bottom, j + 1);
+    });
+    return count ? { left, top, right, bottom, count } : { left: 0, top: 0, right: 0, bottom: 0, count: 0 };
+  }
+
+  function draw(canvas, opts) {
+    const { cols, rows, cells, colors } = opts;
+    const cell = opts.cell || 10;
+    const dpr = opts.dpr || root.devicePixelRatio || 1;
+    const width = cols * cell, height = rows * cell;
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    const c = canvas.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, width, height);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = opts.font || '400 9px "IBM Plex Mono", monospace';
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const v = cells[j * cols + i];
+        if (!v) continue;
+        const k = typeof opts.strength === 'function' ? opts.strength(i, j) : opts.strength;
+        const t = tone(v, k), x = i * cell, y = j * cell;
+        c.globalAlpha = t.fillAlpha;
+        c.fillStyle = t.fill === 'core' ? colors.core : colors.edge;
+        c.fillRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
+        c.globalAlpha = t.inkAlpha;
+        c.fillStyle = colors.ink;
+        c.fillText(glyph(v), x + cell / 2, y + cell / 2 + 0.5);
+      }
+    }
+    if (opts.trail) {
+      c.fillStyle = colors.edge;
+      for (const [i, j, length, alpha] of opts.trail) {
+        c.globalAlpha = alpha;
+        c.fillRect(i * cell, j * cell + cell / 2 - 0.5, length * cell, 1);
+      }
+    }
+    c.globalAlpha = 1;
+  }
+
+  root.MusekitDensityField = { glyphs: GLYPHS, cluster, glyph, tone, bounds, draw };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+const F = MusekitDensityField;
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const colors = { core: css('--color-tile-ochre'), edge: css('--color-tile-ash'), ink: css('--color-ink') };
+// 每团一张落在格线上的画布：[id, 左上角所在的列, 行, 列数, 行数, 团心列, 团心行, 横半轴, 竖半轴, seed]
+const fields = [
+  ['field-a', 50, 54, 58, 66, 31, 32, 28, 23, 11, [[26, 58, 9, 0.5], [31, 60, 7, 0.32], [37, 62, 5, 0.18]]],   // 主团：从右侧边距伸进画面，团心压在两块玻璃相对的两个角后面
+  ['field-b', 4, 122, 18, 14, 9, 7, 6, 4.5, 29],     // 对角的小团
+];
+document.fonts.ready.then(() => {
+  for (const [id, left, top, cols, rows, cx, cy, rx, ry, seed, trail] of fields) {
+    const canvas = document.getElementById(id);
+    canvas.style.left = left * 10 + 'px'; canvas.style.top = top * 10 + 'px';
+    const cells = F.cluster({ cols, rows, seed, cx, cy, rx, ry });
+    F.draw(canvas, { cols, rows, cells, colors, trail });
+    const b = F.bounds(cells, cols);
+    canvas.dataset.bounds = JSON.stringify({ left: (left + b.left) * 10, top: (top + b.top) * 10, right: (left + b.right) * 10, bottom: (top + b.bottom) * 10 });
+  }
+  document.body.dataset.ready = '1';
+});
+</script>
+</body>
+</html>

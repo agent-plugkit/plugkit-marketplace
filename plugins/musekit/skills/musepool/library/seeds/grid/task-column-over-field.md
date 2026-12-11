@@ -4,7 +4,7 @@ category: grid
 nature: rule
 name: 场上居中的任务列
 status: draft
-scenes: [graphic, web]
+scenes: [graphic, web, slides, diagram, data]
 affinity: [frosted-grid]
 conflicts: []
 tokens:

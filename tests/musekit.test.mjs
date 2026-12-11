@@ -60,11 +60,6 @@ function withoutAdaptation(id, scene, fn) {
   }
 }
 
-// 还没改到组件标准的库内风格在 check 里只有一行「待精修」提示；其余提示照旧不该出现。
-function withoutPending(stdout) {
-  return stdout.replace(/^- template [\w-]+：还没达到组件标准（待精修）：.*\n?/gm, '');
-}
-
 function scratch(files) {
   const dir = mkdtempSync(join(tmpdir(), 'musepool-test-'));
   for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
@@ -252,6 +247,7 @@ test('templates link workflow examples per scene and resolve points to the curre
     'veiled-frame': ['graphic', 'web'],
     'light-field': ['graphic', 'web'],
     'broadsheet': ['graphic', 'web'],
+    'frosted-grid': ['graphic', 'web'],
   };
   for (const [id, scenes] of Object.entries(expected)) {
     const { examples } = frontmatter(join(library, `templates/${id}.md`));
@@ -863,7 +859,7 @@ test('library colour seeds keep their state colours apart, and no other seed may
     assert.match(result.stdout, /template neo-swiss：baseline-8 的 token hover 和界面色角色重名，换一个名字/);
     assert.match(result.stdout, /template neo-swiss：web：token hover 同时来自 spacing 和界面色/);
     assert.match(result.stdout, /seed paper-ink-signal：default 中 状态色 warning 和 error 分不开（ΔE 0\.0，至少 10）/);
-    assert.doesNotMatch(withoutPending(result.stdout), /提示：\n-/);
+    assert.doesNotMatch(result.stdout, /提示：\n-/);
   } finally {
     rmSync(copy, { recursive: true, force: true });
   }
@@ -935,7 +931,7 @@ test('state colours and control borders hold on translucent selected and hovered
     const result = spawnSync('python3', [join(copy, 'skills/musepool/scripts/muse.py'), 'check'], { encoding: 'utf8' });
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stdout, /seed paper-ink-signal：default 中 warning\/selected（叠在 paper 上）对比 4\.42 低于 body 要求 4\.5/);
-    assert.doesNotMatch(withoutPending(result.stdout), /提示：\n-/);
+    assert.doesNotMatch(result.stdout, /提示：\n-/);
   } finally {
     rmSync(copy, { recursive: true, force: true });
   }
@@ -1244,7 +1240,7 @@ test('components: a template writes each listed component its own way, and its s
     'twice-style.components.html': drawn,
     'twice-style.states.html': '<div class="sx"></div>',
     'shapeless-style.md': base.replace('  shape: zero-radius-hairline\n', ''),
-    // A library template outside the pending list is held to the whole standard.
+    // A library template is held to the whole standard.
     'fresh-style.md': base.replace('id: user-test', 'id: fresh').replace('source: user', 'source: library'),
   });
   try {
@@ -1295,22 +1291,6 @@ test('components: a template writes each listed component its own way, and its s
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('the pending list only shrinks: each style on it is a library template still short of the component standard', () => {
-  const pending = JSON.parse(execFileSync('python3', ['-B', '-c', 'import json, muse; print(json.dumps(muse.PENDING_COMPONENT_STANDARD))'],
-    { cwd: join(musepool, 'scripts'), encoding: 'utf8' }));
-  // The list may only lose names: a new style must meet the standard before it lands.
-  const original = ['broadsheet', 'dark-stage', 'editorial-serif', 'frosted-grid', 'japanese-ma',
-    'mono-print', 'neo-brutalism', 'neo-swiss', 'veiled-frame'];
-  for (const id of pending) assert.ok(original.includes(id), `${id} was not on the original pending list`);
-  const templates = readdirSync(join(library, 'templates')).filter((name) => name.endsWith('.md')).map((name) => name.slice(0, -3));
-  const checked = run('check');
-  assert.equal(checked.status, 0, checked.stdout);
-  for (const id of pending) {
-    assert.ok(templates.includes(id), id);
-    assert.match(checked.stdout, new RegExp(`- template ${id}：还没达到组件标准（待精修）：`), id);
   }
 });
 
@@ -1693,12 +1673,6 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
     // A style with a components page draws it in place of the old states sketch.
     assert.match(spec.componentsHtml, /data-component="按钮"/);
     assert.equal(spec.statesHtml, '');
-    // A style still waiting for its components page draws its own states beside the template.
-    const pending = join(dir, 'frosted-grid.html');
-    cli('specimen', 'frosted-grid', '--out', pending);
-    const pendingSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(pending, 'utf8'))[1]);
-    assert.match(pendingSpec.statesHtml, /class="sx-fg"/);
-    assert.equal(pendingSpec.componentsHtml, '');
     // --baseline draws the shared baseline fragment in this style's tokens: the zero column of the grayscale comparison.
     const zero = join(dir, 'zero.html');
     cli('specimen', 'neo-swiss', '--baseline', '--out', zero);
@@ -1724,9 +1698,14 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
       assert.equal(plainSpec.componentsHtml, '');
       assert.equal(plainSpec.statePairs.length, 8);
       assert.deepEqual(plainSpec.data, []);
+      // A style without a components page draws its own states beside the template.
+      writeFileSync(join(user, 'style.states.html'), '<div class="sx"></div>');
+      cli('specimen', join(user, 'style.md'), '--out', plain);
+      const statesSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(plain, 'utf8'))[1]);
+      assert.match(statesSpec.statesHtml, /class="sx"/);
+      assert.equal(statesSpec.componentsHtml, '');
       // A style with its own components specimen shows that in place of the generic shapes and folds the state drawing in.
       writeFileSync(join(user, 'style.components.html'), '<div data-component="按钮"><button>批量确认</button></div>');
-      writeFileSync(join(user, 'style.states.html'), '<div class="sx"></div>');
       cli('specimen', join(user, 'style.md'), '--out', plain);
       const drawnSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(plain, 'utf8'))[1]);
       assert.match(drawnSpec.componentsHtml, /data-component="按钮"/);

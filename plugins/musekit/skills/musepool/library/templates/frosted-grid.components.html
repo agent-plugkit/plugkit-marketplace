@@ -1,0 +1,368 @@
+<!--
+  雾面网格的组件样张：应用界面的密档（正文 size-ui、标签 size-ui-label、控件 control-height、行 row-height）。
+  - 地：发丝方格。每个区块的角上有一团方块，一角伸到玻璃背后：玻璃外的方块清楚，玻璃里的化成一片色晕。
+    样张片段里脚本不执行，这里的团是用 density-field.js 的算法预先生成的静态图形，没有密度字形；
+    作品里用那个工具在 canvas 上画，带字形，会漂移。玻璃背后的那一段用 mask 压到 42%。
+  - 玻璃：一个任务区一块。玻璃里的分组是发丝线分开的行；更亮的井（well）给表头、chip、键帽和分段里浮起的一项；
+    输入框是凹下去的井（field 加 well-shadow）。弹层是更厚的玻璃（glass-overlay）。
+  - 墨是唯一的行动、选中和焦点色；状态色只在要人处理和异常时出现，总带图标和文字。
+  - 计量（日期、数量、时间、编号、按键）用等宽字；取值少的列写成方块。
+-->
+<style>
+[data-component], [data-component] *, [data-component] *::before, [data-component] *::after { box-sizing: border-box; }
+[data-component] { position: relative; isolation: isolate; contain: paint; padding: 30px; color: var(--color-ink); font: var(--weight-text) var(--size-ui)/1.5 var(--font-text); font-synthesis: none; -webkit-font-smoothing: antialiased;
+  background: linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px) 0 0 / var(--grid-size) var(--grid-size), linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px) 0 0 / var(--grid-size) var(--grid-size), var(--color-paper); }
+/* 团在哪一侧，哪一侧就多留 60px 的裸方格：团的大半清楚地露在外面，一角伸到玻璃背后 */
+[data-component].r { padding-right: 90px; }
+[data-component].l { padding-left: 90px; }
+p, h4 { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; cursor: pointer; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-meta); }
+.halo { text-shadow: 0 0 1px var(--color-paper), 0 0 4px var(--color-paper), 0 0 10px var(--color-paper); }
+.defs { position: absolute; width: 0; height: 0; }
+.i { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.row + .row { margin-top: 16px; }
+.cap { width: 100%; font: var(--size-meta)/var(--leading-meta) var(--font-mono); color: var(--color-ink-subtle); }
+
+/* 方块团的替身：玻璃范围（--gx0 … --gy1，相对图形自己）里压到 42%，外面全强度 */
+.field { position: absolute; z-index: 0; pointer-events: none; --dim: color-mix(in srgb, black 42%, transparent);
+  -webkit-mask: linear-gradient(90deg, black var(--gx0, 0px), transparent 0), linear-gradient(90deg, transparent var(--gx1, 100%), black 0), linear-gradient(black var(--gy0, 0px), transparent 0), linear-gradient(transparent var(--gy1, 100%), black 0), linear-gradient(var(--dim), var(--dim));
+  mask: linear-gradient(90deg, black var(--gx0, 0px), transparent 0), linear-gradient(90deg, transparent var(--gx1, 100%), black 0), linear-gradient(black var(--gy0, 0px), transparent 0), linear-gradient(transparent var(--gy1, 100%), black 0), linear-gradient(var(--dim), var(--dim));
+  -webkit-mask-composite: source-over; mask-composite: add; }
+.field.a { width: 340px; height: 220px; }
+.field.b { width: 280px; height: 240px; }
+.f-c0, .f-c1, .f-c2, .f-c3, .f-c4, .f-c5, .f-c6 { fill: var(--color-tile-ochre); }
+.f-e0, .f-e1, .f-e2, .f-e3, .f-e4, .f-e5, .f-e6 { fill: var(--color-tile-ash); }
+.f-c0, .f-e0 { fill-opacity: .18; } .f-c1, .f-e1 { fill-opacity: .3; } .f-c2, .f-e2 { fill-opacity: .42; } .f-c3, .f-e3 { fill-opacity: .56; } .f-c4, .f-e4 { fill-opacity: .7; } .f-c5, .f-e5 { fill-opacity: .85; }
+
+/* 玻璃：一个任务区一块 */
+.glass { position: relative; z-index: 1; background: var(--color-glass); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); border: var(--rule-width) solid var(--color-glass-border); border-radius: var(--radius-container); box-shadow: var(--elevation-raised), var(--highlight); }
+.glass.pad { padding: var(--panel-padding); }
+.glass.clip { overflow: hidden; }
+/* 弹层：更厚的玻璃 */
+.thick { position: relative; z-index: 2; background: var(--color-glass-overlay); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); border: var(--rule-width) solid var(--color-glass-border); border-radius: var(--radius-overlay); box-shadow: var(--elevation-overlay), var(--highlight); }
+
+/* 键帽 */
+.kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border: var(--rule-width) solid var(--color-well-ring); border-bottom-width: var(--rule-state); border-radius: var(--radius-key); background: var(--color-field); font: 11px/1 var(--font-mono); color: var(--color-ink-muted); }
+
+/* 按钮 */
+.btn { display: inline-flex; align-items: center; gap: 6px; height: var(--control-height); padding: 0 12px; border: var(--rule-width) solid transparent; border-radius: var(--radius-control); font-size: var(--size-ui-label); font-weight: var(--weight-strong); white-space: nowrap; }
+.btn.sm { height: 28px; padding: 0 10px; }
+.btn.lg { height: 40px; padding: 0 16px; }
+.btn.primary { padding: 0 14px; background: var(--color-accent); color: var(--color-on-accent); }
+.btn.primary[data-state="hover"] { background: var(--color-accent-hover); }
+.btn.primary .kbd { background: color-mix(in srgb, var(--color-on-accent) 12%, transparent); border-color: color-mix(in srgb, var(--color-on-accent) 28%, transparent); color: var(--color-on-accent); }
+.btn.second { background: var(--color-field); border-color: var(--color-well-ring); box-shadow: var(--shadow-low); }
+.btn.second[data-state="hover"] { border-color: var(--color-field-border); }
+.btn.primary:active { background: var(--color-accent); }
+.btn.second:active { background: var(--color-selected); box-shadow: none; }
+.btn.ghost[data-state="hover"] { background: var(--color-hover); }
+.btn.danger { color: var(--color-error); }
+.btn.danger[data-state="hover"] { background: var(--color-error-surface); }
+.btn[data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
+.btn[data-state="disabled"] { background: var(--color-selected); color: var(--color-ink-subtle); border-color: var(--color-glass-border); box-shadow: none; cursor: default; }
+.btn.second[data-state="disabled"] { background: transparent; }
+
+/* 输入框：凹下去的井 */
+.field-box { display: grid; gap: 6px; width: 250px; align-content: start; }
+.label { font-size: var(--size-ui-label); color: var(--color-ink-muted); }
+.input { display: flex; align-items: center; gap: 8px; height: var(--control-height); padding: 0 10px; border: var(--rule-width) solid var(--color-field-border); border-radius: var(--radius-control); background: var(--color-field); box-shadow: var(--well-shadow); }
+.input .ph { color: var(--color-ink-subtle); }
+.input .i { color: var(--color-ink-muted); }
+.input .end { margin-left: auto; }
+.input .caret { width: 1px; height: 16px; margin-left: -7px; background: var(--color-ink); }
+.input.drop::after { content: ""; width: 6px; height: 6px; margin-left: auto; border-right: var(--rule-state) solid var(--color-ink-muted); border-bottom: var(--rule-state) solid var(--color-ink-muted); rotate: 45deg; translate: 0 -2px; }
+.field-box[data-state="focus"] .input { outline: var(--rule-state) solid var(--color-focus); outline-offset: 0; }
+.field-box[data-state="error"] .input { border-color: var(--color-error); outline: calc(var(--rule-state) * 2) solid color-mix(in srgb, var(--color-error) 16%, transparent); }
+.field-box[data-state="disabled"] .input { background: transparent; border-color: var(--color-glass-border); box-shadow: none; color: var(--color-ink-subtle); }
+.field-box[data-state="disabled"] .label { color: var(--color-ink-subtle); }
+.hint { display: flex; gap: 6px; align-items: center; font-size: var(--size-meta); color: var(--color-ink-subtle); }
+.field-box[data-state="error"] .hint { color: var(--color-error); }
+.hint .i { width: 13px; height: 13px; }
+
+/* 选择控件 */
+.choice { display: inline-flex; align-items: center; gap: 8px; }
+.box { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; border: var(--rule-width) solid var(--color-field-border); border-radius: var(--radius-key); background: var(--color-field); box-shadow: var(--well-shadow); color: var(--color-on-accent); }
+.box .i { width: 11px; height: 11px; stroke-width: 2; display: none; }
+.box.round { border-radius: 50%; }
+.choice[data-state="selected"] .box:not(.round) { background: var(--color-accent); border-color: var(--color-accent); box-shadow: none; }
+.choice[data-state="selected"] .box .i { display: block; }
+.choice[data-state="selected"] .box.round::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); }
+.choice[data-state="focus"] .box, .choice[data-state="focus"] .switch { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
+.choice[data-state="disabled"] { color: var(--color-ink-subtle); }
+.choice[data-state="disabled"] .box { background: transparent; border-color: var(--color-glass-border); box-shadow: none; }
+.switch { display: inline-flex; align-items: center; flex: none; width: 30px; height: 18px; padding: 2px; border: var(--rule-width) solid var(--color-well-ring); border-radius: calc(var(--radius-control) * 1.5); background: var(--color-selected); box-shadow: var(--well-shadow); }
+.switch::after { content: ""; width: 13px; height: 13px; border: var(--rule-width) solid var(--color-well-ring); border-radius: 50%; background: var(--color-field); box-shadow: var(--shadow-low); }
+.choice[data-state="selected"] .switch { justify-content: flex-end; background: var(--color-accent); border-color: var(--color-accent); box-shadow: none; }
+.choice[data-state="selected"] .switch::after { background: var(--color-on-accent); border-color: transparent; }
+
+/* 分段：淡墨轨道里浮起一口井；标签页：发丝线上的一段墨 */
+.segmented { display: inline-flex; gap: 2px; padding: 3px; border: var(--rule-width) solid var(--color-rule); border-radius: var(--radius-md); background: var(--color-hover); box-shadow: var(--well-shadow); }
+.segmented > span { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: var(--rule-width) solid transparent; border-radius: var(--radius-control); font-size: var(--size-ui-label); color: var(--color-ink-muted); }
+.segmented .mono { font-size: var(--size-meta); color: var(--color-ink-muted); }
+.segmented [data-state="selected"] { background: var(--color-field); border-color: var(--color-well-ring); box-shadow: var(--shadow-low); color: var(--color-ink); font-weight: var(--weight-strong); }
+.segmented [data-state="hover"] { background: var(--color-hover); color: var(--color-ink); }
+.tabs { display: flex; gap: 20px; border-bottom: var(--rule-width) solid var(--color-glass-border); }
+.tabs > span { padding: 6px 2px; font: var(--size-ui-label)/1.5 var(--font-mono); color: var(--color-ink-muted); border-bottom: var(--rule-state) solid transparent; margin-bottom: calc(var(--rule-width) * -1); }
+.tabs [data-state="selected"] { color: var(--color-ink); font-weight: var(--weight-strong); border-bottom-color: var(--color-accent); }
+.tabs [data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-key); }
+
+/* 导航：居中悬浮的玻璃条，选中是一块淡墨 */
+.shell { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.shell .brand { font-size: var(--size-ui-label); font-weight: var(--weight-strong); }
+.shell .who { justify-self: end; font-size: var(--size-meta); color: var(--color-ink-muted); }
+.nav { display: flex; gap: 2px; padding: 4px; border-radius: var(--radius-md); box-shadow: var(--shadow-chrome), var(--highlight); }
+.nav a { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: var(--radius-control); font-size: var(--size-ui-label); color: var(--color-ink-muted); }
+.nav [data-state="selected"] { background: var(--color-selected); color: var(--color-ink); font-weight: var(--weight-strong); }
+.nav [data-state="hover"] { background: var(--color-hover); color: var(--color-ink); }
+.count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-badge); background: var(--color-accent); color: var(--color-on-accent); font: var(--weight-strong) 11px/1 var(--font-mono); }
+
+/* 表格行：发丝线分开的行，取值少的列写成方块 */
+.table { display: grid; grid-template-columns: 44px 120px repeat(4, 58px) 1fr 104px 40px; }
+.tr { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; height: var(--row-height); border-bottom: var(--rule-width) solid var(--color-rule); }
+.tr > span { display: flex; align-items: center; min-width: 0; padding: 0 10px; }
+.tr > .first { padding-left: 16px; }
+.tr > .go { justify-content: center; color: var(--color-ink-muted); }
+.tr.th { height: 32px; background: var(--color-well); font-size: var(--size-meta); color: var(--color-ink-subtle); }
+.tr[data-state="hover"] { background: var(--color-hover); }
+.tr[data-state="selected"] { background: var(--color-selected); }
+.tr[data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: calc(var(--rule-state) * -1); }
+.tile { display: inline-grid; place-items: center; flex: none; width: 14px; height: 14px; border-radius: var(--radius-tile); background: var(--color-hover); color: var(--color-ink-subtle); font: var(--weight-strong) 9px/1 var(--font-mono); }
+.tile.on { background: var(--color-ink-muted); }
+.tile.bad { background: var(--color-error); color: var(--color-on-error); }
+.legend { display: flex; gap: 16px; align-items: center; min-height: 32px; padding: 0 16px; font-size: var(--size-meta); color: var(--color-ink-subtle); }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+
+/* 徽标与状态标签 */
+.chip { display: inline-flex; align-items: center; gap: 4px; min-height: 20px; padding: 0 7px 0 5px; border: var(--rule-width) solid var(--color-glass-border); border-radius: var(--radius-badge); background: var(--color-well); font-size: var(--size-meta); color: var(--color-ink-muted); white-space: nowrap; }
+.chip .i { width: 12px; height: 12px; }
+.kbd .i { width: 11px; height: 11px; }
+.chip.plain { padding: 0 7px; }
+.chip.wait { background: var(--color-warning-surface); border-color: color-mix(in srgb, var(--color-warning) 16%, transparent); color: var(--color-warning); }
+.chip.bad { background: var(--color-error-surface); border-color: color-mix(in srgb, var(--color-error) 16%, transparent); color: var(--color-error); }
+.chip.note { background: var(--color-info-surface); border-color: color-mix(in srgb, var(--color-info) 16%, transparent); color: var(--color-info); }
+.pixels { display: inline-flex; gap: 2px; }
+.pixels i { width: 6px; height: 10px; border-radius: calc(var(--radius-tile) / 2); background: var(--color-selected); }
+.pixels i.on { background: var(--color-ink); }
+
+/* 提示与结果：留在所在的玻璃里 */
+.notice { display: flex; gap: 8px; align-items: center; min-height: 36px; padding: 6px 16px; border-bottom: var(--rule-width) solid var(--color-rule); background: var(--color-warning-surface); font-size: var(--size-ui-label); color: var(--color-warning); }
+.notice p { color: var(--color-ink); }
+.link { font-weight: var(--weight-strong); color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: var(--rule-width); }
+.inline { display: flex; gap: 6px; align-items: center; padding: 12px 16px; font-size: var(--size-meta); color: var(--color-ink-muted); }
+.inline .i { width: 13px; height: 13px; color: var(--color-info); }
+.result { display: flex; gap: 8px; align-items: center; min-height: 36px; padding: 0 16px; font-size: var(--size-ui-label); }
+.result + .result { border-top: var(--rule-width) solid var(--color-rule); }
+.result .time { margin-left: auto; font-size: var(--size-meta); color: var(--color-ink-subtle); }
+.result.ok .i { color: var(--color-success); }
+.result.bad { color: var(--color-error); }
+
+/* 弹层 */
+.stage { position: relative; z-index: 1; width: 100%; height: 300px; }
+.stage.half { width: calc(50% - 10px); height: 250px; }
+.scrim { position: absolute; z-index: 1; inset: 0; background: var(--color-overlay); border-radius: var(--radius-container); }
+.dialog { position: absolute; left: 50%; top: 24px; width: 400px; translate: -50% 0; padding: 16px 20px 20px; }
+.dialog h4, .drawer h4 { font-size: 16px; font-weight: var(--weight-strong); line-height: 1.5; }
+.dialog .close { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-control); color: var(--color-ink-muted); }
+.dialog .field-box { width: 100%; margin-top: 12px; }
+.dialog .row { justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.drawer { position: absolute; top: 10px; right: 10px; bottom: 10px; width: 290px; padding: 16px 20px; }
+.drawer p { padding: 9px 0; border-bottom: var(--rule-width) solid var(--color-rule); font-size: var(--size-ui-label); }
+.menu { position: absolute; left: 30px; top: 66px; width: 250px; display: grid; padding: 4px; border-radius: var(--radius-md); }
+.menu span { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: var(--radius-control); }
+.menu [data-state="hover"] { background: var(--color-hover); }
+.menu [data-state="selected"] { background: var(--color-selected); font-weight: var(--weight-strong); }
+.menu [data-state="selected"] .i { margin-left: auto; }
+.menu [data-state="disabled"] { color: var(--color-ink-subtle); }
+.stage > .field-box { position: absolute; left: 30px; top: 0; }
+
+/* 面板：指标之间用竖向发丝线，不是卡片 */
+.panels { display: grid; grid-template-columns: 1fr 1fr; }
+.panels > div { padding: 16px 20px; }
+.panels > div + div { border-left: var(--rule-width) solid var(--color-rule); }
+.figure { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 10px; font-size: var(--size-ui-label); color: var(--color-ink-muted); }
+.figure b { font: var(--weight-display) 40px/1 var(--font-display); letter-spacing: var(--tracking-figure); color: var(--color-ink); }
+
+/* 加载与空状态 */
+.states { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.states > .glass { display: grid; gap: 12px; align-content: start; justify-items: start; font-size: var(--size-ui-label); color: var(--color-ink-muted); }
+.bones { display: grid; gap: 10px; }
+.bones span { display: flex; gap: 2px; }
+.bones i { width: 10px; height: 10px; border-radius: var(--radius-tile); background: var(--color-selected); }
+.empty-title { font-size: var(--size-ui); font-weight: var(--weight-strong); color: var(--color-ink); }
+</style>
+
+<svg class="defs" aria-hidden="true"><symbol id="fg-field-a" viewBox="0 0 340 220"><path class="f-c3" d="M160.5 60.5h9v9h-9zM170.5 60.5h9v9h-9zM200.5 60.5h9v9h-9zM210.5 60.5h9v9h-9zM90.5 80.5h9v9h-9zM80.5 90.5h9v9h-9zM80.5 100.5h9v9h-9zM250.5 100.5h9v9h-9zM80.5 110.5h9v9h-9zM80.5 120.5h9v9h-9zM220.5 130.5h9v9h-9zM100.5 140.5h9v9h-9zM110.5 150.5h9v9h-9zM130.5 160.5h9v9h-9zM150.5 160.5h9v9h-9z"/><path class="f-c4" d="M180.5 60.5h9v9h-9zM190.5 60.5h9v9h-9zM220.5 60.5h9v9h-9zM230.5 60.5h9v9h-9zM120.5 70.5h9v9h-9zM130.5 70.5h9v9h-9zM140.5 70.5h9v9h-9zM150.5 70.5h9v9h-9zM160.5 70.5h9v9h-9zM210.5 70.5h9v9h-9zM220.5 70.5h9v9h-9zM230.5 70.5h9v9h-9zM240.5 70.5h9v9h-9zM100.5 80.5h9v9h-9zM110.5 80.5h9v9h-9zM120.5 80.5h9v9h-9zM230.5 80.5h9v9h-9zM240.5 80.5h9v9h-9zM90.5 90.5h9v9h-9zM100.5 90.5h9v9h-9zM240.5 90.5h9v9h-9zM250.5 90.5h9v9h-9zM90.5 100.5h9v9h-9zM100.5 100.5h9v9h-9zM240.5 100.5h9v9h-9zM90.5 110.5h9v9h-9zM240.5 110.5h9v9h-9zM90.5 120.5h9v9h-9zM100.5 120.5h9v9h-9zM220.5 120.5h9v9h-9zM230.5 120.5h9v9h-9zM100.5 130.5h9v9h-9zM110.5 130.5h9v9h-9zM210.5 130.5h9v9h-9zM110.5 140.5h9v9h-9zM180.5 140.5h9v9h-9zM190.5 140.5h9v9h-9zM200.5 140.5h9v9h-9zM120.5 150.5h9v9h-9zM130.5 150.5h9v9h-9zM140.5 150.5h9v9h-9zM150.5 150.5h9v9h-9zM160.5 150.5h9v9h-9zM170.5 150.5h9v9h-9zM180.5 150.5h9v9h-9zM190.5 150.5h9v9h-9z"/><path class="f-c5" d="M170.5 70.5h9v9h-9zM180.5 70.5h9v9h-9zM190.5 70.5h9v9h-9zM200.5 70.5h9v9h-9zM130.5 80.5h9v9h-9zM140.5 80.5h9v9h-9zM150.5 80.5h9v9h-9zM200.5 80.5h9v9h-9zM210.5 80.5h9v9h-9zM220.5 80.5h9v9h-9zM110.5 90.5h9v9h-9zM120.5 90.5h9v9h-9zM220.5 90.5h9v9h-9zM230.5 90.5h9v9h-9zM110.5 100.5h9v9h-9zM230.5 100.5h9v9h-9zM100.5 110.5h9v9h-9zM110.5 110.5h9v9h-9zM220.5 110.5h9v9h-9zM230.5 110.5h9v9h-9zM110.5 120.5h9v9h-9zM120.5 120.5h9v9h-9zM200.5 120.5h9v9h-9zM210.5 120.5h9v9h-9zM120.5 130.5h9v9h-9zM190.5 130.5h9v9h-9zM200.5 130.5h9v9h-9zM120.5 140.5h9v9h-9zM130.5 140.5h9v9h-9zM140.5 140.5h9v9h-9zM150.5 140.5h9v9h-9zM160.5 140.5h9v9h-9zM170.5 140.5h9v9h-9z"/><path class="f-c6" d="M160.5 80.5h9v9h-9zM170.5 80.5h9v9h-9zM180.5 80.5h9v9h-9zM190.5 80.5h9v9h-9zM130.5 90.5h9v9h-9zM140.5 90.5h9v9h-9zM150.5 90.5h9v9h-9zM160.5 90.5h9v9h-9zM170.5 90.5h9v9h-9zM180.5 90.5h9v9h-9zM190.5 90.5h9v9h-9zM200.5 90.5h9v9h-9zM210.5 90.5h9v9h-9zM120.5 100.5h9v9h-9zM130.5 100.5h9v9h-9zM140.5 100.5h9v9h-9zM150.5 100.5h9v9h-9zM160.5 100.5h9v9h-9zM170.5 100.5h9v9h-9zM180.5 100.5h9v9h-9zM190.5 100.5h9v9h-9zM200.5 100.5h9v9h-9zM210.5 100.5h9v9h-9zM220.5 100.5h9v9h-9zM120.5 110.5h9v9h-9zM130.5 110.5h9v9h-9zM140.5 110.5h9v9h-9zM150.5 110.5h9v9h-9zM160.5 110.5h9v9h-9zM170.5 110.5h9v9h-9zM180.5 110.5h9v9h-9zM190.5 110.5h9v9h-9zM200.5 110.5h9v9h-9zM210.5 110.5h9v9h-9zM130.5 120.5h9v9h-9zM140.5 120.5h9v9h-9zM150.5 120.5h9v9h-9zM160.5 120.5h9v9h-9zM170.5 120.5h9v9h-9zM180.5 120.5h9v9h-9zM190.5 120.5h9v9h-9zM130.5 130.5h9v9h-9zM140.5 130.5h9v9h-9zM150.5 130.5h9v9h-9zM160.5 130.5h9v9h-9zM170.5 130.5h9v9h-9zM180.5 130.5h9v9h-9z"/><path class="f-e0" d="M210.5 40.5h9v9h-9zM220.5 40.5h9v9h-9zM170.5 50.5h9v9h-9zM100.5 60.5h9v9h-9zM110.5 60.5h9v9h-9zM260.5 60.5h9v9h-9zM60.5 70.5h9v9h-9zM280.5 70.5h9v9h-9zM290.5 70.5h9v9h-9zM40.5 80.5h9v9h-9zM70.5 80.5h9v9h-9zM280.5 80.5h9v9h-9zM290.5 80.5h9v9h-9zM60.5 90.5h9v9h-9zM40.5 100.5h9v9h-9zM50.5 100.5h9v9h-9zM60.5 100.5h9v9h-9zM270.5 100.5h9v9h-9zM280.5 100.5h9v9h-9zM60.5 110.5h9v9h-9zM70.5 130.5h9v9h-9zM240.5 130.5h9v9h-9zM60.5 140.5h9v9h-9zM80.5 140.5h9v9h-9zM230.5 140.5h9v9h-9zM50.5 150.5h9v9h-9zM80.5 150.5h9v9h-9zM190.5 160.5h9v9h-9zM200.5 160.5h9v9h-9zM120.5 170.5h9v9h-9zM130.5 170.5h9v9h-9zM140.5 170.5h9v9h-9zM160.5 170.5h9v9h-9zM180.5 170.5h9v9h-9zM130.5 180.5h9v9h-9zM180.5 180.5h9v9h-9z"/><path class="f-e1" d="M150.5 40.5h9v9h-9zM110.5 50.5h9v9h-9zM150.5 50.5h9v9h-9zM160.5 50.5h9v9h-9zM180.5 50.5h9v9h-9zM190.5 50.5h9v9h-9zM200.5 50.5h9v9h-9zM210.5 50.5h9v9h-9zM220.5 50.5h9v9h-9zM230.5 50.5h9v9h-9zM240.5 50.5h9v9h-9zM120.5 60.5h9v9h-9zM130.5 60.5h9v9h-9zM140.5 60.5h9v9h-9zM150.5 60.5h9v9h-9zM240.5 60.5h9v9h-9zM250.5 60.5h9v9h-9zM70.5 70.5h9v9h-9zM80.5 70.5h9v9h-9zM90.5 70.5h9v9h-9zM100.5 70.5h9v9h-9zM260.5 70.5h9v9h-9zM270.5 70.5h9v9h-9zM80.5 80.5h9v9h-9zM260.5 80.5h9v9h-9zM270.5 80.5h9v9h-9zM70.5 90.5h9v9h-9zM260.5 90.5h9v9h-9zM270.5 90.5h9v9h-9zM70.5 100.5h9v9h-9zM260.5 100.5h9v9h-9zM50.5 110.5h9v9h-9zM70.5 110.5h9v9h-9zM250.5 110.5h9v9h-9zM260.5 110.5h9v9h-9zM70.5 120.5h9v9h-9zM240.5 120.5h9v9h-9zM250.5 120.5h9v9h-9zM60.5 130.5h9v9h-9zM80.5 130.5h9v9h-9zM230.5 130.5h9v9h-9zM90.5 140.5h9v9h-9zM220.5 140.5h9v9h-9zM90.5 150.5h9v9h-9zM100.5 150.5h9v9h-9zM200.5 150.5h9v9h-9zM210.5 150.5h9v9h-9zM80.5 160.5h9v9h-9zM100.5 160.5h9v9h-9zM110.5 160.5h9v9h-9zM120.5 160.5h9v9h-9zM170.5 160.5h9v9h-9zM180.5 160.5h9v9h-9zM110.5 170.5h9v9h-9zM150.5 170.5h9v9h-9zM170.5 170.5h9v9h-9zM190.5 170.5h9v9h-9zM160.5 180.5h9v9h-9z"/><path class="f-e2" d="M110.5 70.5h9v9h-9zM250.5 70.5h9v9h-9zM250.5 80.5h9v9h-9zM90.5 130.5h9v9h-9zM210.5 140.5h9v9h-9zM140.5 160.5h9v9h-9zM160.5 160.5h9v9h-9z"/></symbol><symbol id="fg-field-b" viewBox="0 0 280 240"><path class="f-c3" d="M130.5 60.5h9v9h-9zM90.5 70.5h9v9h-9zM150.5 70.5h9v9h-9zM80.5 80.5h9v9h-9zM180.5 80.5h9v9h-9zM190.5 90.5h9v9h-9zM200.5 100.5h9v9h-9zM70.5 110.5h9v9h-9zM70.5 130.5h9v9h-9zM70.5 140.5h9v9h-9zM200.5 140.5h9v9h-9zM180.5 150.5h9v9h-9zM190.5 150.5h9v9h-9zM90.5 160.5h9v9h-9zM160.5 160.5h9v9h-9zM170.5 160.5h9v9h-9z"/><path class="f-c4" d="M100.5 70.5h9v9h-9zM110.5 70.5h9v9h-9zM120.5 70.5h9v9h-9zM130.5 70.5h9v9h-9zM140.5 70.5h9v9h-9zM90.5 80.5h9v9h-9zM160.5 80.5h9v9h-9zM170.5 80.5h9v9h-9zM80.5 90.5h9v9h-9zM90.5 90.5h9v9h-9zM180.5 90.5h9v9h-9zM80.5 100.5h9v9h-9zM190.5 100.5h9v9h-9zM80.5 110.5h9v9h-9zM190.5 110.5h9v9h-9zM200.5 110.5h9v9h-9zM70.5 120.5h9v9h-9zM190.5 120.5h9v9h-9zM200.5 120.5h9v9h-9zM80.5 130.5h9v9h-9zM190.5 130.5h9v9h-9zM200.5 130.5h9v9h-9zM80.5 140.5h9v9h-9zM90.5 140.5h9v9h-9zM180.5 140.5h9v9h-9zM190.5 140.5h9v9h-9zM90.5 150.5h9v9h-9zM100.5 150.5h9v9h-9zM110.5 150.5h9v9h-9zM150.5 150.5h9v9h-9zM160.5 150.5h9v9h-9zM170.5 150.5h9v9h-9zM100.5 160.5h9v9h-9zM110.5 160.5h9v9h-9zM120.5 160.5h9v9h-9zM130.5 160.5h9v9h-9z"/><path class="f-c5" d="M100.5 80.5h9v9h-9zM110.5 80.5h9v9h-9zM120.5 80.5h9v9h-9zM130.5 80.5h9v9h-9zM140.5 80.5h9v9h-9zM150.5 80.5h9v9h-9zM100.5 90.5h9v9h-9zM110.5 90.5h9v9h-9zM160.5 90.5h9v9h-9zM170.5 90.5h9v9h-9zM90.5 100.5h9v9h-9zM100.5 100.5h9v9h-9zM180.5 100.5h9v9h-9zM90.5 110.5h9v9h-9zM180.5 110.5h9v9h-9zM80.5 120.5h9v9h-9zM90.5 120.5h9v9h-9zM180.5 120.5h9v9h-9zM90.5 130.5h9v9h-9zM100.5 130.5h9v9h-9zM180.5 130.5h9v9h-9zM100.5 140.5h9v9h-9zM110.5 140.5h9v9h-9zM160.5 140.5h9v9h-9zM170.5 140.5h9v9h-9zM120.5 150.5h9v9h-9zM130.5 150.5h9v9h-9zM140.5 150.5h9v9h-9z"/><path class="f-c6" d="M120.5 90.5h9v9h-9zM130.5 90.5h9v9h-9zM140.5 90.5h9v9h-9zM150.5 90.5h9v9h-9zM110.5 100.5h9v9h-9zM120.5 100.5h9v9h-9zM130.5 100.5h9v9h-9zM140.5 100.5h9v9h-9zM150.5 100.5h9v9h-9zM160.5 100.5h9v9h-9zM170.5 100.5h9v9h-9zM100.5 110.5h9v9h-9zM110.5 110.5h9v9h-9zM120.5 110.5h9v9h-9zM130.5 110.5h9v9h-9zM140.5 110.5h9v9h-9zM150.5 110.5h9v9h-9zM160.5 110.5h9v9h-9zM170.5 110.5h9v9h-9zM100.5 120.5h9v9h-9zM110.5 120.5h9v9h-9zM120.5 120.5h9v9h-9zM130.5 120.5h9v9h-9zM140.5 120.5h9v9h-9zM150.5 120.5h9v9h-9zM160.5 120.5h9v9h-9zM170.5 120.5h9v9h-9zM110.5 130.5h9v9h-9zM120.5 130.5h9v9h-9zM130.5 130.5h9v9h-9zM140.5 130.5h9v9h-9zM150.5 130.5h9v9h-9zM160.5 130.5h9v9h-9zM170.5 130.5h9v9h-9zM120.5 140.5h9v9h-9zM130.5 140.5h9v9h-9zM140.5 140.5h9v9h-9zM150.5 140.5h9v9h-9z"/><path class="f-e0" d="M80.5 40.5h9v9h-9zM100.5 40.5h9v9h-9zM120.5 40.5h9v9h-9zM80.5 50.5h9v9h-9zM90.5 50.5h9v9h-9zM120.5 50.5h9v9h-9zM140.5 50.5h9v9h-9zM160.5 60.5h9v9h-9zM170.5 60.5h9v9h-9zM70.5 70.5h9v9h-9zM180.5 70.5h9v9h-9zM50.5 80.5h9v9h-9zM60.5 80.5h9v9h-9zM50.5 100.5h9v9h-9zM60.5 100.5h9v9h-9zM30.5 110.5h9v9h-9zM220.5 110.5h9v9h-9zM240.5 110.5h9v9h-9zM50.5 120.5h9v9h-9zM230.5 120.5h9v9h-9zM240.5 120.5h9v9h-9zM50.5 130.5h9v9h-9zM40.5 140.5h9v9h-9zM220.5 140.5h9v9h-9zM240.5 140.5h9v9h-9zM60.5 150.5h9v9h-9zM220.5 150.5h9v9h-9zM230.5 150.5h9v9h-9zM200.5 160.5h9v9h-9zM80.5 170.5h9v9h-9zM90.5 170.5h9v9h-9zM150.5 170.5h9v9h-9zM160.5 170.5h9v9h-9zM170.5 170.5h9v9h-9zM190.5 170.5h9v9h-9zM140.5 180.5h9v9h-9zM160.5 180.5h9v9h-9z"/><path class="f-e1" d="M80.5 30.5h9v9h-9zM130.5 30.5h9v9h-9zM70.5 50.5h9v9h-9zM100.5 50.5h9v9h-9zM110.5 50.5h9v9h-9zM130.5 50.5h9v9h-9zM80.5 60.5h9v9h-9zM90.5 60.5h9v9h-9zM100.5 60.5h9v9h-9zM110.5 60.5h9v9h-9zM150.5 60.5h9v9h-9zM80.5 70.5h9v9h-9zM160.5 70.5h9v9h-9zM170.5 70.5h9v9h-9zM70.5 80.5h9v9h-9zM190.5 80.5h9v9h-9zM50.5 90.5h9v9h-9zM60.5 90.5h9v9h-9zM70.5 90.5h9v9h-9zM200.5 90.5h9v9h-9zM210.5 90.5h9v9h-9zM210.5 100.5h9v9h-9zM60.5 110.5h9v9h-9zM210.5 110.5h9v9h-9zM60.5 120.5h9v9h-9zM210.5 120.5h9v9h-9zM220.5 120.5h9v9h-9zM250.5 120.5h9v9h-9zM60.5 130.5h9v9h-9zM210.5 130.5h9v9h-9zM220.5 130.5h9v9h-9zM60.5 140.5h9v9h-9zM210.5 140.5h9v9h-9zM70.5 150.5h9v9h-9zM200.5 150.5h9v9h-9zM50.5 160.5h9v9h-9zM70.5 160.5h9v9h-9zM80.5 160.5h9v9h-9zM150.5 160.5h9v9h-9zM180.5 160.5h9v9h-9zM190.5 160.5h9v9h-9zM210.5 160.5h9v9h-9zM70.5 170.5h9v9h-9zM100.5 170.5h9v9h-9zM110.5 170.5h9v9h-9zM120.5 170.5h9v9h-9zM130.5 170.5h9v9h-9zM110.5 180.5h9v9h-9z"/><path class="f-e2" d="M120.5 60.5h9v9h-9zM140.5 60.5h9v9h-9zM70.5 100.5h9v9h-9zM80.5 150.5h9v9h-9zM140.5 160.5h9v9h-9z"/></symbol><symbol id="fg-i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="fg-i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="fg-i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="fg-i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="fg-i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="fg-i-enter" viewBox="0 0 24 24"><path d="m9 10-5 5 5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></symbol><symbol id="fg-i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol><symbol id="fg-i-go" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol><symbol id="fg-i-fail" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol></svg>
+
+<div data-component="按钮" class="r">
+  <svg class="field a" style="right:-60px;top:-40px;--gx1:190px;--gy0:70px" aria-hidden="true"><use href="#fg-field-a"/></svg>
+  <div class="glass pad">
+    <div class="row">
+      <button class="btn primary" type="button">批量确认</button>
+      <button class="btn primary" type="button" data-state="hover">批量确认</button>
+      <button class="btn primary" type="button" data-state="focus">批量确认</button>
+      <button class="btn primary" type="button" data-state="disabled" disabled>批量确认</button>
+      <button class="btn primary" type="button">保存 <span class="kbd"><svg class="i" viewBox="0 0 24 24" role="img" aria-label="回车"><use href="#fg-i-enter"/></svg></span></button>
+    </div>
+    <div class="row">
+      <button class="btn second" type="button">发通知</button>
+      <button class="btn second" type="button" data-state="hover">发通知</button>
+      <button class="btn second" type="button" data-state="disabled" disabled>发通知</button>
+      <button class="btn ghost" type="button">取消 <span class="kbd">esc</span></button>
+      <button class="btn ghost" type="button" data-state="hover">取消</button>
+      <button class="btn danger" type="button">移出排班</button>
+      <button class="btn danger" type="button" data-state="hover">移出排班</button>
+    </div>
+    <div class="row">
+      <button class="btn second sm" type="button">发通知</button>
+      <button class="btn primary" type="button">批量确认</button>
+      <button class="btn primary lg" type="button">批量确认</button>
+      <span class="cap">三档高：工具行里的小按钮 28、应用界面 32、官网和落地页的主操作 40</span>
+    </div>
+  </div>
+</div>
+
+<div data-component="输入框" class="l">
+  <svg class="field b" style="left:-50px;bottom:-50px;--gx0:140px;--gy1:160px" aria-hidden="true"><use href="#fg-field-b"/></svg>
+  <div class="glass pad">
+    <div class="row" style="align-items:flex-start">
+      <div class="field-box"><span class="label">搜索志愿者</span><div class="input"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-search"/></svg><span class="ph">输入姓名</span><span class="kbd end">/</span></div></div>
+      <div class="field-box" data-state="focus"><span class="label">搜索志愿者</span><div class="input"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-search"/></svg>吕逗<span class="caret"></span></div></div>
+    </div>
+    <div class="row" style="align-items:flex-start">
+      <div class="field-box" data-state="error"><span class="label"><span class="mono">05.04</span> 岗位</span><div class="input drop">物资搬运</div><span class="hint"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-alert"/></svg>吕逗号报名时说 <span class="mono">05.04</span> 来不了</span></div>
+      <div class="field-box" data-state="disabled"><span class="label"><span class="mono">05.02</span> 岗位（已结束）</span><div class="input drop">入口引导</div></div>
+    </div>
+  </div>
+</div>
+
+<div data-component="选择控件" class="r">
+  <svg class="field a" style="right:-60px;bottom:-40px;--gx1:190px;--gy1:150px" aria-hidden="true"><use href="#fg-field-a"/></svg>
+  <div class="glass pad">
+    <div class="row" style="gap:24px">
+      <span class="choice"><span class="box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-check"/></svg></span>只看冲突</span>
+      <span class="choice" data-state="selected"><span class="box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-check"/></svg></span>宋书签</span>
+      <span class="choice" data-state="focus"><span class="box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-check"/></svg></span>程墨点</span>
+      <span class="choice" data-state="disabled"><span class="box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-check"/></svg></span>周书脊</span>
+    </div>
+    <div class="row" style="gap:24px">
+      <span class="choice" data-state="selected"><span class="box round"></span>按日期</span>
+      <span class="choice"><span class="box round"></span>按岗位</span>
+      <span class="choice" data-state="selected">发通知前先预览<span class="switch"></span></span>
+      <span class="choice">只看我负责的岗位<span class="switch"></span></span>
+    </div>
+  </div>
+</div>
+
+<div data-component="分段控件与标签页" class="l">
+  <svg class="field b" style="left:-50px;top:-50px;--gx0:140px;--gy0:80px" aria-hidden="true"><use href="#fg-field-b"/></svg>
+  <div class="glass pad">
+    <div class="row">
+      <span class="segmented"><span data-state="selected">全部 <span class="mono">36</span></span><span data-state="hover">待确认 <span class="mono">4</span></span><span>已确认 <span class="mono">31</span></span><span>冲突 <span class="mono">1</span></span></span>
+    </div>
+    <div class="row">
+      <div class="tabs"><span data-state="selected">05.02</span><span>05.03</span><span data-state="focus">05.04</span><span>05.05</span></div>
+    </div>
+  </div>
+</div>
+
+<div data-component="导航">
+  <svg class="field a" style="right:150px;top:-50px;--gx1:190px;--gy0:80px;--gy1:116px" aria-hidden="true"><use href="#fg-field-a"/></svg>
+  <div class="shell">
+    <span class="brand halo">河岸图书节 <span class="mono">2027</span></span>
+    <nav class="glass nav"><a data-state="selected">志愿者排班</a><a data-state="hover">岗位名额</a><a>通知记录 <span class="count">3</span></a></nav>
+    <span class="who halo">周一 <span class="mono">04.26</span></span>
+  </div>
+</div>
+
+<div data-component="表格行" class="r">
+  <svg class="field a" style="right:-60px;top:-40px;--gx1:190px;--gy0:70px" aria-hidden="true"><use href="#fg-field-a"/></svg>
+  <div class="glass clip">
+    <div class="table">
+      <div class="tr th"><span class="first"></span><span>姓名</span><span class="mono">05.02</span><span class="mono">05.03</span><span class="mono">05.04</span><span class="mono">05.05</span><span>岗位</span><span>状态</span><span></span></div>
+      <div class="tr" data-state="focus"><span class="first"><span class="choice"><span class="box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-check"/></svg></span></span></span><span>宋书签</span><span><i class="tile on" role="img" aria-label="入口引导"></i></span><span><i class="tile on" role="img" aria-label="入口引导"></i></span><span><i class="tile" role="img" aria-label="—">·</i></span><span><i class="tile" role="img" aria-label="—">·</i></span><span>入口引导</span><span><span class="chip"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-check"/></svg>已确认</span></span><span class="go"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-go"/></svg></span></div>
+      <div class="tr" data-state="hover"><span class="first"><span class="choice"><span class="box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-check"/></svg></span></span></span><span>程墨点</span><span><i class="tile on" role="img" aria-label="入口引导"></i></span><span><i class="tile" role="img" aria-label="—">·</i></span><span><i class="tile" role="img" aria-label="—">·</i></span><span><i class="tile" role="img" aria-label="—">·</i></span><span>入口引导</span><span><span class="chip wait"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-clock"/></svg>待确认</span></span><span class="go"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-go"/></svg></span></div>
+      <div class="tr" data-state="selected"><span class="first"><span class="choice" data-state="selected"><span class="box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-check"/></svg></span></span></span><span>周书脊</span><span><i class="tile" role="img" aria-label="—">·</i></span><span><i class="tile on" role="img" aria-label="入口引导"></i></span><span><i class="tile" role="img" aria-label="—">·</i></span><span><i class="tile" role="img" aria-label="—">·</i></span><span>入口引导</span><span><span class="chip wait"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-clock"/></svg>待确认</span></span><span class="go"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-go"/></svg></span></div>
+      <div class="tr"><span class="first"><span class="choice"><span class="box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-check"/></svg></span></span></span><span>吕逗号</span><span><i class="tile" role="img" aria-label="—">·</i></span><span><i class="tile on" role="img" aria-label="物资搬运"></i></span><span><i class="tile bad" role="img" aria-label="物资搬运，冲突">x</i></span><span><i class="tile" role="img" aria-label="—">·</i></span><span>物资搬运</span><span><span class="chip bad"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-alert"/></svg>冲突</span></span><span class="go"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-go"/></svg></span></div>
+    </div>
+    <div class="legend"><span><i class="tile on"></i>排了</span><span><i class="tile">·</i>没排</span><span><i class="tile bad">x</i>排了，但和报名对不上</span></div>
+  </div>
+</div>
+
+<div data-component="徽标与状态标签" class="l">
+  <svg class="field b" style="left:-50px;top:-50px;--gx0:140px;--gy0:80px" aria-hidden="true"><use href="#fg-field-b"/></svg>
+  <div class="glass pad">
+    <div class="row">
+      <span class="chip"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-check"/></svg>已确认</span><span class="chip wait"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-clock"/></svg>待确认</span><span class="chip bad"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-alert"/></svg>冲突</span><span class="chip note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-info"/></svg>候补</span>
+      <span class="chip plain">入口引导</span><span class="chip plain mono">A-12</span>
+      <span>剩 <span class="mono">1</span> 个名额</span>
+      <span><span class="kbd">esc</span> 关闭</span>
+      <span class="row" style="gap:8px"><span class="pixels"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="mono">5/6</span></span>
+    </div>
+  </div>
+</div>
+
+<div data-component="提示" class="r">
+  <svg class="field a" style="right:-60px;bottom:-40px;--gx1:190px;--gy1:150px" aria-hidden="true"><use href="#fg-field-a"/></svg>
+  <div class="glass clip">
+    <div class="notice"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-alert"/></svg><p><span class="mono">05.02</span> 签售协助只剩 <span class="mono">1</span> 个名额。</p><a class="link">去调整</a></div>
+    <p class="inline"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-info"/></svg>批量确认只对待确认的志愿者起作用。</p>
+  </div>
+</div>
+
+<div data-component="弹层">
+  <div class="row">
+    <div class="stage">
+      <svg class="field a" style="right:40px;top:20px" aria-hidden="true"><use href="#fg-field-a"/></svg><svg class="field b" style="left:60px;bottom:0" aria-hidden="true"><use href="#fg-field-b"/></svg>
+      <div class="scrim"></div>
+      <div class="thick dialog" role="dialog" aria-label="调整排班">
+        <h4>调整排班 · 吕逗号</h4>
+        <button class="close" type="button" aria-label="关闭"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-x"/></svg></button>
+        <div class="field-box" data-state="error"><span class="label"><span class="mono">05.04</span> 岗位</span><div class="input drop">物资搬运</div><span class="hint"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-alert"/></svg>吕逗号报名时说 <span class="mono">05.04</span> 来不了</span></div>
+        <div class="row"><button class="btn ghost" type="button">取消 <span class="kbd">esc</span></button><button class="btn primary" type="button">保存 <span class="kbd"><svg class="i" viewBox="0 0 24 24" role="img" aria-label="回车"><use href="#fg-i-enter"/></svg></span></button></div>
+      </div>
+    </div>
+  </div>
+  <div class="row" style="gap:20px">
+    <div class="stage half">
+      <svg class="field b" style="left:120px;top:10px" aria-hidden="true"><use href="#fg-field-b"/></svg>
+      <div class="field-box"><span class="label">岗位</span><div class="input drop">物资搬运</div></div>
+      <div class="thick menu"><span>入口引导</span><span data-state="hover">签售协助</span><span data-state="selected">物资搬运<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-check"/></svg></span><span data-state="disabled">儿童阅读角（已满）</span></div>
+    </div>
+    <div class="stage half">
+      <svg class="field a" style="left:30px;top:10px" aria-hidden="true"><use href="#fg-field-a"/></svg>
+      <div class="scrim"></div>
+      <div class="thick drawer" role="dialog" aria-label="志愿者详情">
+        <h4>志愿者详情 · 程墨点</h4>
+        <p>报名日期 <span class="mono">05.02、05.03</span></p>
+        <p>现在 <span class="mono">05.02</span> 入口引导，待确认</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-component="面板与卡片" class="l">
+  <svg class="field b" style="left:-50px;bottom:-50px;--gx0:140px;--gy1:160px" aria-hidden="true"><use href="#fg-field-b"/></svg>
+  <div class="glass panels">
+    <div><span class="label"><span class="mono">05.02</span> 签售协助</span><p class="figure">已排 <b>5</b> / 6</p><span class="pixels"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>
+    <div><span class="label"><span class="mono">05.03</span> 儿童阅读角</span><p class="figure">已排 <b>4</b> / 4</p><span class="pixels"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+  </div>
+</div>
+
+<div data-component="加载与空状态" class="r">
+  <svg class="field a" style="right:-60px;top:-40px;--gx1:190px;--gy0:70px" aria-hidden="true"><use href="#fg-field-a"/></svg>
+  <div class="states">
+    <div class="glass pad" aria-busy="true"><span>正在载入名单</span><div class="bones"><span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
+    <div class="glass pad"><p class="empty-title">没有符合条件的志愿者</p><p>换一个筛选条件，或者清掉重来。</p><button class="btn second" type="button">清除筛选</button></div>
+  </div>
+</div>
+
+<div data-component="操作结果" class="l">
+  <svg class="field b" style="left:-50px;top:-50px;--gx0:140px;--gy0:80px" aria-hidden="true"><use href="#fg-field-b"/></svg>
+  <div class="glass clip">
+    <p class="result ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-check"/></svg>已保存吕逗号的排班，状态变回待确认。<a class="link">撤销</a><span class="time mono">14:32</span></p>
+    <p class="result bad"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#fg-i-fail"/></svg><span>没有保存：<span class="mono">05.03</span> 儿童阅读角已满。</span><a class="link">换一个岗位</a></p>
+  </div>
+</div>

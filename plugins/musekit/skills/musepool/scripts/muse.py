@@ -157,9 +157,6 @@ COMPONENTS = ("按钮", "输入框", "选择控件", "分段控件与标签页",
               "徽标与状态标签", "提示", "弹层", "面板与卡片", "加载与空状态", "操作结果")
 # 库内 Template 的标准：这些 Seed 类别、全部场景的适配、组件一节和组件样张。用户 Template 只要求多一个 shape。
 LIBRARY_CATEGORIES = ("color", "typography", "grid", "spacing", "shape")
-# 还没改到组件标准的库内 Template：上面的标准对它们只提示。每个风格达标后移出，清空后删掉这个名单和它的测试；
-# 达标了却还在名单里时 check 报错，名单只能变短。
-PENDING_COMPONENT_STANDARD = ("frosted-grid",)
 
 
 def derive_shape(values) -> dict[str, tuple[object, str]]:
@@ -2241,13 +2238,7 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
             errors.append(f"{where}：有了组件样张，状态示意 {states_path(template).name} 已并进去，删掉它")
     source = template.get("source", "library")
     if source == "library":
-        # 库内标准：名单里的风格还在逐个改，先只提示，一个 Template 合成一行。
-        shortfalls = standard_shortfalls(lib, template)
-        if template.get("id") in PENDING_COMPONENT_STANDARD:
-            if shortfalls:
-                notes.append(f"{where}：还没达到组件标准（待精修）：{'；'.join(shortfalls)}")
-        else:
-            errors += [f"{where}：{problem}" for problem in shortfalls]
+        errors += [f"{where}：{problem}" for problem in standard_shortfalls(lib, template)]
     elif source == "user":
         if "shape" not in seeds:
             errors.append(f"{where}：缺少必需类别 shape（组件的圆角、线宽、阴影由它给值，见 musepool 字段约定的「形态角色」）")
@@ -2335,11 +2326,6 @@ def cmd_check(args, lib: Library):
             if template["_path"].stem != template.get("id"):
                 errors.append(f"template {template.get('id')}：文件名应为 {template.get('id')}.md")
             check_template(lib, template, errors, notes)
-        for template_id in PENDING_COMPONENT_STANDARD:
-            if template_id not in lib.templates:
-                errors.append(f"待精修名单里的 {template_id} 不是库内 Template，从名单里删掉")
-            elif not standard_shortfalls(lib, lib.templates[template_id]):
-                errors.append(f"template {template_id} 已经达到组件标准，从待精修名单里移出")
         used = {e for template in lib.templates.values() for e in template.get("exemplars") or []}
         for entry in lib.precedents.values():
             check_precedent(entry, used, errors)
