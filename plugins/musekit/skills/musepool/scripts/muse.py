@@ -1455,7 +1455,7 @@ def standard_shortfalls(lib: Library, template) -> list[str]:
     found += component_problems(template)
     path = components_path(template)
     if not (path and path.exists()):
-        found.append(f"缺少组件样张 {template.get('id')}.components.html")
+        found.append(f"缺少组件样张 {path.name if path else str(template.get('id')) + '.components.html'}")
     return found
 
 
@@ -2246,8 +2246,9 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
             # 用户 Template 放在用户自己的项目里，插件更新时改不到，组件一节和组件样张只提示。
             missing = component_problems(template)
             path = components_path(template)
+            # 样张按 Template 的文件名找：用户风格目录里的 template.md 对应 template.components.html，不是 <id>.components.html。
             if not (path and path.exists()):
-                missing.append(f"缺少组件样张 {template.get('id')}.components.html")
+                missing.append(f"缺少组件样张 {path.name if path else str(template.get('id')) + '.components.html'}（放在 Template 旁边）")
             if missing:
                 notes.append(f"{where}：声明了 web，建议补上组件的写法：{'；'.join(missing)}")
 
