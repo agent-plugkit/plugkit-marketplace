@@ -110,6 +110,17 @@ test('style.md gives breakpoint edges and the palette', () => {
   assert.deepEqual(style.palette, ['255,248,231', '10,10,10', '255,34,204', '112,49,138', '228,228,222', '28,29,26']);
 });
 
+test('the colours of blurred shadow layers are kept apart for decks, which redraw them as blurred blocks; hard layers add nothing', () => {
+  const style = readStyle(`
+:root { --color-paper: #FFF8E7; --space-1: 8px;
+  --elevation-raised: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 12px 28px -14px rgba(40, 30, 20, 0.36);
+  --shadow-press: 2px 2px 0 0 #0A0A0A; --well-shadow: inset 0 1px 1px rgb(0 0 0 / 0.22);
+  --elevation-glow: 0 0 0 4px #FFFFFF, 0 0 22px 2px #EDEEEE; --elevation-dot: 0 0 8px 1px currentColor; }`);
+  // The palette itself is not widened: a hardcoded white on a web page is still off it.
+  assert.deepEqual(style.palette, ['255,248,231']);
+  assert.deepEqual(style.softShadows, ['40,30,20', '0,0,0', '237,238,238']);
+});
+
 test('a style that follows the system keeps a dark palette and dark tokens apart from the light ones', () => {
   const style = readStyle(`## Tokens
 

@@ -55,4 +55,4 @@ variants:
 
 ## 适用与边界
 
-海报和 slides 里没有控件，只用到 `radius-container`（照片卡片）和 `elevation-dot`（状态光点）。`elevation-glow` 的颜色跟着颜色 Seed 的 `glow`：默认是中性白光，`glow` 按照片改色时，这里一起改。
+海报和 slides 里没有控件，只用到 `radius-container`（照片卡片）和 `elevation-dot`（状态光点）。演示导出 PDF 时，带模糊的阴影（面板的柔影、光点的光晕）要换一种画法，见 slides 适配。`elevation-glow` 的颜色跟着颜色 Seed 的 `glow`：默认是中性白光，`glow` 按照片改色时，这里一起改。

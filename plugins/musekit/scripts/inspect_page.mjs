@@ -18,7 +18,8 @@ Poster or cover (fixed canvas):
 Slide deck (one HTML, every slide a fixed canvas):
   --canvas WxH --slides SELECTOR
                         checks each element matching SELECTOR (e.g. .slide) on its own, in the print layout;
-                        exports <name>-slides/01.png…, <name>.pdf and an overview sheet in colour and grey
+                        exports <name>-slides/01.png…, <name>.pdf and an overview sheet in colour and grey;
+                        reports blurred shadows and backdrop-filter, which the PDF does not show as the PNG does
 Data figure (an SVG with live text, such as matplotlib with svg.fonttype "none"):
   <figure.svg>          the canvas is the SVG's own size; the SVG is rendered inline in <name>-svg.html in --out and
                         shot there as <name>-svg.png, so nothing the plotting script wrote is replaced. Fonts are also
@@ -106,6 +107,22 @@ function colourTokens(text) {
   return out;
 }
 
+// The colours of the blurred layers in shadow tokens. A deck redraws those layers as blurred blocks in the same
+// colour (see pdfRisks), so on slides they count as palette colours. A layer without blur stays a box-shadow
+// and adds nothing: an inset white highlight does not put white on the palette.
+function softShadowColours(text) {
+  const out = [];
+  for (const m of text.matchAll(/--[\w-]*(?:elevation|shadow)[\w-]*:\s*([^;]+);/g))
+    for (const layer of m[1].split(/,(?![^(]*\))/)) {
+      const colour = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/.exec(layer);
+      if (!colour) continue;
+      const lengths = layer.replace(colour[0], "").match(/-?[\d.]+(?:px)?/g) || [];
+      if (!(parseFloat(lengths[2]) > 0)) continue;
+      out.push(colour[0].startsWith("#") ? hexToRgb(colour[0]) : colour[0].match(/[\d.]+/g).slice(0, 3).map((n) => Math.round(Number(n))).join(","));
+    }
+  return [...new Set(out)];
+}
+
 // style.md: breakpoint edges become sweep widths; colour tokens become the palette, one per scheme.
 export function readStyle(text) {
   const breakpoints = new Set();
@@ -133,7 +150,7 @@ export function readStyle(text) {
     tokens.push({ [m[1]]: Number(m[2]), vars: vars(m[3]) });
   const block = /```json musekit-checks\n([\s\S]*?)```/.exec(text);
   const rules = block ? JSON.parse(block[1]).rules || [] : [];
-  return { breakpoints: [...breakpoints].sort((a, b) => a - b), palette, dark: !!dark, darkPalette, tokens, rules };
+  return { breakpoints: [...breakpoints].sort((a, b) => a - b), palette, softShadows: softShadowColours(text), dark: !!dark, darkPalette, tokens, rules };
 }
 
 // Token values in force at a given width and colour scheme, as the page's own media queries would apply them.
@@ -1373,6 +1390,8 @@ function summarize(report) {
   const unmarked = new Map();
   const at = (v) => (report.mode === "canvas" ? "" : report.mode === "slides" ? ` @slide ${v.slide}` : ` @${v.viewport}`);
   const slides = report.mode === "slides";
+  // An effect the PDF will not show as the PNG does is usually on many slides: one finding, with the slides it is on.
+  const effects = new Map();
   for (const v of report.views) {
     if (v.frame && (v.frame.x || v.frame.y || v.frame.width !== report.canvas.width || v.frame.height !== report.canvas.height))
       p.push(`slide ${v.slide} sits at ${v.frame.x},${v.frame.y} as ${v.frame.width}x${v.frame.height} in the print layout, not at 0,0 as ${report.canvas.width}x${report.canvas.height}`);
@@ -1389,6 +1408,11 @@ function summarize(report) {
     for (const c of v.outside) p.push(`text outside the ${report.mode === "web" ? "viewport" : "canvas"}${at(v)}: "${c.text}" (${c.element})`);
     for (const o of v.overflowsBox || []) p.push(`box runs ${o.px}px past its panel${at(v)}: ${o.element} out of ${o.by}${o.text ? ` ("${o.text}")` : ""}`);
     for (const n of v.splitNumbers || []) p.push(`number split over ${n.lines} lines${at(v)}: "${n.text}" (${n.element}; keep it on one line with white-space: nowrap)`);
+    for (const r of v.pdfRisks || []) {
+      const seen = effects.get(`${r.kind}|${r.value}`) || { ...r, slides: [] };
+      seen.slides.push(v.slide);
+      effects.set(`${r.kind}|${r.value}`, seen);
+    }
     for (const r of v.rules || []) {
       // A deck carries a device on some slides only; a role is missing when no slide has it.
       // A role left unmarked is unmarked at every viewport: one line names them all.
@@ -1433,6 +1457,11 @@ function summarize(report) {
   }
   flush();
   if (slides) {
+    for (const r of effects.values()) {
+      const what = `@slide ${r.slides.join(", ")}: ${r.value} (e.g. ${r.sample})`;
+      if (r.kind === "backdrop-filter") p.push(`backdrop-filter ${what}: the PDF is printed without it; paint what shows through inside the element instead`);
+      else p.push(`blurred ${r.kind} ${what}: the macOS system renderer (Preview, Quick Look; iOS shares it) can paint it as a solid block in the PDF; draw the blur as filter: blur() on a pseudo-element or an empty element that holds no text`);
+    }
     report.views[0]?.rules?.forEach((r, i) => {
       const notes = report.views.map((v) => v.rules[i]);
       if (notes.every((x) => x.status === "unmarked")) p.push(`layout rule ${r.kind} not measured on any slide: ${notes.reduce((a, b) => (b.note.length < a.note.length ? b : a)).note}`);
@@ -1481,6 +1510,44 @@ const strip = (v) => {
   return rest;
 };
 
+// Effects on the slide in view that the PDF will not show as the PNG does. Chromium prints a blurred box-shadow or
+// text-shadow as a fill under a soft mask, which the macOS system renderer (Preview, Quick Look; iOS shares it) can paint as
+// a solid block; it prints no backdrop-filter at all. A shadow without blur is plain geometry and is left alone.
+// Runs in the page; pseudo-elements are read too, since that is where a veil or a glow usually sits.
+function pdfRisks() {
+  const found = new Map();
+  const note = (kind, value, el, pseudo) => {
+    const key = `${kind}|${value}`;
+    const v = found.get(key) || { kind, value, count: 0, sample: `${el.tagName.toLowerCase()}${el.classList[0] ? `.${el.classList[0]}` : ""}${pseudo}` };
+    v.count++;
+    found.set(key, v);
+  };
+  // A computed shadow list: "rgba(40, 30, 20, 0.36) 0px 12px 28px -14px, rgb(255, 255, 255) 0px 1px 0px 0px inset".
+  // The third length is the blur. A layer whose colour is fully transparent paints nothing.
+  const blurred = (list) => list.split(/,(?![^(]*\))/).map((s) => s.trim()).filter((layer) => {
+    const colour = (layer.match(/[a-z-]+\([^)]*\)/) || [""])[0];
+    const alpha = colour.match(/[\d.]+/g);
+    if (alpha && alpha.length > 3 && Number(alpha[3]) === 0) return false;
+    const lengths = layer.replace(colour, "").match(/-?[\d.]+px/g) || [];
+    return parseFloat(lengths[2]) > 0;
+  }).map((layer) => layer.replace(/^([a-z-]+\([^)]*\))\s*(.*)$/, "$2 $1"));
+  const read = (el, pseudo) => {
+    const cs = getComputedStyle(el, pseudo || null);
+    if (pseudo && (cs.content === "none" || cs.display === "none")) return;
+    if (cs.boxShadow !== "none") for (const layer of blurred(cs.boxShadow)) note("box-shadow", layer, el, pseudo);
+    // text-shadow is inherited: it is counted where there is text of the element's own to cast it.
+    const ownText = pseudo ? !/^(none|normal|"")$/.test(cs.content) : [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (ownText && cs.textShadow !== "none") for (const layer of blurred(cs.textShadow)) note("text-shadow", layer, el, pseudo);
+    const backdrop = cs.backdropFilter || cs.webkitBackdropFilter;
+    if (backdrop && backdrop !== "none") note("backdrop-filter", backdrop, el, pseudo);
+  };
+  for (const el of document.body.querySelectorAll("*")) {
+    if (!(el.checkVisibility ? el.checkVisibility({ checkVisibilityCSS: true }) : el.offsetParent)) continue;
+    for (const pseudo of ["", "::before", "::after"]) read(el, pseudo);
+  }
+  return [...found.values()];
+}
+
 // A deck is checked one slide at a time in its print layout, where the slides stack in normal flow
 // at the canvas size. With the other slides hidden, the current one sits at the top-left of a
 // canvas-sized viewport, so the poster checks apply unchanged. Facts are counted over the deck.
@@ -1503,6 +1570,8 @@ async function inspectSlides({ browser, url, opts, out, at, name, facts, style, 
   const meta = parseFloat(tokensAt(style.tokens, width)["size-meta"]);
   if (Number.isFinite(meta)) report.minSize = meta;
   const fonts = new Map(), offPalette = new Map(), pngs = [];
+  // A soft shadow redrawn as a blurred block for the PDF keeps the shadow's own colour.
+  const palette = style.palette.length ? [...style.palette, ...(style.softShadows || [])] : [];
   report.facts = facts.map((text) => ({ text, count: 0, slides: [] }));
   for (let n = 1; n <= count; n++) {
     await page.evaluate((k) => {
@@ -1510,7 +1579,7 @@ async function inspectSlides({ browser, url, opts, out, at, name, facts, style, 
       scrollTo(0, 0);
     }, n);
     await page.evaluate(settle, false);
-    const view = await page.evaluate(audit, { facts, palette: style.palette, canvas: opts.canvas, scroll: false });
+    const view = await page.evaluate(audit, { facts, palette, canvas: opts.canvas, scroll: false });
     view.slide = n;
     view.frame = await page.evaluate((k) => {
       const r = document.querySelector(`[data-inspect-slide="${k}"]`).getBoundingClientRect();
@@ -1522,6 +1591,7 @@ async function inspectSlides({ browser, url, opts, out, at, name, facts, style, 
       await shotRules(page, rules, view.rules, { canvas: opts.canvas });
     }
     if (report.minSize) view.small = view.fontSizes.filter((f) => parseFloat(f.value) < report.minSize - 0.5);
+    view.pdfRisks = await page.evaluate(pdfRisks);
     for (const f of await renderedFonts(page, view.fontSamples)) {
       const key = `${f.stack}|${f.weight}|${f.style}`;
       const seen = fonts.get(key) || { ...f, rendered: [], fallback: [] };

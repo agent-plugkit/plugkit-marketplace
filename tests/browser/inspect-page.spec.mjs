@@ -989,6 +989,42 @@ test("a deck whose print layout is off is told so: slide offset and PDF page siz
   expect(report.problems.some((p) => /^PDF page size \d+x\d+ is not the canvas 800x450/.test(p))).toBe(true);
 });
 
+test("a deck is told which effects the PDF will not show as the PNG does: blurred shadows and backdrop-filter, not hard ones", async () => {
+  test.setTimeout(60000);
+  const box = "position:absolute;top:40px;width:120px;height:80px;background:#fff";
+  write("effects.html", deck(`
+<section class="slide">
+  <div class="soft" style="${box};left:40px;box-shadow:inset 0 1px 0 #111,0 12px 28px -14px rgba(17,17,17,.4)"></div>
+  <div style="${box};left:200px;box-shadow:6px 6px 0 0 #111"></div>
+  <div style="${box};left:360px;box-shadow:0 0 0 3px #fff,0 0 0 5px #111,inset 0 0 0 2px #111"></div>
+  <div style="${box};left:520px;box-shadow:0 0 20px transparent"></div>
+  <p style="position:absolute;left:40px;top:200px;margin:0;font-size:24px;text-shadow:2px 2px 0 #cc2200">硬的字影</p>
+  <div class="lifted" style="${box};left:40px;top:300px;isolation:isolate"></div>
+</section>
+<section class="slide">
+  <div class="soft" style="${box};left:40px;box-shadow:inset 0 1px 0 #111,0 12px 28px -14px rgba(17,17,17,.4)"></div>
+  <div class="well" style="${box};left:200px;box-shadow:inset 0 1px 1px rgba(17,17,17,.2)"></div>
+  <div class="halo" style="position:absolute;left:40px;top:200px;font-size:24px;text-shadow:0 0 10px #fff"><p style="margin:0">带光晕的字</p><span></span></div>
+  <div class="glass" style="${box};left:360px;background:rgba(255,255,255,.5);backdrop-filter:blur(8px)"></div>
+  <i class="dot" style="position:absolute;left:520px;top:60px;width:10px;height:10px"></i>
+</section>`, `.lifted::before{content:"";position:absolute;z-index:-1;inset:26px 14px 2px;background:rgba(17,17,17,.4);filter:blur(14px)}
+.dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:#cc2200;box-shadow:0 0 8px 1px #cc2200}`));
+  write("deck-style.md", deckStyle);
+  const report = await inspectPage(parseArgs([join(work, "effects.html"), "--canvas", "800x450", "--slides", ".slide", "--style", join(work, "deck-style.md"), "--out", join(work, "effects-review")]));
+  const effects = report.problems.filter((p) => /^(blurred|backdrop-filter) /.test(p)).map((p) => p.split(": ").slice(0, 2).join(": "));
+  // Hard offsets, spread-only rings, a transparent layer and a blur drawn as filter: blur() are left alone; the
+  // inset highlight next to a soft layer is not named. An inherited text-shadow is counted once, where the text is.
+  expect(effects).toEqual([
+    "blurred box-shadow @slide 1, 2: 0px 12px 28px -14px rgba(17, 17, 17, 0.4) (e.g. div.soft)",
+    "blurred box-shadow @slide 2: 0px 1px 1px 0px inset rgba(17, 17, 17, 0.2) (e.g. div.well)",
+    "blurred text-shadow @slide 2: 0px 0px 10px rgb(255, 255, 255) (e.g. p)",
+    "backdrop-filter @slide 2: blur(8px) (e.g. div.glass)",
+    "blurred box-shadow @slide 2: 0px 0px 8px 1px rgb(204, 34, 0) (e.g. i.dot::after)",
+  ]);
+  expect(report.problems.find((p) => p.startsWith("blurred box-shadow"))).toMatch(/the macOS system renderer \(Preview, Quick Look; iOS shares it\) can paint it as a solid block in the PDF; draw the blur as filter: blur\(\)/);
+  expect(report.problems.find((p) => p.startsWith("backdrop-filter"))).toMatch(/the PDF is printed without it/);
+});
+
 test("the starter deck shows one slide at a time, scaled to the window, and turns pages by key and address", async ({ page }) => {
   write("present.html", deck(deckSlides));
   await page.setViewportSize({ width: 1000, height: 700 });
