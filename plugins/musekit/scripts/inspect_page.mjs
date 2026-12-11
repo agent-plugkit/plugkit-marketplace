@@ -55,6 +55,9 @@ The short screens the sweep visits (1366x768, 1280x720, 1024x768, 375x667) are a
 (web-<WxH>-fold.png) unless --viewports already lists them.
 The sweep also visits both sides of every width the page's own @media rules switch at (container queries are not swept).
 A font asked for first, or loaded with @font-face, that the page does not get is reported as not loaded.
+Text is held to WCAG contrast, 4.5:1 or 3:1 for large text, against the ground just around its strokes (a halo or
+shadow counts as ground); text on one flat style.md colour is left to its pairing table. Posters, each slide and each
+web viewport are read in light, a screen at a time; disabled controls and reader-only text are skipped.
 A position: sticky element that scrolls away (its box ends right after it, or an overflow holds it) is reported.
 Layout rules listed under "机检" in style.md are measured on elements marked data-mk="<role>"; unmarked roles are
 reported as not measured. sink and backdrop are read off screenshots: on posters, on each slide of a deck, and on web
@@ -1490,6 +1493,176 @@ async function backdropOne(page, rule, k, canvas) {
   }
 }
 
+// Contrast of text on a ground that is not one of the style's colours: a photo, a gradient, glass, a field of shapes.
+// Text on a style.md colour is left to its pairing table. Each screen is shot with the text's fill made transparent,
+// black and white; its shadow and outline stay, since text on a photo leans on them as a halo (an outline in the
+// text's own colour is fill, and goes too). The pixels where black and white differ are the ink, whatever colour the
+// text has; the ground is the thin ring just outside it in the transparent shot, and the line is held to WCAG (4.5:1,
+// 3:1 for large text) at the worst 5% of that ring. Disabled controls
+// and text hidden for screen readers are skipped; text whose colour a blend, a filter or a gradient decides, text the
+// fill does not reach (SVG) and text under or against a pinned bar are counted as not read. A web page is read a
+// screen at a time from the top, so a pinned bar is read where it sits, and is scrolled back to the top.
+const CONTRAST_CSS = (fill) => `*,*::before,*::after{-webkit-text-fill-color:${fill}!important;text-decoration-color:transparent!important;` +
+  "text-emphasis-color:transparent!important;transition:none!important}[data-inspect-stroke]{-webkit-text-stroke-color:transparent!important}";
+const RING_SCREENS = 40;
+
+async function contrastOn(page, { canvas, palette }) {
+  const vp = canvas || page.viewportSize();
+  const clip = { x: 0, y: 0, width: vp.width, height: vp.height };
+  const out = { read: 0, paired: 0, unread: 0, pinned: 0 };
+  let tops = [0];
+  if (!canvas) {
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    tops = Array.from({ length: Math.min(RING_SCREENS, Math.ceil(height / vp.height)) }, (_, i) => i * vp.height);
+    if (height > RING_SCREENS * vp.height) out.cut = height - RING_SCREENS * vp.height;
+  }
+  const low = new Map();
+  try {
+    for (const top of tops) {
+      if (!canvas) await page.evaluate((y) => { scrollTo({ top: y, behavior: "instant" }); return new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); }, top);
+      const { lines, unread, pinned } = await page.evaluate(contrastLines);
+      out.unread += unread;
+      out.pinned += pinned;
+      if (!lines.length) continue;
+      const shots = {};
+      for (const fill of ["transparent", "black", "white"]) {
+        const css = await page.addStyleTag({ content: CONTRAST_CSS(fill) });
+        shots[fill] = (await page.screenshot({ clip, animations: "disabled" })).toString("base64");
+        await css.evaluate((s) => s.remove());
+      }
+      const res = await page.evaluate(contrastRead, { ...shots, lines, palette });
+      for (const r of res) {
+        out[r.state]++;
+        if (r.state !== "read" || r.ratio >= r.need) continue;
+        const key = `${r.element}|${r.text}`;
+        if (!low.has(key) || low.get(key).ratio > r.ratio) low.set(key, { ...r, ...(!canvas && { scrollY: top }) });
+      }
+    }
+  } finally {
+    await page.evaluate(() => { document.querySelectorAll("[data-inspect-stroke]").forEach((el) => el.removeAttribute("data-inspect-stroke")); scrollTo({ top: 0, behavior: "instant" }); });
+  }
+  out.low = [...low.values()].map(({ text, element, ratio, need, scrollY, box }) => ({ text, element, ratio, need, box, ...(scrollY !== undefined && { scrollY }) }));
+  return out;
+}
+
+// The text lines in the viewport whose contrast can be read, with their colour and size. Runs in the page.
+function contrastLines() {
+  const vw = innerWidth, vh = innerHeight;
+  const desc = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + [...el.classList].slice(0, 2).map((c) => "." + c).join("");
+  const rgba = (c) => { const m = (c.match(/[\d.]+/g) || []).map(Number); return m.length >= 3 ? [m[0], m[1], m[2], m.length > 3 ? m[3] : 1] : null; };
+  // The screen-reader-only pattern on the element or an ancestor: a one-pixel box, or a clip that removes everything.
+  const readerOnly = (el) => {
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (cs.display === "contents") continue;
+      const b = a.getBoundingClientRect();
+      if ((b.width <= 2 && b.height <= 2) || /^rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)$/.test(cs.clip) || cs.clipPath === "inset(50%)") return true;
+    }
+    return false;
+  };
+  // A pinned bar the line has scrolled under or up against: its edge is not the ground the line was set on, and the
+  // covering is a finding of its own. Hit-testing sees layers that let clicks through too.
+  const through = document.createElement("style");
+  through.textContent = "*,*::before,*::after{pointer-events:auto!important}";
+  document.head.append(through);
+  const pinnedOther = (h, el) => { for (let a = h; a && a !== document.body; a = a.parentElement) if (["fixed", "sticky"].includes(getComputedStyle(a).position)) return !a.contains(el); return false; };
+  const at = (x, y) => document.elementFromPoint(Math.min(vw - 1, Math.max(0, x)), Math.min(vh - 1, Math.max(0, y)));
+  const lines = [];
+  let unread = 0, pinned = 0;
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+  while (tw.nextNode()) {
+    const node = tw.currentNode, el = node.parentElement;
+    if (!node.textContent.trim() || !el || ["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"].includes(el.tagName)) continue;
+    if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+    if (el.closest('[aria-hidden="true"],[data-inspect-ignore],:disabled,[aria-disabled="true"]') || readerOnly(el)) continue;
+    range.selectNodeContents(node);
+    const cs = getComputedStyle(el), size = parseFloat(cs.fontSize), reach = Math.max(2, 0.04 * size) + 1;
+    const free = ([x0, y0, x1, y1]) => {
+      const xs = [x0 + 1, (x0 + x1) / 2, x1 - 1], ys = [y0 + 1, (y0 + y1) / 2, y1 - 1];
+      const points = [...xs.flatMap((x) => ys.map((y) => [x, y])), ...xs.flatMap((x) => [[x, y0 - reach], [x, y1 + reach]]), [x0 - reach, (y0 + y1) / 2], [x1 + reach, (y0 + y1) / 2]];
+      return !points.some(([x, y]) => pinnedOther(at(x, y), el));
+    };
+    const shown = [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1 && r.right > 0 && r.bottom > 0 && r.left < vw && r.top < vh)
+      .map((r) => [Math.max(0, r.left), Math.max(0, r.top), Math.min(vw, r.right), Math.min(vh, r.bottom)]);
+    if (!shown.length) continue;
+    const rects = shown.filter(free);
+    if (!rects.length) { pinned++; continue; }
+    const fill = rgba(cs.webkitTextFillColor);
+    let opacity = 1, mixed = el instanceof SVGElement;
+    for (let a = el; a; a = a.parentElement) {
+      const c = getComputedStyle(a);
+      opacity *= Number(c.opacity);
+      if (c.mixBlendMode !== "normal" || c.filter !== "none") mixed = true;
+    }
+    if (mixed || !fill || fill[3] === 0) { unread++; continue; }
+    const stroke = rgba(cs.webkitTextStrokeColor);
+    if (parseFloat(cs.webkitTextStrokeWidth) > 0 && stroke && stroke.slice(0, 3).join() === fill.slice(0, 3).join()) el.setAttribute("data-inspect-stroke", "");
+    const weight = Number(cs.fontWeight);
+    lines.push({ text: node.textContent.replace(/\s+/g, " ").trim().slice(0, 24), element: desc(el), color: fill.slice(0, 3), alpha: fill[3] * opacity, size,
+      need: size >= 24 || (size >= 18.66 && weight >= 700) ? 3 : 4.5, rects });
+  }
+  through.remove();
+  return { lines, unread, pinned };
+}
+
+// Reads each line off the shots: ink where black and white differ, the ground in a ring around it. Runs in the page.
+async function contrastRead({ transparent, black, white, lines, palette }) {
+  const style = (palette || []).map((c) => c.split(",").map(Number));
+  const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = "data:image/png;base64," + src; });
+  const [ig, ik, iw] = await Promise.all([load(transparent), load(black), load(white)]);
+  const W = ig.width, H = ig.height, scale = W / innerWidth;
+  const pixels = (img) => { const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); g.drawImage(img, 0, 0); return g.getImageData(0, 0, W, H).data; };
+  const B = pixels(ig), K = pixels(ik), L = pixels(iw);
+  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const lum = (r, g, bl) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(bl);
+  return lines.map((l) => {
+    const r = Math.max(2, Math.round(0.04 * l.size * scale));
+    const ground = [], contrast = [];
+    for (const [x0, y0, x1, y1] of l.rects) {
+      const X0 = Math.max(0, Math.floor(x0 * scale) - r), X1 = Math.min(W, Math.ceil(x1 * scale) + r);
+      const Y0 = Math.max(0, Math.floor(y0 * scale) - r), Y1 = Math.min(H, Math.ceil(y1 * scale) + r);
+      const w = X1 - X0, h = Y1 - Y0;
+      if (w <= 0 || h <= 0) continue;
+      // How far white text is from black text at each pixel: the glyph's coverage (times its opacity).
+      // 2: ink; 1: its anti-aliased edge, neither ink nor ground; 0: ground.
+      const d = new Uint8Array(w * h), mark = new Uint8Array(w * h);
+      let most = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = ((Y0 + y) * W + X0 + x) * 4;
+        d[y * w + x] = Math.max(L[i] - K[i], L[i + 1] - K[i + 1], L[i + 2] - K[i + 2], 0);
+        most = Math.max(most, d[y * w + x]);
+      }
+      if (most < 24) continue;
+      for (let k = 0; k < w * h; k++) mark[k] = d[k] > 0.4 * most ? 2 : d[k] > Math.max(6, 0.04 * most) ? 1 : 0;
+      // The ring: ground pixels within r of the ink (a square reach, dilated row-wise then column-wise).
+      const row = new Uint8Array(w * h), near = new Uint8Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        for (let k = Math.max(0, x - r); k <= Math.min(w - 1, x + r); k++) if (mark[y * w + k] === 2) { row[y * w + x] = 1; break; }
+      }
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        for (let k = Math.max(0, y - r); k <= Math.min(h - 1, y + r); k++) if (row[k * w + x]) { near[y * w + x] = 1; break; }
+      }
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (!near[y * w + x] || mark[y * w + x]) continue;
+        const i = ((Y0 + y) * W + X0 + x) * 4, g = [B[i], B[i + 1], B[i + 2]];
+        const t = l.color.map((c, j) => c * l.alpha + g[j] * (1 - l.alpha));
+        const lg = lum(...g), lt = lum(...t);
+        ground.push([lg, g]);
+        contrast.push((Math.max(lg, lt) + 0.05) / (Math.min(lg, lt) + 0.05));
+      }
+    }
+    const base = { text: l.text, element: l.element, need: l.need, box: l.rects[0].map(Math.round) };
+    if (ground.length < 12) return { ...base, state: "unread" };
+    // One flat colour that style.md names: its pairing table already holds it to contrast.
+    ground.sort((p, q) => p[0] - q[0]);
+    const flat = ground[Math.floor(ground.length * 0.95)][0] - ground[Math.floor(ground.length * 0.05)][0] < 0.03;
+    const mid = ground[Math.floor(ground.length / 2)][1];
+    if (flat && style.some((c) => c.every((v, j) => Math.abs(v - mid[j]) <= 4))) return { ...base, state: "paired" };
+    contrast.sort((p, q) => p - q);
+    return { ...base, state: "read", ratio: Math.round(contrast[Math.floor(contrast.length * 0.05)] * 100) / 100 };
+  });
+}
+
 // Generic families and system aliases: always there, never "not loaded".
 const GENERIC_FONT = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-serif|ui-sans-serif|ui-monospace|ui-rounded|emoji|math|fangsong|-apple-system|BlinkMacSystemFont)$/i;
 const families = (stack) => stack.split(",").map((f) => f.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
@@ -1665,6 +1838,7 @@ function summarize(report) {
     for (const c of v.clipped) p.push(`text clipped${at(v)}: "${c.text}" (${c.element}) by ${c.by}`);
     for (const c of v.outside) p.push(`text outside the ${report.mode === "web" ? "viewport" : "canvas"}${at(v)}: "${c.text}" (${c.element})`);
     for (const c of v.pastMargin || []) p.push(`text past the margin${at(v)}: "${c.text}" (${c.element}) ${c.px}px past the ${c.side} margin (${c.margin}px from the edge)`);
+    for (const c of v.contrast?.low || []) p.push(`low contrast against the ground${at(v)}: "${c.text}" (${c.element}) ${c.ratio}:1 against the ground around its strokes, at the worst 5%; WCAG asks ${c.need}:1${c.need === 3 ? " for large text" : ""}`);
     for (const o of v.overflowsBox || []) p.push(`box runs ${o.px}px past its panel${at(v)}: ${o.element} out of ${o.by}${o.text ? ` ("${o.text}")` : ""}`);
     for (const n of v.splitNumbers || []) p.push(`number split over ${n.lines} lines${at(v)}: "${n.text}" (${n.element}; keep it on one line with white-space: nowrap)`);
     for (const r of v.pdfRisks || []) {
@@ -1854,6 +2028,7 @@ async function inspectSlides({ browser, url, opts, out, at, name, facts, style, 
     }
     if (report.minSize) view.small = view.fontSizes.filter((f) => parseFloat(f.value) < report.minSize - 0.5);
     view.pdfRisks = await page.evaluate(pdfRisks);
+    view.contrast = await contrastOn(page, { canvas: opts.canvas, palette });
     for (const f of await renderedFonts(page, view.fontSamples)) {
       const key = `${f.stack}|${f.weight}|${f.style}`;
       const seen = fonts.get(key) || { ...f, rendered: [], fallback: [], notLoaded: [] };
@@ -1978,6 +2153,8 @@ export async function inspectPage(opts) {
         view.rules = await page.evaluate(measureRules, { rules, judgeFill: true, canvas: opts.canvas });
         await shotRules(page, rules, view.rules, { canvas: opts.canvas });
       }
+      // A data figure's text is SVG text, which the contrast shots cannot lift off its ground.
+      if (!svg) view.contrast = await contrastOn(page, { canvas: opts.canvas, palette: style.palette });
       report.page = { url: page.url(), title: await page.title() };
       report.fonts = await renderedFonts(page, view.fontSamples);
       report.offPalette = view.offPalette;
@@ -2010,6 +2187,7 @@ export async function inspectPage(opts) {
         await page.screenshot({ path: file(`${tag}-full-gray`, join(out, `web-${tag}-full-gray.png`)), fullPage: true });
         await ungray(page);
         const view = await page.evaluate(audit, auditArgs(null, true));
+        view.contrast = await contrastOn(page, { canvas: null, palette: style.palette });
         if (style.rules.length) {
           const rules = resolveRules(style.rules, style.tokens, vp.width);
           view.rules = await page.evaluate(measureRules, { rules, judgeFill: i === 0, canvas: null });
@@ -2189,6 +2367,11 @@ function printSummary(report) {
   // intends), a face before it that is not loaded, or a face outside the stack.
   const why = (r) => ({ later: " (glyphs the faces before it lack)", unloaded: ` (${r.unloaded?.join(", ")} not loaded)`, fallback: " (fallback: not in the stack)" })[r.role] || "";
   lines.push(`fonts (requested → rendered): ${report.fonts.map((f) => `${f.stack.split(",")[0]} ${f.weight} → ${f.rendered.map((r) => `${r.name}${r.custom ? ` [webfont${r.loadedWeights?.length ? ` ${r.loadedWeights.join("/")}` : ""}]` : " [system]"}${why(r)}`).join(" + ") || "none"}`).join("; ")}`);
+  const sum = (k) => report.views.reduce((n, v) => n + (v.contrast?.[k] || 0), 0);
+  if (report.views.some((v) => v.contrast)) {
+    const cut = report.views.filter((v) => v.contrast?.cut).map((v) => `${v.contrast.cut}px @${v.viewport}`);
+    lines.push(`contrast against the ground: ${sum("read")} lines read; ${sum("paired")} on a style.md colour, left to its pairing table; ${sum("unread")} not read (a blend, filter or gradient sets their colour, or SVG text); ${sum("pinned")} under or against a pinned bar${cut.length ? `; past the first ${RING_SCREENS} screens, not read: ${cut.join(", ")}` : ""}`);
+  }
   const facts = report.facts || report.views[0]?.facts || [];
   // On a deck each slide where a fact appears is listed with its size there.
   const where = (f) => (f.at ? ` on ${f.at.map((a) => `${a.slide} (${a.fontSize}px)`).join(", ")}` : f.fontSize ? ` ${f.fontSize}px${f.textSize ? ` (as text ${f.textSize}px)` : ""}` : "");

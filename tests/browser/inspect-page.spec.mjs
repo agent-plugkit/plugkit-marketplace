@@ -1207,3 +1207,51 @@ html,body{margin:0;background:#fff;color:#111}p{margin:0}
   const icon = report.fonts.find((f) => f.stack.includes("Probe Icons"));
   expect(icon.rendered.find((r) => r.name === "Arial").role).toBe("later");
 });
+
+test("text off the style's colours is held to WCAG next to its strokes; a style colour, a halo, reader-only, disabled and a pinned bar's edge are not", async ({ page }) => {
+  test.setTimeout(90000);
+  write("contrast-style.md", "```css\n:root {\n  --color-paper: #ffffff;\n  --color-ink: #111111;\n  --color-surface: #eeeeee;\n  --color-disabled: rgba(17, 17, 17, 0.4);\n}\n```\n");
+  // Light stripes (white and #ddd), dark stripes (white and #333), a flat grey no token names (the even middle of a
+  // blurred field) and a flat style colour.
+  write("contrast.html", `<!doctype html><meta charset="utf-8"><style>
+html,body{margin:0;background:#fff;color:#111;font-family:Arial,sans-serif}
+.light,.dark,.blur,.flat{position:absolute;left:0;width:800px;height:100px}
+.light{top:0;background:repeating-linear-gradient(90deg,#fff 0 4px,#ddd 4px 8px)}
+.dark{top:100px;background:repeating-linear-gradient(90deg,#fff 0 4px,#333 4px 8px)}
+.blur{top:200px;background:#6a6a6a}.flat{top:300px;background:#eee}
+p,button{position:absolute;margin:0;line-height:1.4}
+.light p{color:#767676}.dark p,.dark button{color:#333;font-size:16px}
+.sr{width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+<div class="light"><p style="left:20px;top:10px;font-size:40px">大字过三</p><p style="left:20px;top:70px;font-size:16px">小字不到四点五</p></div>
+<div class="dark"><p style="left:20px;top:10px">没有衬底的一行</p>
+<p style="left:20px;top:40px;-webkit-text-stroke:6px #fff;paint-order:stroke fill">描边衬底的一行</p>
+<p class="sr">只给读屏的说明</p><button disabled style="left:300px;top:10px;background:none;border:0">停用的按钮</button>
+<div style="position:absolute;left:300px;top:50px;pointer-events:none"><p style="position:static;color:rgba(17,17,17,0.4)">不接点击的层里的字</p></div></div>
+<div class="blur"><p style="left:20px;top:30px;color:#777;font-size:16px">虚化团心上的字</p></div>
+<div class="flat"><p style="left:20px;top:20px;color:#bbb;font-size:16px">单色底上的浅字</p></div>`);
+  const report = await inspectPage(parseArgs([join(work, "contrast.html"), "--canvas", "800x400", "--style", join(work, "contrast-style.md"), "--out", join(work, "contrast-review")]));
+  const low = report.problems.filter((p) => p.startsWith("low contrast"));
+  expect(low.map((p) => /"([^"]+)"/.exec(p)[1]).sort()).toEqual(["不接点击的层里的字", "小字不到四点五", "没有衬底的一行", "虚化团心上的字"].sort());
+  expect(low.find((p) => p.includes("小字不到四点五"))).toMatch(/\(p\) 3\.\d+:1 against the ground around its strokes, at the worst 5%; WCAG asks 4\.5:1$/);
+  expect(report.views[0].contrast).toMatchObject({ read: 5, paired: 2, pinned: 0 });
+  // The exported poster is the page as it is: the check put the text back.
+  await page.setViewportSize({ width: 800, height: 400 });
+  await page.goto(pathToFileURL(join(work, "contrast.html")).href);
+  expect((await page.screenshot()).equals(readFileSync(join(work, "contrast.png")))).toBe(true);
+
+  // On a web page each screen is read where it sits: a line a pinned bar has scrolled up against is left alone,
+  // a line on a busy band further down is read, with the scroll it was read at.
+  write("contrast-web.html", `<!doctype html><meta charset="utf-8"><style>
+body{margin:0;height:1300px;position:relative;background:#fff;font:16px/1.4 Arial,sans-serif;color:#444}
+header{position:sticky;top:0;height:60px;background:#111;color:#fff}
+p{position:absolute;left:20px;margin:0}
+.band{position:absolute;top:900px;left:0;width:100%;height:80px;background:repeating-linear-gradient(90deg,#fff 0 4px,#444 4px 8px)}
+</style><header>页头</header><p style="top:660px;line-height:1">贴着页头下沿的一行</p><div class="band"></div><p style="top:920px">条纹上的一行</p>`);
+  const web = await inspectPage(parseArgs([join(work, "contrast-web.html"), "--viewports", "800x600", "--style", join(work, "contrast-style.md"), "--out", join(work, "contrast-web-review")]));
+  const lowWeb = web.problems.filter((p) => p.startsWith("low contrast"));
+  expect(lowWeb).toHaveLength(1);
+  expect(lowWeb[0]).toMatch(/^low contrast against the ground @800x600: "条纹上的一行" \(p\)/);
+  expect(web.views[0].contrast.low[0].scrollY).toBe(600);
+  expect(web.views[0].contrast.pinned).toBeGreaterThan(0);
+});
