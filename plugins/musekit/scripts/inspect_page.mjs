@@ -15,11 +15,14 @@ A local page may carry a query or a hash for a state: index.html?loading.
 Poster or cover (fixed canvas):
   --canvas WxH          viewport equals the canvas; exports <name>.png next to the HTML
   --scale 1|2           pixel ratio of the exported PNG (default 1)
+  --margin N|T,R,B,L    px every text's ink must stay inside (CSS order); text no larger than the size-meta token
+                        and hanging punctuation may sit outside. 0 turns the check off
 Slide deck (one HTML, every slide a fixed canvas):
   --canvas WxH --slides SELECTOR
                         checks each element matching SELECTOR (e.g. .slide) on its own, in the print layout;
                         exports <name>-slides/01.png…, <name>.pdf and an overview sheet in colour and grey;
-                        reports blurred shadows and backdrop-filter, which the PDF does not show as the PNG does
+                        reports blurred shadows and backdrop-filter, which the PDF does not show as the PNG does;
+                        text is kept inside style.md's margin token unless --margin says otherwise
 Data figure (an SVG with live text, such as matplotlib with svg.fonttype "none"):
   <figure.svg>          the canvas is the SVG's own size; the SVG is rendered inline in <name>-svg.html in --out and
                         shot there as <name>-svg.png, so nothing the plotting script wrote is replaced. Fonts are also
@@ -29,12 +32,16 @@ Web page:
   --flow FILE.mjs       optional task path, run at the first and last viewport; default export
                         async ({ page, viewport, shot, check, tabs, log }). check(label) looks for covered, clipped
                         and overflowing text, for facts broken where they should not be, and for colours
-                        off the palette and fallback fonts the first screen did not show
+                        off the palette and fallback fonts the first screen did not show. tabs() also compares the
+                        screen with and without focus, so a focus style a fill covers is reported. shot(name, selector)
+                        shoots an element that fits the screen whole, scrolled into view
 Both:
   --out DIR             screenshots and report.json (default: review/ next to the HTML; a file already in a
                         review/ folder writes there)
   --facts FILE          one exact fact per line; counted in the rendered text. A "|" marks where the fact may
-                        break across lines (e.g. "河岸图书节 |2027"); a break anywhere else is reported
+                        break across lines (e.g. "河岸图书节 |2027"); a break anywhere else is reported.
+                        A fact matches whole words and numbers, and runs into the next block only at a "|" or
+                        when it takes that block whole; one the page spaces otherwise is reported with its reading
   --style FILE          style.md for breakpoints and palette (default: style.md next to the HTML, or next to
                         the review/ folder it sits in)
   --ready JS            extra condition to wait for, e.g. "document.body.dataset.ready === '1'"
@@ -47,6 +54,8 @@ measured again. The sweep, keyboard, reduced-motion and flow runs stay in light.
 The short screens the sweep visits (1366x768, 1280x720, 1024x768, 375x667) are also shot at the first screen
 (web-<WxH>-fold.png) unless --viewports already lists them.
 The sweep also visits both sides of every width the page's own @media rules switch at (container queries are not swept).
+A font asked for first, or loaded with @font-face, that the page does not get is reported as not loaded.
+A position: sticky element that scrolls away (its box ends right after it, or an overflow holds it) is reported.
 Layout rules listed under "机检" in style.md are measured on elements marked data-mk="<role>"; unmarked roles are
 reported as not measured. sink and backdrop are read off screenshots: on posters, on each slide of a deck, and on web
 pages at each viewport and in the sweep; in the dark run only backdrop is measured again, at each viewport.
@@ -75,7 +84,7 @@ export function parseArgs(argv) {
   const input = args.shift();
   if (!input || input.startsWith("--")) throw new Error(usage);
   const opts = { input, browser: "chromium", scale: 1 };
-  const known = ["--canvas", "--slides", "--scale", "--viewports", "--flow", "--out", "--facts", "--style", "--ready", "--browser"];
+  const known = ["--canvas", "--slides", "--scale", "--viewports", "--flow", "--out", "--facts", "--style", "--ready", "--browser", "--margin"];
   while (args.length) {
     const key = args.shift();
     if (!known.includes(key) || !args.length) throw new Error(`Unknown or incomplete option ${key}\n\n${usage}`);
@@ -87,6 +96,12 @@ export function parseArgs(argv) {
   if (opts.canvas && opts.viewports) throw new Error(`Use --canvas or --viewports, not both\n\n${usage}`);
   if (opts.canvas && opts.flow) throw new Error(`--flow is for web pages\n\n${usage}`);
   if (opts.slides && !opts.canvas) throw new Error(`--slides needs --canvas WxH\n\n${usage}`);
+  if (opts.margin !== undefined) {
+    if (!opts.canvas) throw new Error(`--margin is for a fixed canvas (--canvas)\n\n${usage}`);
+    const m = opts.margin.split(",").map((v) => Number(v.trim()));
+    if (![1, 4].includes(m.length) || m.some((v) => !Number.isFinite(v) || v < 0)) throw new Error(`--margin expects N or T,R,B,L in px, got ${opts.margin}\n\n${usage}`);
+    opts.margin = m.length === 1 ? [m[0], m[0], m[0], m[0]] : m;
+  }
   if (!["chromium", "chrome", "msedge"].includes(opts.browser)) throw new Error(usage);
   opts.scale = Number(opts.scale);
   if (![1, 2].includes(opts.scale)) throw new Error(`--scale must be 1 or 2\n\n${usage}`);
@@ -307,7 +322,7 @@ async function settle(fullReveal) {
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 }
 
-async function audit({ facts, palette, canvas, scroll }) {
+async function audit({ facts, palette, canvas, scroll, margin, furniture }) {
   // The layout viewport: a phone that zooms out to fit wide content keeps its own width here.
   const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
   const ignored = (el) => !!el.closest("[data-inspect-ignore]");
@@ -406,7 +421,9 @@ async function audit({ facts, palette, canvas, scroll }) {
   // measured again on its ink. Where the ink cannot be measured reliably (vertical text, a transform,
   // a font the canvas reads differently) the em box stands.
   const inkCtx = document.createElement("canvas").getContext("2d");
-  const inkOf = (node, el, r) => {
+  // skip: characters left out at either end (whitespace; for the margin also punctuation, which may hang).
+  // Returns undefined when the fragment has nothing but skipped characters.
+  const inkOf = (node, el, r, skip = /\s/) => {
     const cs = getComputedStyle(el);
     if (cs.writingMode !== "horizontal-tb") return null;
     // SVG text is measured at its shown size: its own and its ancestors' transforms are in the CTM, which
@@ -418,7 +435,7 @@ async function audit({ facts, palette, canvas, scroll }) {
     const rg = document.createRange();
     let first = -1, last = -1, x0 = 0, x1 = 0;
     for (let i = 0; i < node.length; i++) {
-      if (/\s/.test(node.data[i])) continue;
+      if (skip.test(node.data[i])) continue;
       rg.setStart(node, i); rg.setEnd(node, i + 1);
       const q = rg.getBoundingClientRect();
       const cx = (q.left + q.right) / 2, cy = (q.top + q.bottom) / 2;
@@ -426,7 +443,7 @@ async function audit({ facts, palette, canvas, scroll }) {
       if (first < 0) { first = i; x0 = q.left; }
       last = i; x1 = q.right;
     }
-    if (first < 0) return null;
+    if (first < 0) return undefined;
     let text = node.data.slice(first, last + 1).replace(/\s+/g, " ");
     if (cs.textTransform === "uppercase") text = text.toUpperCase();
     else if (cs.textTransform === "lowercase") text = text.toLowerCase();
@@ -457,6 +474,31 @@ async function audit({ facts, palette, canvas, scroll }) {
     const right = canvas ? canvas.width : vw;
     const past = (q) => q.left < -1 || q.right > right + 1 || (canvas && (q.top < -1 || q.bottom > canvas.height + 1));
     if (past(r) && past(inkRect())) outside.push({ text: snippet(node.textContent), element: desc(el), box: box(r) });
+  }
+
+  // Text past the margin of a fixed canvas (a deck's type area), measured on its ink, with a pixel or two (2% of
+  // the size for display type) for the canvas metrics. Punctuation at either end of a line is left out: an opening
+  // quote or a full stop may hang into the margin on purpose. So is text at the meta size or smaller (furniture):
+  // a folio or a running head may sit in the margin. A side the text also runs past the canvas on is already
+  // reported as outside.
+  const pastMargin = [];
+  if (canvas && margin) {
+    const worst = new Map();
+    const [mt, mr, mb, ml] = margin;
+    for (const { node, el, r } of lines) {
+      const size = fontPx(el);
+      if (furniture && size <= furniture + 0.5) continue;
+      const k = inkOf(node, el, r, /[\s\p{P}]/u);
+      if (k === undefined) continue;
+      const q = k || r;
+      const sides = [["top", mt - q.top, q.top < -1], ["right", q.right - (canvas.width - mr), q.right > canvas.width + 1], ["bottom", q.bottom - (canvas.height - mb), q.bottom > canvas.height + 1], ["left", ml - q.left, q.left < -1]];
+      for (const [side, px, off] of sides) {
+        if (px <= Math.max(2, size * 0.02) || off) continue;
+        const key = `${desc(el)}|${side}`;
+        if (!worst.has(key) || worst.get(key).px < px) worst.set(key, { text: snippet(node.textContent), element: desc(el), side, px: Math.round(px), margin: { top: mt, right: mr, bottom: mb, left: ml }[side] });
+      }
+    }
+    pastMargin.push(...worst.values());
   }
 
   // A number split over lines: a run of digits without spaces ("17", "2027.03.15", "+450") whose text node
@@ -632,21 +674,66 @@ async function audit({ facts, palette, canvas, scroll }) {
     await scrolled(0);
   } else testLines();
 
-  // Facts: whitespace-insensitive search over visible text, with the lines each match spans.
-  const chars = [];
-  let flat = "", svgText = null;
+  // Pinned elements (position: sticky with a top) that do not stay pinned. Each is scrolled a quarter of the screen
+  // past the point where it should start to stick, and read there. Sticking ends where the box that contains it
+  // ends, and an ancestor with overflow other than visible holds it to that ancestor instead of the page; one that
+  // scrolls on its own (a table in a scrolling frame) is its own frame and is left alone.
+  const unpinned = [];
+  if (scroll) {
+    const H = document.documentElement.scrollHeight;
+    for (const el of document.body.querySelectorAll("*")) {
+      const cs = getComputedStyle(el);
+      if (cs.position !== "sticky" || cs.top === "auto" || !visible(el) || ignored(el)) continue;
+      let holder = null;
+      for (let a = el.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+        const s = getComputedStyle(a);
+        if (s.overflowX !== "visible" || s.overflowY !== "visible") { holder = a; break; }
+      }
+      if (holder && ["auto", "scroll"].includes(getComputedStyle(holder).overflowY) && holder.scrollHeight > holder.clientHeight + 1) continue;
+      const top = parseFloat(cs.top);
+      const start = el.getBoundingClientRect().top + scrollY - top;
+      const y = Math.min(start + vh / 4, H - vh);
+      if (y <= start + 1) continue;
+      scrollTo(0, y);
+      const now = el.getBoundingClientRect().top;
+      if (Math.abs(now - top) > 1) unpinned.push({ element: desc(el), top, scrolled: Math.round(y - start), at: Math.round(now), ...(holder ? { overflow: desc(holder) } : { range: desc(el.parentElement) }) });
+    }
+    scrollTo(0, 0);
+  }
+
+  // Facts: a search over visible text with the whitespace taken out, with the lines each match spans.
+  // Each character also keeps what stood before it: the whitespace (for the spacing check) and whether a new
+  // block starts there. A block is an element laid out as a box (a paragraph, a grid cell, an inline-block)
+  // or an SVG <text>, which is placed on its own.
+  const chars = [], before = [];
+  let flat = "", ws = "", lastBlock = null;
+  const blocks = new Map();
+  const blockOf = (el) => {
+    if (blocks.has(el)) return blocks.get(el);
+    let b = el.closest("text");
+    if (!b) for (b = el; b.parentElement && /^(inline|contents)$/.test(getComputedStyle(b).display); b = b.parentElement);
+    blocks.set(el, b);
+    return b;
+  };
   const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (tw.nextNode()) {
     const n = tw.currentNode, el = n.parentElement;
     if (!el || ["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"].includes(el.tagName) || !visible(el) || hiddenByClip(el)) continue;
-    const t = n.textContent;
-    // Each SVG <text> is placed on its own, so a fact never runs from one into the next (ticks "07" "08" are not "70").
-    const own = el.closest("text");
-    if (own !== svgText && (own || svgText) && flat) { chars.push([n, 0]); flat += "\n"; }
-    svgText = own;
-    for (let i = 0; i < t.length; i++) if (!/\s/.test(t[i])) { chars.push([n, i]); flat += t[i]; }
+    const t = n.textContent, block = blockOf(el);
+    for (let i = 0; i < t.length; i++) {
+      if (/\s/.test(t[i])) { ws += t[i]; continue; }
+      before.push({ ws, block: block !== lastBlock });
+      chars.push([n, i]); flat += t[i]; ws = ""; lastBlock = block;
+    }
   }
-  const spoken = document.body.innerText.replace(/\s+/g, " ");
+  before.push({ ws, block: true });
+  // Whitespace as it shows: a run of spaces, tabs and newlines is one space; an ideographic or no-break space is itself.
+  const shownSpace = (s) => s.replace(/[ \t\n\r\f]+/g, " ");
+  // A Latin word or a number ends where no letter or digit follows without a space: "8%" is not in "38%", "Fair"
+  // is not in "Fairy". Chinese has no such edge and is matched anywhere.
+  const word = /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Nd}]/u;
+  const joined = (k) => k > 0 && k < flat.length && !before[k].ws && !before[k].block;
+  const edges = (start, end) => !(word.test(flat[start]) && joined(start) && word.test(flat[start - 1])) && !(word.test(flat[end - 1]) && joined(end) && word.test(flat[end]));
   // A "|" in a fact marks where it may break (between a name and a year); it is not part of the text.
   const lineCount = (from, length) => {
     const [sn, so] = chars[from], [en, eo] = chars[from + length - 1];
@@ -663,11 +750,46 @@ async function audit({ facts, palette, canvas, scroll }) {
   const factReport = facts.map((fact) => {
     const parts = fact.split("|").map((part) => part.replace(/\s+/g, ""));
     const key = parts.join("");
+    // The fact's own spacing before each of its characters, and the places a mark allows a break.
+    const gaps = [], marks = new Set();
+    let k = -1, pending = "";
+    for (let i = 0; i < fact.length; i++) {
+      if (fact[i] === "|" || /\s/.test(fact[i])) { pending += fact[i]; continue; }
+      if (++k > 0) { gaps[k] = pending.replace(/\|/g, ""); if (pending.includes("|")) marks.add(k); }
+      pending = "";
+    }
+    // A match may run from one block into the next only at a mark, or when it takes in a whole block at one end:
+    // a title set as two block lines is the fact broken over them, "电动工具" above "借用人" is not "工具借用".
+    const fits = (start) => {
+      const end = start + key.length;
+      if (!edges(start, end)) return false;
+      let crosses = false;
+      for (let k = 1; k < key.length; k++) if (before[start + k].block && !marks.has(k)) crosses = true;
+      return !crosses || before[start].block || before[end].block;
+    };
+    // Two characters of the page on different lines (a <br>, a wrap, a new block).
+    const apart = (a, b) => {
+      const rect = ([n, o]) => { const rg = document.createRange(); rg.setStart(n, o); rg.setEnd(n, o + 1); return rg.getBoundingClientRect(); };
+      const p = rect(chars[a]), q = rect(chars[b]);
+      return Math.abs(q.top - p.top) > Math.min(p.height, q.height) / 2;
+    };
+    // Exact: spaced as written. Between each two characters the page shows the fact's own spacing; at a mark, and
+    // wherever the line breaks, nothing and one space read the same.
+    const spacing = (start) => {
+      let same = true, shown = flat[start];
+      for (let k = 1; k < key.length; k++) {
+        const b = before[start + k], page = shownSpace(b.ws), own = shownSpace(gaps[k]);
+        const ok = page === own || (["", " "].includes(page) && ["", " "].includes(own) && (marks.has(k) || b.block || apart(start + k - 1, start + k)));
+        if (!ok) same = false;
+        shown += (b.block && !page ? " " : page) + flat[start + k];
+      }
+      return { same, shown };
+    };
     const at = [];
-    for (let i = flat.indexOf(key); i >= 0 && key; i = flat.indexOf(key, i + 1)) at.push(i);
-    // Exact: the text as written, with each mark read as either nothing or the space a line break leaves.
-    const exact = [fact.replace(/\|/g, ""), fact.replace(/\s*\|\s*/g, " ")].some((t) => spoken.includes(t));
-    const out = { text: fact, count: at.length, exact };
+    for (let i = flat.indexOf(key); i >= 0 && key; i = flat.indexOf(key, i + 1)) if (fits(i)) at.push(i);
+    const spaced = at.map(spacing);
+    const out = { text: fact, count: at.length, exact: spaced.every((s) => s.same) };
+    if (!out.exact) out.shown = spaced.find((s) => !s.same).shown;
     if (at.length) {
       // Every occurrence is measured: a fact that holds in the hero may still break in the footer.
       const runs = at.map((start) => {
@@ -782,7 +904,7 @@ async function audit({ facts, palette, canvas, scroll }) {
     pageHeight: document.documentElement.scrollHeight,
     overflowX: Math.max(0, document.documentElement.scrollWidth - vw),
     overflowCanvas: canvas ? { right: Math.max(0, document.documentElement.scrollWidth - canvas.width), bottom: Math.max(0, document.documentElement.scrollHeight - canvas.height) } : undefined,
-    occlusions, clipped, outside, splitNumbers, overflowsBox, underHeader, invisibleAtRest,
+    occlusions, clipped, outside, pastMargin, splitNumbers, overflowsBox, underHeader, invisibleAtRest, unpinned,
     transitionAll: [...transitionAll].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count),
     facts: factReport,
     fontSizes: list(sizes), textColors: list(colors), offPalette: list(offPalette),
@@ -833,6 +955,46 @@ function measureRules({ rules, judgeFill, canvas }) {
       else lines.push({ left: q.left, right: q.right, top: q.top, bottom: q.bottom });
     }
     return lines;
+  };
+  // The same lines by their ink: from the ink of the first character to that of the last, each read from the canvas
+  // metrics of that character in its own font. A full-width colon or comma draws in one half of its box, so a
+  // line that ends in one is centred where the reader sees it, and one hung by half a character reads as centred.
+  // Where the canvas sets the character at another width than the page (a feature such as halt), its box stands.
+  const inkCtx = document.createElement("canvas").getContext("2d");
+  const inkLines = (el) => {
+    const glyphs = [];
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const rg = document.createRange();
+    while (w.nextNode()) {
+      const n = w.currentNode;
+      if (!n.textContent.trim() || !shown(n.parentElement) || hung(n, el)) continue;
+      const cs = getComputedStyle(n.parentElement);
+      for (let i = 0; i < n.length; i++) {
+        if (/\s/.test(n.data[i])) continue;
+        rg.setStart(n, i); rg.setEnd(n, i + 1);
+        const q = rg.getBoundingClientRect();
+        if (q.width > 0 && q.height > 0) glyphs.push({ n, i, q, cs });
+      }
+    }
+    const ink = ({ n, i, q, cs }) => {
+      inkCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const ch = cs.textTransform === "uppercase" ? n.data[i].toUpperCase() : cs.textTransform === "lowercase" ? n.data[i].toLowerCase() : n.data[i];
+      const m = inkCtx.measureText(ch);
+      const spacing = cs.letterSpacing === "normal" ? 0 : parseFloat(cs.letterSpacing) || 0;
+      if (Math.abs(m.width + spacing - q.width) > 1 + 0.05 * q.width) return { left: q.left, right: q.right };
+      return { left: q.left - m.actualBoundingBoxLeft, right: q.left + m.actualBoundingBoxRight };
+    };
+    glyphs.sort((a, b) => a.q.top - b.q.top);
+    const lines = [];
+    for (const g of glyphs) {
+      const last = lines.at(-1);
+      if (last && g.q.top <= last.bottom - g.q.height / 2) { last.glyphs.push(g); last.bottom = Math.max(last.bottom, g.q.bottom); }
+      else lines.push({ bottom: g.q.bottom, glyphs: [g] });
+    }
+    return lines.map(({ glyphs: gs }) => {
+      gs.sort((a, b) => a.q.left - b.q.left);
+      return { left: ink(gs[0]).left, right: ink(gs.at(-1)).right };
+    });
   };
   const results = [];
   for (const rule of rules) {
@@ -922,7 +1084,7 @@ function measureRules({ rules, judgeFill, canvas }) {
         const field = rule.field ? el.closest(sel(rule.field)) : null;
         const fr = field ? rect(field) : { left: 0, width: vw };
         const axis = fr.left + fr.width / 2;
-        const lines = textLines(el);
+        const lines = inkLines(el);
         if (!lines.length) { const q = rect(el); lines.push({ left: q.left, right: q.right }); }
         const dev = Math.max(...lines.map((l) => Math.abs((l.left + l.right) / 2 - axis) / fr.width));
         const item = { where: name(el), deviation: Math.round(dev * 1000) / 1000, ok: true };
@@ -988,9 +1150,32 @@ async function walkTabs(page, fromTop) {
     const s = await page.evaluate(keyboardStop);
     if (!s && !wrapped) { wrapped = true; continue; }
     if (!s || (stops.length && s.element === stops[0].element && s.label === stops[0].label)) break;
+    // The style changes; check that the screen does. A focus drawn under something opaque changes nothing.
+    if (s.visibleFocus && s.region) {
+      const shot = () => page.screenshot({ clip: s.region, animations: "disabled", caret: "hide" });
+      const focused = await shot();
+      await page.evaluate(quietFocus, false);
+      const blurred = await shot();
+      await page.evaluate(quietFocus, true);
+      if (focused.equals(blurred)) { s.visibleFocus = false; s.covered = true; }
+    }
+    delete s.region;
     stops.push(s);
   }
   return stops;
+}
+
+// Takes focus off the element that has it (focus = false) or gives it back (true) without the page hearing of it.
+function quietFocus(focus) {
+  const swallow = (e) => e.stopImmediatePropagation();
+  const kinds = ["blur", "focusout", "focus", "focusin"];
+  for (const k of kinds) window.addEventListener(k, swallow, true);
+  try {
+    if (focus) { window.__inspectFocus?.focus(); delete window.__inspectFocus; }
+    else { window.__inspectFocus = document.activeElement; document.activeElement?.blur(); }
+  } finally {
+    for (const k of kinds) window.removeEventListener(k, swallow, true);
+  }
 }
 
 function keyboardStop() {
@@ -1031,21 +1216,38 @@ function keyboardStop() {
     return false;
   })();
   try {
-    on = near.map(sig).join("#");
+    on = near.map(sig);
     a.blur();
-    off = near.map(sig).join("#");
+    off = near.map(sig);
     a.focus();
   } finally {
     for (const k of kinds) window.removeEventListener(k, swallow, true);
   }
   const r = a.getBoundingClientRect();
+  // Where the change shows: the boxes whose style changed, with room for a ring drawn outside them, within the
+  // viewport. The walk shoots it focused and not, to see that the change is not covered (a row's inset shadow
+  // under its cells' fill).
+  let region = null;
+  for (const [i, el] of near.entries()) {
+    if (!el || on[i] === off[i]) continue;
+    const q = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    const pad = 4 + (cs.outlineStyle === "none" ? 0 : parseFloat(cs.outlineWidth) + Math.abs(parseFloat(cs.outlineOffset) || 0));
+    const b = { l: q.left - pad, t: q.top - pad, r: q.right + pad, b: q.bottom + pad };
+    region = region ? { l: Math.min(region.l, b.l), t: Math.min(region.t, b.t), r: Math.max(region.r, b.r), b: Math.max(region.b, b.b) } : b;
+  }
+  if (region) {
+    const l = Math.max(0, Math.floor(region.l)), t = Math.max(0, Math.floor(region.t));
+    const w = Math.min(innerWidth, Math.ceil(region.r)) - l, h = Math.min(innerHeight, Math.ceil(region.b)) - t;
+    region = w > 0 && h > 0 ? { x: l, y: t, width: w, height: h } : null;
+  }
+  on = on.join("#"); off = off.join("#");
   const text = (el) => (el?.textContent || "").replace(/\s+/g, " ").trim();
   const labelledBy = (a.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean).map((id) => text(document.getElementById(id))).join(" ");
   let label = a.getAttribute("aria-label") || labelledBy || text(a.labels?.[0]) || text(a) || a.getAttribute("name") || a.id || "";
   // A radio or checkbox with no label of its own is told apart by name and value.
   if ((a.type === "radio" || a.type === "checkbox") && !a.getAttribute("aria-label") && !labelledBy && !a.labels?.length)
     label = a.value && a.value !== "on" ? `${a.name}=${a.value}` : a.name || a.id;
-  return { element: `${a.tagName.toLowerCase()}${a.id ? "#" + a.id : ""}`, label: label.slice(0, 24), visibleFocus: on !== off, ringClipped: ring, inView: r.bottom > 0 && r.top < innerHeight };
+  return { element: `${a.tagName.toLowerCase()}${a.id ? "#" + a.id : ""}`, label: label.slice(0, 24), visibleFocus: on !== off, ringClipped: ring, inView: r.bottom > 0 && r.top < innerHeight, region };
 }
 
 // Widths at which the page's own stylesheets switch layout, read in the page. A breakpoint the page adds
@@ -1288,7 +1490,40 @@ async function backdropOne(page, rule, k, canvas) {
   }
 }
 
+// Generic families and system aliases: always there, never "not loaded".
+const GENERIC_FONT = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-serif|ui-sans-serif|ui-monospace|ui-rounded|emoji|math|fangsong|-apple-system|BlinkMacSystemFont)$/i;
+const families = (stack) => stack.split(",").map((f) => f.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+
+// Which named families of each sampled stack the page can draw with at all: a webfont that loaded or a face the system
+// has. A family draws a probe when text set in it measures differently from both monospace and serif; the probes are
+// the stack's own text, Latin and Chinese, so a Latin face counts as there though it has no Chinese glyph. Runs in the page.
+async function fontsAvailable({ stacks, generic }) {
+  const isGeneric = new RegExp(generic, "i");
+  const ctx = document.createElement("canvas").getContext("2d");
+  const out = {};
+  for (const { family, style, ids } of stacks) {
+    const own = ids.map((id) => document.querySelector(`[data-inspect-font="${id}"]`)).filter(Boolean)
+      .map((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim()).join("").slice(0, 60);
+    const probes = [own, "abcdefghijklmnopqrstuvwxyz0123456789", "中文字体永国的"].filter(Boolean);
+    for (const f of family.split(",").map((x) => x.trim().replace(/^["']|["']$/g, "")).filter(Boolean)) {
+      if (isGeneric.test(f) || f in out) continue;
+      // A webfont the page loaded is there, whatever it draws (an icon font draws none of the probes).
+      if ([...document.fonts].some((face) => face.status === "loaded" && face.family.replace(/^["']|["']$/g, "").toLowerCase() === f.toLowerCase())) { out[f] = true; continue; }
+      const font = (rest) => `${style} 400 40px ${JSON.stringify(f)}${rest}`;
+      await Promise.all(probes.map((t) => document.fonts.load(font(""), t).catch(() => {})));
+      out[f] = probes.some((t) => ["monospace", "serif"].every((g) => {
+        ctx.font = `${style} 400 40px ${g}`;
+        const plain = ctx.measureText(t).width;
+        ctx.font = font(`, ${g}`);
+        return Math.abs(ctx.measureText(t).width - plain) > 0.01;
+      }));
+    }
+  }
+  return { available: out, declared: [...new Set([...document.fonts].map((f) => f.family.replace(/^["']|["']$/g, "").toLowerCase()))] };
+}
+
 async function renderedFonts(page, samples) {
+  const { available, declared } = await page.evaluate(fontsAvailable, { stacks: samples.map(({ family, style, ids }) => ({ family, style, ids })), generic: GENERIC_FONT.source });
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("DOM.enable");
   await cdp.send("CSS.enable");
@@ -1328,10 +1563,23 @@ async function renderedFonts(page, samples) {
         }
       }
     }
-    const stack = s.family.split(",").map((f) => f.trim().replace(/^["']|["']$/g, ""));
+    const stack = families(s.family);
     const rendered = [...used.values()];
-    const fallback = rendered.filter((f) => !f.custom && !stack.some((n) => ofFamily(f.name, n))).map((f) => f.name);
-    out.push({ stack: s.family, weight: s.weight, style: s.style, rendered, fallback });
+    // Where each face sits in the stack, and why the families before it were passed over: they lack the glyphs
+    // (Chinese text in a stack that starts with a Latin face, as intended) or they are not there at all.
+    const rank = (f) => stack.findIndex((n) => (f.custom ? n.toLowerCase() === f.name.toLowerCase() : ofFamily(f.name, n)));
+    const missing = (i) => stack.slice(0, i < 0 ? stack.length : i).filter((n) => !GENERIC_FONT.test(n) && available[n] === false);
+    for (const f of rendered) {
+      const i = rank(f);
+      if (i < 0) f.role = "fallback";
+      else if (i > 0) { const m = missing(i); f.role = m.length ? "unloaded" : "later"; if (m.length) f.unloaded = m; }
+    }
+    const fallback = rendered.filter((f) => f.role === "fallback" && !f.custom).map((f) => f.name);
+    // The face a role asks for first, or one the page declares with @font-face, that is not there while text in
+    // this stack was set: style.md's choice is lost, though the stack may still end in a face it names.
+    const notLoaded = [...new Set(rendered.flatMap((f) => (f.role === "unloaded" || f.role === "fallback" ? missing(rank(f)) : [])))]
+      .filter((n) => n === stack[0] || declared.includes(n.toLowerCase()));
+    out.push({ stack: s.family, weight: s.weight, style: s.style, rendered, fallback, notLoaded });
   }
   await page.evaluate(() => document.querySelectorAll("[data-inspect-font]").forEach((e) => e.removeAttribute("data-inspect-font")));
   await cdp.detach();
@@ -1385,6 +1633,15 @@ function ruleDetail(r, failingOnly = false) {
   return `${items.map(val).join(", ")} (${limit}) ${mark}`;
 }
 
+// A focus whose style changes under something opaque: the walk shot it focused and not, and nothing differed.
+const coveredNote = (stop) => (stop.covered ? " (its style changes, but the screen does not: the change is covered, or drawn in the colour behind it)" : "");
+
+// A face asked for and not there: neither the page loaded it nor does this machine have it.
+const notLoadedNote = (f, n, where = "") => `font not loaded${where}: "${n}" ${f.weight}${f.style === "normal" ? "" : ` ${f.style}`} is neither installed nor loaded by the page; text in the stack ${families(f.stack)[0]} ${f.weight} rendered with ${f.rendered.filter((r) => r.role === "unloaded" || r.role === "fallback").map((r) => r.name).join(", ")} instead`;
+
+// The same characters with other spacing: a space dropped or added, or a full-width space written as a plain one.
+const spacedNote = (f) => `fact spaced differently: "${f.text}" reads "${f.shown}" on the page`;
+
 function summarize(report) {
   const p = [];
   const unmarked = new Map();
@@ -1403,9 +1660,11 @@ function summarize(report) {
     for (const u of v.underHeader || []) byHeader.set(u.header, [...(byHeader.get(u.header) || []), u]);
     for (const [header, items] of byHeader)
       p.push(`text shows through the pinned header${at(v)}: "${items[0].text}" (${items[0].element}) at scroll ${items[0].scrollY}px${items.length > 1 ? ` and ${items.length - 1} more lines` : ""}, under ${header} (give the bar a background or a rule once scrolled)`);
+    for (const u of v.unpinned || []) p.push(`pinned element scrolls away${at(v)}: ${u.element} (top: ${u.top}px) sits at ${u.at}px after ${u.scrolled}px of scrolling past where it should pin; ${u.overflow ? `${u.overflow} has overflow other than visible, which holds it` : `its sticky range ends with ${u.range}, the box around it: put what it should stay over inside that box`}`);
     for (const u of v.invisibleAtRest || []) p.push(`first-screen text invisible after motion settled${at(v)}: "${u.text}" (${u.element} at opacity 0)`);
     for (const c of v.clipped) p.push(`text clipped${at(v)}: "${c.text}" (${c.element}) by ${c.by}`);
     for (const c of v.outside) p.push(`text outside the ${report.mode === "web" ? "viewport" : "canvas"}${at(v)}: "${c.text}" (${c.element})`);
+    for (const c of v.pastMargin || []) p.push(`text past the margin${at(v)}: "${c.text}" (${c.element}) ${c.px}px past the ${c.side} margin (${c.margin}px from the edge)`);
     for (const o of v.overflowsBox || []) p.push(`box runs ${o.px}px past its panel${at(v)}: ${o.element} out of ${o.by}${o.text ? ` ("${o.text}")` : ""}`);
     for (const n of v.splitNumbers || []) p.push(`number split over ${n.lines} lines${at(v)}: "${n.text}" (${n.element}; keep it on one line with white-space: nowrap)`);
     for (const r of v.pdfRisks || []) {
@@ -1430,6 +1689,7 @@ function summarize(report) {
     for (const f of v.facts) {
       if (!f.count) p.push(`fact missing${at(v)}: "${f.text}"`);
       else if (f.unmarkedBreak) p.push(`fact breaks across ${f.lines} lines${at(v)}: "${f.text}" in ${f.breaksIn} (fine only at a semantic boundary; mark it with | in the facts file)`);
+      if (f.count && !f.exact) p.push(spacedNote(f));
     }
   }
   for (const u of unmarked.values()) p.push(`layout rule ${u.kind} not measured${u.at.filter(Boolean).length ? ` @${u.at.join(", ")}` : ""}: ${u.note}`);
@@ -1468,6 +1728,7 @@ function summarize(report) {
     });
     for (const f of report.facts) {
       if (!f.count) p.push(`fact missing from every slide: "${f.text}"`);
+      else if (!f.exact) p.push(spacedNote(f));
       for (const a of (f.at || []).filter((x) => x.unmarkedBreak)) p.push(`fact breaks across ${a.lines} lines @slide ${a.slide}: "${f.text}" in ${a.breaksIn} (fine only at a semantic boundary; mark it with | in the facts file)`);
     }
     if (report.pdf.pages !== report.views.length) p.push(`PDF has ${report.pdf.pages} pages for ${report.views.length} slides: give each slide break-after: page and @page the canvas size`);
@@ -1477,6 +1738,7 @@ function summarize(report) {
     for (const s of report.pdf.sizes) if (!near(s)) p.push(`PDF page size ${s} is not the canvas ${want}: set @page { size: ${report.canvas.width}px ${report.canvas.height}px; margin: 0 }`);
   }
   for (const f of report.fonts) if (f.fallback.length) p.push(`font fallback: ${f.stack} ${f.weight} rendered with ${f.fallback.join(", ")}`);
+  for (const f of report.fonts) for (const n of f.notLoaded || []) p.push(notLoadedNote(f, n));
   if (report.svg && !report.svg.liveText)
     p.push(`the SVG has no live text (svg.fonttype "path"?): facts, text colours and fonts were not checked; check an export with svg.fonttype "none"`);
   // A data figure is drawn by a plotting tool with the fonts it found; any face style.md does not name is a substitute.
@@ -1495,10 +1757,10 @@ function summarize(report) {
       if (r.status === "fail") for (const item of r.items.filter((x) => !x.ok)) p.push(`layout rule ${r.kind} fails @${d.viewport} dark: ${item.where} ${itemDetail(r, item)}`);
     }
   }
-  for (const k of report.keyboard?.stops || []) if (!k.visibleFocus) p.push(`no visible focus change: ${k.element} "${k.label}"`);
+  for (const k of report.keyboard?.stops || []) if (!k.visibleFocus) p.push(`no visible focus change: ${k.element} "${k.label}"${coveredNote(k)}`);
   for (const k of report.keyboard?.stops || []) if (k.ringClipped) p.push(`focus ring clipped by a scrolling or clipping box: ${k.element} "${k.label}"`);
   for (const m of report.keyboard?.more || []) for (const k of m.stops) if (k.ringClipped) p.push(`focus ring clipped by a scrolling or clipping box @${m.viewport}: ${k.element} "${k.label}"`);
-  for (const m of report.keyboard?.more || []) for (const k of m.stops) if (!k.visibleFocus) p.push(`no visible focus change @${m.viewport}: ${k.element} "${k.label}"`);
+  for (const m of report.keyboard?.more || []) for (const k of m.stops) if (!k.visibleFocus) p.push(`no visible focus change @${m.viewport}: ${k.element} "${k.label}"${coveredNote(k)}`);
   if (report.reducedMotion?.running.length) p.push(`still animating under reduced motion: ${report.reducedMotion.running.join("; ")}`);
   for (const [k, v] of Object.entries(report.flow || {})) if (v.error) p.push(`flow failed @${k}: ${v.error}`);
   for (const e of report.errors) p.push(`page error: ${e}`);
@@ -1551,7 +1813,7 @@ function pdfRisks() {
 // A deck is checked one slide at a time in its print layout, where the slides stack in normal flow
 // at the canvas size. With the other slides hidden, the current one sits at the top-left of a
 // canvas-sized viewport, so the poster checks apply unchanged. Facts are counted over the deck.
-async function inspectSlides({ browser, url, opts, out, at, name, facts, style, report, file }) {
+async function inspectSlides({ browser, url, opts, out, at, name, facts, style, report, file, margin }) {
   const { page, context, errors } = await openPage(browser, url, opts.canvas, opts);
   const count = await page.evaluate((selector) => {
     const all = [...document.querySelectorAll(selector)];
@@ -1579,7 +1841,7 @@ async function inspectSlides({ browser, url, opts, out, at, name, facts, style, 
       scrollTo(0, 0);
     }, n);
     await page.evaluate(settle, false);
-    const view = await page.evaluate(audit, { facts, palette, canvas: opts.canvas, scroll: false });
+    const view = await page.evaluate(audit, { facts, palette, canvas: opts.canvas, scroll: false, margin, furniture: report.minSize });
     view.slide = n;
     view.frame = await page.evaluate((k) => {
       const r = document.querySelector(`[data-inspect-slide="${k}"]`).getBoundingClientRect();
@@ -1594,9 +1856,10 @@ async function inspectSlides({ browser, url, opts, out, at, name, facts, style, 
     view.pdfRisks = await page.evaluate(pdfRisks);
     for (const f of await renderedFonts(page, view.fontSamples)) {
       const key = `${f.stack}|${f.weight}|${f.style}`;
-      const seen = fonts.get(key) || { ...f, rendered: [], fallback: [] };
+      const seen = fonts.get(key) || { ...f, rendered: [], fallback: [], notLoaded: [] };
       for (const r of f.rendered) if (!seen.rendered.some((x) => x.name === r.name)) seen.rendered.push(r);
       seen.fallback = [...new Set([...seen.fallback, ...f.fallback])];
+      seen.notLoaded = [...new Set([...seen.notLoaded, ...f.notLoaded])];
       fonts.set(key, seen);
     }
     // Detaching the font query's CDP session drops the emulated media; put print back.
@@ -1611,7 +1874,8 @@ async function inspectSlides({ browser, url, opts, out, at, name, facts, style, 
       const total = report.facts[i];
       total.count += f.count;
       total.slides.push(n);
-      total.exact = total.exact || f.exact;
+      total.exact = (total.exact ?? true) && f.exact;
+      if (!f.exact) total.shown ||= f.shown;
       // Each slide keeps its own reading: a fact can be a broken title on one slide and a footer on the next.
       (total.at ||= []).push({ slide: n, lines: f.lines, unmarkedBreak: f.unmarkedBreak, ...(f.breaksIn && { breaksIn: f.breaksIn }), fontSize: f.fontSize, ...(f.textSize && { textSize: f.textSize }) });
     });
@@ -1693,11 +1957,19 @@ export async function inspectPage(opts) {
   };
   const file = (key, path) => { report.files[key] = path; return path; };
   if (svg) file("page", svg.page);
-  const auditArgs = (canvas, scroll) => ({ facts, palette: style.palette, canvas, scroll });
+  // The margin a fixed canvas keeps its text inside: --margin, or for a deck the margin token of style.md.
+  let margin = null;
+  if (opts.margin) margin = opts.margin.some((v) => v > 0) ? opts.margin : null;
+  else if (opts.slides) {
+    const m = parseFloat(tokensAt(style.tokens, opts.canvas.width).margin);
+    if (m > 0) margin = [m, m, m, m];
+  }
+  if (margin) report.margin = { top: margin[0], right: margin[1], bottom: margin[2], left: margin[3], from: opts.margin ? "--margin" : "style.md" };
+  const auditArgs = (canvas, scroll) => ({ facts, palette: style.palette, canvas, scroll, margin: canvas ? margin : null, furniture: canvas ? parseFloat(tokensAt(style.tokens, canvas.width)["size-meta"]) || null : null });
 
   try {
     if (opts.slides) {
-      await inspectSlides({ browser, url, opts, out, at: (f) => (remote ? join(out, f) : join(base, f)), name, facts, style, report, file });
+      await inspectSlides({ browser, url, opts, out, at: (f) => (remote ? join(out, f) : join(base, f)), name, facts, style, report, file, margin });
     } else if (opts.canvas) {
       const { page, context, errors } = await openPage(browser, url, opts.canvas, opts);
       const view = await page.evaluate(audit, auditArgs(opts.canvas, false));
@@ -1833,7 +2105,18 @@ export async function inspectPage(opts) {
             const path = join(out, `flow-${tag}-${label}.png`);
             // Finite animations and transitions are run to their end state, so a shot taken right after a
             // click shows where the page settles, not a frame halfway there.
-            if (selector) await page.locator(selector).first().screenshot({ path, animations: "disabled" });
+            // An element that fits the screen is scrolled wholly into view and shot from the screen: Playwright
+            // scrolls only until some of it shows, and where the page sets scroll-padding-top Chrome may leave its
+            // foot below the screen, which then comes out blank. A larger one is shot by Playwright, in pieces.
+            const box = selector && await page.locator(selector).first().evaluate((el) => {
+              const r = el.getBoundingClientRect();
+              if (r.height > innerHeight || r.left < 0 || r.right > innerWidth) return null;
+              if (r.top < 0 || r.bottom > innerHeight) scrollBy(0, r.top < 0 ? r.top : r.bottom - innerHeight);
+              const q = el.getBoundingClientRect();
+              return { x: q.left, y: q.top, width: q.width, height: q.height };
+            });
+            if (box) await page.screenshot({ path, clip: box, animations: "disabled" });
+            else if (selector) await page.locator(selector).first().screenshot({ path, animations: "disabled" });
             else await page.screenshot({ path, fullPage, animations: "disabled" });
             entry.shots.push(path);
             return path;
@@ -1849,7 +2132,7 @@ export async function inspectPage(opts) {
             const v = strip(raw);
             await page.evaluate(() => document.getElementById("__inspect_pe")?.remove());
             const breaks = v.facts.filter((f) => f.count && f.unmarkedBreak).map(({ text, lines, breaksIn }) => ({ text, lines, breaksIn }));
-            const fallback = fonts.filter((f) => f.fallback.length).map(({ stack, weight, fallback }) => ({ stack, weight, fallback }));
+            const fallback = fonts.filter((f) => f.fallback.length || f.notLoaded.length).map(({ stack, weight, style, rendered, fallback, notLoaded }) => ({ stack, weight, style, rendered, fallback, notLoaded }));
             entry.checks.push({ label, overflowX: v.overflowX, occlusions: v.occlusions, clipped: v.clipped, outside: v.outside, splitNumbers: v.splitNumbers, breaks, offPalette: v.offPalette, fallback });
             return v;
           };
@@ -1883,10 +2166,12 @@ export async function inspectPage(opts) {
     for (const f of c.fallback || []) {
       const fresh = f.fallback.filter((n) => !seenFonts.has(`${f.stack}|${f.weight}|${n}`));
       if (fresh.length) report.problems.push(`font fallback in flow @${k} "${c.label}": ${f.stack} ${f.weight} rendered with ${fresh.join(", ")}`);
+      const first = report.fonts.find((x) => x.stack === f.stack && x.weight === f.weight && x.style === f.style);
+      for (const n of f.notLoaded || []) if (!first?.notLoaded?.includes(n)) report.problems.push(notLoadedNote(f, n, ` in flow @${k} "${c.label}"`));
     }
   }
   for (const [k, v] of Object.entries(report.flow || {})) for (const [label, stops] of Object.entries(v.keyboard || {})) {
-    for (const s of stops) if (!s.visibleFocus) report.problems.push(`no visible focus change in flow @${k} "${label}": ${s.element} "${s.label}"`);
+    for (const s of stops) if (!s.visibleFocus) report.problems.push(`no visible focus change in flow @${k} "${label}": ${s.element} "${s.label}"${coveredNote(s)}`);
     for (const s of stops) if (s.ringClipped) report.problems.push(`focus ring clipped by a scrolling or clipping box in flow @${k} "${label}": ${s.element} "${s.label}"`);
   }
   report.problems = [...new Set(report.problems)];
@@ -1899,7 +2184,11 @@ function printSummary(report) {
   if (report.page) lines.push(`page: ${report.page.title ? `"${report.page.title}" ` : ""}${report.page.url}`);
   for (const [k, v] of Object.entries(report.files)) if (k !== "report" && !k.startsWith("slide-")) lines.push(`${k}: ${v}`);
   if (report.mode === "slides") lines.push(`slides: ${report.views.length} PNG in ${dirname(report.files["slide-1"])}; PDF ${report.pdf.pages} pages`);
-  lines.push(`fonts (requested → rendered): ${report.fonts.map((f) => `${f.stack.split(",")[0]} ${f.weight} → ${f.rendered.map((r) => `${r.name}${r.custom ? ` [webfont${r.loadedWeights?.length ? ` ${r.loadedWeights.join("/")}` : ""}]` : " [system]"}`).join(" + ") || "none"}`).join("; ")}`);
+  if (report.margin) { const m = report.margin; lines.push(`margin checked: ${new Set([m.top, m.right, m.bottom, m.left]).size === 1 ? `${m.top}px` : `${m.top},${m.right},${m.bottom},${m.left}px`} from the canvas edge, text at size-meta or smaller left out (${m.from === "style.md" ? "margin in style.md; --margin 0 turns it off" : "--margin"})`); }
+  // Each face says why it is there when it is not the first family: glyphs the faces before it lack (as the stack
+  // intends), a face before it that is not loaded, or a face outside the stack.
+  const why = (r) => ({ later: " (glyphs the faces before it lack)", unloaded: ` (${r.unloaded?.join(", ")} not loaded)`, fallback: " (fallback: not in the stack)" })[r.role] || "";
+  lines.push(`fonts (requested → rendered): ${report.fonts.map((f) => `${f.stack.split(",")[0]} ${f.weight} → ${f.rendered.map((r) => `${r.name}${r.custom ? ` [webfont${r.loadedWeights?.length ? ` ${r.loadedWeights.join("/")}` : ""}]` : " [system]"}${why(r)}`).join(" + ") || "none"}`).join("; ")}`);
   const facts = report.facts || report.views[0]?.facts || [];
   // On a deck each slide where a fact appears is listed with its size there.
   const where = (f) => (f.at ? ` on ${f.at.map((a) => `${a.slide} (${a.fontSize}px)`).join(", ")}` : f.fontSize ? ` ${f.fontSize}px${f.textSize ? ` (as text ${f.textSize}px)` : ""}` : "");
