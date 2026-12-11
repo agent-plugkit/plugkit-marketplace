@@ -105,7 +105,7 @@ Template 用相对自己的路径引用用户 Seed，例如 `color: seeds/color/
    - **来源与替换说明**：项目提取必须写，从零创建有替换或沿用时也写。分条写：字体（原字体、换成什么、差异）、推断的值、和来源不同的地方、沿用的部分（沿用了谁的哪几项）、不带入的内容。这一节给维护 Template 的人看，`resolve` 不把它写进 style.md：制作时要照着做的差异（例如替换字体后标题要放宽字距），写进对应 Seed 的要点或文法。
    - **制作示例**：`examples` 把场景映射到随插件分发的制作示例，路径相对插件根，只有维护者终点用得上；用户 Template 不写。
 3. **画组件样张（声明了 web 时）。** 照 musepool 的 `assets/components.html`（基准片段）写一份 HTML 片段，和 Template 文件同名：用户终点是 `musekit/<id>/template.components.html`，维护者终点是 `<id>.components.html`。一个 `<style>` 加 12 个 `data-component="<组件名>"` 区块，都写在片段最外层，按清单顺序，标签都要闭合；每块里要有基准那块的全部文字（含 `placeholder`、`value`、`aria-label`），用 `data-state`（`hover`、`focus`、`selected`、`disabled`、`error`）标出基准那块画出的状态。区块里怎么排、加什么装置、怎么画，照 `## 组件` 的写法来；颜色只用 `var(--color-*)`，圆角、阴影、边线和描边宽度只用形态角色的变量。`resolve` 会把它的路径写进 style.md，制作时取它的 CSS 画法。
-4. **机检。** 用户终点运行 `muse.py check musekit/<id>/template.md musekit/<id>/seeds/*/*.md`：用户 Seed 要全部列在命令后面，只给 Template 时 `check` 不查它引用的用户 Seed，也不提示；维护者终点运行不带参数的 `muse.py check`，检查整个风格库。`check` 查字段、对比度、状态色、数据色板，以及组件样张的区块、文字、状态和写死的值。要点或场景适配里有能量化、又有 token 当阈值的版式规则（例如「主板面积至少是其余板的某倍」），可以声明成 `checks` 交给检查脚本测：写在 Seed 里对所有场景成立，写在 Template 里按场景（`graphic`、`web`、`slides`）。`roles` 写角色名和一句标注说明，制作方按说明给元素加 `data-mk`；`rules` 的种类和参数见字段约定的[机检规则](../musepool/references/schema.md#机检规则)。「约三分之一」这类没有 token 的说法不写成规则。
+4. **机检。** 用户终点运行 `muse.py check musekit/<id>/template.md`，有用户 Seed 时全部列在后面（例如 `musekit/<id>/seeds/*/*.md`）：只给 Template 时，用户 Seed 自己的错误（例如配对的对比度不够）不会报出来，检查照样通过；维护者终点运行不带参数的 `muse.py check`，检查整个风格库。`check` 查字段、对比度、状态色、数据色板，以及组件样张的区块、文字、状态和写死的值。要点或场景适配里有能量化、又有 token 当阈值的版式规则（例如「主板面积至少是其余板的某倍」），可以声明成 `checks` 交给检查脚本测：写在 Seed 里对所有场景成立，写在 Template 里按场景（`graphic`、`web`、`slides`）。`roles` 写角色名和一句标注说明，制作方按说明给元素加 `data-mk`；`rules` 的种类和参数见字段约定的[机检规则](../musepool/references/schema.md#机检规则)。「约三分之一」这类没有 token 的说法不写成规则。
 
 完成标准：检查通过，没有组件样张的提示；`resolve` 每个已声明场景都能写出 `style.md`。
 
@@ -114,6 +114,7 @@ Template 用相对自己的路径引用用户 Seed，例如 `color: seeds/color/
 - **用户终点**：在用户项目里生成样张页，再用插件的检查脚本截整页（在能解析 Playwright 的目录里运行，缺少时它会打印安装命令）。浅色、深色和零号各画一份，`<外观>` 分别写 `light`、`dark`、`zero`，各用自己的目录，截图才不会互相覆盖：
 
   ```bash
+  mkdir -p <临时目录>/<外观>
   python3 <插件根>/skills/musepool/scripts/muse.py specimen musekit/<id>/template.md [外观参数] --out <临时目录>/<外观>/<id>.html
   node <插件根>/scripts/inspect_page.mjs <临时目录>/<外观>/<id>.html --viewports 1440x900 --out <临时目录>/<外观>/shots
   ```
@@ -140,7 +141,7 @@ Template 用相对自己的路径引用用户 Seed，例如 `color: seeds/color/
 1. **机检**：不带参数的 `muse.py check` 通过，改过字体注册表时 `check --links` 也通过。它会查：必需的 Seed 类别（`color`、`typography`、`grid`、`spacing`、`shape`）；五个场景都声明并写了适配；`### web` 有「应用界面」一条；`## 组件` 12 条齐全、组件样张 `<id>.components.html` 合规；状态色的色差；数据色板的分类色正好 6 个，变体的替换色板也一样。`depth`、`motion`、`iconography` 没声明时按推导默认（没有阴影和材质、安静的状态过渡、线形图标），在审计里写明为什么不要自己的。
 2. **组件**：组件按「组件方向」选定的方向写进 `## 组件`，组件样张照它画；没有 `<id>.states.html`，状态都画在组件样张里，两份都在时 `check` 报错。数据色板从风格自己的用色延伸，要点和文法写明它是例外。
 3. **样张**：`npm run build:specimens -- <id>` 已渲染 `<id>.png`。
-4. **示例**：graphic、web 各有一份随插件分发的制作示例，写进 `examples`。库里的 token 改过以后，重新 `resolve` 出 style.md，同步示例里嵌的 `:root` 值、图片的 alt 和文档里的读数，不让示例停在旧值上。
+4. **示例**：有随插件分发的制作示例时写进 `examples`。库里的 token 改过以后，重新 `resolve` 出 style.md，同步示例里嵌的 `:root` 值、图片的 alt 和文档里的读数，不让示例停在旧值上。
 5. **盲测**：用户看过示例以后再发。graphic 和 web 用[标准 Brief](references/briefs.md) 的河岸图书节各做一次，即一张海报加一个首页；声明了 web 的，再用工具借用的应用界面 Brief 做一个后台（组件样张的文字取自志愿者排班，换一个领域才测得出换一种应用时要多推的那部分）；声明了深浅轴的，后台深浅各跑一次。新写的 slides 适配用标准 Brief 试做一份。盲测由空白上下文的代理完成：它只读插件里的文档，不知道这套风格是怎么写出来的，实测耗时并记录摩擦。盲测期间不改库；回来后摩擦一次改完，每条先判断是规则导致的还是作品执行的问题，只改规则；改过规则的场景重跑一次才算验证。
 6. **辨识度对照**：把盲测的海报和首页去色、去阴影，与最接近的库内 Template 的同类作品并排，要能一眼分开，分不开时回到「写精神与文法」。组件对照：组件样张逐个区块去色并排，最左一列是零号（这个风格的 token 画的基准片段），右边是已经验收的风格；每一行风格那一格都要和零号、和别的风格一眼分开，分不开的组件回到 `## 组件` 重写那一条。
 7. **用户目视验收**：把样张、示例、盲测作品（含灰度整页）、后台截图和两张对照图给用户看。用户确认后，才把 `status` 改为 `verified`。
