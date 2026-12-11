@@ -21,6 +21,11 @@ seeds:
 variants:
   default: cobalt-terracotta
   options: [cobalt-terracotta, charcoal-red, oxblood-green, ultramarine-orange]
+  notes:
+    cobalt-terracotta: 默认，最稳，文化与独立出版
+    charcoal-red: 报刊与告示感，最有张力；红也是出错色，状态多的应用界面慎用
+    oxblood-green: 复古、手作、植物与食物
+    ultramarine-orange: 最亮最年轻，市集、活动与音乐
 overrides:
   graphic:
     canvas-width: 1080px

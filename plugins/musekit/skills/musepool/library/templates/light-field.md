@@ -20,6 +20,9 @@ variants:
   default: warm
   options: [warm, cool]
   schemes: [light, dark]
+  notes:
+    warm: 默认，午后斜阳、暖灯的黄昏，文化、居住与展览
+    cool: 北窗或阴天光、冷色的夜，研究、机构与技术
 overrides:
   graphic:
     canvas-width: 1080px
