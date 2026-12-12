@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -734,6 +734,8 @@ test('web takes the interface colours: unwritten roles are derived from paper an
   assert.match(web, /--color-hover: rgba\(17, 17, 17, 0\.04\);/);
   assert.match(web, /\| `hover` \| 悬停底（推导：`ink` 4%） \|/);
   assert.match(web, /未列出的组合不要使用。`disabled` 不在表里：它写停用控件的文字、输入框的占位字/);
+  // Which colour an empty cell's dash takes is the style's own call, written under its components.
+  assert.match(web, /表格空格里的「—」这类字用哪个颜色，照「组件」一节。/);
   assert.doesNotMatch(cli('resolve', 'neo-swiss', '--scene', 'slides'), /`disabled` 不在表里/);
   // The checklist adds its own pairs; translucent backgrounds are laid on paper before the ratio is taken.
   assert.match(web, /\| `ink-muted` \| `selected` \| 5\.84:1 \| 任意字号 \|/);
@@ -1258,7 +1260,13 @@ test('components: a template writes each listed component its own way, and its s
     assert.doesNotMatch(written.stdout, /组件/);
     assert.match(cli('resolve', join(dir, 'written-style.md'), '--scene', 'web'), /## 组件\n\n- \*\*按钮\*\*：按钮照风格画。[\s\S]*- \*\*操作结果\*\*/);
     // The components page travels with style.md as a path: a maker borrows its CSS drawing, not its sizes, copy or layout.
-    assert.match(cli('resolve', join(dir, 'written-style.md'), '--scene', 'web'), /组件样张：`\/[^`]*\/written-style\.components\.html` 画出了上面每个组件和它的状态/);
+    // A user's page is named relative to style.md, so the machine's own folders stay out of the work.
+    mkdirSync(join(dir, 'work'));
+    cli('resolve', join(dir, 'written-style.md'), '--scene', 'web', '--out', join(dir, 'work/style.md'));
+    const pointed = readFileSync(join(dir, 'work/style.md'), 'utf8');
+    assert.match(pointed, /组件样张：相对本文件的 `\.\.\/written-style\.components\.html` 画出了上面每个组件和它的状态/);
+    assert.ok(!pointed.includes(dir), 'style.md names no absolute path');
+    assert.match(cli('resolve', join(dir, 'written-style.md'), '--scene', 'web'), /组件样张：相对运行命令的目录的 `[^`/][^`]*\/written-style\.components\.html`/);
     assert.doesNotMatch(cli('resolve', join(dir, 'bare-style.md'), '--scene', 'web'), /组件样张/);
     assert.match(cli('resolve', 'mono-print', '--scene', 'web'), /组件样张：插件内的 `skills\/musepool\/library\/templates\/mono-print\.components\.html` 画出了上面每个组件和它的状态。取它的 CSS 画法[^\n]*字号是缩小的示意[^\n]*内容和布局不照抄[^\n]*以文字为准/);
     assert.match(run('check', join(dir, 'shuffled-style.md')).stdout, /「## 组件」要按组件清单的顺序写 12 条粗体条目[^\n]*：缺少 导航；清单外的 侧栏/);
@@ -1619,6 +1627,24 @@ test('user templates may bring their own seeds and are held to the same checks',
   const clash = scratch({ 'brand.md': userSeed('brand', 'pairs: []').replace('conflicts: []', 'conflicts: [neo-swiss]'), 'style.md': userTemplate('brand.md') });
   try {
     assert.equal(run('check', join(good, 'style.md')).status, 0);
+    // The template alone brings its own seeds into the check, and a seed listed again is read once.
+    const alone = run('check', join(weak, 'style.md'));
+    assert.equal(alone.status, 1, alone.stdout);
+    assert.match(alone.stdout, /accent\/paper 对比/);
+    const twice = run('check', join(weak, 'style.md'), join(weak, 'brand.md'));
+    assert.equal(twice.stdout.match(/accent\/paper 对比/g).length, alone.stdout.match(/accent\/paper 对比/g).length);
+    assert.match(run('check', join(good, 'style.md')).stdout, /检查通过：2 个文件/);
+    // show takes a user template by its path, naming it the same way back, and refuses a seed.
+    const summary = cli('show', join(good, 'style.md'));
+    assert.match(summary, /^状态：/m);
+    assert.match(summary, /组件样张：无/);
+    assert.match(summary, /制作时用 resolve \S*style\.md --scene <场景> 取 style\.md/);
+    assert.equal(cli('show', join(good, 'style.md'), '--full'), readFileSync(join(good, 'style.md'), 'utf8'));
+    const seedShown = run('show', join(good, 'brand.md'));
+    assert.notEqual(seedShown.status, 0);
+    assert.match(seedShown.stderr + seedShown.stdout, /不是 Template/);
+    // A user style without examples has no empty examples heading.
+    assert.doesNotMatch(cli('resolve', join(good, 'style.md'), '--scene', 'web'), /## 范例/);
     assert.match(cli('resolve', join(good, 'style.md'), '--scene', 'web'), /--color-accent: #2050D0;/);
     const contrast = run('check', join(weak, 'brand.md'));
     assert.equal(contrast.status, 1);
