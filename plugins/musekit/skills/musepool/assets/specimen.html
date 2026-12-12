@@ -21,7 +21,7 @@ body {
 .page { padding: var(--margin, 64px); }
 .grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); }
 .meta { font-family: var(--font-mono, var(--font-text)); font-size: var(--size-meta, 13px); letter-spacing: var(--tracking-meta, 0); color: var(--color-ink-muted, var(--color-ink)); }
-.rule { border-top: var(--rule-width, 1px) solid var(--color-ink); }
+.rule { border-top: var(--rule-width) solid var(--color-ink); }
 header { padding-bottom: 96px; }
 header h1 { grid-column: 1 / span 9; font-family: var(--font-display); font-weight: var(--weight-display, 600); font-size: var(--size-display, 120px); line-height: var(--leading-display-cjk, 1.05); letter-spacing: 0; }
 header .en { grid-column: 1 / span 9; font-family: var(--font-display); font-size: var(--size-title, 28px); margin-top: 16px; }
@@ -32,19 +32,19 @@ section > .head .index { grid-column: 1 / span 1; }
 section > .head h2 { grid-column: 2 / span 11; font-family: var(--font-display); font-weight: var(--weight-strong, 600); font-size: var(--size-title, 28px); line-height: 1.1; }
 .swatches { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); row-gap: 24px; }
 .swatch { grid-column: span 3; }
-.swatch .chip { height: 160px; border: var(--rule-width, 1px) solid var(--color-ink); border-radius: var(--radius, 0); }
+.swatch .chip { height: 160px; border: var(--rule-width) solid var(--color-ink); border-radius: var(--radius-container); }
 .swatch p { margin-top: 8px; }
 .pairs { margin-top: 32px; grid-column: 1 / -1; }
-.pairs .row { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); padding: 8px 0; border-bottom: var(--rule-width, 1px) solid var(--color-ink); }
+.pairs .row { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); padding: 8px 0; border-bottom: var(--rule-width) solid var(--color-ink); }
 .pairs .row > :first-child { grid-column: span 4; }
 .pairs .row > :nth-child(2) { grid-column: span 4; }
 .pairs .row > :nth-child(3) { grid-column: span 4; }
-.type .row { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); align-items: baseline; padding: 16px 0; border-bottom: var(--rule-width, 1px) solid var(--color-ink); }
+.type .row { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); align-items: baseline; padding: 16px 0; border-bottom: var(--rule-width) solid var(--color-ink); }
 .type .row .meta { grid-column: span 2; }
 .type .row .sample { grid-column: span 10; font-family: var(--font-display); overflow-wrap: anywhere; }
 .fonts { margin-top: 24px; }
 .columns { position: relative; height: 320px; grid-template-columns: repeat(var(--columns, 12), 1fr); }
-.columns .col { background: color-mix(in srgb, var(--color-accent) 10%, transparent); border-left: var(--rule-width, 1px) solid var(--color-accent); border-right: var(--rule-width, 1px) solid var(--color-accent); }
+.columns .col { background: color-mix(in srgb, var(--color-accent) 10%, transparent); border-left: var(--rule-width) solid var(--color-accent); border-right: var(--rule-width) solid var(--color-accent); }
 .columns .block { position: absolute; top: 48px; bottom: 48px; padding: 16px; font-size: 24px; font-weight: var(--weight-strong, 600); }
 .block.main { background: var(--color-ink); color: var(--color-paper); }
 .block.side { background: var(--color-accent); color: var(--color-on-accent, var(--color-paper)); }
@@ -54,11 +54,21 @@ section > .head h2 { grid-column: 2 / span 11; font-family: var(--font-display);
 .space .bar span { display: block; height: 100%; background: var(--color-ink); }
 .shape .heavy { border-top: var(--rule-heavy) solid var(--color-ink); margin-top: 32px; }
 .samples { display: flex; gap: 48px; align-items: flex-start; margin-top: 48px; }
-.sample-button { font: inherit; font-weight: var(--weight-strong, 600); padding: 12px 24px; background: var(--color-ink); color: var(--color-paper); border: var(--rule-width, 1px) solid var(--color-ink); border-radius: var(--radius, 0); box-shadow: var(--shadow, none); }
-.sample-card { width: 360px; padding: 24px; background: var(--color-paper); border: var(--rule-width, 1px) solid var(--color-ink); border-radius: var(--radius, 0); box-shadow: var(--shadow, none); }
-.sample-input { display: block; width: 100%; margin-top: 12px; font: inherit; padding: 8px 0; background: transparent; border: 0; border-bottom: var(--rule-state, 2px) solid var(--color-ink); }
+.sample-button { font: inherit; font-weight: var(--weight-strong, 600); min-height: var(--control-height); padding: 0 24px; background: var(--color-ink); color: var(--color-paper); border: var(--control-border) solid var(--color-ink); border-radius: var(--radius-control); box-shadow: var(--elevation-raised); }
+.sample-card { width: 360px; padding: 24px; background: var(--color-paper); border: var(--rule-width) solid var(--color-ink); border-radius: var(--radius-container); box-shadow: var(--elevation-raised); }
+.sample-input { display: block; width: 100%; margin-top: 12px; font: inherit; padding: 8px 0; background: transparent; border: 0; border-bottom: var(--rule-state) solid var(--color-ink); }
+.roles { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); row-gap: 24px; margin-top: 64px; }
+.role { grid-column: span 2; }
+.role .chip { height: 56px; border: var(--rule-width) solid var(--color-ink); border-radius: var(--radius-badge); }
+.role p { margin-top: 6px; }
+.states-demo { margin-top: 24px; }
+.data-kind { margin-top: 48px; padding-top: 8px; }
+.head + .data-kind { margin-top: 0; }
+.data-row { display: grid; column-gap: var(--gutter, 24px); margin-top: 16px; }
+.data-row .chip { height: 96px; border: var(--rule-width) solid var(--color-ink); border-radius: var(--radius-badge); }
+.data-row p { margin-top: 8px; }
 .rules { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); row-gap: 48px; }
-.rules article { grid-column: span 6; border-top: var(--rule-width, 1px) solid var(--color-ink); padding-top: 16px; }
+.rules article { grid-column: span 6; border-top: var(--rule-width) solid var(--color-ink); padding-top: 16px; }
 .rules h3 { font-size: var(--size-title, 28px); font-weight: var(--weight-strong, 600); line-height: 1.2; margin: 8px 0 16px; }
 .rules li { margin: 0 0 8px 1.2em; }
 </style>
@@ -83,8 +93,9 @@ const el = (tag, attrs = {}, ...children) => {
   for (const child of children.flat()) node.append(child instanceof Node ? child : document.createTextNode(String(child)));
   return node;
 };
-const section = (index, title, ...body) => el('section', {},
-  el('div', { class: 'head grid rule', style: 'padding-top:16px' }, el('span', { class: 'meta index' }, index), el('h2', {}, title)),
+let sectionCount = 0;
+const section = (title, ...body) => el('section', {},
+  el('div', { class: 'head grid rule', style: 'padding-top:16px' }, el('span', { class: 'meta index' }, String(++sectionCount).padStart(2, '0')), el('h2', {}, title)),
   ...body);
 const inline = (text) => {
   const span = el('span');
@@ -104,7 +115,7 @@ page.append(el('header', { class: 'grid' },
     el('p', {}, `variant / ${spec.variant || 'none'}`),
     el('p', {}, `status / ${spec.status}`))));
 
-page.append(section('01', '色彩',
+page.append(section('色彩',
   el('div', { class: 'swatches' },
     spec.colors.map((c) => el('div', { class: 'swatch' },
       el('div', { class: 'chip', style: `background:${c.value}` }),
@@ -115,7 +126,43 @@ page.append(section('01', '色彩',
       el('span', { class: 'meta' }, `${p.ratio}:1  ${p.level}`),
       el('span', { class: 'meta' }, p.pass ? '通过 WCAG AA' : '未通过')))))));
 
-page.append(section('02', '字体',
+// 界面色：状态色照色彩一节的写法列色样和配对；状态的样子由风格自己画（Template 旁的 .states.html），最后是其余界面色。
+const demo = el('div', { class: 'states-demo' });
+demo.innerHTML = spec.statesHtml;
+page.append(section('界面色',
+  el('div', { class: 'swatches' },
+    spec.states.map((c) => el('div', { class: 'swatch' },
+      el('div', { class: 'chip', style: `background:${c.value}` }),
+      el('p', { class: 'meta' }, `${c.name}  ${c.value}`),
+      el('p', {}, inline(c.role)))),
+    el('div', { class: 'pairs' }, spec.statePairs.map((p) => el('div', { class: 'row' },
+      el('span', { style: `background:var(--color-${p.bg});color:var(--color-${p.fg});padding:4px 8px;font-size:var(--size-body)` }, `${p.fg} 在 ${p.bg} 上`),
+      el('span', { class: 'meta' }, `${p.ratio}:1  body`),
+      el('span', { class: 'meta' }, p.pass ? '通过 WCAG AA' : '未通过'))))),
+  spec.statesHtml ? [el('p', { class: 'meta rule', style: 'margin-top:64px;padding-top:8px' }, '状态的样子 · 按本风格的文法'), demo] : [],
+  el('div', { class: 'roles' }, spec.interface.map((r) => el('div', { class: 'role' },
+    el('div', { class: 'chip', style: `background:${r.value}` }),
+    el('p', { class: 'meta' }, `${r.name}  ${r.value}`),
+    el('p', { class: 'meta' }, inline(r.role)))))));
+
+// 数据色板：三套色样各一行，写明每色对纸面的对比度；分类色要求每色至少 3:1，顺序色和发散色要求最后一色和两端至少 3:1。
+const dataKinds = {
+  categorical: ['分类', '区分序列身份，按顺序取用'],
+  sequential: ['顺序', '表示多少，第一色最接近纸面，越往后离纸面越远'],
+  diverging: ['发散', '偏离基准的方向，中点对应基准值'],
+};
+if (spec.data.length) {
+  page.append(section('数据色板', spec.data.map((d) => el('div', { class: 'data-kind rule' },
+    el('p', { class: 'meta' }, `${dataKinds[d.kind][0]} ${d.kind} · ${dataKinds[d.kind][1]}`
+      + (d.colors.some((c) => c.nearError) ? '；标「近出错色」的和出错色相近，和出错状态同页时跳过' : '')),
+    el('div', { class: 'data-row', style: `grid-template-columns:repeat(${d.colors.length}, 1fr)` }, d.colors.map((c, i) => el('div', {},
+      el('div', { class: 'chip', style: `background:${c.value}` }),
+      el('p', { class: 'meta' }, `${d.kind.slice(0, 3)}-${i + 1}  ${c.value}`),
+      el('p', { class: 'meta' }, `对纸面 ${c.ratio}:1`),
+      ...(c.nearError ? [el('p', { class: 'meta' }, '近出错色')] : []))))))));
+}
+
+page.append(section('字体',
   el('div', { class: 'type' }, spec.type.map((t) => el('div', { class: 'row' },
     el('span', { class: 'meta' }, `${t.name}  ${t.value}`),
     el('span', { class: 'sample', style: `font-size:${t.value};line-height:${leading[t.name] || 'var(--leading-body, 1.5)'};${t.name === 'size-display' || t.name === 'size-headline' ? 'font-weight:var(--weight-display);' : ''}` }, '城市设计周 Design Week 2027')))),
@@ -128,24 +175,51 @@ const mainSpan = Math.round(spec.columns * 2 / 3);
 const sideSpan = spec.columns - mainSpan - 1;
 columns.append(el('div', { class: 'block main', style: span(0, mainSpan) }, el('p', {}, `主体 ${mainSpan} 栏`)));
 columns.append(el('div', { class: 'block side', style: span(mainSpan + 1, sideSpan) }, el('p', {}, `辅助 ${sideSpan} 栏`)));
-page.append(section('03', `网格 · ${spec.columns} 栏`, columns));
+page.append(section(`网格 · ${spec.columns} 栏`, columns));
 
-page.append(section('04', '间距', el('div', { class: 'space' }, spec.space.map((s) => el('div', { class: 'row' },
+page.append(section('间距', el('div', { class: 'space' }, spec.space.map((s) => el('div', { class: 'row' },
   el('span', { class: 'meta' }, `${s}px`), el('div', { class: 'bar' }, el('span', { style: `width:${s}px` })))))));
 
-// 风格没有定义 rule-heavy 时不画粗线，免得样张展示风格里没有的东西。
+// 组件：风格的组件样张放进 shadow root，和样张页的样式互不影响；CSS 变量照常继承。
+// 外框给每个区块一行：左边是编号、组件名和画出的状态，右边是固定 880px 宽的区块，换风格对照时尺寸一致。
+const stateNames = { hover: '悬停', focus: '焦点', selected: '选中', disabled: '禁用', error: '出错' };
+const frameCss = `*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+.cx-row{display:grid;grid-template-columns:200px 880px;column-gap:32px;padding:32px 0;border-top:var(--rule-width) solid var(--color-ink)}
+.cx-cap{font-family:var(--font-mono,var(--font-text));font-size:var(--size-meta,13px);line-height:1.5;color:var(--color-ink-muted,var(--color-ink))}
+.cx-cap b{display:block;margin:4px 0 8px;font-family:var(--font-display);font-size:var(--size-title,22px);line-height:1.2;color:var(--color-ink)}
+.cx-row>[data-component]{width:880px}`;
+const renderComponents = (markup) => {
+  const host = el('div', { class: 'components' });
+  const root = host.attachShadow({ mode: 'open' });
+  root.innerHTML = `<style>${frameCss}</style>${markup}`;
+  [...root.children].filter((node) => node.hasAttribute('data-component')).forEach((block, i) => {
+    const states = [...new Set([...block.querySelectorAll('[data-state]')].map((node) => node.dataset.state))];
+    const row = el('div', { class: 'cx-row' }, el('p', { class: 'cx-cap' },
+      String(i + 1).padStart(2, '0'), el('b', {}, block.dataset.component),
+      states.length ? `画出的状态：${states.map((s) => stateNames[s] || s).join('、')}` : ''));
+    block.before(row);
+    row.append(block);
+  });
+  return host;
+};
+
+if (spec.componentsHtml) {
+  page.append(section(spec.baseline ? '组件 · 零号：通用画法，只套本风格的 token' : '组件', renderComponents(spec.componentsHtml)));
+} else {
+// 还没有组件样张的风格画通用的形态。风格没有定义 rule-heavy 时不画粗线，免得样张展示风格里没有的东西。
 const hasHeavy = getComputedStyle(document.documentElement).getPropertyValue('--rule-heavy').trim() !== '';
-page.append(section('05', '形态', el('div', { class: 'shape' },
+page.append(section('形态', el('div', { class: 'shape' },
   el('p', { class: 'meta rule', style: 'padding-top:8px' }, 'rule-width'),
   hasHeavy ? [el('div', { class: 'heavy' }), el('p', { class: 'meta', style: 'margin-top:8px' }, 'rule-heavy')] : [],
   el('div', { class: 'samples' },
     el('button', { class: 'sample-button', type: 'button' }, '主操作按钮'),
-    el('div', { class: 'sample-card' }, el('p', { class: 'meta' }, '卡片 · radius / rule-width / shadow'),
+    el('div', { class: 'sample-card' }, el('p', { class: 'meta' }, '卡片 · radius-container / rule-width / elevation-raised'),
       el('p', { style: 'margin-top:8px' }, '容器、边框与阴影都来自 token。'),
       el('span', { class: 'sample-input' }, '输入框 · rule-state'))))));
+}
 
 if (spec.rules.length) {
-  page.append(section('06', '规则', el('div', { class: 'rules' }, spec.rules.map((r) => el('article', {},
+  page.append(section('规则', el('div', { class: 'rules' }, spec.rules.map((r) => el('article', {},
     el('p', { class: 'meta' }, r.category), el('h3', {}, r.name),
     el('ul', {}, r.points.split('\n').filter((l) => l.startsWith('- ')).map((l) => el('li', {}, inline(l.slice(2))))))))));
 }

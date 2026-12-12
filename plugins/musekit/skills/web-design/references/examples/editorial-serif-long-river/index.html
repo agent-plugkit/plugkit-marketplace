@@ -1,26 +1,26 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>《长河》文学季刊 · 2027 春季号「水边的人」（虚构示例）</title>
-<meta name="description" content="虚构示例站点：《长河》文学季刊 2027 春季号，本期主题「水边的人」，春季号发布会时间地点与订阅。">
+<title>本期 · 2027 春季号 · 《长河》文学季刊</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/zqfs@3.0.0/dist/ZhuqueFangsong-Regular/result.css">
 <style>
-/* ===== style.md（editorial-serif · web · burgundy）的 :root 与断点，原样接入 ===== */
 :root {
   --color-paper: #FBF8F3;
   --color-ink: #1B1916;
-  --color-ink-muted: #6A6157;
+  --color-ink-muted: #65615C;
   --color-accent: #8C1D18;
   --color-on-accent: #FBF8F3;
   --font-display: "Source Serif 4", "Noto Serif SC", "Georgia", "Times New Roman", "Source Han Serif SC", "Songti SC", "SimSun", serif;
   --font-text: "Source Serif 4", "Noto Serif SC", "Georgia", "Times New Roman", "Source Han Serif SC", "Songti SC", "SimSun", serif;
   --font-cjk: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  --font-voice: "Zhuque Fangsong (technical preview)", "Noto Serif SC", "STFangsong", "FangSong", "Source Han Serif SC", "Songti SC", "SimSun", serif;
   --font-mono: "IBM Plex Mono", "Noto Serif SC", "Menlo", "Consolas", "Source Han Serif SC", "Songti SC", "SimSun", monospace;
   --weight-display: 600;
   --weight-text: 400;
@@ -54,16 +54,51 @@
   --space-8: 96px;
   --space-9: 128px;
   --space-10: 192px;
-  --radius: 0;
+  --radius-control: 0;
   --rule-width: 1px;
+  --control-border: 1px;
   --rule-state: 2px;
-  --rule-heavy: 6px;
-  --shadow: none;
+  --rule-table: 2px;
+  --rule-mark: 16px;
+  --rule-gap: 4px;
+  --control-height: 40px;
+  --row-height: 44px;
   --drop-cap-lines: 3;
   --rule-short: 48px;
+  --radius-container: 0;
+  --radius-overlay: 0;
+  --radius-badge: 0;
+  --elevation-raised: none;
+  --elevation-overlay: none;
+  --color-surface: #FBF8F3;
+  --color-field: #FBF8F3;
+  --color-overlay: rgba(251, 248, 243, 0.86);
+  --color-rule: rgba(27, 25, 22, 0.16);
+  --color-field-border: rgba(27, 25, 22, 0.5);
+  --color-hover: rgba(27, 25, 22, 0.04);
+  --color-selected: rgba(27, 25, 22, 0.08);
+  --color-focus: #1B1916;
+  --color-disabled: rgba(27, 25, 22, 0.4);
+  --color-info: #42699B;
+  --color-info-surface: rgba(66, 105, 155, 0.1);
+  --color-on-info: #FBF8F3;
+  --color-success: #347445;
+  --color-success-surface: rgba(52, 116, 69, 0.1);
+  --color-on-success: #FBF8F3;
+  --color-warning: #8A5F18;
+  --color-warning-surface: rgba(138, 95, 24, 0.1);
+  --color-on-warning: #FBF8F3;
+  --color-error: #C42C1E;
+  --color-error-surface: rgba(196, 44, 30, 0.1);
+  --color-on-error: #FBF8F3;
   --column-width: 74.67px;
 }
-/* tablet：max-width 1100px，只调整版面，没有 token 变化 */
+/* tablet */
+@media (max-width: 1100px) {
+  :root {
+    --margin: 48px;
+  }
+}
 /* mobile */
 @media (max-width: 767px) {
   :root {
@@ -77,354 +112,326 @@
   }
 }
 
-/* ===== 基础 ===== */
-*, *::before, *::after { box-sizing: border-box; }
-html { background: var(--color-paper); -webkit-text-size-adjust: 100%; }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+* { box-sizing: border-box; }
+html { scroll-behavior: auto; }
 body {
-  margin: 0;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-text);
-  font-weight: var(--weight-text);
-  font-size: var(--size-body);
-  line-height: var(--leading-body);
-  font-synthesis: none;
+  margin: 0; background: var(--color-paper); color: var(--color-ink);
+  font-family: var(--font-cjk); font-size: var(--size-body); line-height: var(--leading-body);
+  font-weight: var(--weight-text); font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
 }
-h1, h2, p, ul, dl, dd, form, fieldset { margin: 0; padding: 0; }
-ul { list-style: none; }
 a { color: inherit; }
-:focus-visible { outline: var(--rule-state) solid var(--color-ink); outline-offset: var(--space-1); }
-.nowrap { white-space: nowrap; }
-.mono { font-family: var(--font-mono); font-size: var(--size-meta); letter-spacing: var(--tracking-meta); line-height: var(--leading-title); }
+.nb { white-space: nowrap; }
+.mono { font-family: var(--font-mono); }
+.voice { font-family: var(--font-voice); }
 .muted { color: var(--color-ink-muted); }
-.tag { font-family: var(--font-mono); font-size: var(--size-meta); letter-spacing: var(--tracking-meta); color: var(--color-ink-muted); margin-left: var(--space-2); white-space: nowrap; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* 版心与 12 栏 */
-.wrap {
-  max-width: var(--canvas-width);
-  margin: 0 auto;
-  padding: 0 var(--margin);
+.wrap { padding: 0 var(--margin); max-width: var(--canvas-width); margin: 0 auto; }
+.grid { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); column-gap: var(--gutter); }
+.col-text { grid-column: 4 / span 6; }
+.col-note { grid-column: 10 / span 3; max-width: 15em; }
+.col-wide { grid-column: 3 / span 8; }
+
+/* 书眉 */
+.runhead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; padding-top: var(--space-5); padding-bottom: var(--space-3); border-bottom: var(--rule-width) solid var(--color-ink); }
+.runhead .title { color: var(--color-accent); text-decoration: none; }
+.runhead nav { display: flex; gap: 1.5em; }
+.runhead nav a { color: var(--color-ink-muted); text-decoration: none; }
+.runhead nav a:hover, .runhead .title:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.runhead .issue { justify-self: end; color: var(--color-ink-muted); }
+
+/* 扉页 */
+.fold { min-height: 100svh; display: flex; flex-direction: column; }
+.front { flex: 1; display: flex; flex-direction: column; }
+.front .group { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: var(--space-6) 0; }
+.front .group::before { content: ""; flex: 1; }
+.front .group::after { content: ""; flex: 3; }
+.kicker { font-size: var(--size-body); letter-spacing: 0.4em; color: var(--color-ink-muted); margin: 0; padding-left: 0.4em; }
+.front h1 { font-family: var(--font-display); font-size: var(--size-display); line-height: var(--leading-display-cjk); font-weight: var(--weight-display); letter-spacing: var(--tracking-display); margin: var(--space-4) 0 0; text-wrap: balance; }
+.short { width: var(--rule-short); height: 0; border: 0; border-top: var(--rule-width) solid var(--color-ink); margin: var(--space-5) auto; }
+.lede { font-family: var(--font-voice); font-size: calc(var(--size-title) + 1px); line-height: var(--leading-body); color: var(--color-ink-muted); margin: 0; max-width: 24em; text-wrap: balance; }
+.byline { font-family: var(--font-voice); font-size: calc(var(--size-body) + 1px); color: var(--color-ink-muted); margin: var(--space-3) 0 0; }
+.front .act { margin-top: var(--space-6); }
+.colophon { border-top: var(--rule-width) solid var(--color-ink); padding: var(--space-3) 0 var(--space-5); text-align: center; margin: 0; }
+.colophon .sep { color: var(--color-ink-muted); padding: 0 0.6em; }
+
+/* 按钮：括起来的词 */
+.btn { display: inline-flex; align-items: center; min-height: var(--control-height); padding: 0 0.5em; font: inherit; font-family: var(--font-cjk); font-size: var(--size-body); background: none; border: 0; border-radius: 0; cursor: pointer; text-decoration: none; color: var(--color-ink); }
+.btn.primary { color: var(--color-accent); }
+.btn.primary::before { content: "「"; } .btn.primary::after { content: "」"; }
+.btn:hover .w { text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 0.3em; }
+a:focus-visible, button:focus-visible, .btn:focus-visible { outline: var(--rule-state) solid var(--color-focus); outline-offset: var(--rule-gap); }
+
+/* 章：通栏细线 + 居中栏目名 + 短线 */
+.chapter { border-top: var(--rule-width) solid var(--color-ink); padding: var(--space-7) 0 var(--space-8); }
+.fold + .chapter { border-top: 0; padding-top: var(--space-8); }
+.head { text-align: center; }
+.head .short { margin-bottom: var(--space-6); }
+h2.ctitle { font-size: var(--size-headline); line-height: var(--leading-headline); font-weight: var(--weight-display); margin: var(--space-3) 0 0; }
+
+/* 编者按 */
+.note-ed p { font-family: var(--font-voice); font-size: calc(var(--size-body) + 1px); line-height: var(--leading-body); margin: 0; }
+.note-ed .sign { text-align: right; color: var(--color-ink-muted); margin-top: var(--space-3); }
+
+/* 目录：齐左排在正文栏里，上下各一条三线表粗线 */
+.toc { list-style: none; margin: var(--space-5) 0 0; padding: var(--space-3) 0; border-top: var(--rule-table) solid var(--color-ink); border-bottom: var(--rule-table) solid var(--color-ink); }
+.toc li { display: grid; grid-template-columns: 2.5em minmax(0, 1fr) auto 3em; column-gap: var(--space-4); align-items: baseline; padding: var(--space-2) 0; }
+.toc .no { color: var(--color-ink-muted); }
+.toc .name { font-size: calc(var(--size-body) + 2px); }
+.toc .who { font-family: var(--font-voice); font-size: calc(var(--size-body) + 1px); color: var(--color-ink-muted); text-align: right; }
+.toc .pg { font-family: var(--font-mono); font-size: var(--size-body); text-align: right; color: var(--color-ink-muted); }
+.toc a { text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 0.3em; }
+.toc .genre { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: var(--space-3); letter-spacing: 0.4em; padding-left: 0.4em; color: var(--color-ink-muted); padding-top: var(--space-3); }
+.toc .genre::before, .toc .genre::after { content: ""; width: var(--space-5); border-top: var(--rule-width) solid var(--color-ink-muted); }
+.caption { text-align: center; color: var(--color-ink-muted); margin: var(--space-3) 0 0; }
+
+/* 节选：正文 + 外侧旁注 */
+.excerpt .row { margin-bottom: var(--space-4); }
+.excerpt .row p { margin: 0; text-align: justify; }
+.excerpt .first::first-letter { float: left; font-size: calc(var(--size-body) * var(--leading-body) * 3 - 8px); line-height: 1; color: var(--color-accent); padding: 4px var(--space-2) 0 0; }
+.excerpt .row p.side { text-align: left; }
+.side { font-family: var(--font-voice); font-size: 15px; line-height: 1.6; color: var(--color-ink-muted); margin: 0; padding-top: 6px; }
+.side::before { content: ""; display: block; width: var(--space-5); border-top: var(--rule-width) solid var(--color-rule); margin-bottom: var(--space-2); }
+.side .k { color: var(--color-ink); margin-right: 0.4em; white-space: nowrap; }
+.side .k .mono { font-size: var(--size-meta); }
+sup.ref { font-family: var(--font-mono); font-size: var(--size-meta); color: var(--color-ink-muted); line-height: 0; }
+.quote { text-align: center; margin: var(--space-6) 0 var(--space-7); }
+.quote::before { content: ""; display: block; width: 0; height: var(--space-5); margin: 0 auto var(--space-4); border-left: var(--rule-state) solid var(--color-accent); }
+.quote p { font-family: var(--font-voice); font-size: calc(var(--size-title) + 1px); line-height: var(--leading-title); margin: 0; }
+.more { color: var(--color-ink-muted); margin-top: var(--space-5); }
+
+/* 订阅表单 */
+.intro { font-family: var(--font-voice); font-size: calc(var(--size-body) + 1px); color: var(--color-ink-muted); margin: 0 0 var(--space-6); }
+.field { margin-bottom: var(--space-5); }
+.field label, fieldset legend { display: block; font-size: var(--size-body); color: var(--color-ink-muted); margin-bottom: var(--space-1); padding: 0; }
+.line { position: relative; }
+.line input { display: block; width: 100%; height: var(--control-height); padding: 0; font: inherit; font-family: var(--font-cjk); color: var(--color-ink); background: var(--color-field); border: 0; border-bottom: var(--control-border) solid var(--color-ink); border-radius: 0; outline: none; }
+.line input::placeholder { color: var(--color-disabled); }
+.line input:focus { border-bottom-width: var(--rule-state); }
+.line:focus-within { outline: var(--rule-state) solid var(--color-focus); outline-offset: var(--rule-gap); }
+.field.bad .line input { border-bottom: var(--rule-state) solid var(--color-error); }
+.err { display: none; font-family: var(--font-voice); font-size: calc(var(--size-body) + 1px); color: var(--color-error); margin: var(--space-2) 0 0; }
+.field.bad .err { display: block; }
+fieldset { border: 0; margin: 0 0 var(--space-6); padding: 0; min-width: 0; }
+.choices { display: flex; gap: var(--space-6); flex-wrap: wrap; }
+.choice { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); cursor: pointer; }
+.choice input { appearance: none; -webkit-appearance: none; margin: 0; width: 16px; height: 16px; border: var(--rule-width) solid var(--color-ink); border-radius: 50%; display: grid; place-content: center; background: var(--color-field); }
+.choice input::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--color-ink); transform: scale(0); }
+.choice input:checked::before { transform: scale(1); }
+.choice input:focus-visible { outline: var(--rule-state) solid var(--color-focus); outline-offset: var(--rule-gap); }
+.choices:focus-within { outline: none; }
+form .btn.primary { margin-left: -0.5em; }
+.choice .vn { font-family: var(--font-voice); color: var(--color-ink-muted); font-size: calc(var(--size-body) + 1px); }
+
+/* 结果：替换表单的居中确认文字 */
+.done { text-align: center; outline: none; }
+.done .stamp { margin: 0; }
+.done .stamp .t { font-family: var(--font-mono); color: var(--color-ink-muted); margin-right: 0.6em; }
+.done p.say { font-family: var(--font-voice); font-size: calc(var(--size-body) + 1px); margin: var(--space-3) 0 0; text-wrap: pretty; }
+.done .again { margin-top: var(--space-4); }
+.done .again::before { content: "〔"; } .done .again::after { content: "〕"; }
+
+/* 页脚 */
+footer { border-top: var(--rule-width) solid var(--color-ink); padding: var(--space-4) 0 var(--space-7); text-align: center; color: var(--color-ink-muted); }
+footer p { margin: 0; }
+footer .en { font-family: var(--font-text); font-style: italic; white-space: nowrap; }
+
+@media (max-width: 1290px) {
+  .col-text, .col-wide, .col-note { grid-column: 3 / span 8; width: 100%; max-width: calc(var(--size-body) * 36); justify-self: center; }
+  .excerpt .row .side { margin-top: var(--space-3); }
 }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  column-gap: var(--gutter);
-}
-.rule { border-top: var(--rule-width) solid var(--color-ink); }
-.rule-short { width: var(--rule-short); border-top: var(--rule-width) solid var(--color-ink); margin: 0 auto; }
-
-/* ===== 书眉式导航 ===== */
-.first { min-height: 100svh; display: flex; flex-direction: column; }
-.first > .wrap { width: 100%; }
-.masthead { padding: var(--space-4) 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: var(--gutter); border-bottom: var(--rule-width) solid var(--color-ink); }
-.site-name { text-align: center; text-decoration: none; display: block; }
-.site-name .cn { display: block; font-family: var(--font-cjk); font-size: var(--size-title); font-weight: var(--weight-strong); line-height: var(--leading-title); color: var(--color-accent); }
-.site-name .en { display: block; font-family: var(--font-text); font-style: italic; font-size: var(--size-meta); line-height: var(--leading-title); color: var(--color-ink-muted); }
-.nav { display: flex; gap: var(--space-5); }
-.nav.left { justify-content: flex-start; }
-.nav.right { justify-content: flex-end; }
-.nav a { font-family: var(--font-mono); font-size: var(--size-meta); letter-spacing: var(--tracking-meta); line-height: var(--leading-title); text-decoration: none; padding: var(--space-2) 0; }
-.nav a:hover { text-decoration: underline; text-underline-offset: var(--space-1); }
-
-/* ===== 首屏扉页 ===== */
-.hero { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.hero-group { padding: var(--space-8) 0; display: flex; flex-direction: column; align-items: center; }
-.kicker { color: var(--color-ink-muted); }
-.title {
-  margin-top: var(--space-3);
-  font-family: var(--font-cjk);
-  font-size: var(--size-display);
-  font-weight: var(--weight-display);
-  line-height: var(--leading-display-cjk);
-  text-wrap: balance;
-}
-.hero .rule-short { margin-top: var(--space-6); }
-.deck { margin-top: var(--space-5); font-family: var(--font-cjk); font-size: var(--size-title); line-height: var(--leading-body); color: var(--color-ink-muted); }
-.deck > span { display: block; white-space: nowrap; position: relative; }
-.deck .tag { position: absolute; left: 100%; top: 0; line-height: calc(var(--size-title) * var(--leading-body)); }
-.btn {
-  display: inline-block;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font-family: var(--font-cjk);
-  font-size: var(--size-body);
-  line-height: var(--leading-title);
-  letter-spacing: var(--tracking-meta);
-  padding: var(--space-3) var(--space-5);
-  text-decoration: none;
-  cursor: pointer;
-}
-.btn:hover { text-decoration: underline; text-underline-offset: var(--space-1); }
-.hero .btn { margin-top: var(--space-6); }
-.imprint {
-  margin-top: auto;
-  align-self: stretch;
-  padding: var(--space-4) 0 var(--space-6);
-  border-top: var(--rule-width) solid var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: var(--size-body);
-  line-height: var(--leading-title);
-}
-.imprint .item { white-space: nowrap; }
-.imprint .item + .item::before { content: " · "; }
-.imprint .label { color: var(--color-ink-muted); }
-
-/* ===== 章节 ===== */
-main > section { padding-top: var(--space-9); }
-.chapter-head { grid-column: 1 / -1; text-align: center; padding-top: var(--space-6); border-top: var(--rule-width) solid var(--color-ink); margin-bottom: var(--space-6); }
-.chapter-head h2 { font-family: var(--font-cjk); font-size: var(--size-title); font-weight: var(--weight-text); line-height: var(--leading-title); }
-.chapter-head .rule-short { margin-top: var(--space-4); }
-.body-col { grid-column: 4 / 10; }
-.side-col { grid-column: 10 / 12; }
-.side-col p + p { margin-top: var(--space-3); }
-.prose p + p { margin-top: var(--space-4); }
-
-/* 细线分隔的行 */
-.rows { border-top: var(--rule-width) solid var(--color-ink); }
-.row { display: grid; grid-template-columns: 2fr 4fr; column-gap: var(--gutter); padding: var(--space-3) 0; border-bottom: var(--rule-width) solid var(--color-ink); align-items: baseline; }
-.row dt { color: var(--color-ink-muted); }
-.row dd { font-family: var(--font-text); }
-.row dd.date { font-family: var(--font-mono); }
-.row + .row { border-top: 0; }
-
-/* ===== 订阅卡 ===== */
-.sub-intro { margin-bottom: var(--space-6); }
-.sub-intro .rows { margin-top: var(--space-4); }
-.field { margin-top: var(--space-5); }
-.field label { display: block; color: var(--color-ink-muted); }
-.field input {
-  display: block;
-  width: 100%;
-  margin-top: var(--space-2);
-  padding: var(--space-2) 0;
-  border: 0;
-  border-bottom: var(--rule-width) solid var(--color-ink);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--color-ink);
-  font-family: var(--font-text);
-  font-size: var(--size-body);
-  line-height: var(--leading-title);
-}
-.field input:focus { outline: var(--rule-state) solid var(--color-ink); outline-offset: var(--space-1); }
-.field input[aria-invalid="true"] { border-bottom-width: var(--rule-state); padding-bottom: calc(var(--space-2) - 1px); }
-.error { margin-top: var(--space-2); color: var(--color-accent); }
-.error[hidden] { display: none; }
-.form-actions { margin-top: var(--space-6); }
-.form-note { margin-top: var(--space-3); color: var(--color-ink-muted); }
-.done { text-align: center; padding: var(--space-6) 0; }
-.done[hidden] { display: none; }
-.done p { font-family: var(--font-cjk); font-size: var(--size-title); line-height: var(--leading-body); color: var(--color-ink-muted); }
-.done p + p { margin-top: var(--space-3); }
-.done .again { margin-top: var(--space-5); font-size: var(--size-body); }
-.done .again a { color: var(--color-accent); text-underline-offset: var(--space-1); }
-/* 完成态容器只为读屏器接收焦点，不是可操作控件，不画焦点框 */
-.done:focus, .done:focus-visible { outline: none; }
-
-/* ===== 页脚 ===== */
-.site-footer { margin-top: var(--space-9); text-align: center; color: var(--color-ink-muted); }
-.site-footer .inner { padding: var(--space-6) 0 var(--space-7); border-top: var(--rule-width) solid var(--color-ink); }
-.site-footer p + p { margin-top: var(--space-2); }
-.site-footer .item { white-space: nowrap; }
-.site-footer .item + .item::before { content: " · "; font-style: normal; font-family: var(--font-mono); }
-.site-footer .en { font-family: var(--font-text); font-style: italic; letter-spacing: 0; }
-
-/* ===== 1100px 以下：正文栏 8 栏，旁注移到正文上方 ===== */
 @media (max-width: 1100px) {
-  .body-col { grid-column: 3 / 11; }
-  .side-col { grid-column: 3 / 11; grid-row: 2; margin-bottom: var(--space-4); }
+  .runhead { grid-template-columns: 1fr 1fr; row-gap: var(--space-2); }
+  .runhead nav { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
 }
-
-/* 版权行三项连排约需 870px 宽，放不下时按项分行，不在行首留分隔点 */
-@media (max-width: 900px) {
-  .imprint .item { display: block; white-space: normal; }
-  .imprint .item + .item::before { content: none; }
+@media (max-width: 910px) {
+  .col-text, .col-wide, .col-note { grid-column: 2 / span 10; }
 }
-
-/* ===== 窄屏：4 栏 ===== */
 @media (max-width: 767px) {
-  .masthead { grid-template-columns: 1fr; row-gap: var(--space-3); padding: var(--space-4) 0 var(--space-3); }
-  .site-name { grid-row: 1; }
-  .navs { grid-row: 2; display: flex; justify-content: center; gap: var(--space-5); }
-  .nav { gap: var(--space-5); }
-  .hero-group { padding: var(--space-7) 0; }
-  .hero .btn { margin-top: var(--space-5); }
-  .site-footer .names .item { display: block; }
-  .site-footer .names .item + .item::before { content: none; }
-  .body-col, .side-col { grid-column: 1 / -1; }
-  .side-col { grid-row: 2; }
-  .row { grid-template-columns: 1fr; row-gap: var(--space-1); }
-}
-@media (min-width: 768px) {
-  .navs { display: contents; }
-  .nav.left { grid-column: 1; grid-row: 1; }
-  .site-name { grid-column: 2; grid-row: 1; }
-  .nav.right { grid-column: 3; grid-row: 1; }
+  .col-text, .col-wide, .col-note { grid-column: 1 / -1; }
+  .runhead { grid-template-columns: 1fr; justify-items: center; text-align: center; row-gap: var(--space-1); padding-top: var(--space-4); }
+  .runhead .issue { justify-self: center; grid-row: 2; }
+  .runhead nav { grid-row: 3; gap: 1em; }
+  .front .group { padding: var(--space-5) 0; }
+  .front .short { margin: var(--space-4) auto; }
+  .front .act { margin-top: var(--space-4); }
+  .colophon span.item { display: block; }
+  .colophon .sep, footer .sep { display: none; }
+  footer span.item { display: block; }
+  .toc li { grid-template-columns: 2em minmax(0, 1fr) 2.5em; row-gap: 0; }
+  .toc .who { grid-column: 2; grid-row: 2; text-align: left; }
+  .toc .pg { grid-column: 3; grid-row: 1; }
+  .chapter { padding: var(--space-6) 0 var(--space-7); }
 }
 </style>
 </head>
 <body>
-<div class="first">
-  <header class="wrap">
-    <div class="masthead">
-      <a class="site-name" href="#top" id="top" aria-label="《长河》文学季刊 The Long River Quarterly 首页">
-        <span class="cn">《长河》文学季刊</span>
-        <span class="en" lang="en">The Long River Quarterly</span>
-      </a>
-      <nav class="navs" aria-label="栏目">
-        <ul class="nav left">
-          <li><a href="#issue">本期</a></li>
-          <li><a href="#launch">发布会</a></li>
-        </ul>
-        <ul class="nav right">
-          <li><a href="#subscribe">订阅</a></li>
-          <li><a href="#about">关于</a></li>
-        </ul>
-      </nav>
-    </div>
+<div class="wrap">
+  <main id="top">
+  <div class="fold">
+  <header class="runhead" role="banner">
+    <a class="title" href="#top">《长河》文学季刊</a>
+    <nav aria-label="本页">
+      <a href="#editor">编者按</a><a href="#toc">篇目</a><a href="#excerpt">节选</a><a href="#subscribe">订阅</a>
+    </nav>
+    <span class="issue"><span class="nb"><span class="mono">2027</span> 春季号</span> · <span class="nb">总第 <span class="mono">9</span> 期</span></span>
   </header>
-
-  <div class="hero wrap">
-    <div class="hero-group">
-      <p class="kicker mono" data-mk="axis"><span class="nowrap">2027 春季号</span> · 本期主题</p>
-      <h1 class="title" data-mk="axis">水边的人</h1>
-      <div class="rule-short" aria-hidden="true"></div>
-      <p class="deck" data-mk="axis">
-        <span>在河的这一岸，</span>
-        <span>我们读给彼此听。<span class="tag">示例</span></span>
-      </p>
-      <a class="btn" href="#subscribe" data-mk="axis">订阅季刊</a>
-    </div>
-    <p class="imprint" data-mk="axis">
-      <span class="item"><span class="label">春季号发布会</span> <span class="nowrap">2027.04.18 19:00</span></span><span class="item">旧城图书馆报告厅</span><span class="item">长河编辑部 主办</span>
-    </p>
+    <section class="front" aria-labelledby="theme">
+      <div class="group">
+        <p class="kicker" data-mk="axis">本期主题</p>
+        <h1 id="theme" data-mk="axis">水边的人</h1>
+        <hr class="short">
+        <p class="lede" data-mk="axis">小说两篇，散文两篇，<span class="nb">诗七首</span>，<span class="nb">访谈一篇</span></p>
+        <div class="act" data-mk="axis"><a class="btn primary" href="#subscribe" id="go"><span class="w">订阅季刊</span></a></div>
+      </div>
+      <p class="colophon" data-mk="axis"><span class="item"><span class="nb">春季号发布会</span> <span class="mono nb">2027.04.18 19:00</span></span><span class="sep">·</span><span class="item nb">旧城图书馆报告厅</span><span class="sep">·</span><span class="item nb">长河编辑部 主办</span></p>
+    </section>
   </div>
+
+    <section class="chapter" id="editor" aria-labelledby="h-editor">
+      <div class="grid">
+        <div class="col-text">
+          <div class="head">
+            <p class="kicker" id="h-editor" data-mk="axis">编者按</p>
+            <hr class="short">
+          </div>
+          <div class="note-ed">
+            <p>这一期的六篇作品都写到了水。不是风景里的水，是人每天要过、要靠、要躲的水：渡口的船，退潮后的滩，一位母亲守了三十年的码头。我们把它们放在一起，想听听住在水边的人怎样说自己的日子。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="toc" aria-labelledby="h-toc">
+      <div class="grid">
+        <div class="col-text">
+          <div class="head">
+            <p class="kicker" id="h-toc" data-mk="axis">本期篇目</p>
+          </div>
+          <ol class="toc">
+            <li class="genre">小说</li>
+            <li><span class="no">壹</span><span class="name"><a href="#excerpt">渡口</a></span><span class="who">许青禾</span><span class="pg">3</span></li>
+            <li><span class="no">贰</span><span class="name">退潮以后</span><span class="who">周默</span><span class="pg">41</span></li>
+            <li class="genre">散文</li>
+            <li><span class="no">叁</span><span class="name">母亲的码头</span><span class="who">沈知白</span><span class="pg">77</span></li>
+            <li><span class="no">肆</span><span class="name">河工笔记</span><span class="who">陆远</span><span class="pg">95</span></li>
+            <li class="genre">诗</li>
+            <li><span class="no">伍</span><span class="name">水边七首</span><span class="who">钟一苇</span><span class="pg">118</span></li>
+            <li class="genre">访谈</li>
+            <li><span class="no">陆</span><span class="name">在下游写作</span><span class="who">许青禾、长河编辑部</span><span class="pg">131</span></li>
+          </ol>
+          <p class="caption" data-mk="axis">右侧数字是起始页码</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter excerpt" id="excerpt" aria-labelledby="h-excerpt">
+      <div class="grid">
+        <div class="col-text head">
+          <p class="kicker" data-mk="axis">节选 · 小说</p>
+          <h2 class="ctitle" id="h-excerpt" data-mk="axis">渡口</h2>
+          <p class="byline" data-mk="axis">许青禾</p>
+          <hr class="short">
+        </div>
+      </div>
+      <div class="grid row">
+        <p class="col-text first">渡口在镇子东头，过了老粮站，路就软下去，脚底下先是煤渣，后是沙。摆渡的老周把船拴在一根歪了的水泥<span class="nb">桩<sup class="ref">1</sup>上</span>，桩子是当年修堤剩下的，谁也说不清它原先派什么用场。</p>
+        <p class="col-note side" id="n1"><span class="k">注 <span class="mono">1</span></span>水泥桩：七十年代修江堤时留下的系船桩，镇上现在只剩这一根。<span class="nb">（作者注）</span></p>
+      </div>
+      <div class="grid row">
+        <p class="col-text">我小时候以为河是不动的。每天早上它都在那里，宽宽的，灰灰的，对岸的芦苇一排一排站着，像等着被点名。后来才知道，河每天都在走，只是走得比人慢，慢到你要等很多年，才看得出它把哪一段岸带走了。</p>
+      </div>
+      <div class="grid">
+        <blockquote class="col-wide quote" data-mk="axis"><p>河每天都在走，<span class="nb">只是走得比人慢</span></p></blockquote>
+      </div>
+      <div class="grid row">
+        <p class="col-text">老周说，渡船不看钟，看人。人齐了就走，人不齐就等；等到太阳偏西还不齐，那就是今天没人要过河。他说这话的时候手里在补一张网，网眼大的地方，他用的是我外婆的毛<span class="nb">线<sup class="ref">2</sup>。</span></p>
+        <p class="col-note side" id="n2"><span class="k">注 <span class="mono">2</span></span>我外婆的毛线：作者在本期访谈<span class="nb">《在下游写作》</span>里讲过这团毛线的来历，见<span class="nb">第 131 页</span>。<span class="nb">（编者注）</span></p>
+      </div>
+      <div class="grid">
+        <p class="col-text more">节选完。全文见本期第 3 页。</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="subscribe" aria-labelledby="h-sub">
+      <div class="grid">
+        <div class="col-text">
+          <div class="head">
+            <p class="kicker" id="h-sub" data-mk="axis">订阅</p>
+            <hr class="short">
+          </div>
+          <form id="form" novalidate>
+            <p class="intro">这里只登记订阅意向，不收款。</p>
+            <div class="field" id="f-name">
+              <label for="name">称呼</label>
+              <div class="line"><input id="name" name="name" autocomplete="name" aria-describedby="e-name"></div>
+              <p class="err" id="e-name">写一个称呼。</p>
+            </div>
+            <div class="field" id="f-email">
+              <label for="email">电子邮箱</label>
+              <div class="line"><input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" aria-describedby="e-email"></div>
+              <p class="err" id="e-email">写一个电子邮箱。</p>
+            </div>
+            <fieldset>
+              <legend>从哪一期起订</legend>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="from" value="春季号" checked><span>春季号</span><span class="vn">本期</span></label>
+                <label class="choice"><input type="radio" name="from" value="夏季号"><span>夏季号</span><span class="vn">下一期</span></label>
+              </div>
+            </fieldset>
+            <button class="btn primary" type="submit"><span class="w">登记订阅</span></button>
+          </form>
+          <div class="done" id="done" role="status" tabindex="-1" hidden></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p data-mk="axis"><span class="item">《长河》文学季刊</span><span class="sep"> · </span><span class="item"><i class="en">The Long River Quarterly</i></span><span class="sep"> · </span><span class="item">长河编辑部</span></p>
+    <p data-mk="axis">刊物、篇目和文字都是虚构的示例</p>
+  </footer>
 </div>
 
-<main class="wrap">
-  <section id="issue" class="grid" aria-labelledby="issue-h">
-    <div class="chapter-head">
-      <h2 id="issue-h" data-mk="axis">本期主题</h2>
-      <div class="rule-short" aria-hidden="true"></div>
-    </div>
-    <div class="body-col prose">
-      <p><span class="nowrap">2027 春季号</span>的主题是「<span class="nowrap">水边的人</span>」。这一期把目光放在住在水边、路过水边、在水边等待的人身上：渡口、堤岸、洗衣的石阶、夜里的桥。<span class="tag">示例</span></p>
-      <p>河流改变着他们的日子，他们也慢慢改变着河岸的样子。我们想读到的，是这些人和水之间那些不太被写下来的时刻。<span class="tag">示例</span></p>
-    </div>
-    <aside class="side-col mono muted" aria-label="旁注">
-      <p>示例文字：本节两段是为演示版面写的示例说明，不是本期正文。</p>
-      <p>篇目与作者：待公布</p>
-    </aside>
-  </section>
-
-  <section id="launch" class="grid" aria-labelledby="launch-h">
-    <div class="chapter-head">
-      <h2 id="launch-h" data-mk="axis">春季号发布会</h2>
-      <div class="rule-short" aria-hidden="true"></div>
-    </div>
-    <dl class="body-col rows">
-      <div class="row"><dt class="mono">时间</dt><dd class="date">2027.04.18 19:00</dd></div>
-      <div class="row"><dt class="mono">地点</dt><dd>旧城图书馆报告厅</dd></div>
-      <div class="row"><dt class="mono">主办</dt><dd>长河编辑部</dd></div>
-      <div class="row"><dt class="mono">入场方式</dt><dd>待公布</dd></div>
-    </dl>
-  </section>
-
-  <section id="subscribe" class="grid" aria-labelledby="subscribe-h">
-    <div class="chapter-head">
-      <h2 id="subscribe-h" data-mk="axis">订阅季刊</h2>
-      <div class="rule-short" aria-hidden="true"></div>
-    </div>
-    <div class="body-col">
-      <div class="sub-intro">
-        <p>留下称呼和电子邮箱，登记订阅<span class="nowrap">《长河》文学季刊</span>。<span class="tag">示例</span></p>
-        <dl class="rows">
-          <div class="row"><dt class="mono">订阅价格</dt><dd>待公布</dd></div>
-          <div class="row"><dt class="mono">付款方式</dt><dd>待公布</dd></div>
-          <div class="row"><dt class="mono">寄送方式</dt><dd>待公布</dd></div>
-        </dl>
-      </div>
-
-      <form id="sub-form" novalidate>
-        <div class="field">
-          <label class="mono" for="f-name">称呼（必填）</label>
-          <input id="f-name" name="name" type="text" autocomplete="name" aria-describedby="e-name" required>
-          <p class="error mono" id="e-name" hidden></p>
-        </div>
-        <div class="field">
-          <label class="mono" for="f-email">电子邮箱（必填）</label>
-          <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" aria-describedby="e-email" required>
-          <p class="error mono" id="e-email" hidden></p>
-        </div>
-        <div class="form-actions">
-          <button class="btn" type="submit">确认订阅</button>
-          <p class="form-note mono">示例页面没有后端：提交只在本机检查填写格式，信息不会发送。</p>
-        </div>
-      </form>
-
-      <div class="done" id="sub-done" role="status" tabindex="-1" hidden>
-        <p><span class="nowrap">示例流程已完成，</span><wbr><span class="nowrap">填写格式无误。</span></p>
-        <p><span class="nowrap">这是示例页面，没有后端：</span><wbr><span class="nowrap">你填写的信息没有发送，</span><wbr><span class="nowrap">也没有保存。</span></p>
-        <p class="again"><a href="#sub-form" id="sub-again">重新填写</a></p>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="site-footer wrap" id="about">
-  <div class="inner">
-  <p class="mono names"><span class="item">《长河》文学季刊</span><span class="item en" lang="en">The Long River Quarterly</span><span class="item">长河编辑部</span></p>
-  <p class="mono">网址、联系方式：待公布</p>
-  <p class="mono">虚构示例：本站刊物、活动与说明文字均为示例</p>
-  </div>
-</footer>
-
 <script>
-(() => {
-  const form = document.getElementById('sub-form');
-  const done = document.getElementById('sub-done');
-  const again = document.getElementById('sub-again');
-  const fields = {
-    name: { input: document.getElementById('f-name'), error: document.getElementById('e-name'),
-      check: v => v.trim() ? '' : '错误：请填写称呼。' },
-    email: { input: document.getElementById('f-email'), error: document.getElementById('e-email'),
-      check: v => !v.trim() ? '错误：请填写电子邮箱。'
-        : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : '错误：电子邮箱格式不对，例如 name@example.com。' }
-  };
-  const show = (f, msg) => {
-    f.error.textContent = msg;
-    f.error.hidden = !msg;
-    if (msg) f.input.setAttribute('aria-invalid', 'true'); else f.input.removeAttribute('aria-invalid');
-  };
+const form = document.getElementById('form');
+const done = document.getElementById('done');
+const fields = {
+  name: { el: document.getElementById('name'), box: document.getElementById('f-name'), ok: (v) => v.trim().length > 0 },
+  email: { el: document.getElementById('email'), box: document.getElementById('f-email'), ok: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
+    say: (v) => v.trim() ? '邮箱要有 @ 和域名，例如 name@example.com。' : '写一个电子邮箱。' },
+};
+const clean = (s) => s.replace(/[<>&"]/g, '');
+const pad = (n) => String(n).padStart(2, '0');
+for (const f of Object.values(fields)) {
+  f.el.addEventListener('input', () => {
+    if (f.box.classList.contains('bad') && f.ok(f.el.value)) { f.box.classList.remove('bad'); f.el.removeAttribute('aria-invalid'); }
+  });
+}
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  let first = null;
   for (const f of Object.values(fields)) {
-    f.input.addEventListener('input', () => { if (f.input.getAttribute('aria-invalid')) show(f, f.check(f.input.value)); });
+    const bad = !f.ok(f.el.value);
+    f.box.classList.toggle('bad', bad);
+    if (bad) { f.el.setAttribute('aria-invalid', 'true'); first = first || f.el; if (f.say) f.box.querySelector('.err').textContent = f.say(f.el.value); } else f.el.removeAttribute('aria-invalid');
   }
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    let first = null;
-    for (const f of Object.values(fields)) {
-      const msg = f.check(f.input.value);
-      show(f, msg);
-      if (msg && !first) first = f.input;
-    }
-    if (first) { first.focus(); return; }
-    form.hidden = true;
-    done.hidden = false;
-    done.focus();
+  if (first) { first.focus(); return; }
+  const now = new Date();
+  const from = form.querySelector('input[name=from]:checked').value;
+  done.innerHTML = `<p class="stamp"><span class="t">${pad(now.getHours())}:${pad(now.getMinutes())}</span>〔未发出〕</p>` +
+    `<p class="say">你填的是：${clean(fields.name.el.value.trim())}，<span class="nb">从${from}起订</span>，邮箱 <span class="nb">${clean(fields.email.el.value.trim())}</span>。` +
+    `<span class="nb">示例页面</span><span class="nb">没有发出</span>，也没有保存<span class="nb">这些信息</span>。</p>` +
+    `<button type="button" class="btn again"><span class="w">重新填写</span></button>`;
+  form.hidden = true;
+  done.hidden = false;
+  done.focus({ preventScroll: true });
+  done.scrollIntoView({ block: 'nearest' });
+  done.querySelector('.again').addEventListener('click', () => {
+    done.hidden = true; form.hidden = false; fields.name.el.focus();
   });
-  again.addEventListener('click', e => {
-    e.preventDefault();
-    form.reset();
-    for (const f of Object.values(fields)) show(f, '');
-    done.hidden = true;
-    form.hidden = false;
-    fields.name.input.focus();
-  });
-})();
+});
 </script>
 </body>
 </html>

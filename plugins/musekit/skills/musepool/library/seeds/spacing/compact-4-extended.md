@@ -4,7 +4,7 @@ category: spacing
 nature: value
 name: 紧凑 4 阶梯
 status: draft
-scenes: [graphic, web]
+scenes: [graphic, web, slides, diagram, data]
 affinity: [frosted-grid]
 conflicts: []
 tokens:

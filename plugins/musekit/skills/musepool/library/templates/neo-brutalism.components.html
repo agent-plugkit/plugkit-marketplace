@@ -1,0 +1,346 @@
+<!--
+  新粗野主义的组件样张：格子。
+  - 东西分两类：墙里的格子（导航、筛选、标签页、表格、面板、页顶提醒、抽屉）零缝相接、共用一条 rule-width 黑线、不带影；能按的和会出现又消失的（按钮、下拉菜单、贴片、对话框）带不模糊的硬影浮起。
+  - 状态只换填色加符号：选中填主色加「✓」，悬停填第三色（hover）加「→」，焦点是向内收的 rule-state 黑框；状态所在的格子不跟着填色。
+  - 停用：去掉阴影，边框改虚线，底上铺墨色细斜纹。
+  - 状态色只放进一格实底（里面一个字符）或一个小方块，旁边的字仍是墨。
+  - 字永远是墨；标题和大数用 font-display 900，数字一律 tabular-nums。
+  - 样张按 880px 一块缩小着画，里面的字号和间距是示意；作品的字号、间距取 style.md 的 token 和阶梯。
+-->
+<style>
+[data-component], [data-component] *, [data-component] *::before, [data-component] *::after { box-sizing: border-box; }
+[data-component] { font-family: var(--font-text); font-size: 15px; line-height: 1.45; color: var(--color-ink); background: var(--color-paper); padding: 24px 0; font-variant-numeric: tabular-nums; }
+p, h4 { margin: 0; padding: 0; font-weight: inherit; }
+button, input, select { font: inherit; color: inherit; }
+.row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.row + .row { margin-top: 24px; }
+.heavy { font-family: var(--font-display); font-weight: var(--weight-display); letter-spacing: -.02em; }
+.lnk { font-weight: var(--weight-strong); text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 4px; }
+.hatch { background: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--color-ink) 18%, transparent) 6px 8px), var(--color-paper); }
+
+/* 按钮：黑边、硬影。主按钮主色，次按钮纸底，危险按钮字前一个 error 方块；悬停影加长，按下影缩短并下沉，停用去影、虚线、斜纹 */
+.btn { height: var(--control-height); padding: 0 20px; display: inline-flex; align-items: center; gap: 10px; border: var(--rule-width) solid var(--color-ink); border-radius: var(--radius-control); background: var(--color-paper); box-shadow: var(--elevation-raised); font-weight: var(--weight-strong); cursor: pointer; white-space: nowrap; }
+.btn.primary { background: var(--color-accent); color: var(--color-on-accent); }
+.btn.danger::before { content: ""; width: 12px; height: 12px; background: var(--color-error); }
+.btn[data-state="hover"] { box-shadow: var(--shadow-hover); transform: translate(-2px, -2px); }
+.btn[data-state="press"] { box-shadow: var(--shadow-press); transform: translate(4px, 4px); }
+.btn[data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.btn[data-state="disabled"], .btn:disabled { box-shadow: none; border-style: dashed; color: var(--color-disabled); background: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--color-ink) 18%, transparent) 6px 8px), var(--color-paper); cursor: default; }
+.btn.danger:disabled::before { background: var(--color-disabled); }
+
+/* 输入框：黑边奶油底，标签在上。聚焦填主色加外扩焦点框；出错边框加粗，旁边一张 error 实底标签；菜单是带影的板，项与项共用黑线 */
+.field { display: grid; gap: 6px; width: 300px; }
+.lbl { font-weight: var(--weight-strong); display: flex; gap: 10px; align-items: center; }
+.input { width: 100%; height: var(--control-height); padding: 0 14px; border: var(--rule-width) solid var(--color-field-border); border-radius: var(--radius-control); background: var(--color-paper); appearance: none; }
+.input::placeholder { color: var(--color-disabled); }
+.field[data-state="focus"] .input { background: var(--color-accent); outline: var(--rule-state) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.field[data-state="error"] .input { border-width: var(--rule-state); }
+.msg { background: var(--color-error); color: var(--color-on-error); font-size: 13px; font-weight: var(--weight-strong); padding: 1px 8px; }
+.hint { font-size: 13px; }
+.field[data-state="disabled"] .input { border-style: dashed; color: var(--color-disabled); background: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--color-ink) 18%, transparent) 6px 8px), var(--color-paper); }
+.field[data-state="disabled"] .lbl { color: var(--color-disabled); }
+.drop { position: relative; display: block; }
+.drop::after { content: "▼"; position: absolute; right: 0; top: 0; width: var(--control-height); height: var(--control-height); display: grid; place-items: center; border-left: var(--rule-width) solid var(--color-ink); font-size: 12px; pointer-events: none; }
+.menu { display: grid; width: 300px; margin-top: -2px; border: var(--rule-width) solid var(--color-ink); background: var(--color-paper); box-shadow: var(--elevation-raised); }
+.menu span { padding: 9px 14px; }
+.menu span + span { border-top: var(--rule-width) solid var(--color-ink); }
+.menu [data-state="hover"] { background: var(--color-hover); }
+.menu [data-state="selected"] { background: var(--color-selected); font-weight: var(--weight-strong); }
+.menu [data-state="selected"]::after { content: " ✓"; }
+.menu [data-state="disabled"] { color: var(--color-disabled); background: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--color-ink) 12%, transparent) 6px 7px), var(--color-paper); }
+
+/* 选择控件：方框；选中框里一个粗 ✓（框不填色），单选也是方框、选中一块墨方块；开关是两格，当前格填主色 */
+.choice { display: inline-flex; align-items: center; gap: 10px; min-height: var(--control-height); font-weight: var(--weight-strong); }
+.box { width: 22px; height: 22px; flex: none; border: var(--rule-width) solid var(--color-field-border); background: var(--color-paper); display: grid; place-items: center; font: 900 16px/1 var(--font-display); }
+.choice[data-state="selected"] .box::after { content: "✓"; }
+.choice[data-state="mixed"] .box::after { content: ""; width: 10px; height: var(--rule-state); background: var(--color-ink); }
+.choice[data-state="selected"] .box.radio::after { content: ""; width: 10px; height: 10px; background: var(--color-ink); }
+.choice[data-state="focus"] .box { outline: var(--rule-state) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.choice[data-state="disabled"] { color: var(--color-disabled); }
+.choice[data-state="disabled"] .box { border-style: dashed; border-color: var(--color-disabled); background: repeating-linear-gradient(45deg, transparent 0 3px, color-mix(in srgb, var(--color-ink) 25%, transparent) 3px 4px); }
+.switch { display: inline-grid; grid-template-columns: 1fr 1fr; border: var(--rule-width) solid var(--color-ink); }
+.switch span { padding: 4px 14px; }
+.switch span + span { border-left: var(--rule-width) solid var(--color-ink); }
+.switch .on { background: var(--color-selected); }
+
+/* 分段控件与标签页：一行共线的格子。当前格主色，悬停格第三色；标签页的当前格不画下边线，接到内容板上 */
+.seg, .tabs { display: flex; border: var(--rule-width) solid var(--color-ink); width: max-content; }
+.seg > span { height: calc(var(--control-height) - 2 * var(--rule-width)); display: flex; align-items: center; gap: 8px; padding: 0 18px; font-weight: var(--weight-strong); }
+.seg > span + span, .tabs > span + span { border-left: var(--rule-width) solid var(--color-ink); }
+.seg .n { font-weight: var(--weight-text); }
+.seg > [data-state="selected"], .tabs > [data-state="selected"], .nav [data-state="selected"], .panels > [data-state="selected"] { background: var(--color-selected); }
+.seg > [data-state="hover"], .tabs > [data-state="hover"], .nav [data-state="hover"], .panels > [data-state="hover"] { background: var(--color-hover); }
+.seg > [data-state="selected"]::before, .tabs > [data-state="selected"]::before { content: "✓"; margin-right: 6px; }
+.nav [data-state="selected"]::after { content: "✓"; margin-left: 8px; }
+.tabs { border-bottom: 0; position: relative; z-index: 1; }
+.tabs > span { padding: 12px 26px; font-size: 18px; font-weight: var(--weight-strong); border-bottom: var(--rule-width) solid var(--color-ink); }
+.tabs > [data-state="selected"] { border-bottom-color: var(--color-selected); }
+.tabs > [data-state="focus"] { box-shadow: inset 0 0 0 var(--rule-state) var(--color-focus); }
+.tabpanel { width: 600px; margin-top: calc(-1 * var(--rule-width)); border: var(--rule-width) solid var(--color-ink); padding: 14px 18px; background: var(--color-selected); }
+
+/* 导航：页顶一条格子板，出血；当前项主色，悬停第三色。下面接一面标题墙，贴片压在竖缝上 */
+.nav { display: grid; grid-template-columns: auto repeat(3, auto) 1fr auto; border-bottom: var(--rule-width) solid var(--color-ink); }
+.nav > * { height: 52px; white-space: nowrap; display: flex; align-items: center; padding: 0 20px; font-weight: var(--weight-strong); border-right: var(--rule-width) solid var(--color-ink); }
+.nav .brand { font-family: var(--font-display); font-weight: var(--weight-display); font-size: 19px; padding-left: 24px; }
+.nav .fill { border-right: var(--rule-width) solid var(--color-ink); }
+.nav .who { border-right: 0; font-weight: var(--weight-text); font-size: 13px; }
+.wall { position: relative; display: grid; grid-template-columns: 2fr 1fr; gap: var(--rule-width); background: var(--color-ink); border-bottom: var(--rule-width) solid var(--color-ink); }
+.wall > div { background: var(--color-paper); padding: 16px 24px; }
+.wall .main { background: var(--color-accent); }
+.wall .pn { font: var(--weight-display) 24px/1.1 var(--font-display); }
+.wall .big { display: flex; align-items: baseline; gap: 12px; margin-top: 6px; }
+.wall .big b { font: var(--weight-display) 88px/.9 var(--font-display); }
+.wall .big span { font-weight: var(--weight-strong); }
+.wall .side { display: grid; align-content: start; gap: 4px; font-weight: var(--weight-strong); }
+.sticker { position: absolute; left: calc(66.66% - 70px); bottom: 14px; padding: 6px 14px; background: var(--color-accent-2); border: var(--rule-width) solid var(--color-ink); box-shadow: var(--elevation-raised); transform: rotate(calc(-1 * var(--sticker-tilt))); font: var(--weight-display) 16px/1.2 var(--font-display); white-space: nowrap; }
+
+/* 表格行：粗线分格，表头墨底纸字，组名独占一行。选中行主色，悬停行第三色加 →，焦点向内收的粗黑框；状态格不跟着填色 */
+.tbl { display: grid; grid-template-columns: 52px 110px repeat(4, 1fr) 110px 52px; width: 860px; border: var(--rule-width) solid var(--color-ink); border-bottom: 0; }
+.tbl > span { height: var(--row-height); display: flex; align-items: center; padding: 0 12px; border-bottom: var(--rule-width) solid var(--color-ink); border-right: var(--rule-width) solid var(--color-ink); }
+.tbl > span:nth-child(8n) { border-right: 0; }
+.tbl > .th { background: var(--color-ink); color: var(--color-paper); font-size: 13px; font-weight: var(--weight-strong); border-right-color: var(--color-paper); }
+.tbl > .th:nth-child(8n) { border-right: 0; }
+.tbl > .gname { grid-column: 1 / -1; border-right: 0; height: 48px; font: var(--weight-display) 20px/1 var(--font-display); gap: 10px; }
+.tbl > .gname small { font: var(--weight-strong) 13px var(--font-text); }
+.tbl > .ck { justify-content: center; padding: 0; }
+.tbl > .nm { font-weight: var(--weight-strong); }
+.tbl > .no { color: var(--color-disabled); }
+.tbl > .go { justify-content: center; font: var(--weight-display) 20px var(--font-display); padding: 0; }
+.tbl > [data-state="selected"] { background: var(--color-selected); }
+.tbl > [data-state="hover"] { background: var(--color-hover); }
+.tbl > [data-state="selected"] .box::after { content: "✓"; }
+.tbl > [data-state="focus"] { box-shadow: inset 0 var(--rule-state) 0 var(--color-focus), inset 0 calc(-1 * var(--rule-state)) 0 var(--color-focus); }
+.tbl > .ck[data-state="focus"] { box-shadow: inset var(--rule-state) var(--rule-state) 0 var(--color-focus), inset 0 calc(-1 * var(--rule-state)) 0 var(--color-focus); }
+.tbl > .go[data-state="focus"] { box-shadow: inset calc(-1 * var(--rule-state)) var(--rule-state) 0 var(--color-focus), inset 0 calc(-1 * var(--rule-state)) 0 var(--color-focus); }
+.pager { display: flex; width: max-content; border: var(--rule-width) solid var(--color-ink); margin-top: 16px; }
+.pager > * { height: 40px; display: flex; align-items: center; padding: 0 16px; font-weight: var(--weight-strong); }
+.pager > * + * { border-left: var(--rule-width) solid var(--color-ink); }
+.pager .off { color: var(--color-disabled); background: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--color-ink) 18%, transparent) 6px 8px), var(--color-paper); }
+
+/* 徽标与状态标签：加粗墨字前一个状态色方块；分类标签黑边色块；计数墨底纸字 */
+.st { display: inline-flex; align-items: center; gap: 8px; font-weight: var(--weight-strong); }
+.st::before { content: ""; width: 12px; height: 12px; flex: none; }
+.st.ok { font-weight: var(--weight-text); }
+.st.ok::before { border: var(--rule-width) solid var(--color-ink); box-sizing: border-box; }
+.st.ok2 { font-weight: var(--weight-text); }
+.st.ok2::before { border: var(--rule-width) solid var(--color-ink); box-sizing: border-box; background: radial-gradient(var(--color-ink) 0 2px, transparent 2.5px); }
+.st.todo::before { background: var(--color-warning); }
+.st.err::before { background: var(--color-error); }
+.st.inf::before { background: var(--color-info); }
+.tag { border: var(--rule-width) solid var(--color-ink); padding: 1px 10px; font-size: 13px; font-weight: var(--weight-strong); background: var(--color-accent-2); }
+.tag.t3 { background: var(--color-accent-3); }
+.cnt { min-width: 30px; height: 30px; padding: 0 6px; display: inline-grid; place-items: center; background: var(--color-ink); color: var(--color-paper); font: var(--weight-display) 15px var(--font-display); }
+.legend { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; }
+
+/* 提示：墙里的一块板，左边一格状态色实底的字符，右边状态浅底上墨色正文；临时提示同样写法、外加硬影 */
+.note { display: grid; grid-template-columns: 56px 1fr; width: 760px; border: var(--rule-width) solid var(--color-ink); }
+.note + .note { border-top: 0; }
+.note .ic { display: grid; place-items: center; border-right: var(--rule-width) solid var(--color-ink); font: var(--weight-display) 22px var(--font-display); }
+.note p { padding: 11px 18px; }
+.note p b { font-weight: var(--weight-strong); }
+.note.warn .ic { background: var(--color-warning); color: var(--color-on-warning); } .note.warn p { background: var(--color-warning-surface); }
+.note.err .ic { background: var(--color-error); color: var(--color-on-error); } .note.err p { background: var(--color-error-surface); }
+.note.inf .ic { background: var(--color-info); color: var(--color-on-info); } .note.inf p { background: var(--color-info-surface); }
+.note.toast { width: 420px; margin-top: 20px; box-shadow: var(--elevation-raised); }
+.inline { display: flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 13px; }
+.inline::before { content: "i"; width: 20px; height: 20px; display: grid; place-items: center; background: var(--color-info); color: var(--color-on-info); font: var(--weight-display) 13px var(--font-display); }
+
+/* 弹层：墨 50% 遮罩；对话框是主色标题板加纸色表单板，10px 硬影；抽屉是墙的一块，贴右、共用一条线、不带影 */
+.stage { position: relative; width: 420px; height: 330px; overflow: hidden; border: var(--rule-width) solid var(--color-ink); }
+.fake { padding: 12px 16px; font-size: 13px; }
+.fake b { display: block; font: var(--weight-display) 20px var(--font-display); margin-bottom: 6px; }
+.scrim { position: absolute; inset: 0; background: var(--color-overlay); }
+.dlg { position: absolute; left: 28px; top: 64px; width: 340px; border: var(--rule-width) solid var(--color-ink); background: var(--color-paper); box-shadow: var(--elevation-overlay); }
+.dh { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--color-accent); border-bottom: var(--rule-width) solid var(--color-ink); font: var(--weight-display) 19px var(--font-display); }
+.dh .lnk { font: var(--weight-strong) 13px var(--font-text); }
+.db { padding: 14px 16px 18px; display: grid; gap: 12px; }
+.db .field { width: 100%; }
+.db .sub { font-size: 13px; }
+.acts { display: flex; gap: 14px; }
+.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 230px; background: var(--color-paper); border-left: var(--rule-width) solid var(--color-ink); }
+.drawer .db { font-size: 13px; }
+
+/* 面板：一排共线的格子，大数加加粗说明；强调的那格做宽，当前格主色，悬停格第三色 */
+.panels { display: grid; grid-template-columns: 2fr 1fr 1fr; width: 640px; gap: var(--rule-width); background: var(--color-ink); border: var(--rule-width) solid var(--color-ink); }
+.panels > div { background: var(--color-paper); padding: 14px 18px; font-weight: var(--weight-strong); }
+.panels b { display: block; font: var(--weight-display) 52px/1 var(--font-display); margin-bottom: 6px; }
+.panels small { font-size: 18px; margin-left: 4px; }
+.panels b span { font: var(--weight-strong) 15px var(--font-text); margin-right: 8px; }
+.panels b { margin-top: 6px; }
+
+/* 加载：粗线分好的空格，一排墨色小方块；空状态：铺斜纹的纸色板 */
+.loading { width: 400px; border: var(--rule-width) solid var(--color-ink); }
+.loading .cap { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; font-weight: var(--weight-strong); border-bottom: var(--rule-width) solid var(--color-ink); }
+.blocks { display: flex; gap: 3px; }
+.blocks i { width: 14px; height: 18px; background: var(--color-ink); }
+.blocks i.o { background: none; border: var(--rule-width) solid var(--color-ink); }
+.loading .th { height: 30px; background: var(--color-ink); }
+.cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--rule-width); background: var(--color-ink); border-top: var(--rule-width) solid var(--color-ink); }
+.cells i { height: 36px; background: var(--color-paper); }
+.empty { width: 420px; border: var(--rule-width) solid var(--color-ink); padding: 22px; background: repeating-linear-gradient(45deg, transparent 0 10px, color-mix(in srgb, var(--color-ink) 8%, transparent) 10px 12px), var(--color-paper); }
+.empty .h { font: var(--weight-display) 24px/1.2 var(--font-display); }
+.empty .f { margin: 6px 0 18px; font-size: 13px; }
+
+/* 操作结果：批量操作那一行下面一条横板，左边一格状态色实底的字符，右边墨色正文；被改的那一行贴一张不旋转的「已保存」 */
+.bulk { display: flex; align-items: center; gap: 18px; width: 760px; padding: 10px 0 14px 18px; border: var(--rule-width) solid var(--color-ink); border-bottom: 0; }
+.bulk .who { font-size: 13px; flex: 1; }
+.res { display: grid; grid-template-columns: 56px 1fr; width: 760px; border: var(--rule-width) solid var(--color-ink); }
+.res + .res { border-top: 0; }
+.res .ic { display: grid; place-items: center; border-right: var(--rule-width) solid var(--color-ink); font: var(--weight-display) 22px var(--font-display); }
+.res p { padding: 10px 16px; }
+.res .t { font-weight: var(--weight-strong); margin-right: 12px; }
+.res.ok .ic { background: var(--color-success); color: var(--color-on-success); }
+.res.bad .ic { background: var(--color-error); color: var(--color-on-error); }
+.res.inf .ic { background: var(--color-info); color: var(--color-on-info); }
+.saved { display: inline-block; margin-left: 12px; padding: 0 8px; border: var(--rule-width) solid var(--color-ink); background: var(--color-paper); box-shadow: var(--elevation-raised); font-size: 12px; font-weight: var(--weight-strong); }
+</style>
+
+<div data-component="按钮">
+  <div class="row" style="align-items: center">
+    <button class="btn primary" type="button">批量确认</button>
+    <button class="btn primary" type="button" data-state="hover">批量确认</button>
+    <button class="btn primary" type="button" data-state="press">批量确认</button>
+    <button class="btn primary" type="button" data-state="focus">批量确认</button>
+    <button class="btn primary" type="button" data-state="disabled" disabled>批量确认</button>
+  </div>
+  <div class="row" style="align-items: center">
+    <button class="btn" type="button">发通知</button>
+    <button class="btn" type="button" data-state="hover">发通知</button>
+    <button class="btn" type="button" data-state="disabled" disabled>发通知</button>
+    <button class="btn danger" type="button">移出排班</button>
+    <button class="btn danger" type="button" data-state="disabled" disabled>移出排班</button>
+  </div>
+</div>
+
+<div data-component="输入框">
+  <div class="row" style="gap: 40px">
+    <div style="display: grid; gap: 18px">
+      <label class="field"><span class="lbl">搜索志愿者</span><input class="input" placeholder="输入姓名"></label>
+      <label class="field" data-state="focus"><span class="lbl">搜索志愿者</span><input class="input" value="吕逗"></label>
+      <label class="field" data-state="error"><span class="lbl">05.04 岗位<span class="msg">吕逗号报名时说 05.04 来不了</span></span><span class="drop"><select class="input"><option>物资搬运</option></select></span></label>
+      <label class="field" data-state="disabled"><span class="lbl">05.02 岗位（已结束）</span><input class="input" value="入口引导" disabled></label>
+    </div>
+    <div style="display: grid; gap: 18px; align-content: start">
+      <div class="field"><span class="lbl">改到</span><span class="drop"><select class="input"><option>05.03 物资搬运</option></select></span>
+        <div class="menu"><span>05.03 入口引导</span><span data-state="hover">05.03 签售协助</span><span data-state="selected">05.03 物资搬运</span><span data-state="disabled">05.03 儿童阅读角（已满）</span></div></div>
+      <label class="field"><span class="lbl">到场日期</span><input class="input" value="2027-05-03"><span class="hint">最晚 05.05</span></label>
+    </div>
+  </div>
+</div>
+
+<div data-component="选择控件">
+  <div class="row" style="gap: 28px">
+    <span class="choice"><span class="box"></span>只看冲突</span>
+    <span class="choice" data-state="selected"><span class="box"></span>宋书签</span>
+    <span class="choice" data-state="focus"><span class="box"></span>程墨点</span>
+    <span class="choice" data-state="disabled"><span class="box"></span>周书脊</span>
+    <span class="choice" data-state="mixed"><span class="box"></span>入口引导（3/8）</span>
+  </div>
+  <div class="row" style="gap: 28px">
+    <span class="choice" data-state="selected"><span class="box radio"></span>按日期</span>
+    <span class="choice"><span class="box radio"></span>按岗位</span>
+    <span class="choice">发通知前先预览<span class="switch"><span class="on">开</span><span>关</span></span></span>
+    <span class="choice">只看我负责的岗位<span class="switch"><span>开</span><span class="on">关</span></span></span>
+  </div>
+</div>
+
+<div data-component="分段控件与标签页">
+  <div class="row">
+    <div class="seg"><span data-state="selected">全部<span class="n">36</span></span><span data-state="hover">待确认<span class="n">4</span></span><span>已确认<span class="n">31</span></span><span>冲突<span class="n">1</span></span></div>
+  </div>
+  <div class="row" style="display: block">
+    <div class="tabs"><span data-state="selected">05.02</span><span data-state="hover">05.03</span><span data-state="focus">05.04</span><span>05.05</span></div>
+    <div class="tabpanel">05.02 · 五个岗位 · 36 人</div>
+  </div>
+</div>
+
+<div data-component="导航">
+  <nav class="nav"><span class="brand">河岸图书节 2027</span><a data-state="selected">志愿者排班</a><a data-state="hover">岗位名额</a><a>通知记录</a><span class="fill"></span><span class="who">管理员 林晓</span></nav>
+  <div class="wall">
+    <div class="main"><p class="pn">志愿者排班</p><p class="big"><b>5</b><span>人待处理</span></p></div>
+    <div class="side"><span>共 36 人</span><span>五个岗位</span></div>
+    <span class="sticker">05.02—05.05</span>
+  </div>
+</div>
+
+<div data-component="表格行">
+  <div class="tbl">
+    <span class="th"></span><span class="th">姓名</span><span class="th">05.02</span><span class="th">05.03</span><span class="th">05.04</span><span class="th">05.05</span><span class="th">状态</span><span class="th"></span>
+    <span class="gname">入口引导<small>8 人</small></span>
+    <span class="ck"><span class="box"></span></span><span class="nm">宋书签</span><span>入口引导</span><span>入口引导</span><span class="no">—</span><span class="no">—</span><span><span class="st ok">已确认</span></span><span></span>
+    <span class="ck" data-state="hover"><span class="box"></span></span><span class="nm" data-state="hover">程墨点</span><span data-state="hover">入口引导</span><span class="no" data-state="hover">—</span><span class="no" data-state="hover">—</span><span class="no" data-state="hover">—</span><span><span class="st todo">待确认</span></span><span class="go" data-state="hover">→</span>
+    <span class="ck" data-state="selected"><span class="box"></span></span><span class="nm" data-state="selected">周书脊</span><span class="no" data-state="selected">—</span><span data-state="selected">入口引导</span><span class="no" data-state="selected">—</span><span class="no" data-state="selected">—</span><span><span class="st todo">待确认</span></span><span data-state="selected"></span>
+    <span class="gname">物资搬运<small>6 人</small></span>
+    <span class="ck"><span class="box"></span></span><span class="nm">吕逗号</span><span class="no">—</span><span>物资搬运</span><span>物资搬运</span><span class="no">—</span><span><span class="st err">冲突</span></span><span></span>
+    <span class="ck" data-state="focus"><span class="box"></span></span><span class="nm" data-state="focus">王绘本</span><span data-state="focus">物资搬运</span><span class="no" data-state="focus">—</span><span data-state="focus">物资搬运</span><span class="no" data-state="focus">—</span><span data-state="focus"><span class="st todo">待确认</span></span><span class="go" data-state="focus"></span>
+  </div>
+  <div class="pager"><span>第 1 页，共 3 页</span><span class="off">上一页</span><span>下一页</span></div>
+</div>
+
+<div data-component="徽标与状态标签">
+  <div class="legend">
+    <span class="st ok">已确认</span>
+    <span class="st ok2">已签到</span>
+    <span class="st todo">待确认</span>
+    <span class="st err">冲突</span>
+    <span class="st inf">剩 1 个名额</span>
+    <span class="tag">入口引导</span>
+    <span class="tag t3">新人</span>
+    <span class="cnt">4</span>
+  </div>
+</div>
+
+<div data-component="提示">
+  <div class="note err"><span class="ic">×</span><p><b>冲突：</b>吕逗号说 05.04 来不了，却排在这天。　<span class="lnk">改排</span></p></div>
+  <div class="note warn"><span class="ic">!</span><p><b>快满了：</b>05.02 签售协助只剩 1 个名额。　<span class="lnk">去调整</span></p></div>
+  <div class="note inf toast"><span class="ic">i</span><p><b>没有发出：</b>示例页面没有接通知服务。</p></div>
+  <p class="inline">批量确认只对待确认的志愿者起作用。</p>
+</div>
+
+<div data-component="弹层">
+  <div class="row">
+    <div class="stage">
+      <p class="fake"><b>志愿者排班</b>5 人待处理 · 程墨点　周书脊　吕逗号　唐封底</p>
+      <div class="scrim"></div>
+      <div class="dlg" role="dialog" aria-label="调整排班">
+        <div class="dh">调整排班 · 吕逗号<span class="lnk">关闭</span></div>
+        <div class="db"><p class="sub">报名 05.03、05.04 · 物资搬运</p>
+          <label class="field" data-state="error"><span class="lbl">05.04 岗位<span class="msg">吕逗号报名时说 05.04 来不了</span></span><span class="drop"><select class="input"><option>物资搬运</option></select></span></label>
+          <div class="acts"><button class="btn primary" type="button">保存</button><button class="btn" type="button">取消</button></div></div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="fake"><b>志愿者排班</b>程墨点　周书脊</p>
+      <div class="drawer" role="dialog" aria-label="志愿者详情">
+        <div class="dh">志愿者详情 · 程墨点<span class="lnk">关闭</span></div>
+        <div class="db"><p>报名日期 05.02、05.03</p><p>现在 05.02 入口引导，待确认</p><p><span class="st todo">待确认</span></p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-component="面板与卡片">
+  <div class="panels">
+    <div data-state="selected"><b>4</b>人待确认</div>
+    <div data-state="hover">05.02 签售协助<b><span>已排</span>5<small>/ 6</small></b></div>
+    <div>05.03 儿童阅读角<b><span>已排</span>4<small>/ 4</small></b></div>
+  </div>
+</div>
+
+<div data-component="加载与空状态">
+  <div class="row" style="gap: 32px">
+    <div class="loading" aria-busy="true"><p class="cap">正在载入名单<span class="blocks"><i></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i><i class="o"></i></span></p>
+      <div class="th"></div><div class="cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="empty"><p class="h">没有符合条件的志愿者</p><p class="f">筛选：冲突 · 05.05</p><button class="btn" type="button">清除筛选</button></div>
+  </div>
+</div>
+
+<div data-component="操作结果">
+  <div class="bulk"><b>已选 3 人</b><span class="who">程墨点、周书脊、唐封底</span><button class="btn primary" type="button">批量确认 3 人</button><button class="btn" type="button">发通知</button></div>
+  <div class="res ok"><span class="ic">✓</span><p><span class="t">14:32</span><b>已保存</b>　吕逗号的排班，状态变回待确认。　<span class="lnk">撤销</span></p></div>
+  <div class="row" style="margin-top: 24px; display: block">
+    <div class="res bad"><span class="ic">×</span><p><span class="t">14:33</span><b>没有保存：</b>05.03 儿童阅读角已满。唐封底的排班没有改。</p></div>
+    <div class="res inf"><span class="ic">i</span><p><span class="t">14:34</span><b>未发出：</b>示例页面没有接通知服务，通知没有发给三人。</p></div>
+  </div>
+  <p style="margin-top: 20px; font-weight: 800">吕逗号<span class="saved">已保存</span></p>
+</div>

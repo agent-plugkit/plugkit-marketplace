@@ -6,18 +6,19 @@
 <title>窑开 · 社媒海报</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400&display=swap" rel="stylesheet">
 <style>
 :root {
   --color-paper: #F4F1EA;
   --color-ink: #1E1D1A;
-  --color-ink-muted: #6B665D;
+  --color-ink-muted: #686660;
   --color-accent: #B83A2E;
   --color-on-accent: #F4F1EA;
   --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
   --font-text: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
   --font-cjk: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
-  --weight-display: 400;
+  --font-label: "Noto Sans SC", "Noto Serif SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", "Source Han Serif SC", "Songti SC", "SimSun", sans-serif;
+  --weight-display: 300;
   --weight-text: 400;
   --weight-strong: 600;
   --size-display: 120px;
@@ -40,28 +41,39 @@
   --space-unit: 8px;
   --space-1: 4px;
   --space-2: 8px;
-  --space-3: 16px;
-  --space-4: 24px;
-  --space-5: 32px;
-  --space-6: 48px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
   --space-7: 64px;
   --space-8: 96px;
   --space-9: 128px;
   --space-10: 192px;
-  --radius: 0;
+  --space-beat: 12px;
+  --space-pause: 40px;
+  --space-interval: 64px;
   --rule-width: 1px;
   --rule-state: 2px;
-  --rule-heavy: 6px;
-  --shadow: none;
+  --control-height: 40px;
+  --row-height: 32px;
+  --mark-size: 7px;
   --seal-size: 40px;
+  --radius-control: 0;
+  --radius-container: 0;
+  --radius-overlay: 0;
+  --radius-badge: 0;
+  --control-border: 1px;
+  --elevation-raised: none;
+  --elevation-overlay: none;
   --column-width: 59.33px;
 
   /* 本作品的推导值 */
   --col-step: calc(var(--column-width) + var(--gutter)); /* 75.33px */
   --title-size: 352px; /* muse.py fit --vertical：294.3–392.5px 之间取值，整列墨迹约为可用高度的 58% */
   --title-top: calc(var(--margin) + var(--space-7));   /* y = 160 */
-  /* 副题墨迹顶与「开」字墨迹顶（实测 y = 582）对齐，并取内容区起点起 8 的倍数：96 + 61 × 8 = 584 */
-  --subtitle-top: calc(var(--margin) + 61 * var(--space-unit));
+  /* 副题墨迹底与「开」字墨迹底对齐（实测 y = 891）：标题区的下沿收在一条线上，副题不伸进左下信息组的高度。
+     副题整列墨迹长 402px，盒子顶取 487 */
+  --subtitle-top: 487px;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: var(--canvas-width); height: var(--canvas-height); }
@@ -94,6 +106,8 @@ body {
   left: calc(var(--margin) + 5 * var(--col-step));    /* 第 6 栏，x = 472.7 */
   top: var(--subtitle-top);
   writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
   font-size: var(--size-title);
   line-height: 1;
   letter-spacing: var(--tracking-display);
@@ -108,14 +122,13 @@ body {
   font-size: var(--size-body);
   line-height: var(--leading-body);
 }
-.info .group + .group { margin-top: var(--space-4); }
+.info .group + .group { margin-top: var(--space-pause); }   /* 组与组之间一顿 */
 .info p { white-space: nowrap; }
-.info .date { font-weight: var(--weight-strong); }
 .info .muted { color: var(--color-ink-muted); }
-.info .label { color: var(--color-ink-muted); letter-spacing: var(--tracking-meta); margin-left: var(--space-3); }
+.info .label { color: var(--color-ink-muted); letter-spacing: var(--tracking-meta); margin-left: var(--space-4); }
 
 /* 朱印：压在主办一行旁，印文是主办方的窑名 */
-.host { display: flex; align-items: center; gap: var(--space-4); }
+.host { display: flex; align-items: center; gap: var(--space-5); }
 .seal {
   flex: none;
   width: var(--seal-size);

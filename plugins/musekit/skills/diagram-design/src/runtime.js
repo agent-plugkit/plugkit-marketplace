@@ -109,6 +109,25 @@ export class Diagram {
       throw Error("portDistribution 只支持 center 或 spread");
     if (![undefined, "authored", "tidy"].includes(this.config.layout))
       throw Error("layout 只支持 authored 或 tidy");
+    for (const edge of this.config.edges) {
+      if (![undefined, "start", "end"].includes(edge.labelAt))
+        throw Error(`连线 ${edge.id} 的 labelAt 只支持 start 或 end`);
+      if (
+        edge.labelSide !== undefined &&
+        (!edge.labelAt ||
+          !["left", "right", "top", "bottom"].includes(edge.labelSide))
+      )
+        throw Error(
+          `连线 ${edge.id} 的 labelSide 需要和 labelAt 一起写，只支持 left、right、top、bottom`,
+        );
+    }
+    if (![undefined, "open", "solid"].includes(this.config.arrowHead))
+      throw Error("arrowHead 只支持 open 或 solid");
+    if (
+      this.config.maxHeight !== undefined &&
+      !(Number.isFinite(this.config.maxHeight) && this.config.maxHeight > 0)
+    )
+      throw Error("maxHeight 必须是正数");
     await document.fonts.ready;
     await Promise.all(
       [...this.root.querySelectorAll("img")].map((i) =>
@@ -243,6 +262,9 @@ export class Diagram {
         this.minimumOffset,
         this.state.bodyOffset,
       );
+      // The author's coordinates put the body closer to the header than
+      // `gap`, so the whole body moved down; report it on this first load.
+      if (this.minimumOffset > 0.5) this.autoOffset = this.state.bodyOffset;
       if (this.config.layout === "tidy") this.tidy();
       this.state.initialized = true;
     }
@@ -351,6 +373,9 @@ export class Diagram {
             Number.isFinite(spec.fromPort?.at) ||
             Number.isFinite(spec.toPort?.at) ||
             !!spec.points?.length,
+          bent: !!spec.points?.length,
+          fromAt: Number.isFinite(spec.fromPort?.at),
+          toAt: Number.isFinite(spec.toPort?.at),
           ratios:
             Number.isFinite(spec.fromPort?.at) &&
             Number.isFinite(spec.toPort?.at) &&
@@ -897,11 +922,15 @@ export class Diagram {
         }
       }
       const color = edge.color || "#334155",
-        markerId = `mk-arrow-${edge.id}`;
+        markerId = `mk-arrow-${edge.id}`,
+        arrow = edge.arrow !== false,
+        solid = arrow && this.config.arrowHead === "solid";
+      // A solid head is a filled triangle whose tip sits on the end point; the
+      // drawn line stops at its base so the line's cap stays inside it.
       const marker = svg("marker", {
         id: markerId,
         viewBox: "0 0 10 10",
-        refX: "10",
+        refX: solid ? "0" : "10",
         refY: "5",
         markerWidth: "7",
         markerHeight: "7",
@@ -909,16 +938,21 @@ export class Diagram {
         markerUnits: "userSpaceOnUse",
       });
       marker.append(
-        svg("path", {
-          d: "M0 0 L10 5 L0 10",
-          fill: "none",
-          stroke: color,
-          "stroke-width": "1.5",
-        }),
+        svg(
+          "path",
+          solid
+            ? { d: "M0 0 L10 5 L0 10 Z", fill: color, stroke: "none" }
+            : {
+                d: "M0 0 L10 5 L0 10",
+                fill: "none",
+                stroke: color,
+                "stroke-width": "1.5",
+              },
+        ),
       );
       defs.append(marker);
       const p = svg("path", {
-        d: G.pathData(result.points),
+        d: G.pathData(solid ? G.trimEnd(result.points, 7) : result.points),
         fill: "none",
         stroke: color,
         "stroke-width": edge.width || 2,
@@ -926,8 +960,7 @@ export class Diagram {
         "stroke-linecap": "round",
         "data-diagram-edge": edge.id,
       });
-      if (edge.arrow !== false)
-        p.setAttribute("marker-end", `url(#${markerId})`);
+      if (arrow) p.setAttribute("marker-end", `url(#${markerId})`);
       if (edge.dash) p.setAttribute("stroke-dasharray", edge.dash);
       this.layer.append(p);
       const geo = {
@@ -985,11 +1018,35 @@ export class Diagram {
             ),
           ),
       ];
-      const position = G.labelPosition(
-        geo.points,
-        { w: box.w, h: box.h },
-        candidates,
-      );
+      const size = { w: box.w, h: box.h },
+        free = (p, obstacles) =>
+          !obstacles.some((r) => G.overlaps({ ...p, ...size }, r));
+      let position;
+      if (edge.labelAt) {
+        // The declared place also keeps clear of the label's own route.
+        const { index, candidates: places } = G.labelBeside(
+            geo.points,
+            size,
+            edge.labelAt,
+            edge.labelSide,
+          ),
+          own = geo.points
+            .slice(1)
+            .map((b, i) =>
+              G.expand(
+                G.union([
+                  { ...geo.points[i], w: 0, h: 0 },
+                  { ...b, w: 0, h: 0 },
+                ]),
+                2,
+              ),
+            )
+            .filter((_, i) => i !== index),
+          found = places.find((p) => free(p, [...candidates, ...own]));
+        if (found) position = { ...found, blocked: false };
+      }
+      geo.labelMoved = !!edge.labelAt && !position;
+      position ||= G.labelPosition(geo.points, size, candidates);
       const x = position.x + number(spec.label?.dx),
         y = position.y + number(spec.label?.dy);
       if (l.isSVG) {
@@ -1145,6 +1202,27 @@ export class Diagram {
       });
       issues.push(diagnostic);
     };
+    if (this.autoOffset && this.state.bodyOffset === this.autoOffset) {
+      const distance = Math.round(this.autoOffset * 100) / 100;
+      const step = Math.ceil(this.autoOffset);
+      const gap = this.config.gap ?? 24;
+      issues.push(
+        issue(
+          "body-offset",
+          "body",
+          `页眉底加 gap 超出主体起点，运行时把整个主体下移了 ${distance} px，坐标不再是源文件里写的值；在源文件里把主体对象整体下移 ${step} px${step <= gap ? `，或把 gap 减小 ${step} px` : ""}`,
+          {
+            severity: "warning",
+            evidence: {
+              distance,
+              contentTop: this.baseContentTop,
+              gap,
+              header: header,
+            },
+          },
+        ),
+      );
+    }
     for (const n of [...this.nodes.values()].filter((n) => !n.row)) {
       const b = boxes.get(n.id);
       if (
@@ -1174,6 +1252,40 @@ export class Diagram {
           add("overflow", n.id, "SVG 内容超出外框");
       }
     }
+    // The medium caps the height; the canvas grows with its content up to it.
+    const limit = this.config.maxHeight,
+      height = this.root.offsetHeight;
+    if (limit && height > limit + 0.5 && nodes.length) {
+      const low = [...nodes].sort(
+        (a, b) =>
+          G.bottom(boxes.get(b.id)) - G.bottom(boxes.get(a.id)) ||
+          a.id.localeCompare(b.id),
+      );
+      // The lowest node leads; the others reaching past the limit follow.
+      const past = low
+        .slice(1)
+        .filter((n) => G.bottom(boxes.get(n.id)) > limit + 0.5);
+      issues.push(
+        issue(
+          "canvas-height",
+          low[0].id,
+          `画布高 ${Math.round(height)} px，超过上限 ${limit} px`,
+          {
+            relatedIds: past.map((n) => n.id),
+            evidence: {
+              region: {
+                x: 0,
+                y: limit,
+                w: this.root.offsetWidth,
+                h: height - limit,
+              },
+              height,
+              maxHeight: limit,
+            },
+          },
+        ),
+      );
+    }
     for (let i = 0; i < nodes.length; i++)
       for (let j = i + 1; j < nodes.length; j++)
         if (G.overlaps(boxes.get(nodes[i].id), boxes.get(nodes[j].id), 0.5))
@@ -1184,6 +1296,13 @@ export class Diagram {
       if (G.pathBacktracks(e.points))
         add("backtrack", id, "相邻线段沿原路折回，请调整折点或恢复自动走线");
       if (e.labelBlocked) add("label", id, "未找到标签空位");
+      else if (e.labelMoved && e.label)
+        issues.push(
+          issue("label-position", id, "声明的标签位置被占用，已改用自动位置", {
+            severity: "warning",
+            evidence: { region: e.label },
+          }),
+        );
       const spec = this.config.edges.find((x) => x.id === id);
       for (const n of nodes) {
         if (

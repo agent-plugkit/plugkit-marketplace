@@ -4,7 +4,7 @@ category: grid
 nature: rule
 name: 印刷不对称栏
 status: draft
-scenes: [graphic, web, slides]
+scenes: [graphic, web, slides, diagram, data]
 affinity: [mono-print, editorial]
 conflicts: []
 tokens:

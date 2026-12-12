@@ -189,6 +189,8 @@ async function deliverDiagram(input, options) {
         issues: report.issues,
         checks: report.checks,
         policy: report.policy,
+        canvas: report.canvas,
+        geometry: report.geometry,
       };
 
     stage = "evidence";
@@ -252,6 +254,7 @@ async function deliverDiagram(input, options) {
       artifact: report.artifact,
       source: sourceIdentity,
       policy: report.policy,
+      canvas: report.canvas,
       errorCount: report.errorCount,
       warningCount: report.warningCount,
       visualReview: "not-performed",

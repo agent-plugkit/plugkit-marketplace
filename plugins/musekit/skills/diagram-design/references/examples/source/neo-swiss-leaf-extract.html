@@ -9,10 +9,11 @@
         box-sizing: border-box;
       }
       :root {
-        --color-paper: #f2f0eb;
+        --color-paper: #ffffff;
         --color-ink: #111111;
-        --color-ink-muted: #5a5a57;
+        --color-ink-muted: #5a5a5a;
         --color-accent: #2f62e8;
+        --color-on-accent: #ffffff;
         --font-text: "Inter", "Noto Sans SC", "Helvetica Neue", "Arial", "Source Han Sans SC",
           "Source Han Sans CN", "PingFang SC", "Microsoft YaHei", sans-serif;
         --font-mono: "IBM Plex Mono", "Noto Sans SC", "Menlo", "Consolas", "Source Han Sans SC",
@@ -26,6 +27,8 @@
         --leading-body: 1.55;
         --tracking-meta: 0.04em;
         --rule-width: 1px;
+        --rule-current: 6px;
+        --rule-state: 2px;
       }
       body {
         margin: 0;
@@ -82,7 +85,15 @@
       .stage {
         position: absolute;
         left: 48px;
-        width: 688px;
+        width: 672px;
+      }
+      /* 顶线单独画，固定 12 栏宽：成员压到右栏线时运行时会给分组右侧补 16 px 内距，分组边框会跟着变长 */
+      .stage::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 672px;
         border-top: var(--rule-width) solid var(--color-ink);
       }
       .idx {
@@ -104,36 +115,42 @@
         font-weight: var(--weight-strong);
       }
 
-      /* 投入的物料：无框，文字压在一条细线上 */
+      /* 开放形态：文字坐在线上；主线上的开放节点用 rule-current 宽的强调色线 */
       .mat {
         position: absolute;
-        padding: 0 0 8px;
+        padding: 0 0 8px 22px;
         border-bottom: var(--rule-width) solid var(--color-ink);
-        background: var(--color-paper);
+      }
+      .mat.on {
+        border-bottom: var(--rule-current) solid var(--color-accent);
+      }
+      /* 开放 · 例外：淡墨虚线 */
+      .waste {
+        position: absolute;
+        padding: 8px 0 0 22px;
+        /* 和连线的 dash "6 5" 一致；CSS 的 dashed 在 1px 下画成约 3/3，和连线对不上 */
+        background: repeating-linear-gradient(90deg, var(--color-ink-muted) 0 6px, transparent 6px 11px) top left / 100% var(--rule-width) no-repeat;
+        color: var(--color-ink-muted);
       }
       .mat h2,
       .step h2,
-      .end h2 {
-        font-weight: var(--weight-strong);
-      }
-      /* 弃去的一路：墨灰虚线框 */
-      .waste {
-        position: absolute;
-        padding: 16px;
-        border: var(--rule-width) dashed var(--color-ink-muted);
-        background: var(--color-paper);
-        color: var(--color-ink-muted);
-      }
       .waste h2 {
         font-weight: var(--weight-strong);
       }
 
-      /* 操作与中间产物：直角细线框 */
+      /* 闭合形态：直角，不描边，用色面。L0 浅灰面 */
       .step {
         position: absolute;
-        padding: 16px;
-        border: var(--rule-width) solid var(--color-ink);
-        background: var(--color-paper);
+        padding: 16px 8px 16px 22px;
+        background: color-mix(in srgb, var(--color-ink) 5%, var(--color-paper));
+      }
+      /* L1：浅灰面左缘一条 rule-current 宽的强调色条（内阴影，不改变外形，整理时仍是同一角色） */
+      .step.on {
+        box-shadow: inset var(--rule-current) 0 0 var(--color-accent);
+      }
+      /* L2：强调色浅色面 */
+      .step.key {
+        background: color-mix(in srgb, var(--color-accent) 18%, var(--color-paper));
       }
       .meta {
         font-size: var(--size-meta);
@@ -142,7 +159,7 @@
       }
       .cond {
         display: grid;
-        grid-template-columns: 273px 174px 1fr;
+        grid-template-columns: 290px 174px 1fr;
         margin: 0;
       }
       .cond dt {
@@ -150,23 +167,22 @@
         line-height: 1.5;
         color: var(--color-ink-muted);
       }
-      .cond dd {
-        margin: 0;
-      }
+      .cond dd,
       .cond div {
         margin: 0;
       }
 
-      /* 终点：墨底纸字 */
+      /* L3：强调色实色面，只放正文及以上的字 */
       .end {
         position: absolute;
-        padding: 16px;
-        border: var(--rule-width) solid var(--color-ink);
-        background: var(--color-ink);
-        color: var(--color-paper);
+        padding: 16px 8px 16px 22px;
+        background: var(--color-accent);
+        color: var(--color-on-accent);
       }
-      .end .meta {
-        color: var(--color-paper);
+      .end h2 {
+        font-size: var(--size-title);
+        line-height: var(--leading-title);
+        font-weight: var(--weight-strong);
       }
 
       .label {
@@ -195,8 +211,14 @@
         align-items: center;
         gap: 8px;
       }
-      footer svg {
-        display: block;
+      .sw-main {
+        width: 32px;
+        border-top: var(--rule-state) solid var(--color-ink);
+      }
+      .sw-waste {
+        width: 33px;
+        height: var(--rule-width);
+        background: repeating-linear-gradient(90deg, var(--color-ink-muted) 0 6px, transparent 6px 11px);
       }
     </style>
   </head>
@@ -211,7 +233,7 @@
         <section class="stage" data-diagram-group="s1" style="top: 144px; height: 248px">
           <div class="idx"><span class="no">01</span><span class="nm">制备</span></div>
           <div
-            class="mat"
+            class="mat on"
             data-diagram-node="sample"
             data-diagram-title="叶片样本"
             style="left: 116px; top: 16px; width: 266px"
@@ -229,7 +251,7 @@
             <p><span class="v">2 mL</span></p>
           </div>
           <section
-            class="step"
+            class="step on"
             data-diagram-node="grind"
             data-diagram-title="研磨"
             style="left: 116px; top: 128px; width: 556px"
@@ -241,7 +263,7 @@
         <section class="stage" data-diagram-group="s2" style="top: 392px; height: 136px">
           <div class="idx"><span class="no">02</span><span class="nm">离心</span></div>
           <section
-            class="step"
+            class="step on"
             data-diagram-node="spin"
             data-diagram-title="离心"
             style="left: 116px; top: 16px; width: 556px"
@@ -257,7 +279,7 @@
         <section class="stage" data-diagram-group="s3" style="top: 528px; height: 136px">
           <div class="idx"><span class="no">03</span><span class="nm">分离</span></div>
           <div
-            class="step"
+            class="step key"
             data-diagram-node="super"
             data-diagram-title="上清液"
             style="left: 116px; top: 16px; width: 440px"
@@ -279,7 +301,7 @@
         <section class="stage" data-diagram-group="s4" style="top: 664px; height: 144px">
           <div class="idx"><span class="no">04</span><span class="nm">并行检测</span></div>
           <article
-            class="step"
+            class="step on"
             data-diagram-node="assayA"
             data-diagram-title="A 份：蛋白浓度测定"
             style="left: 116px; top: 16px; width: 208px"
@@ -288,7 +310,7 @@
             <h2>蛋白浓度测定</h2>
           </article>
           <article
-            class="step"
+            class="step on"
             data-diagram-node="assayB"
             data-diagram-title="B 份：酶活性测定"
             style="left: 348px; top: 16px; width: 208px"
@@ -307,7 +329,7 @@
             style="left: 116px; top: 16px; width: 440px"
           >
             <h2>同一张记录表</h2>
-            <p class="meta">汇总两项结果</p>
+            <p>汇总两项结果</p>
           </div>
         </section>
 
@@ -318,24 +340,8 @@
       </main>
 
       <footer data-diagram-region="footer">
-        <span
-          ><svg width="32" height="8" aria-hidden="true">
-            <line x1="0" y1="4" x2="32" y2="4" stroke="#2F62E8" stroke-width="2" /></svg
-          >样本主路径</span
-        >
-        <span
-          ><svg width="32" height="8" aria-hidden="true">
-            <line
-              x1="0"
-              y1="4"
-              x2="32"
-              y2="4"
-              stroke="#5A5A57"
-              stroke-width="1"
-              stroke-dasharray="6 5"
-            /></svg
-          >弃去的一路</span
-        >
+        <span><i class="sw-main" aria-hidden="true"></i>主线（节点带色条或色面）</span>
+        <span><i class="sw-waste" aria-hidden="true"></i>弃去的一路</span>
       </footer>
     </div>
 
@@ -348,15 +354,15 @@
         "gap": 32,
         "fixedSize": false,
         "edges": [
-          { "id": "e1", "from": "sample", "to": "grind", "color": "#2F62E8", "width": 2, "fromPort": { "side": "bottom" }, "toPort": { "side": "top" } },
+          { "id": "e1", "from": "sample", "to": "grind", "color": "#111111", "width": 2, "fromPort": { "side": "bottom" }, "toPort": { "side": "top" } },
           { "id": "e2", "from": "buffer", "to": "grind", "color": "#111111", "width": 1, "fromPort": { "side": "bottom" }, "toPort": { "side": "top" } },
-          { "id": "e3", "from": "grind", "to": "spin", "color": "#2F62E8", "width": 2, "fromPort": { "side": "bottom" }, "toPort": { "side": "top" } },
-          { "id": "e4", "from": "spin", "to": "super", "color": "#2F62E8", "width": 2, "fromPort": { "side": "bottom" }, "toPort": { "side": "top" } },
-          { "id": "e5", "from": "spin", "to": "pellet", "color": "#5A5A57", "width": 1, "dash": "6 5", "fromPort": { "side": "bottom" }, "toPort": { "side": "top" } },
-          { "id": "e6", "from": "super", "to": "assayA", "color": "#2F62E8", "width": 2, "fromPort": { "side": "bottom" }, "toPort": { "side": "top", "at": 0.5 } },
-          { "id": "e7", "from": "super", "to": "assayB", "color": "#2F62E8", "width": 2, "fromPort": { "side": "bottom" }, "toPort": { "side": "top", "at": 0.5 } },
-          { "id": "e8", "from": "assayA", "to": "record", "color": "#111111", "width": 1, "fromPort": { "side": "bottom", "at": 0.5 }, "toPort": { "side": "top" } },
-          { "id": "e9", "from": "assayB", "to": "record", "color": "#111111", "width": 1, "fromPort": { "side": "bottom", "at": 0.5 }, "toPort": { "side": "top" } }
+          { "id": "e3", "from": "grind", "to": "spin", "color": "#111111", "width": 2, "fromPort": { "side": "bottom" }, "toPort": { "side": "top" } },
+          { "id": "e4", "from": "spin", "to": "super", "color": "#111111", "width": 2, "fromPort": { "side": "bottom" }, "toPort": { "side": "top" } },
+          { "id": "e5", "from": "spin", "to": "pellet", "color": "#5A5A5A", "width": 1, "dash": "6 5", "fromPort": { "side": "bottom" }, "toPort": { "side": "top" } },
+          { "id": "e6", "from": "super", "to": "assayA", "color": "#111111", "width": 2, "fromPort": { "side": "bottom" }, "toPort": { "side": "top", "at": 0.5 } },
+          { "id": "e7", "from": "super", "to": "assayB", "color": "#111111", "width": 2, "fromPort": { "side": "bottom" }, "toPort": { "side": "top", "at": 0.5 } },
+          { "id": "e8", "from": "assayA", "to": "record", "color": "#111111", "width": 2, "fromPort": { "side": "bottom", "at": 0.5 }, "toPort": { "side": "top" } },
+          { "id": "e9", "from": "assayB", "to": "record", "color": "#111111", "width": 2, "fromPort": { "side": "bottom", "at": 0.5 }, "toPort": { "side": "top" } }
         ]
       }
     </script>

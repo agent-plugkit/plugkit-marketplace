@@ -4,16 +4,16 @@ category: typography
 nature: value
 name: 轻声标题与仪器读数
 status: draft
-scenes: [graphic, web]
+scenes: [graphic, web, slides, diagram, data]
 affinity: [frosted-grid]
 conflicts: []
 tokens:
   font-display:
-    value: Inter
-    role: 西文标题与大号数字；替代来源应用的 Manrope Variable
+    value: Manrope
+    role: 西文标题与大号数字
   font-text:
-    value: Inter
-    role: 西文正文与界面文字；替代 Manrope Variable
+    value: Manrope
+    role: 西文正文与界面文字
   font-cjk:
     value: Noto Sans SC
     role: 中文全部层级；替代 PingFang SC，PingFang SC 留在回退栈里
@@ -21,8 +21,8 @@ tokens:
     value: IBM Plex Mono
     role: 一切计量：数量、日期、时长、编号、按键；替代 SF Mono
   weight-display:
-    value: 400
-    role: 标题与大号数字。来源原值 300，注册表加载不到，取最接近的 400
+    value: 300
+    role: 标题与大号数字：细字是这套风格的声音
   weight-text:
     value: 400
     role: 正文
@@ -47,9 +47,15 @@ tokens:
   size-label:
     value: 14px
     role: 按钮、导航与小控件
+  size-ui:
+    value: 14px
+    role: 应用界面的正文、表格和输入框；官网正文仍用 `size-body`
+  size-ui-label:
+    value: 13px
+    role: 应用界面的按钮、分段、标签和表头
   size-meta:
     value: 12px
-    role: 等宽计量小字
+    role: 小字：次要计量、表头、图例、注记、来源和声明；数字和西文用等宽字，中文用正文字体
   leading-display:
     value: 1.1
   leading-display-cjk:
@@ -86,11 +92,13 @@ tokens:
 ## 要点
 
 - 一个大号、轻字重的标题给画面一个安静的声音；其余文字都小，层级靠字号和字重差，不靠颜色、全大写或加宽字距。
-- 字重只有 400 和 500 两档，最重 500。没有 semibold、bold；需要强调时放大字号或留白。
-- 凡是计量（数量、日期、时长、编号、按键）一律用 `font-mono` 和 tabular numbers；正文和说明不用等宽。次要的计量用 `size-meta`；读者此行就是来找的计量（首屏的日期地点、日程的时间）是主信息，用 `size-body`，海报上也至少用 `size-body`。等宽字体只排西文、数字和符号，含中文的计量值改用正文字体。
-- 大号数字用 `size-figure`、`weight-display`、`tracking-figure`，与标题同一声线。
+- 字重三档：标题和大号数字 300，正文 400，按钮、标签和小标题 500。最重 500，没有 semibold、bold；需要强调时放大字号或留白。300 只给 `size-title` 以上的字，小字用 300 会发虚。
+- 凡是计量（数量、日期、时长、编号、按键）一律用 `font-mono` 和 tabular numbers；正文和说明不用等宽。次要的计量用 `size-meta`；读者此行就是来找的计量（首屏的日期地点、日程的时间）是主信息，用 `size-body`，海报上也至少用 `size-body`。字体按值分，不按行分：只由数字、西文和符号组成的值（`2026.12.13`、`T12`、`f/5.6`）用等宽字；含中文的值（「2026 年 12 月 13 日」「单位：册」）整个用正文字体，数字开 tabular numbers。一行里可以并排两种值，各用各的字体；不在一个值里逐字混排。
+- 大号数字（统计数、结论数，`size-figure` 和 `size-headline` 的 `+450`、`66%` 这类）用 `font-display`、`weight-display`，与标题同一声线，开 tabular numbers；不用等宽字，等宽字体没有 300。`size-figure` 的再加 `tracking-figure`。日期、编号这类计量放大时（海报上到 `size-headline`）仍是等宽。
+- `tracking-headline`、`tracking-title` 是西文的值；中文的各级标题都不收紧，字距用 `tracking-display-cjk`。
+- 应用界面（后台、工具、仪表盘）用更密的一档：正文、表格和输入框 `size-ui`，按钮、分段和标签 `size-ui-label`，表头和计量仍是 `size-meta`；页面名和大号数字不变。官网、落地页和海报不用这一档。
 - 正文行长不超过约 65–75 个拉丁字符。
 
 ## 适用与边界
 
-来源应用原用的字体是 Manrope Variable（OFL-1.1，未登记进 Musekit 字体注册表）、PingFang SC 和 SF Mono；后两者是 Apple 系统字体，用户没有授权。这里换成注册表里的 Inter、Noto Sans SC 和 IBM Plex Mono。差异：Inter 比 Manrope 更中性、字形不那么圆宽；注册表只加载 400 起的字重，项目标题的 300 细字（中文由 PingFang 的细体渲染）落成 400 后明显变重，「轻声」主要靠大字号与大量留白维持。PingFang SC 仍在 Noto Sans SC 的回退栈里：用户说明它在苹果设备上可以免费使用，网页上它只在 Noto Sans SC 加载失败时出现；导出海报不依赖它。
+西文用 Manrope（OFL-1.1），和来源一致，只取 300、400、500 三档。来源的中文和等宽字体是 Apple 系统字体 PingFang SC 和 SF Mono，用户没有授权，这里换成注册表里的 Noto Sans SC 和 IBM Plex Mono；中文标题同样用 300。PingFang SC 仍在 Noto Sans SC 的回退栈里：它在苹果设备上可以免费使用，网页上只在 Noto Sans SC 加载失败时出现；导出海报不依赖它。字体加载失败时细字会回退成系统的常规体，标题明显变重，导出前看一眼 `document.fonts` 有没有失败的。

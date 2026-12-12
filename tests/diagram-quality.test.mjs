@@ -103,6 +103,36 @@ test("facing endpoints share one coordinate, and a row keeps one straight line",
     }
   }
 });
+test("a line through nodes of different sizes keeps one coordinate", () => {
+  const through = [
+    { id: "e1", from: "A", to: "B" },
+    { id: "e2", from: "B", to: "C" },
+    { id: "e3", from: "C", to: "D" },
+  ];
+  // A tall node in the middle used to pull the next segment to the middle
+  // of its overlap; the line keeps the coordinate of its best-centered part.
+  const y = facing(
+    {
+      A: card(0, 0, 266),
+      B: card(200, 0, 266),
+      C: card(400, 0, 556),
+      D: card(600, 0, 324),
+    },
+    through,
+  );
+  for (const id of ["e1", "e2", "e3"])
+    for (const endpoint of ["fromPort", "toPort"])
+      assert.equal(y(id, endpoint), 133);
+  // A short node at the end cannot reach that coordinate, so the whole line
+  // takes the nearest one every node allows.
+  const short = facing(
+    { A: card(0, 0, 600), B: card(200, 0, 600), C: card(400, 0, 200) },
+    through.slice(0, 2),
+  );
+  for (const id of ["e1", "e2"])
+    for (const endpoint of ["fromPort", "toPort"])
+      assert.equal(short(id, endpoint), 180);
+});
 test("straight endpoints keep side order, spacing and node clearance, while slivers stay orthogonal", () => {
   const fan = [
     { id: "e1", from: "A", to: "B" },

@@ -17,20 +17,21 @@ description: 设计风格与灵感库：按场景检索已验证的风格 Templa
 python3 scripts/muse.py search --scene graphic 理性 秩序
 python3 scripts/muse.py show neo-swiss
 python3 scripts/muse.py resolve neo-swiss --scene web --variant cobalt --out <作品目录>/style.md
+python3 scripts/muse.py resolve neo-swiss --scene web --with data --out <作品目录>/style.md
 python3 scripts/muse.py list seeds --category color
 python3 scripts/muse.py fit neo-swiss --scene graphic --chars 5 --span 12
 ```
 
 ## 从请求到 style.md
 
-1. **定下查询。** 明确场景（`graphic`、`web`、`slides`、`diagram`、`data`）、内容气质和硬约束（品牌色、指定字体、既有设计系统）。由 Workflow 调用时，这些来自它的 Brief。完成标准：能写出一条带 `--scene` 的检索。
+1. **定下查询。** 明确场景（`graphic`、`web`、`slides`、`diagram`、`data`）、内容气质、硬约束（品牌色、指定字体、既有设计系统）和场景默认之外要的颜色组。由 Workflow 调用时，这些来自它的 Brief。完成标准：能写出一条带 `--scene` 的检索。
 2. **按风格来源分支。**
    - 用户给了品牌规范、设计系统或参考图：按[字段约定](references/schema.md)当场写一份只为这次制作用的 `source: user` 的 Template，放在作品目录里，`check <路径>` 通过后进入第 4 步。用户说以后还要反复用，或要从整个网站、代码库、设计系统里提取时，交给 `style-builder`，它把风格存进用户项目的 `musekit/<id>/`。字体对照注册表处理：用户指定的版权字体，先问对方是否持有授权；持有就使用，开源替代作为回退；没有就换成注册表里的开源替代，并在 Template 里写明替换和差异。
    - 用户点名了自己项目里的风格（用户风格目录 `musekit/<id>/` 里的 `template.md`）：直接读这个文件，确认它声明了本场景和所需的变体，`check <路径>` 通过后进入第 4 步，`resolve` 时传这个路径。
-   - 用户点名了库里的风格：用 `show` 确认后进入第 4 步。由 Workflow 调用时，Workflow 先写完 Brief 再来解析：变体和场景约束从 Brief 里来。
+   - 用户点名了库里的风格：用 `show <id>` 确认它声明了本场景和所需的变体，再进入第 4 步。`show` 只打摘要（状态、场景和适配是否已写、变体、样张路径）；风格的值和规则在第 4 步 resolve 出的 `style.md` 里，制作时不读 Template 原文。由 Workflow 调用时，Workflow 先写完 Brief 再来解析：变体和场景约束从 Brief 里来。
    - 其余情况进入第 3 步。
 3. **检索并让用户选择。** 运行 `search --scene <场景> <气质词>`。检索词用气质词（理性、安静、好玩），不用内容词（报告、实验）：内容词只会命中正文里的偶然出现。同分时，已写本场景适配的风格排在前面。给出 2–3 个候选，每个附一句适配理由、样张路径、状态，以及本场景适配是否已写。等用户选定；请求里说了「直接做」就取第一名，并说明选了哪个、为什么，以及它与请求气质不贴合的地方。无命中时，输出会列出本场景可用的气质词，从中挑与 Brief 最接近的再检索。只有 1 个合适的候选时，给出它和理由，同样等用户确认。没有合适的风格时，如实说明缺口：用户在场时，问对方是用最接近的风格还是混搭；用户要求直接做时，用最接近的风格，并在交付里写明不贴合之处。经用户同意，可以用 `compose` 组合 Seed 成混搭 Template：有冲突的组合会被拒绝，缺少亲和声明的 Seed 要写明采用理由，生成后补写精神、文法与常见误用。完成标准：确定一个 Template 和它的变体。
-4. **解析。** 运行 `resolve <template> --scene <场景> [--variant <变体>] --out <作品目录>/style.md`，交给 Workflow。风格同时有 `light` 和 `dark` 两个变体时，web 场景不传 `--variant` 就得到跟随系统深浅色的 `style.md`；Brief 只要一种外观时传那个变体。完成标准：文件已写出，状态和适配情况在文件中可见。
+4. **解析。** 运行 `resolve <template> --scene <场景> [--variant <变体>] [--with interface|data] --out <作品目录>/style.md`，交给 Workflow。风格同时有 `light` 和 `dark` 两个变体时，web 场景不传 `--variant` 就得到跟随系统深浅色的 `style.md`；Brief 只要一种外观时传那个变体。Template 声明了深浅轴（`variants.schemes`）的风格，`--variant` 选强调色，不传 `--scheme` 时 web 跟随系统，只要一种外观时传 `--scheme light|dark`。场景只给默认的颜色组（见[字段约定](references/schema.md#颜色组)），Brief 写明要的额外组用 `--with` 加上，可以重复。完成标准：文件已写出，状态、适配情况和取了哪几组颜色（`color-groups`）在文件中可见。
 
 纯灵感请求停在第 3 步：展示候选和样张，不进入制作。
 

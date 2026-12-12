@@ -46,8 +46,20 @@ def main():
     style = read_style(args.style)
     tokens, data = style["tokens"], style["data"]
 
-    for font in sorted(args.fonts.glob("*.[ot]tf")) if args.fonts else []:
-        font_manager.fontManager.addfont(str(font))
+    # 注册字体目录里的字体，并删掉系统里的同名字体：否则 findfont 仍可能取系统那份。
+    local = set()
+    if args.fonts:
+        root = args.fonts.resolve()
+        files = sorted(root.glob("*.[ot]tf"))
+        for font in files:
+            font_manager.fontManager.addfont(str(font))
+        local = {font_manager.FontProperties(fname=font).get_name() for font in files}
+        font_manager.fontManager.ttflist = [
+            f for f in font_manager.fontManager.ttflist if f.name not in local or Path(f.fname).resolve().parent == root]
+    for name in local:
+        path = Path(font_manager.findfont(font_manager.FontProperties(family=name), fallback_to_default=False))
+        if path.resolve().parent != root:
+            raise SystemExit(f"{name} 取到了字体目录之外的 {path}")
     plt.rcParams.update({
         "font.family": [tokens["font-text"], tokens["font-cjk"], "DejaVu Sans"],
         "font.size": 8,
@@ -91,7 +103,7 @@ def main():
     ax.set_xlabel("Condition", fontsize=9)
     ax.set_ylabel("Response (ms)", fontsize=9)
     ax.spines[["top", "right"]].set_visible(False)
-    ax.yaxis.grid(True, color=tokens["ink-muted"], alpha=0.3, linewidth=0.5)
+    ax.yaxis.grid(True, color=tokens["ink-muted"], alpha=0.35, linewidth=0.5)
     ax.set_axisbelow(True)
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     # 图注与纵轴起在同一条竖线上。

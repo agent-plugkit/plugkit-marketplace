@@ -4,39 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>栖苇植物园 春季开放日</title>
-<meta name="description" content="栖苇植物园春季开放日，2027.04.03—04.05，每天两场，预约入园。虚构示例活动。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
 <style>
 :root {
   --color-paper: #E9EAE8;
   --color-ink: #111111;
   --color-ink-muted: #4A4B4A;
-  --color-accent: #111111;
-  --color-on-accent: #E9EAE8;
-  --color-veil: rgba(233, 234, 232, 0.55);
-  --color-veil-hover: rgba(233, 234, 232, 0.7);
+  --color-accent: #2A2A2A;
+  --color-on-accent: #F4F4F3;
+  --color-veil: rgba(255, 255, 255, 0.5);
+  --color-veil-strong: rgba(255, 255, 255, 0.66);
+  --color-veil-edge: rgba(255, 255, 255, 0.8);
+  --color-glow: #FFFFFF;
+  --color-photo-light: #C9D4D9;
+  --color-photo-deep: #34443B;
   --color-veil-floor: #808080;
-  --color-rule: rgba(17, 17, 17, 0.18);
-  --font-display: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-text: "Inter", "Noto Sans SC", "Helvetica Neue", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-cjk: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --weight-display: 900;
+  --color-haze-floor: #BDBDBB;
+  --color-haze-wash: rgba(233, 234, 232, 0.45);
+  --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  --font-text: "Source Serif 4", "Noto Serif SC", "Georgia", "Times New Roman", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  --font-cjk: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  --weight-display: 700;
   --weight-text: 400;
-  --weight-strong: 700;
+  --weight-strong: 600;
   --size-display: 240px;
   --size-figure: 72px;
+  --size-subtitle: 22px;
   --size-title: 20px;
-  --size-body: 17px;
+  --size-body: 16px;
   --size-meta: 13px;
   --leading-display: 1;
   --leading-figure: 1;
-  --leading-title: 1.25;
-  --leading-body: 1.6;
-  --leading-meta: 1.4;
-  --tracking-figure: -0.03em;
-  --tracking-title: -0.01em;
+  --leading-title: 1.3;
+  --leading-body: 1.65;
+  --leading-meta: 1.45;
+  --tracking-body: 0.03em;
+  --tracking-caps: 0.28em;
+  --tracking-figure: -0.02em;
   --canvas-width: 1440px;
   --canvas-height: 900px;
   --columns: 12;
@@ -56,8 +62,42 @@
   --space-8: 96px;
   --space-9: 128px;
   --space-10: 192px;
-  --veil-filter: blur(12px) saturate(1.05);
-  --shadow: none;
+  --radius-control: 8px;
+  --radius-container: 14px;
+  --radius-overlay: 18px;
+  --radius-badge: 6px;
+  --control-height: 42px;
+  --row-height: 50px;
+  --elevation-raised: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 12px 28px -14px rgba(40, 30, 20, 0.36);
+  --elevation-overlay: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 36px 80px -24px rgba(30, 22, 14, 0.5);
+  --elevation-glow: 0 0 0 4px rgba(255, 255, 255, 0.6), 0 0 22px 2px rgba(255, 255, 255, 0.75);
+  --elevation-dot: 0 0 8px 1px currentColor;
+  --veil-filter: blur(40px) saturate(2) brightness(1.1);
+  --haze-filter: blur(72px) saturate(1.3);
+  --rule-width: 1px;
+  --control-border: 1px;
+  --rule-state: 2px;
+  --color-surface: #E9EAE8;
+  --color-field: #E9EAE8;
+  --color-overlay: rgba(17, 17, 17, 0.18);
+  --color-rule: rgba(255, 255, 255, 0.62);
+  --color-field-border: rgba(17, 17, 17, 0.5);
+  --color-hover: rgba(255, 255, 255, 0.24);
+  --color-selected: rgba(255, 255, 255, 0.6);
+  --color-focus: #111111;
+  --color-disabled: rgba(17, 17, 17, 0.38);
+  --color-info: #3F618B;
+  --color-info-surface: rgba(63, 97, 139, 0.1);
+  --color-on-info: #E9EAE8;
+  --color-success: #276A51;
+  --color-success-surface: rgba(39, 106, 81, 0.1);
+  --color-on-success: #E9EAE8;
+  --color-warning: #755C00;
+  --color-warning-surface: rgba(117, 92, 0, 0.1);
+  --color-on-warning: #E9EAE8;
+  --color-error: #9B424D;
+  --color-error-surface: rgba(155, 66, 77, 0.1);
+  --color-on-error: #E9EAE8;
   --column-width: 87.33px;
 }
 /* tablet */
@@ -82,175 +122,251 @@
   }
 }
 /* Values outside style.md: menu button 44px; frame heights 90svh (80svh on phones), fixed 720 / 648px on landscape phones;
-   112px glyph below 360px; reserve corner top at 22%; height caps on the strip and corner glyphs. */
+   112px glyph below 360px; route card bands 40% of the card; paths band top 8% and 44% high; reserve corner top 26%; height caps on the strip and corner glyphs. */
 :root { --bar-h: var(--space-7); --menu-h: 44px; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-padding-top: calc(var(--bar-h) + var(--space-4)); }
-body { background: var(--color-paper); color: var(--color-ink); font: var(--weight-text) var(--size-body)/var(--leading-body) var(--font-text); }
+body { background: var(--color-paper); color: var(--color-ink); font: var(--weight-text) var(--size-body)/var(--leading-body) var(--font-cjk); letter-spacing: var(--tracking-body); }
 a { color: inherit; }
 ul, ol { list-style: none; }
-button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
+:focus-visible { outline: var(--rule-width) solid var(--color-focus); outline-offset: 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .nw { white-space: nowrap; }
-.tag { font: var(--weight-text) var(--size-meta)/var(--leading-meta) var(--font-cjk); margin-left: var(--space-2); white-space: nowrap; }
+/* the italic tier: only Western words and figures, never Chinese */
+.it { font-family: var(--font-text); font-style: italic; letter-spacing: 0; }
+.caps { display: block; font: var(--weight-text) 11px/1.4 var(--font-text); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-ink-muted); }
+.tag { font-size: var(--size-meta); margin-left: var(--space-2); white-space: nowrap; }
+
+/* ---------- the haze field: the hero photo dissolved into light, under everything after the hero ---------- */
+/* a pre-blurred image (haze-filter baked in, see the example notes) so the fixed layer costs no live filter */
+.haze { position: fixed; inset: 0; z-index: -1; background: url("haze.jpg") center / cover; }
+.haze::after { content: ""; position: absolute; inset: 0; background: var(--color-haze-wash); }
+
+/* ---------- veils ---------- */
+/* a frame veil and a big sheet: plain veil and the veil filter, no shadow */
+.veil, .sheet, .bar, .foot { background: var(--color-veil); -webkit-backdrop-filter: var(--veil-filter); backdrop-filter: var(--veil-filter); color: var(--color-ink); }
+/* a control veil: thicker at the top, a hairline edge, a top highlight and a soft shadow */
+.cv { background: linear-gradient(180deg, var(--color-veil-strong), color-mix(in srgb, var(--color-veil) 68%, transparent) 70%);
+  -webkit-backdrop-filter: var(--veil-filter); backdrop-filter: var(--veil-filter);
+  border: var(--control-border) solid var(--color-veil-edge); box-shadow: var(--elevation-raised); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .veil, .sheet, .bar, .foot, .panel, .cv { background: var(--color-paper); }
+  .cv { border-color: var(--color-field-border); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .veil, .sheet, .bar, .foot, .panel, .cv { background: var(--color-paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .cv { border-color: var(--color-field-border); }
+}
+
+/* ---------- buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--control-height); padding: 0 22px; border-radius: var(--radius-control);
+  font: var(--weight-text) var(--size-body)/1 var(--font-cjk); letter-spacing: .1em; color: var(--color-ink); text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color 180ms ease, box-shadow 180ms ease; }
+.btn:hover { background: var(--color-veil-strong); }
+.btn:focus-visible { box-shadow: var(--elevation-raised), var(--elevation-glow); }
+.btn.primary { background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 76%, transparent), color-mix(in srgb, var(--color-accent) 88%, transparent));
+  color: var(--color-on-accent); border-color: color-mix(in srgb, var(--color-on-accent) 30%, transparent); }
+.btn.primary:hover { background: var(--color-accent); box-shadow: var(--elevation-raised), var(--elevation-glow); }
+.menu-btn { display: none; height: var(--menu-h); }
 
 /* ---------- frames ---------- */
 .frame { position: relative; overflow: hidden; container-type: inline-size; --fh: 90svh; height: var(--fh); }
 .frame.hero { --fh: 100svh; }
 .frame > picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.veil { --cw: calc((100cqw - 2 * var(--margin) - (var(--columns) - 1) * var(--gutter)) / var(--columns));
-  position: absolute; background: var(--color-veil); -webkit-backdrop-filter: var(--veil-filter); backdrop-filter: var(--veil-filter);
-  padding: var(--veil-padding); color: var(--color-ink); }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .veil { background: var(--color-paper); } }
-@media (prefers-reduced-transparency: reduce) { .veil { background: var(--color-paper); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.frame .veil { --cw: calc((100cqw - 2 * var(--margin) - (var(--columns) - 1) * var(--gutter)) / var(--columns)); position: absolute; padding: var(--veil-padding); }
 .upper, .lower { display: flex; flex-direction: column; align-items: flex-start; }
-.navrow { display: flex; gap: var(--space-4); font-family: var(--font-cjk); margin-bottom: var(--space-4); white-space: nowrap; }
+.navrow { display: flex; gap: var(--space-4); margin-bottom: var(--space-4); white-space: nowrap; }
 .navrow a { text-decoration: none; }
-.navrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.navrow a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: var(--rule-width); }
 .navrow .brand { font-weight: var(--weight-strong); }
-/* the menu is a quiet outlined button, so the frame keeps one solid action */
-.menu-btn { display: none; min-height: var(--menu-h); padding: 0 var(--space-3); border: 1px solid var(--color-ink); background: transparent; color: var(--color-ink); font: var(--weight-text) var(--size-body)/1 var(--font-cjk); cursor: pointer; }
-.hero .menu-btn { margin-bottom: var(--space-3); }
-.glyph { font: var(--weight-display) var(--size-display)/1 var(--font-display); white-space: nowrap; pointer-events: none; user-select: none;
+.glyph { font: var(--weight-display) var(--size-display)/1 var(--font-display); letter-spacing: 0; white-space: nowrap; pointer-events: none; user-select: none;
   margin: calc(-1em * var(--ink-t, 0)) calc(-1em * var(--ink-r, 0)) calc(-1em * var(--ink-b, 0)) calc(-1em * var(--ink-l, 0)); }
-.title { font: var(--weight-strong) var(--size-title)/var(--leading-title) var(--font-cjk); letter-spacing: var(--tracking-title); margin-top: var(--space-3); }
-.figure { font: var(--weight-strong) var(--size-figure)/var(--leading-figure) var(--font-text); letter-spacing: var(--tracking-figure); font-variant-numeric: tabular-nums; margin-bottom: var(--space-3); }
-.figure small { font: var(--weight-strong) var(--size-title)/1 var(--font-cjk); letter-spacing: 0; margin-left: var(--space-1); }
-.lower p { font-variant-numeric: tabular-nums; }
-.cta { display: inline-block; margin-top: var(--space-4); background: var(--color-accent); color: var(--color-on-accent); font: var(--weight-strong) var(--size-body)/1 var(--font-cjk); padding: var(--space-3) var(--space-4); text-decoration: none; border: 0; cursor: pointer; }
-.cta:focus-visible { outline-offset: 3px; }
+.sub { font-size: var(--size-subtitle); line-height: var(--leading-title); margin-top: var(--space-4); }
+.title { font: var(--weight-display) var(--size-title)/var(--leading-title) var(--font-display); letter-spacing: var(--tracking-body); margin-top: var(--space-2); }
+.glyph + .title { margin-top: var(--space-4); }
+.figure { font: var(--weight-text) var(--size-figure)/var(--leading-figure) var(--font-text); font-style: italic; letter-spacing: var(--tracking-figure); font-variant-numeric: tabular-nums; margin-bottom: var(--space-3); }
+.figure small { font: var(--weight-text) var(--size-title)/1 var(--font-cjk); font-style: normal; letter-spacing: var(--tracking-body); margin-left: var(--space-2); }
+.lower .date { font-size: var(--size-subtitle); line-height: var(--leading-title); font-variant-numeric: tabular-nums; }
+.lower .btn { margin-top: var(--space-4); }
 .br { display: inline; }
 .narrow-only, .upto1100 { display: none; }
 
-/* ≥1101: hero strip (columns 9–12 + bleed), paths band hung mid-frame, reserve corner bottom-left (columns 1–5) */
-.hero .veil { top: 0; bottom: 0; right: 0; left: calc(var(--margin) + 8 * (var(--cw) + var(--gutter))); display: flex; flex-direction: column; justify-content: space-between; container-type: inline-size; }
+/* ≥1101: hero strip (columns 9–12 + bleed), paths band hung across the upper frame, reserve corner bottom-left (columns 1–5) */
+.hero .veil { top: 0; bottom: 0; right: 0; left: calc(var(--margin) + 8 * (var(--cw) + var(--gutter))); border-left: var(--rule-width) solid var(--color-veil-edge);
+  display: flex; flex-direction: column; justify-content: space-between; container-type: inline-size; }
 .hero .veil .glyph, .reserve .veil .glyph { font-size: calc(100cqw / var(--ink-w, 1)); }
-/* wide but short screens: the strip glyph is also capped by what the frame height leaves (nav row, title, lower group, a space-6 gap) */
-/* the reserve corner starts at the hedge-and-sky boundary (top 22%); its glyph is capped by what the corner height leaves */
-.reserve .veil { --lower: calc(var(--size-figure) + var(--space-3) + var(--size-body) * var(--leading-body) + var(--space-4) + var(--size-body) + 2 * var(--space-3)); }
-.reserve .veil .glyph { font-size: min(calc(100cqw / var(--ink-w, 1)), calc((var(--fh) * 0.78 - 2 * var(--veil-padding) - var(--space-3) - var(--size-title) * var(--leading-title) - var(--lower) - var(--space-6)) / var(--ink-h, 1))); }
-/* short desktop screens: the key figure goes first (typography Seed order), so the glyph keeps 6× the title */
-@media (min-width: 1101px) and (max-height: 760px) { .reserve .veil .figure { display: none; } .reserve .veil { --lower: calc(var(--size-body) * var(--leading-body) + var(--space-4) + var(--size-body) + 2 * var(--space-3)); } }
-.hero .veil .glyph { font-size: min(calc(100cqw / var(--ink-w, 1)), calc((100svh - 2 * var(--veil-padding) - var(--size-body) * var(--leading-body) - var(--space-4) - var(--space-3) - var(--size-title) * var(--leading-title) - 3 * var(--size-body) * var(--leading-body) - var(--space-4) - var(--size-body) - 2 * var(--space-3) - var(--space-6)) / var(--ink-h, 1))); }
-.band { left: 0; right: 0; display: grid; grid-template-columns: auto auto; justify-content: space-between; column-gap: var(--space-5); }
+/* short screens: the strip glyph is also capped by what the frame height leaves (nav row, subtitle, title, lower group, a space-6 gap) */
+.hero .veil .glyph { font-size: min(calc(100cqw / var(--ink-w, 1)), calc((100svh - 2 * var(--veil-padding) - var(--size-body) * var(--leading-body) - var(--space-4)
+  - var(--space-4) - var(--size-subtitle) * var(--leading-title) - var(--space-2) - var(--size-title) * var(--leading-title)
+  - var(--size-subtitle) * var(--leading-title) - 2 * var(--size-body) * var(--leading-body) - var(--space-4) - var(--control-height) - var(--space-6)) / var(--ink-h, 1))); }
+.band { left: 0; right: 0; display: grid; grid-template-columns: auto auto; justify-content: space-between; align-content: space-between; column-gap: var(--space-5); }
 .band .lower { align-self: end; }
-.band .glyph { font-size: min(var(--size-display), calc(var(--fh) * var(--veil-max) - 2 * var(--veil-padding) - var(--rest))); }
-.paths .veil { top: 32%; --rest: calc(var(--size-title) * var(--leading-title) + var(--space-3)); }
-.reserve .veil { left: 0; bottom: 0; top: 22%; width: calc(var(--margin) + 5 * var(--cw) + 4 * var(--gutter)); display: flex; flex-direction: column; justify-content: space-between; container-type: inline-size; }
+.band .glyph { font-size: min(var(--size-display), calc((var(--bh) - 2 * var(--veil-padding) - var(--rest)) / var(--ink-h, 1))); }
+.paths .veil { --bh: calc(var(--fh) * 0.44); top: 8%; height: var(--bh); border-block: var(--rule-width) solid var(--color-veil-edge);
+  --rest: calc(var(--space-4) + var(--size-title) * var(--leading-title)); }
+/* the reserve corner starts in the sky above the hedge (top 26%); its glyph is capped by what the corner height leaves */
+.reserve .veil { left: 0; bottom: 0; top: 26%; width: calc(var(--margin) + 5 * var(--cw) + 4 * var(--gutter)); border-top: var(--rule-width) solid var(--color-veil-edge); border-right: var(--rule-width) solid var(--color-veil-edge);
+  display: flex; flex-direction: column; justify-content: space-between; container-type: inline-size;
+  --lower: calc(var(--size-figure) + var(--space-3) + var(--size-body) * var(--leading-body) + var(--space-4) + var(--control-height)); }
+.reserve .veil .glyph { font-size: min(calc(100cqw / var(--ink-w, 1)), calc((var(--fh) * 0.74 - 2 * var(--veil-padding) - var(--space-4) - var(--size-title) * var(--leading-title) - var(--lower) - var(--space-6)) / var(--ink-h, 1))); }
+/* short desktop screens: the key figure goes first (typography Seed order), so the glyph keeps 6× the title */
+@media (min-width: 1101px) and (max-height: 760px) { .reserve .veil .figure { display: none; } .reserve .veil { --lower: calc(var(--size-body) * var(--leading-body) + var(--space-4) + var(--control-height)); } }
 
-/* ---------- sticky bar and menu panel ---------- */
+/* ---------- sticky veil band and menu panel ---------- */
 .bar { position: fixed; top: 0; left: 0; right: 0; z-index: 10; height: var(--bar-h); padding: 0 var(--margin); display: flex; align-items: center; justify-content: space-between;
-  background: var(--color-paper); border-bottom: 1px solid var(--color-rule); font-family: var(--font-cjk);
-  transform: translateY(-100%); visibility: hidden; transition: transform 180ms ease, visibility 0s linear 180ms; }
-.bar.on { transform: none; visibility: visible; transition: transform 180ms ease, visibility 0s; }
+  border-bottom: var(--rule-width) solid var(--color-veil-edge);
+  opacity: 0; visibility: hidden; transition: opacity 180ms ease, visibility 0s linear 180ms; }
+.bar.on { opacity: 1; visibility: visible; transition: opacity 180ms ease, visibility 0s; }
 .bar .brand { font-weight: var(--weight-strong); text-decoration: none; }
 .bar nav ul { display: flex; gap: var(--space-5); }
 .bar nav a { text-decoration: none; padding: var(--space-2) 0; }
-.bar nav a:hover, .bar nav a[aria-current="true"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.panel { position: fixed; top: 0; left: 0; right: 0; z-index: 20; background: var(--color-paper); border-bottom: 1px solid var(--color-rule); padding: var(--space-3) var(--margin) var(--space-5); font-family: var(--font-cjk); }
+.bar nav a:hover { text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 6px; }
+.panel { position: fixed; top: 0; left: 0; right: 0; z-index: 20; padding: var(--space-3) var(--margin) var(--space-5);
+  background: var(--color-veil-strong); -webkit-backdrop-filter: var(--veil-filter); backdrop-filter: var(--veil-filter);
+  border-bottom: var(--rule-width) solid var(--color-veil-edge); border-radius: 0 0 var(--radius-container) var(--radius-container); box-shadow: var(--elevation-overlay); }
 .panel[hidden] { display: none; }
 .panel .row { display: flex; justify-content: space-between; align-items: center; min-height: var(--menu-h); margin-bottom: var(--space-3); }
 .panel .brand { font-weight: var(--weight-strong); }
-.panel li a { display: block; padding: var(--space-3) 0; font: var(--weight-strong) var(--size-title)/var(--leading-title) var(--font-cjk); text-decoration: none; border-top: 1px solid var(--color-rule); }
+.panel .menu-btn { display: inline-flex; }
+.panel li a { display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-3) 0; font: var(--weight-display) var(--size-title)/var(--leading-title) var(--font-display); text-decoration: none; border-top: var(--rule-width) solid var(--color-rule); }
+.panel li a .it { font-weight: var(--weight-text); font-size: var(--size-meta); color: var(--color-ink-muted); }
 
-/* ---------- plain sections ---------- */
-.plain { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); padding: 0 var(--margin); margin-top: var(--space-8); }
-.plain > .head { grid-column: 1 / 4; }
-.plain > .body { grid-column: 4 / 10; font-family: var(--font-cjk); max-width: 40em; } /* at most 40 汉字 a line */
-.frame + .plain { margin-top: var(--space-8); }
-.plain + .frame { margin-top: var(--space-10); }
-h2.sec { font: var(--weight-strong) var(--size-title)/var(--leading-title) var(--font-cjk); letter-spacing: var(--tracking-title); }
-.lede { margin-bottom: var(--space-5); }
-.plain p, .plain dd { text-wrap: pretty; }
-.facts { border-top: 1px solid var(--color-rule); }
-.facts div { display: grid; grid-template-columns: var(--space-9) 1fr; column-gap: var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-rule); }
+/* ---------- sheets: long text and the form lie on a big veil anchored to the left or right edge of the haze field ---------- */
+.sheet { --cw: calc((100vw - 2 * var(--margin) - (var(--columns) - 1) * var(--gutter)) / var(--columns));
+  position: relative; margin-top: var(--space-8); padding: var(--space-8) var(--space-7); }
+.sheet.left { width: calc(var(--margin) + 7 * var(--cw) + 6 * var(--gutter) + var(--space-7)); padding-left: var(--margin);
+  border-radius: 0 var(--radius-container) var(--radius-container) 0; border: var(--rule-width) solid var(--color-veil-edge); border-left: 0; }
+.sheet.right { width: calc(var(--margin) + 7 * var(--cw) + 6 * var(--gutter) + var(--space-7)); margin-left: auto; padding-right: var(--margin);
+  border-radius: var(--radius-container) 0 0 var(--radius-container); border: var(--rule-width) solid var(--color-veil-edge); border-right: 0; }
+.sheet > * { max-width: 40em; } /* at most 40 汉字 a line */
+.frame + .sheet, .cards + .sheet { margin-top: var(--space-8); }
+.sheet + .frame { margin-top: var(--space-10); }
+.sec { font: var(--weight-display) var(--size-title)/var(--leading-title) var(--font-display); margin: var(--space-2) 0 var(--space-5); }
+.lede { margin-bottom: var(--space-5); text-wrap: pretty; }
+.facts { border-top: var(--rule-width) solid var(--color-rule); }
+.facts div { display: grid; grid-template-columns: var(--space-9) 1fr; column-gap: var(--space-4); padding: var(--space-3) 0; border-bottom: var(--rule-width) solid var(--color-rule); }
 .facts dt { color: var(--color-ink-muted); }
-.facts dd { font-variant-numeric: tabular-nums; }
-.routes { border-top: 1px solid var(--color-rule); }
-.routes li { padding: var(--space-4) 0; border-bottom: 1px solid var(--color-rule); }
-.routes h3 { font: var(--weight-strong) var(--size-title)/var(--leading-title) var(--font-cjk); letter-spacing: var(--tracking-title); margin-bottom: var(--space-2); }
-.routes p { color: var(--color-ink); }
-.routes .len { color: var(--color-ink-muted); }
-.group-tag { margin: var(--space-3) 0 0; font: var(--weight-text) var(--size-meta)/var(--leading-meta) var(--font-cjk); color: var(--color-ink-muted); }
+.facts dt .it { font-size: var(--size-meta); margin-left: var(--space-1); }
+.facts dd { font-variant-numeric: tabular-nums; text-wrap: pretty; }
+
+/* ---------- route cards: each is a photo, a veil band pressed on its lower edge ---------- */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); padding: 0 var(--margin); margin-top: var(--space-8); }
+.card { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius-container); overflow: hidden; }
+.card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .veil { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; padding: var(--space-4) var(--space-5); border-top: var(--rule-width) solid var(--color-veil-edge);
+  display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; align-items: end; column-gap: var(--space-3); }
+.card h3 { grid-column: 1 / 3; align-self: start; font: var(--weight-display) var(--size-title)/var(--leading-title) var(--font-display); }
+.card h3 .it { font-weight: var(--weight-text); font-size: var(--size-meta); margin-left: var(--space-2); }
+.card h3 .tag { font-family: var(--font-cjk); font-weight: var(--weight-text); }
+.card .line { font-size: var(--size-meta); line-height: var(--leading-meta); text-wrap: pretty; }
+.card .big { font: var(--weight-text) var(--size-figure)/0.9 var(--font-text); font-style: italic; letter-spacing: var(--tracking-figure); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.card .big small { font: var(--weight-text) var(--size-meta)/1 var(--font-cjk); font-style: normal; letter-spacing: var(--tracking-body); margin-left: var(--space-1); }
 
 /* ---------- form ---------- */
 form fieldset { border: 0; }
 .field { margin-top: var(--space-5); }
-.field > label, legend { display: block; font-weight: var(--weight-text); margin-bottom: var(--space-2); }
+.field > label, legend { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-2); }
+.field > label .it, legend .it { font-size: var(--size-meta); color: var(--color-ink-muted); }
 legend { float: left; width: 100%; }
 legend + * { clear: both; }
-.hint { color: var(--color-ink-muted); font-weight: var(--weight-text); }
-.sessions { display: grid; grid-template-columns: var(--space-9) 1fr 1fr; gap: var(--space-2); align-items: stretch; }
-.sessions .day { align-self: center; font-variant-numeric: tabular-nums; }
+.hint { color: var(--color-ink-muted); font-size: var(--size-meta); }
+.sessions { display: grid; grid-template-columns: var(--space-9) 1fr 1fr; gap: var(--space-2) var(--space-3); align-items: stretch; }
+.sessions .day { align-self: center; }
+.sessions .day .it { font-size: var(--size-subtitle); margin-right: var(--space-1); }
 .opt { position: relative; display: block; cursor: pointer; }
 .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.opt > span { display: block; height: 100%; border: 1px solid var(--color-ink); padding: var(--space-3); font-variant-numeric: tabular-nums; }
-.opt > span b { display: block; font-weight: var(--weight-strong); }
-.opt > span b::before { content: ""; }
-.opt input:checked + span { background: var(--color-accent); color: var(--color-on-accent); }
-.opt input:checked + span b::before { content: "✓ "; }
+.opt > span { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-3); align-items: center; height: 100%; padding: var(--space-3); border-radius: var(--radius-control); font-variant-numeric: tabular-nums;
+  transition: background-color 180ms ease, box-shadow 180ms ease; }
+.opt > span::before { content: ""; grid-row: 1 / 3; width: 18px; height: 18px; border-radius: 50%; border: var(--control-border) solid var(--color-field-border); background: var(--color-veil);
+  background-image: radial-gradient(circle, var(--color-ink) 0 3.5px, transparent 4px); background-size: 0 0; background-position: center; background-repeat: no-repeat; }
+.opt > span b { font-weight: var(--weight-strong); }
+.opt > span .t { grid-column: 2; font-family: var(--font-text); white-space: nowrap; }
+.opt:hover > span { background: var(--color-veil-strong); }
+.opt input:checked + span { background: var(--color-veil-strong); }
+.opt input:checked + span::before { background-size: 100% 100%; border-color: var(--color-ink); }
 /* :focus, not :focus-visible: after a mouse submit the script moves focus here and it must still show */
-.opt input:focus + span { outline: 2px solid var(--color-ink); outline-offset: 2px; }
-.opt:hover > span { box-shadow: inset 0 0 0 1px var(--color-ink); }
-input[type="text"], input[type="email"], select { display: block; width: 100%; max-width: calc(4 * var(--column-width) + 3 * var(--gutter)); min-height: var(--space-6); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-ink); border-radius: 0; background: var(--color-paper); }
-select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--color-ink) 50%), linear-gradient(135deg, var(--color-ink) 50%, transparent 50%);
-  background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: var(--space-6); }
-.err { margin-top: var(--space-2); font-weight: var(--weight-text); }
+.opt input:focus + span { outline: var(--rule-width) solid var(--color-focus); outline-offset: 3px; box-shadow: var(--elevation-raised), var(--elevation-glow); }
+.opt input[aria-invalid="true"] + span { border-color: var(--color-error); }
+.ctl { display: block; width: 100%; max-width: calc(4 * var(--column-width) + 3 * var(--gutter)); height: var(--control-height); padding: 0 14px; border-radius: var(--radius-control);
+  border-bottom-color: var(--color-field-border); transition: background-color 180ms ease, box-shadow 180ms ease; }
+.ctl:hover { background: var(--color-veil-strong); }
+.ctl:focus { outline: var(--rule-width) solid var(--color-focus); outline-offset: 3px; background: var(--color-veil-strong); box-shadow: var(--elevation-raised), var(--elevation-glow); }
+.ctl[aria-invalid="true"] { border-color: var(--color-error); border-bottom-width: var(--rule-state); }
+select.ctl { appearance: none; padding-right: var(--space-6);
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-ink) 50% calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(-45deg, transparent 50%, var(--color-ink) 50% calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(180deg, var(--color-veil-strong), color-mix(in srgb, var(--color-veil) 68%, transparent) 70%);
+  background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%, 0 0; background-size: 6px 6px, 6px 6px, 100% 100%; background-repeat: no-repeat; }
+.err { margin-top: var(--space-2); font-size: var(--size-meta); color: var(--color-error); }
 .err[hidden] { display: none; }
 .submit-row { margin-top: var(--space-6); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
-.submit-row .cta { margin-top: 0; }
-.note { font: var(--weight-text) var(--size-meta)/var(--leading-meta) var(--font-cjk); color: var(--color-ink-muted); }
+.note { font-size: var(--size-meta); line-height: var(--leading-meta); color: var(--color-ink-muted); }
 #done:focus { outline: none; }
-#done h3 { font: var(--weight-strong) var(--size-title)/var(--leading-title) var(--font-cjk); margin-bottom: var(--space-3); }
+#done h3 { display: flex; align-items: center; gap: var(--space-3); font: var(--weight-display) var(--size-title)/var(--leading-title) var(--font-display); margin-bottom: var(--space-3); }
+#done h3::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; color: var(--color-info); box-shadow: var(--elevation-dot); flex: none; }
 #done .facts { margin: var(--space-5) 0; }
-#done .ghost { background: transparent; border: 1px solid var(--color-ink); color: var(--color-ink); }
 
-/* ---------- footer ---------- */
-footer { margin-top: var(--space-10); padding: var(--space-6) var(--margin) var(--space-7); border-top: 1px solid var(--color-rule); display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); font-family: var(--font-cjk); }
-footer .who { grid-column: 1 / 7; }
-footer .who b { font-weight: var(--weight-strong); }
-footer .note { grid-column: 7 / 13; align-self: end; font-size: var(--size-meta); }
+/* ---------- footer: a veil band along the bottom edge ---------- */
+.foot { margin-top: var(--space-10); padding: var(--space-6) var(--margin) var(--space-7); border-top: var(--rule-width) solid var(--color-veil-edge);
+  display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); }
+.foot .who { grid-column: 1 / 7; }
+.foot .who b { font-weight: var(--weight-strong); }
+.foot .note { grid-column: 7 / 13; align-self: end; }
 
 @media (max-width: 1100px) {
   /* landscape tablets keep the hero strip, one column wider, so the nav row still fits */
   .hero .veil { left: calc(var(--margin) + 7 * (var(--cw) + var(--gutter))); }
-  .reserve .veil .glyph { font-size: min(var(--size-display), calc(var(--fh) * var(--veil-max) - 2 * var(--veil-padding) - var(--rest))); }
-  .reserve .veil { width: auto; right: 0; top: auto; min-height: 0; display: grid; grid-template-columns: auto auto; justify-content: space-between; column-gap: var(--space-5); container-type: normal;
-    --rest: calc(var(--size-title) * var(--leading-title) + var(--space-3)); }
+  .reserve .veil { --bh: calc(var(--fh) * 0.42); width: auto; right: 0; top: auto; height: var(--bh); border-right: 0; display: grid; grid-template-columns: auto auto; justify-content: space-between; align-content: space-between; column-gap: var(--space-5); container-type: normal;
+    --rest: calc(var(--size-title) * var(--leading-title) + var(--space-4)); }
+  .reserve .veil .glyph { font-size: min(var(--size-display), calc((var(--bh) - 2 * var(--veil-padding) - var(--rest)) / var(--ink-h, 1))); }
   .reserve .veil .lower { align-self: end; }
+  .reserve .veil .figure { display: none; }
   .wide-only { display: none; }
   .narrow-only { display: block; }
   .upto1100 { display: inline; }
-  .plain > .head { grid-column: 1 / 13; margin-bottom: var(--space-4); }
-  .plain > .body { grid-column: 1 / 10; }
+  .sheet.left, .sheet.right { width: calc(100% - var(--margin)); }
+  .cards { grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+  .card .veil { padding: var(--space-3) var(--space-4); }
 }
-/* portrait tablets and anything narrower than 900px: the hero strip becomes a band at the top */
+/* portrait tablets and anything narrower than 900px: the hero strip becomes a band at the top; chapter bands sit on the bottom edge */
 @media (max-width: 899px), (max-width: 1100px) and (orientation: portrait) {
-  .hero .veil { left: 0; right: 0; bottom: auto; display: grid; grid-template-columns: auto auto; justify-content: space-between; column-gap: var(--space-5); container-type: normal;
-    --rest: calc(var(--size-body) * var(--leading-body) + var(--space-4) + var(--space-3) + var(--size-title) * var(--leading-title)); }
+  .hero .veil { left: 0; right: 0; bottom: auto; min-height: 44%; border-left: 0; border-bottom: var(--rule-width) solid var(--color-veil-edge);
+    display: grid; grid-template-columns: auto auto; justify-content: space-between; column-gap: var(--space-5); container-type: normal;
+    --rest: calc(var(--size-body) * var(--leading-body) + var(--space-4) + var(--space-4) + var(--size-title) * var(--leading-title)); }
   .hero .veil .lower { align-self: end; }
+  .hero .veil .sub { display: none; }
   .hero .veil .glyph { font-size: min(var(--size-display), calc(var(--fh) * var(--veil-max) - 2 * var(--veil-padding) - var(--rest))); }
+  .paths .veil { top: auto; bottom: 0; --bh: calc(var(--fh) * 0.42); border-bottom: 0; }
+  .cards { grid-template-columns: 1fr 1fr; }
+  .cards .card:last-child { grid-column: 1 / 3; aspect-ratio: 8 / 5; }
 }
-@media (max-width: 1100px) and (orientation: portrait) { .paths .veil { top: 30%; } .hero .veil { min-height: 44%; } .hero img { object-position: 50% 30%; } }
+@media (max-width: 1100px) and (orientation: portrait) { .hero img { object-position: 50% 30%; } }
 @media (max-width: 767px) {
   .frame { --fh: 80svh; }
   .frame.hero { --fh: 100svh; }
   .navrow { display: none; }
-  .menu-btn { display: block; }
-  .hero .veil { --rest: calc(var(--menu-h) + var(--space-3) + var(--space-3) + 2 * var(--size-title) * var(--leading-title)); }
+  .menu-btn { display: inline-flex; }
+  .hero .menu-btn { margin-bottom: var(--space-3); }
+  .hero .veil { --rest: calc(var(--menu-h) + var(--space-3) + var(--space-4) + 2 * var(--size-title) * var(--leading-title)); }
   .br { display: block; }
   .desk-only { display: none; }
   .bar nav { display: none; }
-  .plain { grid-template-columns: repeat(4, 1fr); margin-top: var(--space-7); }
-  .frame + .plain { margin-top: var(--space-7); }
-  .plain + .frame { margin-top: var(--space-9); }
-  .plain > .head, .plain > .body { grid-column: 1 / 5; }
+  .sheet { padding: var(--space-7) var(--margin); margin-top: var(--space-7); }
+  .sheet.left, .sheet.right { width: calc(100% - var(--space-3)); }
+  .sheet.left { padding-left: var(--margin); }
+  .sheet.right { padding-right: var(--margin); }
+  .frame + .sheet, .cards + .sheet { margin-top: var(--space-7); }
+  .sheet + .frame { margin-top: var(--space-9); }
   .facts div { grid-template-columns: 1fr; row-gap: var(--space-1); }
-  .sessions { grid-template-columns: 1fr 1fr; }
+  .sessions { grid-template-columns: 1fr 1fr; column-gap: var(--space-2); }
   .sessions .day { grid-column: 1 / 3; margin-top: var(--space-2); }
-  footer { grid-template-columns: 1fr; row-gap: var(--space-4); margin-top: var(--space-9); }
-  footer .who, footer .note { grid-column: 1; }
+  /* narrow cells: the radio ring sits in the first row only, so the time gets the whole cell */
+  .opt > span { padding: var(--space-3) 12px; column-gap: var(--space-2); }
+  .opt > span::before { grid-row: 1; }
+  .opt > span .t { grid-column: 1 / 3; }
+  .cards { grid-template-columns: 1fr; margin-top: var(--space-7); }
+  .cards .card:last-child { grid-column: auto; aspect-ratio: 4 / 5; }
+  .foot { grid-template-columns: 1fr; row-gap: var(--space-4); margin-top: var(--space-9); }
+  .foot .who, .foot .note { grid-column: 1; }
 }
 @media (min-width: 768px) { .bar .menu-btn { display: none; } }
 @media (max-width: 359px) {
@@ -259,62 +375,67 @@ footer .note { grid-column: 7 / 13; align-self: end; font-size: var(--size-meta)
 }
 /* landscape phones: the svh-based frames would leave no room for the glyph, so frames take a fixed height and scroll */
 @media (max-height: 560px) and (orientation: landscape) { .frame { --fh: 648px; } .frame.hero { --fh: 720px; } }
-@media (prefers-reduced-motion: reduce) { .bar, .bar.on { transition: none; } html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { .bar, .bar.on, .btn, .opt > span, .ctl { transition: none; } html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
+<div class="haze" aria-hidden="true"></div>
 <header class="bar" id="bar">
   <a class="brand" href="#top">栖苇植物园</a>
   <nav aria-label="页面导航"><ul><li><a href="#info">须知</a></li><li><a href="#paths">路线</a></li><li><a href="#reserve">预约</a></li></ul></nav>
-  <button class="menu-btn" type="button" aria-controls="panel" aria-expanded="false">菜单</button>
+  <button class="btn cv menu-btn" type="button" aria-controls="panel" aria-expanded="false">菜单</button>
 </header>
 <div class="panel" id="panel" hidden>
-  <div class="row"><span class="brand">栖苇植物园</span><button class="menu-btn" type="button" id="panel-close" aria-controls="panel" aria-expanded="true" style="display:block">收起</button></div>
-  <ul><li><a href="#info">须知</a></li><li><a href="#paths">路线</a></li><li><a href="#reserve">预约</a></li></ul>
+  <div class="row"><span class="brand">栖苇植物园</span><button class="btn cv menu-btn" type="button" id="panel-close" aria-controls="panel" aria-expanded="true">收起</button></div>
+  <ul>
+    <li><a href="#info">须知 <span class="it" lang="en">Notes</span></a></li>
+    <li><a href="#paths">路线 <span class="it" lang="en">Walks</span></a></li>
+    <li><a href="#reserve">预约 <span class="it" lang="en">Book</span></a></li>
+  </ul>
 </div>
 
 <main>
 <section class="frame hero" id="top" data-mk="frame" aria-labelledby="h-top">
   <picture>
-    <source media="(max-width: 1100px) and (orientation: portrait), (max-width: 767px)" srcset="hero-tall.jpg">
-    <img src="hero-wide.jpg" alt="起雾的湖岸，风把柳枝和岸边的芦苇吹成拖影">
+    <source media="(max-width: 1100px) and (orientation: portrait), (max-width: 899px)" srcset="hero-tall.jpg">
+    <img src="hero-wide.jpg" alt="晴朗上午的湖岸小路，玉兰和樱花开满枝头，走路的游人被拖成半透明的影子，湖对岸是一排树，湖边的芦苇在风里摇">
   </picture>
   <div class="veil" data-mk="veil">
     <div class="upper">
-      <button class="menu-btn" type="button" aria-controls="panel" aria-expanded="false">菜单</button>
+      <button class="btn cv menu-btn" type="button" aria-controls="panel" aria-expanded="false">菜单</button>
       <nav class="navrow" aria-label="首屏导航"><span class="brand">栖苇植物园</span><a href="#info">须知</a><a href="#paths">路线</a><a href="#reserve">预约</a></nav>
       <div class="glyph" data-mk="glyph" aria-hidden="true">春</div>
       <h1 class="title" id="h-top" data-mk="title"><span class="br">栖苇植物园</span> <span class="br">春季开放日</span></h1>
+      <p class="sub it" lang="en">Spring Open Days 2027</p>
     </div>
     <div class="lower">
-      <p class="nw">2027.04.03—04.05</p>
+      <p class="date it nw">2027.04.03—04.05</p>
       <p class="desk-only">每天上午场、下午场 · 需预约</p>
       <p><span class="br">栖苇植物园</span> <span class="br">南门入园</span></p>
-      <a class="cta" href="#book">预约入园</a>
+      <a class="btn cv primary" href="#book">预约入园</a>
     </div>
   </div>
 </section>
 
-<section class="plain" id="info" aria-labelledby="h-info">
-  <div class="head"><h2 class="sec" id="h-info">开放日须知</h2></div>
-  <div class="body">
-    <p class="lede">园子三天照常开门，只是入园改成按场次预约：每天上午、下午各一场，到南门出示预约信息入园。<span class="tag">示例</span></p>
-    <dl class="facts">
-      <div><dt>日期</dt><dd><span class="nw">2027.04.03—04.05</span>（周六至周一）</dd></div>
-      <div><dt>场次</dt><dd>每天两场：<span class="nw">上午场 09:00—12:00</span>，<span class="nw">下午场 13:30—16:30</span></dd></div>
-      <div><dt>限额</dt><dd><span class="nw">每场限 300 人</span>，<span class="nw">每次预约最多 6 人</span></dd></div>
-      <div><dt>入园</dt><dd>栖苇植物园 南门入园</dd></div>
-      <div><dt>主办</dt><dd>栖苇植物园</dd></div>
-      <div><dt>门票</dt><dd>待公布</dd></div>
-      <div><dt>交通</dt><dd>待公布</dd></div>
-    </dl>
-  </div>
+<section class="sheet left" id="info" aria-labelledby="h-info">
+  <span class="caps" lang="en">Visitor notes</span>
+  <h2 class="sec" id="h-info">开放日须知</h2>
+  <p class="lede">园子三天照常开门，只是入园改成按场次预约：每天上午、下午各一场，到南门出示预约信息入园。<span class="tag">示例</span></p>
+  <dl class="facts">
+    <div><dt>日期<span class="it" lang="en">Dates</span></dt><dd><span class="nw">2027.04.03—04.05</span>（周六至周一）</dd></div>
+    <div><dt>场次<span class="it" lang="en">Sessions</span></dt><dd>每天两场：<span class="nw">上午场 09:00—12:00</span>，<span class="nw">下午场 13:30—16:30</span></dd></div>
+    <div><dt>限额<span class="it" lang="en">Limit</span></dt><dd><span class="nw">每场限 300 人</span>，<span class="nw">每次预约最多 6 人</span></dd></div>
+    <div><dt>入园<span class="it" lang="en">Entry</span></dt><dd>栖苇植物园 南门入园</dd></div>
+    <div><dt>主办<span class="it" lang="en">Host</span></dt><dd>栖苇植物园</dd></div>
+    <div><dt>门票<span class="it" lang="en">Tickets</span></dt><dd>待公布</dd></div>
+    <div><dt>交通<span class="it" lang="en">Transit</span></dt><dd>待公布</dd></div>
+  </dl>
 </section>
 
 <section class="frame paths" id="paths" data-mk="frame" aria-labelledby="h-paths">
   <picture>
-    <source media="(max-width: 1100px) and (orientation: portrait), (max-width: 767px)" srcset="paths-tall.jpg">
-    <img src="paths-wide.jpg" alt="温室里喷雾被吹成拖影，下方是被风吹动的芭蕉和龟背竹">
+    <source media="(max-width: 1100px) and (orientation: portrait), (max-width: 899px)" srcset="paths-tall.jpg">
+    <img src="paths-wide.jpg" alt="园中小路穿过观赏草和柳树，柳枝和草在风里摇，路边是一片水">
   </picture>
   <div class="veil band" data-mk="veil">
     <div class="upper">
@@ -323,26 +444,42 @@ footer .note { grid-column: 7 / 13; align-self: end; font-size: var(--size-meta)
     </div>
     <div class="lower">
       <p>柳岸、温室、樱坡</p>
-      <p>每条走完约一小时<span class="tag">示例</span></p>
+      <p>每条 <span class="it">40—70</span> 分钟<span class="tag">示例</span></p>
     </div>
   </div>
 </section>
 
-<section class="plain" aria-label="路线说明">
-  <div class="body">
-    <ol class="routes">
-      <li><h3>柳岸线</h3><p>沿湖岸走，看新出的柳叶和去年留下的芦苇。湖边风大，带一件外套。</p><p class="len">约一小时 · 平路</p></li>
-      <li><h3>温室线</h3><p>穿过热带温室的喷雾区，芭蕉和龟背竹都在这里。喷雾时段地面湿滑。</p><p class="len">约一小时 · 室内</p></li>
-      <li><h3>樱坡线</h3><p>从草坪走上樱花坡，花期以开放日当天为准。</p><p class="len">约一小时 · 有缓坡</p></li>
-    </ol>
-    <p class="group-tag">以上路线为示例</p>
-  </div>
+<section class="cards" aria-label="路线">
+  <article class="card" data-mk="frame">
+    <img src="card-willow.jpg" alt="风把嫩绿的柳枝吹成一片拖影，下面是映着蓝天的湖面">
+    <div class="veil" data-mk="veil">
+      <h3>柳岸线<span class="it" lang="en">Willow Shore</span><span class="tag">示例</span></h3>
+      <p class="line">沿湖平路，看新出的柳叶。湖边风大，带一件外套。</p>
+      <p class="big">60<small>分钟</small></p>
+    </div>
+  </article>
+  <article class="card" data-mk="frame">
+    <img src="card-glasshouse.jpg" alt="热带温室里，喷雾在空中飘，芭蕉和龟背竹的叶子在动">
+    <div class="veil" data-mk="veil">
+      <h3>温室线<span class="it" lang="en">Glasshouse</span><span class="tag">示例</span></h3>
+      <p class="line">穿过喷雾区，芭蕉和龟背竹都在这里。喷雾时地面湿滑。</p>
+      <p class="big">40<small>分钟</small></p>
+    </div>
+  </article>
+  <article class="card" data-mk="frame">
+    <img src="card-slope.jpg" alt="缓坡上的樱花在风里落瓣，远处有几个走上坡的游人">
+    <div class="veil" data-mk="veil">
+      <h3>樱坡线<span class="it" lang="en">Cherry Slope</span><span class="tag">示例</span></h3>
+      <p class="line">从草坪走上樱花坡，有缓坡。花期以开放日当天为准。</p>
+      <p class="big">70<small>分钟</small></p>
+    </div>
+  </article>
 </section>
 
 <section class="frame reserve" id="reserve" data-mk="frame" aria-labelledby="h-reserve">
   <picture>
-    <source media="(max-width: 1100px) and (orientation: portrait), (max-width: 767px)" srcset="reserve-tall.jpg">
-    <img src="reserve-wide.jpg" alt="大风里的樱花树，花瓣吹成白色拖影，树前是修剪整齐的深色树篱和雾中的草地">
+    <source media="(max-width: 1100px) and (orientation: portrait), (max-width: 899px)" srcset="reserve-tall.jpg">
+    <img src="reserve-wide.jpg" alt="大风里的樱花树，花瓣被吹成拖影，树前是一道修剪整齐的深色高篱和草地">
   </picture>
   <div class="veil" data-mk="veil">
     <div class="upper">
@@ -353,71 +490,72 @@ footer .note { grid-column: 7 / 13; align-self: end; font-size: var(--size-meta)
     <div class="lower">
       <p class="figure" data-mk="figure">6<small>场</small></p>
       <p class="desk-only">每天上午场、下午场</p>
-      <a class="cta" href="#book">选择场次</a>
+      <a class="btn cv primary" href="#book">选择场次</a>
     </div>
   </div>
 </section>
 
-<section class="plain" id="book" aria-label="预约表单">
-  <div class="body">
-    <form id="form" novalidate>
-      <p class="lede">选一个场次，留下称呼、人数和邮箱。<span class="tag">示例</span></p>
-      <fieldset class="field" id="f-session" aria-describedby="e-session">
-        <legend>场次</legend>
-        <div class="sessions">
-          <span class="day" aria-hidden="true">4 月 3 日 周六</span>
-          <label class="opt"><input type="radio" name="session" value="4 月 3 日 周六 上午场 09:00—12:00" aria-describedby="e-session"><span><span class="sr">4 月 3 日 周六 </span><b>上午场 </b>09:00—12:00</span></label>
-          <label class="opt"><input type="radio" name="session" value="4 月 3 日 周六 下午场 13:30—16:30" aria-describedby="e-session"><span><span class="sr">4 月 3 日 周六 </span><b>下午场 </b>13:30—16:30</span></label>
-          <span class="day" aria-hidden="true">4 月 4 日 周日</span>
-          <label class="opt"><input type="radio" name="session" value="4 月 4 日 周日 上午场 09:00—12:00" aria-describedby="e-session"><span><span class="sr">4 月 4 日 周日 </span><b>上午场 </b>09:00—12:00</span></label>
-          <label class="opt"><input type="radio" name="session" value="4 月 4 日 周日 下午场 13:30—16:30" aria-describedby="e-session"><span><span class="sr">4 月 4 日 周日 </span><b>下午场 </b>13:30—16:30</span></label>
-          <span class="day" aria-hidden="true">4 月 5 日 周一</span>
-          <label class="opt"><input type="radio" name="session" value="4 月 5 日 周一 上午场 09:00—12:00" aria-describedby="e-session"><span><span class="sr">4 月 5 日 周一 </span><b>上午场 </b>09:00—12:00</span></label>
-          <label class="opt"><input type="radio" name="session" value="4 月 5 日 周一 下午场 13:30—16:30" aria-describedby="e-session"><span><span class="sr">4 月 5 日 周一 </span><b>下午场 </b>13:30—16:30</span></label>
-        </div>
-        <p class="err" id="e-session" hidden></p>
-      </fieldset>
-      <div class="field">
-        <label for="name">称呼</label>
-        <input type="text" id="name" name="name" autocomplete="name" aria-describedby="e-name">
-        <p class="err" id="e-name" hidden></p>
+<section class="sheet right" id="book" aria-label="预约表单">
+  <form id="form" novalidate>
+    <span class="caps" lang="en">Book a session</span>
+    <h2 class="sec">预约入园</h2>
+    <p class="lede">选一个场次，留下称呼、人数和邮箱。<span class="tag">示例</span></p>
+    <fieldset class="field" id="f-session">
+      <legend>场次 <span class="it" lang="en">Session</span></legend>
+      <div class="sessions">
+        <span class="day" aria-hidden="true"><span class="it">04.03</span> 周六</span>
+        <label class="opt"><input type="radio" name="session" value="4 月 3 日 周六 上午场 09:00—12:00" aria-describedby="e-session"><span class="cv"><b><span class="sr">4 月 3 日 周六 </span>上午场</b> <span class="t">09:00—12:00</span></span></label>
+        <label class="opt"><input type="radio" name="session" value="4 月 3 日 周六 下午场 13:30—16:30" aria-describedby="e-session"><span class="cv"><b><span class="sr">4 月 3 日 周六 </span>下午场</b> <span class="t">13:30—16:30</span></span></label>
+        <span class="day" aria-hidden="true"><span class="it">04.04</span> 周日</span>
+        <label class="opt"><input type="radio" name="session" value="4 月 4 日 周日 上午场 09:00—12:00" aria-describedby="e-session"><span class="cv"><b><span class="sr">4 月 4 日 周日 </span>上午场</b> <span class="t">09:00—12:00</span></span></label>
+        <label class="opt"><input type="radio" name="session" value="4 月 4 日 周日 下午场 13:30—16:30" aria-describedby="e-session"><span class="cv"><b><span class="sr">4 月 4 日 周日 </span>下午场</b> <span class="t">13:30—16:30</span></span></label>
+        <span class="day" aria-hidden="true"><span class="it">04.05</span> 周一</span>
+        <label class="opt"><input type="radio" name="session" value="4 月 5 日 周一 上午场 09:00—12:00" aria-describedby="e-session"><span class="cv"><b><span class="sr">4 月 5 日 周一 </span>上午场</b> <span class="t">09:00—12:00</span></span></label>
+        <label class="opt"><input type="radio" name="session" value="4 月 5 日 周一 下午场 13:30—16:30" aria-describedby="e-session"><span class="cv"><b><span class="sr">4 月 5 日 周一 </span>下午场</b> <span class="t">13:30—16:30</span></span></label>
       </div>
-      <div class="field">
-        <label for="party">人数 <span class="hint">每次预约最多 6 人</span></label>
-        <select id="party" name="party"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
-      </div>
-      <div class="field">
-        <label for="email">电子邮箱</label>
-        <input type="email" id="email" name="email" autocomplete="email" inputmode="email" aria-describedby="e-email">
-        <p class="err" id="e-email" hidden></p>
-      </div>
-      <div class="submit-row">
-        <button class="cta" type="submit">提交预约</button>
-        <p class="note">虚构示例活动：这张表不会发送任何信息。</p>
-      </div>
-    </form>
-    <div id="done" hidden tabindex="-1" aria-live="polite">
-      <h3>信息已填好，还没有发送</h3>
-      <p>这是示例页面，信息没有发送，也没有保存，关掉页面就会消失。正式的预约方式待公布。</p>
-      <dl class="facts">
-        <div><dt>场次</dt><dd id="d-session"></dd></div>
-        <div><dt>称呼</dt><dd id="d-name"></dd></div>
-        <div><dt>人数</dt><dd id="d-party"></dd></div>
-        <div><dt>邮箱</dt><dd id="d-email"></dd></div>
-      </dl>
-      <button class="cta ghost" type="button" id="again">重新填写</button>
+      <p class="err" id="e-session" hidden></p>
+    </fieldset>
+    <div class="field">
+      <label for="name">称呼 <span class="it" lang="en">Name</span></label>
+      <input class="ctl cv" type="text" id="name" name="name" autocomplete="name" aria-describedby="e-name">
+      <p class="err" id="e-name" hidden></p>
     </div>
+    <div class="field">
+      <label for="party">人数 <span class="it" lang="en">Party</span> <span class="hint">每次预约最多 6 人</span></label>
+      <select class="ctl cv" id="party" name="party"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+    </div>
+    <div class="field">
+      <label for="email">电子邮箱 <span class="it" lang="en">Email</span></label>
+      <input class="ctl cv" type="email" id="email" name="email" autocomplete="email" inputmode="email" aria-describedby="e-email">
+      <p class="err" id="e-email" hidden></p>
+    </div>
+    <div class="submit-row">
+      <button class="btn cv primary" type="submit">提交预约</button>
+      <p class="note">虚构示例活动：这张表不会发送任何信息。</p>
+    </div>
+  </form>
+  <div id="done" hidden tabindex="-1" aria-live="polite">
+    <span class="caps" lang="en">Not sent</span>
+    <h3>信息已填好，还没有发送</h3>
+    <p>这是示例页面，信息没有发送，也没有保存，关掉页面就会消失。正式的预约方式待公布。</p>
+    <dl class="facts">
+      <div><dt>场次</dt><dd id="d-session"></dd></div>
+      <div><dt>称呼</dt><dd id="d-name"></dd></div>
+      <div><dt>人数</dt><dd id="d-party"></dd></div>
+      <div><dt>邮箱</dt><dd id="d-email"></dd></div>
+    </dl>
+    <button class="btn cv" type="button" id="again">重新填写</button>
   </div>
 </section>
 </main>
 
-<footer>
-  <p class="who"><b>栖苇植物园</b> 主办<br><span lang="en">Qiwei Botanical Garden · <span class="nw">Spring Open Days 2027</span></span></p>
+<footer class="foot">
+  <p class="who"><b>栖苇植物园</b> 主办<br><span class="it" lang="en">Qiwei Botanical Garden · <span class="nw">Spring Open Days 2027</span></span></p>
   <p class="note">虚构示例活动。园名、日期和场次都是为示例虚构的；门票、交通和联系方式待公布。</p>
 </footer>
 
 <script>
-// Ink metrics of each glyph, measured once after the fonts load (typography Seed: glyph-grotesk).
+// Ink metrics of each glyph, measured once after the fonts load (typography Seed: glyph-serif).
 document.fonts.ready.then(() => {
   const c = document.createElement("canvas").getContext("2d");
   for (const el of document.querySelectorAll(".glyph")) {
@@ -473,7 +611,7 @@ const checks = {
 const show = (key) => {
   const msg = checks[key](), box = document.getElementById("e-" + key);
   box.replaceChildren();
-  if (msg) { const x = document.createElement("span"); x.setAttribute("aria-hidden", "true"); x.textContent = "✕ "; box.append(x, msg); }
+  if (msg) { const x = document.createElement("span"); x.setAttribute("aria-hidden", "true"); x.textContent = "— "; box.append(x, msg); }
   box.hidden = !msg;
   const ctl = key === "session" ? null : F[key];
   for (const c of key === "session" ? F.session : [ctl]) c.setAttribute("aria-invalid", String(!!msg));

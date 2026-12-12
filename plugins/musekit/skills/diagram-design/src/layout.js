@@ -9,7 +9,10 @@ import { issue } from "./quality.js";
 // nudging nodes aside. Only evening a chain moves nodes back, within its extent.
 const FLOOR = 24,
   LABEL = 12,
-  SLACK = 1;
+  SLACK = 1,
+  // Inserted room comes in whole steps of the 8 px spacing grid, so starts
+  // the author put on that grid stay there.
+  GRID = 8;
 const opposite = { right: "left", left: "right", bottom: "top", top: "bottom" };
 const other = { x: "y", y: "x" };
 // p/s: position and size along an axis; q/t: the cross axis.
@@ -52,45 +55,200 @@ const blocks = (objects) => {
     return o;
   };
 };
-// A line whose members follow one another through its links, as blocks that
-// share a parent; null for anything else.
-const chainOf = (line, axis, links, block) => {
-  const S = AXES[other[axis]],
-    order = [...line].sort((a, b) => a.box[S.p] - b.box[S.p]),
-    units = order.map(block),
-    steps = order
-      .slice(1)
-      .map((o, i) =>
-        links.find(
-          (l) => l.axis === axis && l.first === order[i] && l.second === o,
-        ),
-      );
-  if (
-    order.length < 3 ||
-    steps.some((l) => !l) ||
-    new Set(units).size !== units.length ||
-    units.some((u) => u.parent !== units[0].parent)
-  )
-    return null;
-  return { S, order, units, steps };
+// Ranks that follow one another along a row or column, as blocks that share
+// a parent. A rank is one node, or the branches of a split or merge, which sit
+// side by side across the axis and count as one rank. Relations between
+// facing sides that carry nothing else join the ranks: a single relation as a
+// straight link does, and a branch of a split or merge without authored bends
+// or a port ratio at its hub. Branches may keep the ratio that centers them.
+const chainsOf = (objects, edges, block) => {
+  const items = new Map(objects.map((o) => [o.id, o])),
+    used = new Map();
+  for (const e of edges)
+    for (const key of [`${e.from}\0${e.fromSide}`, `${e.to}\0${e.toSide}`])
+      used.set(key, (used.get(key) || 0) + 1);
+  const chains = { x: [], y: [] };
+  for (const axis of ["y", "x"]) {
+    const A = AXES[axis],
+      S = AXES[other[axis]],
+      [back, ahead] = axis === "y" ? ["left", "right"] : ["top", "bottom"];
+    const next = new Map(),
+      prev = new Map();
+    for (const e of edges) {
+      const a = items.get(e.from),
+        b = items.get(e.to);
+      if (
+        !a ||
+        !b ||
+        a.group ||
+        b.group ||
+        e.from === e.to ||
+        e.bent ||
+        ![undefined, "orthogonal", "straight"].includes(e.kind) ||
+        opposite[e.fromSide] !== e.toSide ||
+        ![back, ahead].includes(e.fromSide)
+      )
+        continue;
+      const forward = e.fromSide === ahead,
+        [first, second] = forward ? [a, b] : [b, a];
+      if (second.box[S.p] - end(first.box, S) <= G.EPS) continue;
+      const step = {
+        first,
+        second,
+        label: e.label,
+        fixed: e.fixed,
+        // Which end carries an authored port ratio.
+        at: forward ? [e.fromAt, e.toAt] : [e.toAt, e.fromAt],
+      };
+      next.set(first, [...(next.get(first) || []), step]);
+      prev.set(second, [...(prev.get(second) || []), step]);
+    }
+    // A side that carries exactly these relations and nothing else.
+    const only = (o, list, side) =>
+      !!list && used.get(`${o.id}\0${side}`) === list.length;
+    const ranks = new Map(),
+      rankOf = new Map(),
+      split = new Map(),
+      merge = new Map();
+    for (const [map, mine, theirs, hubs] of [
+      [next, ahead, back, split],
+      [prev, back, ahead, merge],
+    ])
+      for (const [hub, list] of map) {
+        const forward = map === next,
+          branches = list
+            .map((s) => (forward ? s.second : s.first))
+            .sort((p, q) => p.box[A.p] - q.box[A.p]);
+        if (
+          list.length < 2 ||
+          !only(hub, list, mine) ||
+          list.some((s) => s.at[forward ? 0 : 1]) ||
+          new Set(branches).size !== branches.length ||
+          branches.some((b) => {
+            const own = (forward ? prev : next).get(b);
+            return own?.length !== 1 || !only(b, own, theirs);
+          }) ||
+          branches.some(
+            (b, i) => i && end(branches[i - 1].box, A) > b.box[A.p] + G.EPS,
+          ) ||
+          !crosses(hub.box, G.union(branches.map((b) => b.box)), S)
+        )
+          continue;
+        // A hub nearer one branch than their middle carries a main line with
+        // side branches, as for tidy's fans; its branches are no rank.
+        const at = center(hub.box, A),
+          mid =
+            (center(branches[0].box, A) + center(branches.at(-1).box, A)) / 2;
+        if (branches.some((b) => Math.abs(center(b.box, A) - at) < Math.abs(mid - at)))
+          continue;
+        const key = branches.map((b) => b.id).join("\0"),
+          rank = ranks.get(key) || branches;
+        ranks.set(key, rank);
+        // A node among two different sets of branches belongs to neither.
+        for (const b of branches)
+          rankOf.set(b, rankOf.has(b) && rankOf.get(b) !== rank ? null : rank);
+        hubs.set(hub, { rank, steps: list });
+      }
+    const rank = (o) => {
+      if (rankOf.has(o)) return rankOf.get(o);
+      const own = [o];
+      rankOf.set(o, own);
+      return own;
+    };
+    const whole = (r) => r && r.every((o) => rankOf.get(o) === r);
+    // The rank after r and the relations that lead there.
+    const after = (r) => {
+      if (r.length > 1) {
+        const hubs = [...merge].filter(([, m]) => m.rank === r);
+        return hubs.length === 1 && rank(hubs[0][0])?.length === 1
+          ? { rank: rank(hubs[0][0]), steps: hubs[0][1].steps }
+          : null;
+      }
+      const [o] = r,
+        fan = split.get(o);
+      if (fan) return whole(fan.rank) ? fan : null;
+      const list = next.get(o);
+      if (list?.length !== 1 || !only(o, list, ahead)) return null;
+      const { second, fixed } = list[0],
+        own = prev.get(second);
+      if (
+        fixed ||
+        own?.length !== 1 ||
+        !only(second, own, back) ||
+        rank(second)?.length !== 1
+      )
+        return null;
+      const overlap =
+        Math.min(end(o.box, A), end(second.box, A)) -
+        Math.max(o.box[A.p], second.box[A.p]);
+      return overlap >= Math.min(o.box[A.s], second.box[A.s]) / 2 &&
+        !staggered(o, second, A)
+        ? { rank: rank(second), steps: list }
+        : null;
+    };
+    const links = new Map();
+    for (const o of items.values()) {
+      const r = !o.group && rank(o);
+      if (!r || links.has(r) || !whole(r)) continue;
+      const a = after(r);
+      if (a && whole(a.rank)) links.set(r, a);
+      else links.set(r, null);
+    }
+    const reached = new Set([...links.values()].filter(Boolean).map((a) => a.rank));
+    for (const [first] of links) {
+      if (reached.has(first)) continue;
+      // Walk the ranks, cutting where a rank spans parents or a block repeats.
+      let run = null;
+      const close = () => {
+        if (run && run.ranks.length >= 3) chains[axis].push(run);
+        run = null;
+      };
+      for (let r = first, steps = null; r; ) {
+        const units = r.map(block),
+          parent = units[0].parent;
+        if (units.some((u) => u.parent !== parent)) close();
+        else {
+          if (
+            run &&
+            (run.parent !== parent ||
+              units.some((u) => run.units.flat().includes(u)))
+          )
+            close();
+          if (run) run.steps.push(steps);
+          else run = { S, parent, ranks: [], units: [], steps: [] };
+          run.ranks.push(r);
+          run.units.push(units);
+        }
+        const a = links.get(r);
+        r = a?.rank;
+        steps = a?.steps;
+      }
+      close();
+    }
+  }
+  return chains;
 };
 // Where an authored port ratio sits along the axis.
 const anchor = ([o, at], A) => o.box[A.p] + at * o.box[A.s];
+const startOf = (units, S) => Math.min(...units.map((u) => u.box[S.p]));
+const endOf = (units, S) => Math.max(...units.map((u) => end(u.box, S)));
 const gapsOf = ({ S, units }) =>
-  units.slice(1).map((u, i) => u.box[S.p] - end(units[i].box, S));
+  units.slice(1).map((u, i) => startOf(u, S) - endOf(units[i], S));
 // Gaps along a chain settle on their mean, which keeps the chain's extent,
 // unless that would crowd the chain or a label on it.
 const evenGap = (c) => {
   const gaps = gapsOf(c),
     mean = gaps.reduce((sum, g) => sum + g, 0) / gaps.length,
-    { S, order, units } = c;
-  const fits = c.steps.every(
-    ({ label }, i) =>
-      !label ||
-      mean +
-        (end(units[i].box, S) - end(order[i].box, S)) +
-        (order[i + 1].box[S.p] - units[i + 1].box[S.p]) >=
-        label[S.s] + 2 * LABEL - G.EPS,
+    { S, units } = c;
+  const fits = c.steps.every((list, i) =>
+    list.every(
+      ({ first, second, label }) =>
+        !label ||
+        mean +
+          (endOf(units[i], S) - end(first.box, S)) +
+          (second.box[S.p] - startOf(units[i + 1], S)) >=
+          label[S.s] + 2 * LABEL - G.EPS,
+    ),
   );
   return Math.max(...gaps) - Math.min(...gaps) > SLACK && mean >= FLOOR && fits
     ? mean
@@ -261,7 +419,7 @@ export function straightLines(objects, edges) {
 // whose gaps nearly agree.
 export function layoutIssues(objects, edges) {
   const { links, lines, fans, pins } = straightLines(objects, edges),
-    block = blocks(objects),
+    chains = chainsOf(objects, edges, blocks(objects)),
     issues = [];
   for (const axis of ["y", "x"])
     for (const { hub, branches } of fans[axis]) {
@@ -371,15 +529,15 @@ export function layoutIssues(objects, edges) {
     ["y", "同一行的节点间距不同"],
     ["x", "同一列的节点间距不同"],
   ])
-    for (const line of lines[axis]) {
-      const c = chainOf(line, axis, links, block);
-      if (c && evenGap(c) !== null)
+    for (const c of chains[axis]) {
+      const [head, ...rest] = c.ranks.flat();
+      if (evenGap(c) !== null)
         issues.push(
-          issue("uneven-gaps", c.order[0].id, message, {
+          issue("uneven-gaps", head.id, message, {
             severity: "warning",
-            relatedIds: c.order.slice(1).map((o) => o.id),
+            relatedIds: rest.map((o) => o.id),
             evidence: {
-              region: G.union(c.order.map((o) => o.box)),
+              region: G.union(c.ranks.flat().map((o) => o.box)),
               gaps: gapsOf(c),
             },
           }),
@@ -436,16 +594,20 @@ export function tidyLayout(objects, edges, options = {}) {
     pins,
   } = straightLines([...items.values()], edges);
   // Near misses can add up along a chain; a drifting line stays as authored.
-  const lines = {};
+  const drifting = (line, A) =>
+    nearest(
+      line.map((o) => o.box),
+      A,
+    ).spread >
+    Math.max(...line.map((o) => o.box[A.s])) / 2;
+  const lines = {},
+    chains = chainsOf([...items.values()], edges, block);
   for (const axis of ["y", "x"]) {
     const A = AXES[axis];
-    lines[axis] = all[axis].filter(
-      (line) =>
-        nearest(
-          line.map((o) => o.box),
-          A,
-        ).spread <=
-        Math.max(...line.map((o) => o.box[A.s])) / 2,
+    lines[axis] = all[axis].filter((line) => !drifting(line, A));
+    // Branches spread across the axis on purpose; only single steps can drift.
+    chains[axis] = chains[axis].filter(
+      (c) => !drifting(c.ranks.filter((r) => r.length === 1).flat(), A),
     );
   }
   const peers = (line) => {
@@ -488,8 +650,11 @@ export function tidyLayout(objects, edges, options = {}) {
   };
   // Restore the room between stacked siblings: each keeps its nearest authored
   // clearance (at least FLOOR when something moved closer), and straight links
-  // keep room for their labels.
-  const settle = (A) => {
+  // keep room for their labels. The clearance is the one drawn, from the end
+  // of a frame the runtime padded: the padding narrows the room and asks for
+  // none, or what follows would move however far the author placed it. Only
+  // a frame padded into what followed it makes room, back to touching.
+  const settle = (A, grid) => {
     const pairs = [];
     for (const group of [roots, ...kids.values()])
       for (const u of group)
@@ -499,7 +664,11 @@ export function tidyLayout(objects, edges, options = {}) {
             end(u.base, A) <= l.base[A.p] + G.EPS &&
             crosses(u.base, l.base, A)
           )
-            pairs.push({ u, l, gap: l.base[A.p] - end(u.base, A) });
+            pairs.push({
+              u,
+              l,
+              gap: Math.max(0, l.base[A.p] - end(drawn.get(u), A)),
+            });
     const clearance = new Map();
     for (const { l, gap } of pairs)
       clearance.set(l, Math.min(clearance.get(l) ?? Infinity, gap));
@@ -524,7 +693,7 @@ export function tidyLayout(objects, edges, options = {}) {
             pair.need,
             label[A.s] +
               2 * LABEL -
-              (end(u.base, A) - end(first.base, A)) -
+              (end(drawn.get(u), A) - end(first.base, A)) -
               (second.base[A.p] - l.base[A.p]),
           );
       }
@@ -545,7 +714,8 @@ export function tidyLayout(objects, edges, options = {}) {
         }
       }
       if (cut === Infinity) return shifts;
-      if (!shift(A, cut, deficit)) return -1;
+      if (!shift(A, cut, grid ? Math.ceil(deficit / grid - G.EPS) * grid : deficit))
+        return -1;
       shifts++;
     }
     return -1;
@@ -594,7 +764,7 @@ export function tidyLayout(objects, edges, options = {}) {
     }
     return moved;
   };
-  const pass = (axis) => {
+  const pass = (axis, grid) => {
     const A = AXES[axis];
     if (axis === "y")
       for (const line of lines.y)
@@ -606,11 +776,18 @@ export function tidyLayout(objects, edges, options = {}) {
     for (let round = 0; round < 16 + 2 * items.size; round++) {
       const moved = align(axis);
       grow();
-      const shifts = settle(A);
+      const shifts = settle(A, grid);
       if (shifts < 0) return false;
       if (!moved && !shifts) return true;
     }
     return false;
+  };
+  // Room on the grid first; a fixed canvas or a lock may only fit the exact room.
+  const settled = (axis) => {
+    const saved = snapshot();
+    if (pass(axis, GRID) && valid()) return true;
+    restore(saved);
+    return pass(axis, 0);
   };
   const snapshot = () =>
     [...items.values()].map((o) => [o, { ...o.box }, { ...o.own }]);
@@ -633,9 +810,10 @@ export function tidyLayout(objects, edges, options = {}) {
           ).spread <= SLACK
         )
           done.add(`line ${axis} ${i}`);
-        const c = chainOf(line, axis, links, block),
-          gaps = c && gapsOf(c);
-        if (c && Math.max(...gaps) - Math.min(...gaps) <= SLACK)
+      });
+      chains[axis].forEach((c, i) => {
+        const gaps = gapsOf(c);
+        if (Math.max(...gaps) - Math.min(...gaps) <= SLACK)
           done.add(`chain ${axis} ${i}`);
       });
       fans[axis].forEach(({ hub, branches }, i) => {
@@ -678,9 +856,8 @@ export function tidyLayout(objects, edges, options = {}) {
   // every overlap, gap, label, alignment and even chain reached so far stays.
   // Closing gaps first keeps group frames from growing past the extent.
   const even = (axis) => {
-    for (const line of lines[other[axis]]) {
-      const c = chainOf(line, other[axis], links, block),
-        mean = c && evenGap(c);
+    for (const c of chains[other[axis]]) {
+      const mean = evenGap(c);
       if (mean === null) continue;
       const saved = snapshot(),
         before = reached(),
@@ -692,7 +869,7 @@ export function tidyLayout(objects, edges, options = {}) {
       const done =
         moves.every(
           ({ u, d }) =>
-            Math.abs(d) <= G.EPS || shift(c.S, u.box[c.S.p], d, true),
+            Math.abs(d) <= G.EPS || shift(c.S, startOf(u, c.S), d, true),
         ) &&
         saved.every(
           ([o, box]) =>
@@ -839,8 +1016,8 @@ export function tidyLayout(objects, edges, options = {}) {
     return complete;
   };
   const axes = [
-    () => pass("y"),
-    () => pass("x"),
+    () => settled("y"),
+    () => settled("x"),
     () => even("y"),
     () => even("x"),
   ];

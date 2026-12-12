@@ -6,17 +6,17 @@
 <title>修好再用：街坊修理站的一年</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* 1. style.md 的 Tokens（mono-print · slides · cobalt-terracotta） */
 :root {
-  --color-paper: #FAFAF7;
+  --color-paper: #FAFAFA;
   --color-ink: #2148B8;
   --color-accent: #C65F38;
-  --color-on-accent: #FAFAF7;
+  --color-on-accent: #FAFAFA;
   --font-display: "Archivo", "Noto Sans SC", "Arial Black", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-text: "IBM Plex Sans", "Noto Sans SC", "Helvetica Neue", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-cjk: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -52,21 +52,31 @@
   --space-8: 96px;
   --space-9: 128px;
   --space-10: 192px;
-  --radius: 0;
+  --radius-control: 0;
   --rule-width: 1px;
+  --control-border: 1px;
+  --rule-mark: 1.5px;
   --rule-state: 2px;
-  --rule-heavy: 6px;
-  --shadow: none;
+  --rule-plate: 3px;
+  --stamp-gap: 2px;
+  --knockout-inset: 3px;
+  --control-height: 40px;
+  --row-height: 40px;
   --halftone-cell: 6px;
   --halftone-angle: 45deg;
   --halftone-angle-accent: 75deg;
   --ink-drift: 0.08;
   --dry-break: 0.02;
   --registration-offset: 4px;
-  --index-format: 01;
+  --index-format: 0042;
   --meta-label-width: 4em;
   --ratio-adjacent: 2;
   --ratio-display: 5;
+  --radius-container: 0;
+  --radius-overlay: 0;
+  --radius-badge: 0;
+  --elevation-raised: none;
+  --elevation-overlay: none;
   --column-width: 122px;
 }
 
@@ -121,10 +131,10 @@ html, body { margin: 0; padding: 0; }
 .meta { font-size: var(--size-meta); line-height: var(--leading-body); }
 .source { font-size: var(--size-meta); line-height: var(--leading-body); }
 
-/* 规线信息栏：标签 size-meta（含中文的标签用正文字体），值 size-body */
-.facts { display: grid; grid-template-columns: calc(4 * var(--size-meta) + var(--space-4)) 1fr; column-gap: 0; border-top: var(--rule-width) solid var(--color-ink); }
+/* 规线信息栏：中文标签用正文字体的 size-body，栏宽 = 最长标签字数 × size-body；值 size-body */
+.facts { display: grid; grid-template-columns: calc(3 * var(--size-body) + var(--space-4)) 1fr; column-gap: 0; border-top: var(--rule-width) solid var(--color-ink); }
 .facts dt, .facts dd { margin: 0; padding: var(--space-3) 0; border-bottom: var(--rule-width) solid var(--color-ink); }
-.facts dt { font-size: var(--size-meta); line-height: calc(var(--size-body) * var(--leading-body)); }
+.facts dt { font-size: var(--size-body); line-height: var(--leading-body); font-weight: var(--weight-strong); }
 .facts dd { font-size: var(--size-body); line-height: var(--leading-body); }
 .facts .note { grid-column: 1 / -1; border-bottom: 0; padding-top: var(--space-3); font-size: var(--size-meta); }
 
@@ -132,7 +142,7 @@ html, body { margin: 0; padding: 0; }
 .cover-title {
   position: absolute; z-index: 1; left: var(--margin); top: 288px; margin: 0;
   font-family: var(--font-display); font-weight: var(--weight-display);
-  font-size: 135px; line-height: var(--leading-display-cjk); letter-spacing: var(--tracking-display); white-space: nowrap;
+  font-size: var(--size-headline); line-height: var(--leading-display-cjk); letter-spacing: var(--tracking-display); white-space: nowrap;
 }
 .cover .facts { position: absolute; z-index: 1; left: var(--margin); bottom: var(--margin); width: calc(5 * var(--column-width) + 4 * var(--gutter)); }
 
@@ -147,30 +157,30 @@ html, body { margin: 0; padding: 0; }
 .data .frame { grid-template-rows: auto 1fr auto; }
 .data h2 { grid-column: 1 / 11; grid-row: 1; font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-title); line-height: var(--leading-title); }
 .data .source { grid-column: 1 / 9; grid-row: 3; }
-.bignum { grid-column: 1 / 7; grid-row: 2; align-self: center; font-family: var(--font-display); font-weight: var(--weight-display); color: var(--color-accent); font-size: 400px; line-height: 0.8; letter-spacing: -0.04em; white-space: nowrap; }
-.bignum small { display: block; margin-top: var(--space-5); color: var(--color-ink); font-size: var(--size-title); line-height: var(--leading-title); letter-spacing: 0; font-family: var(--font-display); }
+.bignum { grid-column: 1 / 7; grid-row: 2; align-self: center; font-family: var(--font-display); font-weight: var(--weight-display); font-stretch: 62%; color: var(--color-accent); font-size: 400px; line-height: 0.8; letter-spacing: -0.04em; white-space: nowrap; }
+.bignum small { display: block; margin-top: var(--space-5); color: var(--color-ink); font-size: var(--size-title); line-height: var(--leading-title); letter-spacing: 0; font-family: var(--font-display); font-stretch: 100%; }
 .side { grid-column: 8 / 13; grid-row: 2; align-self: center; }
 .side .field { height: 360px; }
 .side .meta { margin: var(--space-2) 0 var(--space-3); }
-.side .facts dd .num { font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-headline); line-height: 1; }
+.side .facts dd .num { font-family: var(--font-display); font-weight: var(--weight-display); font-stretch: 62%; font-size: var(--size-headline); line-height: 1; }
 .side .facts { grid-template-columns: 1fr; }
 .side .facts dt { border-bottom: 0; padding-bottom: 0; line-height: var(--leading-body); }
 .side .facts dd { line-height: 1; padding: var(--space-2) 0 var(--space-3); }
 
 /* 标本：修复率条 */
 /* 标本：一块按件数分高的柱。外框是登记的 612 件，底部实墨是修好的 451 件 */
-.spec { grid-column: 8 / 13; grid-row: 2; align-self: stretch; position: relative; margin: var(--space-6) 0; box-sizing: border-box; border: var(--rule-width) solid var(--color-ink); }
-.spec .fixed { position: absolute; left: 0; right: 0; bottom: 0; color: var(--color-paper); }
-.spec .lab { position: absolute; left: var(--space-5); top: var(--space-4); }
-.spec .lab b { display: block; font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-title); line-height: var(--leading-title); }
+.spec { grid-column: 10 / 13; grid-row: 2; align-self: stretch; position: relative; margin: var(--space-6) 0; box-sizing: border-box; border: var(--rule-width) solid var(--color-ink); }
+.spec .fixed { position: absolute; left: 0; right: 0; bottom: 0; }
+/* 标签排在柱子左边的纸上，上沿对齐各自那一段的上沿：网点下面不衬字 */
+.spec .lab { position: absolute; right: calc(100% + var(--gutter)); top: 0; text-align: right; white-space: nowrap; }
+.spec .lab b { display: block; font-family: var(--font-display); font-weight: var(--weight-display); font-stretch: 62%; font-size: var(--size-title); line-height: var(--leading-title); }
 .spec .lab span { display: block; font-size: var(--size-body); line-height: var(--leading-body); }
 
 /* 品类条形图 */
 .chart { grid-column: 1 / 13; grid-row: 2; position: relative; }
 .chart .row { position: absolute; left: 0; right: 0; height: 64px; display: flex; align-items: center; }
 .chart .cat { width: calc(2 * var(--column-width) + var(--gutter)); }
-.chart .val { position: absolute; font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-title); line-height: 1; }
-.chart .val.hi { color: var(--color-accent); }
+.chart .val { position: absolute; font-family: var(--font-display); font-weight: var(--weight-display); font-stretch: 62%; font-size: var(--size-title); line-height: 1; }
 
 /* 引文页 */
 .quote .frame { grid-template-rows: 1fr auto auto 1fr; }
@@ -185,14 +195,14 @@ html, body { margin: 0; padding: 0; }
 .compare thead th, .compare td { padding-left: var(--space-3); }
 .compare th, .compare td { border-top: var(--rule-width) solid var(--color-ink); font-weight: var(--weight-text); }
 .compare tbody tr:last-child td, .compare tbody tr:last-child th { border-bottom: var(--rule-width) solid var(--color-ink); }
-.compare thead th { font-weight: var(--weight-strong); color: var(--color-paper); padding-top: var(--space-3); }
+.compare thead th { font-weight: var(--weight-strong); border-top: var(--rule-plate) solid var(--color-ink); }
 .compare tbody th { font-weight: var(--weight-text); }
 .compare col.k { width: calc(2 * var(--column-width) + 2 * var(--gutter)); }
 .compare .tag { grid-column: 1 / 10; grid-row: 3; margin-top: var(--space-3); }
-.verdict { grid-column: 10 / 13; grid-row: 2; align-self: end; color: var(--color-accent); font-family: var(--font-display); font-weight: var(--weight-display); font-size: 192px; line-height: var(--leading-display-cjk); letter-spacing: var(--tracking-display); white-space: nowrap; margin-bottom: -0.12em; }
+.verdict { grid-column: 11 / 13; grid-row: 2; align-self: start; margin-top: var(--space-7); color: var(--color-accent); font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-headline); line-height: var(--leading-display-cjk); letter-spacing: var(--tracking-display); white-space: nowrap; margin-bottom: -0.12em; }
 
 /* 章节页 */
-.chapter .num { position: absolute; z-index: 1; left: calc(var(--margin) - 0.06em); bottom: -0.16em; margin: 0; font-family: var(--font-display); font-weight: 900; color: var(--color-accent); font-size: 960px; line-height: 0.8; letter-spacing: -0.04em; }
+.chapter .num { position: absolute; z-index: 1; left: calc(var(--margin) - 0.06em); bottom: -0.16em; margin: 0; font-family: var(--font-display); font-weight: var(--weight-display); font-stretch: 62%; color: var(--color-accent); font-size: 960px; line-height: 0.8; letter-spacing: -0.04em; }
 .chapter h2 { position: absolute; z-index: 2; left: calc(var(--margin) + 5 * (var(--column-width) + var(--gutter))); top: 600px; font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-headline); line-height: var(--leading-display-cjk); letter-spacing: var(--tracking-display); mix-blend-mode: multiply; white-space: nowrap; }
 .chapter .lead { position: absolute; z-index: 2; left: calc(var(--margin) + 5 * (var(--column-width) + var(--gutter))); top: 384px; width: calc(6 * var(--column-width) + 5 * var(--gutter)); }
 
@@ -201,10 +211,16 @@ html, body { margin: 0; padding: 0; }
 .seats-note { grid-column: 10 / 13; grid-row: 1 / 4; align-self: end; margin-bottom: calc(528px + var(--space-3)); }
 
 /* 结尾页：副印版大字章 + 规线信息栏 */
-.stamp { position: absolute; z-index: 1; left: var(--margin); top: var(--margin); width: calc(8 * var(--column-width) + 7 * var(--gutter)); height: 600px; transform: rotate(-3deg); transform-origin: 0 100%; }
-.stamp canvas { position: absolute; inset: 0; mix-blend-mode: multiply; }
-.stamp p { position: absolute; left: var(--space-7); top: var(--space-6); color: var(--color-on-accent); font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-display); line-height: var(--leading-display-cjk); letter-spacing: var(--tracking-display); white-space: nowrap; }
-.end .facts { position: absolute; z-index: 1; right: var(--margin); bottom: var(--margin); width: calc(4 * var(--column-width) + 3 * var(--gutter)); }
+.end h2 { position: absolute; z-index: 2; left: var(--margin); top: var(--margin); margin: 0; font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-headline); line-height: var(--leading-display-cjk); letter-spacing: var(--tracking-display); white-space: nowrap; }
+.end {
+  /* 大章用低频的缺墨斑：小章的细颗粒放大到这个尺寸会变成满版的麻点 */
+  --worn: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='640'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='3' seed='11'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -14 11.3'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+/* 橡皮章：副印版双线框，窄体粗字，墨量不匀（遮罩里的磨损纹理），转 2° */
+.stamp { position: absolute; z-index: 1; left: var(--margin); top: 330px; padding: var(--space-5) var(--space-7) var(--space-6); border: 18px double var(--color-accent); color: var(--color-accent); transform: rotate(-2deg); transform-origin: 0 100%; -webkit-mask: var(--worn) 0 0 / 640px 640px; mask: var(--worn) 0 0 / 640px 640px; }
+.stamp p { margin: 0; color: var(--color-accent); font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-title); line-height: 1; white-space: nowrap; }
+.stamp p b { display: block; font-weight: var(--weight-display); font-stretch: 62%; font-size: 400px; line-height: .8; letter-spacing: -0.02em; }
+.end .facts { position: absolute; z-index: 1; right: var(--margin); bottom: var(--margin); width: calc(5 * var(--column-width) + 4 * var(--gutter)); }
 .end .facts dd.mono { font-family: var(--font-mono); letter-spacing: 0; }
 </style>
 </head>
@@ -271,7 +287,7 @@ html, body { margin: 0; padding: 0; }
 <!-- 05 数据：品类 -->
 <section class="slide data has-folio" aria-label="第 5 页：修的东西里，小家电最多，占 41%">
   <canvas class="plate" data-art="cat-ink"></canvas>
-  <canvas class="plate" data-art="cat-accent"></canvas>
+  <canvas class="plate" data-art="cat-focus"></canvas>
   <div class="frame">
     <h2>修的东西里，小家电最多，占 41%</h2>
     <div class="chart" data-chart></div>
@@ -298,7 +314,7 @@ html, body { margin: 0; padding: 0; }
     <h2>买新的只换来一件东西，修理站还连起了街坊</h2>
     <table>
       <colgroup><col class="k"><col><col></colgroup>
-      <thead><tr><th></th><th data-block="0.95">修理站</th><th data-block="0.95">直接买新的</th></tr></thead>
+      <thead><tr><th></th><th>修理站</th><th>直接买新的</th></tr></thead>
       <tbody>
         <tr><th>坏了的东西</th><td>修好，接着用</td><td>扔掉</td></tr>
         <tr><th>谁来动手</th><td>街坊志愿者，当面修</td><td>付钱，带走新的</td></tr>
@@ -314,7 +330,7 @@ html, body { margin: 0; padding: 0; }
 
 <!-- 08 章节 -->
 <section class="slide chapter" aria-label="第 8 页：明年的打算">
-  <p class="num" aria-hidden="true" data-inspect-ignore>06</p>
+  <p class="num" aria-hidden="true" data-inspect-ignore>2027</p>
   <p class="lead">修理日、志愿者和报名方式</p>
   <h2>明年的打算</h2>
 </section>
@@ -337,9 +353,9 @@ html, body { margin: 0; padding: 0; }
 
 <!-- 10 结尾 -->
 <section class="slide end" aria-label="第 10 页：坏了，先拿来修">
+  <h2>坏了，先拿来修</h2>
   <div class="stamp">
-    <canvas data-art="stamp"></canvas>
-    <p>坏了，<br>先拿来修</p>
+    <p aria-label="招募 20 名新志愿者"><b>20</b>名新志愿者</p>
   </div>
   <dl class="facts">
     <dt>报名</dt><dd class="mono">repair@example.org</dd>
@@ -642,11 +658,7 @@ html, body { margin: 0; padding: 0; }
       plate(cv, (x, y) => { for (const [b, d] of bs) if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return d; return 0; }, { seed: 37 });
     },
     "cat-ink": (cv, s) => drawChart(cv, s, false),
-    "cat-accent": (cv, s) => drawChart(cv, s, true),
-    "stamp": (cv) => {
-      const w = cv.parentElement.offsetWidth, h = cv.parentElement.offsetHeight;
-      plate(cv, (x, y) => (x < 8 || y < 8 || x > w - 8 || y > h - 8) ? 0 : 0.96, { accent: true, seed: 17, width: w, height: h });
-    },
+    "cat-focus": (cv, s) => drawChart(cv, s, true),
   };
 
   // 数据：数字只写在这里，图形和标签由脚本生成
@@ -667,13 +679,22 @@ html, body { margin: 0; padding: 0; }
         return `<div class="row" style="top:${Math.round(y0 - box.y + i * PITCH)}px"><span class="cat">${name}</span><span class="val${i === 0 ? " hi" : ""}" style="left:${Math.round(2 * 146 + len + 24)}px">${v}%</span></div>`;
       }).join("");
     }
+    if (accent) {
+      // 焦点那一项是主印版的实墨，其余是主版网点：靠形分，不靠颜色；副印版不进图
+      plate(cv, () => 0, { seed: 19 });
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.fillStyle = INK;
+      ctx.fillRect(x0, y0, full * CATS[0][1] / max, BAR);
+      return;
+    }
     plate(cv, (x, y) => {
-      for (let i = 0; i < CATS.length; i++) {
+      for (let i = 1; i < CATS.length; i++) {
         const top = y0 + i * PITCH, len = full * CATS[i][1] / max;
-        if (y >= top && y <= top + BAR && x >= x0 && x <= x0 + len) return (i === 0) === accent ? (accent ? 0.9 : 0.4) : 0;
+        if (y >= top && y <= top + BAR && x >= x0 && x <= x0 + len) return 0.4;
       }
       return 0;
-    }, { accent, seed: accent ? 19 : 23 });
+    }, { seed: 23 });
   }
 
   // 修复率标本：高度按件数比例生成

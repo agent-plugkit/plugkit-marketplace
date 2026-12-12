@@ -4,7 +4,7 @@ category: typography
 nature: value
 name: 报刊宋体
 status: draft
-scenes: [graphic, web, data]
+scenes: [graphic, web, slides, diagram, data]
 affinity: [broadsheet]
 conflicts: []
 tokens:

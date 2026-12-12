@@ -4,7 +4,7 @@ category: typography
 nature: value
 name: 印刷展示体与工具字
 status: draft
-scenes: [graphic, web, slides]
+scenes: [graphic, web, slides, diagram, data]
 affinity: [mono-print]
 conflicts: []
 tokens:

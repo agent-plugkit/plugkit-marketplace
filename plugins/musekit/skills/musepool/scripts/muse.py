@@ -4,7 +4,7 @@
   python3 scripts/muse.py list templates|seeds|fonts|precedents [--scene S] [--category C]
   python3 scripts/muse.py search [--scene S] [--seeds] 关键词...
   python3 scripts/muse.py show <template|seed|precedent id 或字体名>
-  python3 scripts/muse.py resolve <template id|路径> --scene S [--variant V] [--out style.md]
+  python3 scripts/muse.py resolve <template id|路径> --scene S [--variant V] [--with interface|data] [--out style.md]
   python3 scripts/muse.py compose --id ID --name 名称 --family F --seeds a,b,c [--out 路径]
   python3 scripts/muse.py fit <template> --scene S (--chars N | --em W) (--span K | --vertical) [--tracking EM] [--padding L,R] [--border L,R] [--sub-length PX] [--breakpoint B]
   python3 scripts/muse.py specimen <template id|路径> [--variant V] --out specimen.html
@@ -23,6 +23,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from html.parser import HTMLParser
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
@@ -34,6 +35,8 @@ PRECEDENTS = LIBRARY / "precedents"
 FONTS = LIBRARY / "fonts.yaml"
 THIRD_PARTY = SKILL / "references" / "third-party-notices.md"
 SPECIMEN = SKILL / "assets" / "specimen.html"
+# 组件样张的基准片段：12 个区块的骨架（文字和要画的状态）和去色对照的零号。
+COMPONENT_SKELETON = SKILL / "assets" / "components.html"
 
 CATEGORIES = (
     "color", "typography", "grid", "spacing", "shape", "depth", "texture",
@@ -48,9 +51,127 @@ REQUIRED_TOKENS = {
     "color": ("paper", "ink", "accent"),
     "typography": ("font-display", "font-text", "font-cjk", "size-body"),
 }
-LEVELS = {"body": 4.5, "large": 3.0}
+LEVELS = {"body": 4.5, "large": 3.0, "ui": 3.0}
 # 同时有这两个变体的 Template 在 web 场景跟随系统深浅色切换。
 SCHEME_VARIANTS = ("light", "dark")
+
+
+def variant_steps(variant: str | None) -> list[str]:
+    """一个变体名拆成依次套用的几步：先强调色，再深浅，写作「blue+dark」。"""
+    return [step for step in (variant or "").split("+") if step]
+
+
+def combine(*steps: str | None) -> str | None:
+    """把几步变体名合成一个名字，例如 combine("blue", "dark") 是「blue+dark」；都没有时是 None。"""
+    return "+".join(step for step in steps if step) or None
+
+
+def variant_patches(variant: str | None) -> list[str]:
+    """一个变体名依次要套的补丁：先强调色，再深浅，最后是两者的组合补丁「blue+dark」（Seed 写了才有）。"""
+    steps = variant_steps(variant)
+    return [*steps, combine(*steps)] if len(steps) > 1 else steps
+
+
+def is_patch(name: str) -> bool:
+    """Seed 的 variants 里写成「强调色+深浅」的组合补丁，不是能单独选的变体。"""
+    return "+" in str(name)
+
+
+def valid_patch(name: str, variants) -> bool:
+    """组合补丁要写成「强调色变体+深浅变体」，两半都是 variants 里已有的变体，顺序不能反，否则解析时永远套不上。"""
+    parts = variant_steps(name)
+    return (len(parts) == 2 and parts[0] in variants and parts[0] not in SCHEME_VARIANTS
+            and parts[1] in SCHEME_VARIANTS and parts[1] in variants)
+# 颜色组：基础色是颜色 Seed 的 tokens，界面色是 interface，数据色板是 data。场景只给默认组合，resolve --with 再加组。
+COLOR_GROUPS = ("base", "interface", "data")
+SCENE_GROUPS = {"graphic": ("base",), "slides": ("base",), "diagram": ("base",),
+                "web": ("base", "interface"), "data": ("base", "data")}
+# 状态：每种状态有状态色、浅底（<状态>-surface）和实底上的字（on-<状态>）三个角色。
+# 状态色没写时按这里的 OKLCH 色相与彩度推导，亮度解到对比度够为止。
+STATES = {"info": (255, 0.13), "success": (150, 0.13), "warning": (75, 0.13), "error": (25, 0.16)}
+STATE_ROLES = tuple(STATES)
+STATE_LABELS = {"info": "信息", "success": "成功", "warning": "待注意", "error": "出错"}
+# 推导状态色时对底的对比度：深底上同样 4.5:1 的颜色发闷，取高一些。
+STATE_TARGET = {"light": 4.5, "dark": 6.0}
+# 浅底从这个比例起逐 1% 往下降，直到状态色和墨放在上面都够 4.5:1，最低 STATE_TINT_MIN。
+STATE_TINT = {"light": 10, "dark": 16}
+STATE_TINT_MIN = 4
+# 四种状态色之间、状态色与 accent 和 ink 之间至少这么远才算分得开：OKLab 距离 ×100，和数据色板的 ΔE 同一量纲。
+# 比分类色（15）低，因为状态色总和图标、文字一起出现，不单靠颜色。
+STATE_DISTANCE = 10
+# 深底上 surface 由墨叠在纸上抬高一级，面板和弹层才浮得起来；浅底上 surface 等于纸面。
+SURFACE_LIFT = 6
+# 界面色清单：全库统一的角色与用途，按这个顺序推导和导出。没写的角色由 derive_role 推导。
+INTERFACE_ROLES = {
+    "surface": "面板、表格、弹层的底",
+    "field": "输入框的底",
+    "overlay": "弹层背后的遮罩",
+    "rule": "装饰性分隔线，不要求对比度",
+    "field-border": "输入框和其他控件的边界",
+    "hover": "悬停底",
+    "selected": "选中底",
+    "focus": "焦点描边",
+    "disabled": "禁用控件的文字、图标和边线，不要求对比度",
+}
+for _state, _label in STATE_LABELS.items():
+    INTERFACE_ROLES[_state] = f"{_label}状态的文字、图标和边线"
+    INTERFACE_ROLES[f"{_state}-surface"] = f"{_label}提示条和徽标的浅底：标题与图标用 `{_state}`，正文用 `ink`"
+    INTERFACE_ROLES[f"on-{_state}"] = f"{_label}实底上的文字，例如实心徽标" + ("和危险按钮" if _state == "error" else "")
+
+
+# 形态角色：全库统一的组件形态，由形态、深度 Seed 给值；没写的按这里推导，所以 Seed 只写和推导不同的地方。
+# 默认值是字面值，或者「同另一个角色」（跟随它，写在它后面）。按这个顺序推导和导出。见 ADR 0007。
+SHAPE_ROLES = {
+    "radius-control": ("按钮、输入框、选择控件的圆角", 0),
+    "radius-container": ("面板、卡片的圆角", "=radius-control"),
+    "radius-overlay": ("弹层的圆角", "=radius-container"),
+    "radius-badge": ("徽标、状态标签的圆角", "=radius-control"),
+    "rule-width": ("分隔线、表格行线的粗细", "1px"),
+    "control-border": ("控件边线的粗细", "=rule-width"),
+    "rule-state": ("焦点、出错描边的粗细", "2px"),
+    "elevation-raised": ("抬起的面板或按钮的阴影", "none"),
+    "elevation-overlay": ("弹层的阴影", "none"),
+    "control-height": ("按钮、输入框的高度", "40px"),
+    "row-height": ("表格行高", "40px"),
+}
+SHAPE_CATEGORIES = ("shape", "depth")
+# 阴影角色写 box-shadow 或 none；其余角色是一个长度，组件直接拿去当圆角、线宽和高度。
+SHAPE_LENGTH = re.compile(r"0|\d*\.?\d+(?:px|rem|em)")
+
+
+def shape_value_problem(name: str, value) -> str | None:
+    if name not in SHAPE_ROLES or name.startswith("elevation-"):
+        return None
+    if not SHAPE_LENGTH.fullmatch(str(value).strip()):
+        return f"形态角色 {name} 的值 {value} 不是长度（写成 0、6px 或 0.5rem 这样）"
+    return None
+# 形态角色之前的旧 token 名：改名后旧名不再喂给任何角色，组件会悄悄画成直角、无阴影，所以 check 报错并给出新名。
+RETIRED_SHAPE_TOKENS = {
+    "radius": "按钮、输入框写 `radius-control`，面板、卡片写 `radius-container`，弹层写 `radius-overlay`，徽标写 `radius-badge`",
+    "shadow": "抬起的面板或按钮写 `elevation-raised`，弹层写 `elevation-overlay`",
+}
+
+
+# 组件清单：全库统一，Template 的「## 组件」按这个顺序逐条写这个风格怎么画；清单只定有哪些，长什么样由风格决定。
+COMPONENTS = ("按钮", "输入框", "选择控件", "分段控件与标签页", "导航", "表格行",
+              "徽标与状态标签", "提示", "弹层", "面板与卡片", "加载与空状态", "操作结果")
+# 库内 Template 的标准：这些 Seed 类别、全部场景的适配、组件一节和组件样张。用户 Template 只要求多一个 shape。
+LIBRARY_CATEGORIES = ("color", "typography", "grid", "spacing", "shape")
+
+
+def derive_shape(values) -> dict[str, tuple[object, str]]:
+    """values 里还没有的形态角色按默认推导；返回 {角色: (值, 说明)}，跟随的角色取被跟随者当前的值。"""
+    found, current = {}, dict(values)
+    for name, (usage, default) in SHAPE_ROLES.items():
+        if name in values:
+            continue
+        if isinstance(default, str) and default.startswith("="):
+            value, note = current[default[1:]], f"推导：同 `{default[1:]}`"
+        else:
+            value, note = default, f"推导：{css_value(default)}"
+        current[name] = value
+        found[name] = (value, f"{usage}（{note}）")
+    return found
 
 
 class MuseError(Exception):
@@ -101,7 +222,7 @@ def _split_flow(text: str) -> list[str]:
 
 
 def _split_key(text: str):
-    match = re.match(r"^([A-Za-z0-9_\-]+):(?:\s+(.*))?$", text)
+    match = re.match(r"^([A-Za-z0-9_\-]+(?:\+[A-Za-z0-9_\-]+)*):(?:\s+(.*))?$", text)
     return (match.group(1), match.group(2) or "") if match else None
 
 
@@ -247,6 +368,302 @@ def seed_points(seed) -> str:
     return sections(seed["_body"]).get("要点", "")
 
 
+# ---------------------------------------------------------------- 颜色
+
+def parse_color(text) -> tuple[float, float, float, float]:
+    """读 #RGB、#RRGGBB、rgb() 和 rgba()：通道 0–255，透明度 0–1。"""
+    text = str(text).strip()
+    match = re.fullmatch(r"#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})", text)
+    if match:
+        digits = match.group(1)
+        if len(digits) == 3:
+            digits = "".join(char * 2 for char in digits)
+        return (*(int(digits[i:i + 2], 16) for i in (0, 2, 4)), 1.0)
+    match = re.fullmatch(r"rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)", text)
+    if match:
+        alpha = match.group(4)
+        return (*(float(part) for part in match.group(1, 2, 3)), float(alpha) if alpha is not None else 1.0)
+    raise MuseError(f"无法识别的颜色：{text}")
+
+
+def flatten(color, ground) -> tuple[int, int, int]:
+    """把颜色叠在不透明的底上，像浏览器一样取整到 8 位通道；不透明的颜色原样返回。"""
+    *channels, alpha = color
+    return tuple(round(c * alpha + g * (1 - alpha)) for c, g in zip(channels, ground[:3]))
+
+
+def solid(colors, name: str) -> tuple[int, int, int]:
+    color = parse_color(colors[name])
+    if color[3] < 1:
+        raise MuseError(f"{name} 必须是不透明的颜色：{colors[name]}")
+    return flatten(color, color)
+
+
+def luminance(color) -> float:
+    channels = [c / 255 for c in color[:3]]
+    linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast(a, b) -> float:
+    """两种不透明颜色的对比度；颜色可以是写法，也可以是 parse_color、flatten 的结果。"""
+    colors = []
+    for color in (a, b):
+        parsed = parse_color(color) if isinstance(color, str) else color
+        if len(parsed) == 4 and parsed[3] < 1:
+            raise MuseError(f"{color} 是半透明颜色，要先叠在底上才能算对比度")
+        colors.append(parsed)
+    high, low = sorted(map(luminance, colors), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def with_alpha(color: str, alpha: float) -> str:
+    r, g, b, _ = parse_color(color)
+    return f"rgba({r:g}, {g:g}, {b:g}, {alpha:g})"
+
+
+def hex_color(color) -> str:
+    return "#%02X%02X%02X" % tuple(color[:3])
+
+
+def oklch_color(lightness: float, chroma: float, hue: float) -> tuple[int, int, int]:
+    """OKLCH 转 8 位 sRGB；超出色域时只降彩度，亮度和色相不变。"""
+    def linear(c):
+        a, b = c * math.cos(math.radians(hue)), c * math.sin(math.radians(hue))
+        l, m, s = ((lightness + x * a + y * b) ** 3 for x, y in
+                   ((0.3963377774, 0.2158037573), (-0.1055613458, -0.0638541728), (-0.0894841775, -1.2914855480)))
+        return (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+                -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+                -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+    low, high = 0.0, chroma
+    if not all(0 <= x <= 1 for x in linear(chroma)):
+        for _ in range(24):
+            middle = (low + high) / 2
+            low, high = (middle, high) if all(0 <= x <= 1 for x in linear(middle)) else (low, middle)
+        chroma = low
+    return tuple(round(255 * min(1.0, max(0.0, 12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055)))
+                 for x in linear(chroma))
+
+
+def dark_ground(colors) -> bool:
+    """纸比墨暗，即深色风格。"""
+    return luminance(solid(colors, "paper")) < luminance(solid(colors, "ink"))
+
+
+def state_grounds(colors) -> list[tuple[int, int, int]]:
+    """状态色要放的底：纸面，surface 与纸面不同时再加上 surface。"""
+    paper = solid(colors, "paper")
+    surface = flatten(parse_color(colors.get("surface", colors["paper"])), paper)
+    return [paper] + ([surface] if surface != paper else [])
+
+
+# 表格的选中行、悬停行要能放状态色和控件边线。只算半透明的选中底、悬停底（推导值就是）；
+# 风格自己用实色块表示选中、悬停时（例如新粗野的主色格），不要求这两组配对，由文法写明状态不放在色块上。
+INTERACTION_GROUNDS = ("hover", "selected")
+
+
+def translucent(value) -> bool:
+    return parse_color(value)[3] < 1
+
+
+def interaction_grounds(colors, grounds) -> list[tuple[int, int, int]]:
+    """半透明的 hover、selected 叠在各种底上的结果；没有这两个角色或它们是实色时为空。"""
+    return [flatten(parse_color(colors[name]), ground) for name in INTERACTION_GROUNDS
+            if name in colors and translucent(colors[name]) for ground in grounds]
+
+
+def interaction_pair(fg: str, bg: str) -> bool:
+    """状态色、控件边线和焦点放在选中底、悬停底上的配对：用户 Seed 不过线只提示，resolve 不列出。"""
+    return bg in INTERACTION_GROUNDS and (fg in STATES or fg in ("field-border", "focus"))
+
+
+def pair_shortfall(fg: str, bg: str, ground: str | None, ratio: float, level: str) -> str:
+    label = f"{fg}/{bg}（叠在 {ground} 上）" if ground else f"{fg}/{bg} "
+    shortfall = f"{label}对比 {ratio:.2f} 低于 {level} 要求 {LEVELS[level]}"
+    # 用户 Seed 里写死的状态色多半只按纸面调过；选中行、悬停行上不够时只提示，resolve 不把它列进配对表。
+    return shortfall + ("：选中行、悬停行上不要放这个颜色，style.md 的配对表不会列出它" if interaction_pair(fg, bg) else "")
+
+
+def state_tint(fg, colors) -> int:
+    """浅底的比例：从起始比例逐 1% 往下降，直到状态色和墨叠在各种底上的浅底上都够 4.5:1。"""
+    ink = solid(colors, "ink")
+    start = STATE_TINT["dark" if dark_ground(colors) else "light"]
+    for percent in range(start, STATE_TINT_MIN - 1, -1):
+        tints = [flatten((*fg, percent / 100), ground) for ground in state_grounds(colors)]
+        if all(contrast(fg, t) >= LEVELS["body"] and contrast(ink, t) >= LEVELS["body"] for t in tints):
+            return percent
+    return STATE_TINT_MIN
+
+
+def derive_state(name: str, colors, hue: float | None = None, chroma: float | None = None) -> str:
+    """按色相和彩度推导状态色：亮度从纸的一侧往墨的一侧找，取第一个对纸面、surface 和起始比例的浅底都达到目标对比度，
+    叠了半透明选中底、悬停底的纸面上也够正文 4.5:1 的值。"""
+    hue = STATES[name][0] if hue is None else hue
+    chroma = STATES[name][1] if chroma is None else chroma
+    dark = dark_ground(colors)
+    target, tint = STATE_TARGET["dark" if dark else "light"], STATE_TINT["dark" if dark else "light"] / 100
+    grounds = state_grounds(colors)
+    rows = interaction_grounds(colors, grounds)
+    steps = range(980, 148, -2) if not dark else range(150, 982, 2)
+    for step in steps:
+        fg = oklch_color(step / 1000, chroma, hue)
+        if (all(contrast(fg, g) >= target for g in grounds + [flatten((*fg, tint), g) for g in grounds])
+                and all(contrast(fg, g) >= LEVELS["body"] for g in rows)):
+            return hex_color(fg)
+    return hex_color(fg)
+
+
+def derive_role(name: str, colors) -> tuple[str, str]:
+    """按界面色清单推导一个角色，返回 (值, 推导说明)。colors 里已有清单中排在它前面的角色。"""
+    paper, ink = solid(colors, "paper"), solid(colors, "ink")
+    if name == "surface" and dark_ground(colors):
+        return hex_color(flatten((*ink, SURFACE_LIFT / 100), paper)), f"推导：`ink` {SURFACE_LIFT}% 叠在 `paper` 上，深底上让面板和弹层高一级"
+    if name in ("surface", "field"):
+        return colors["paper"], "推导：等于 `paper`"
+    if name in STATES:
+        hue, chroma = STATES[name]
+        target = STATE_TARGET["dark" if dark_ground(colors) else "light"]
+        return derive_state(name, colors), f"推导：OKLCH 色相 {hue}°、彩度 {chroma:g}，亮度取对纸面和浅底够 {target:g}:1 的值"
+    if name.endswith("-surface") and name[:-len("-surface")] in STATES:
+        state = name[:-len("-surface")]
+        percent = state_tint(solid(colors, state), colors)
+        return with_alpha(colors[state], percent / 100), f"推导：`{state}` {percent}%"
+    if name.startswith("on-") and name[len("on-"):] in STATES:
+        return colors["paper"], "推导：等于 `paper`"
+    if name == "focus":
+        return colors["ink"], "推导：等于 `ink`"
+    if name == "overlay":
+        # 深色时纸已是最暗的颜色，叠纸色压不暗平的纸面，改用黑色并加深一些
+        if luminance(paper) < luminance(ink):
+            return "rgba(0, 0, 0, 0.6)", "推导：深色时用黑色 60%"
+        return with_alpha(colors["ink"], 0.5), "推导：`ink` 50%"
+    if name == "field-border":
+        # 对纸面刚好达到 3:1 的最低透明度，surface、field 与纸面不同时一起算，叠了半透明选中底、悬停底的也算，
+        # 向上取到 5% 的整数倍；墨对纸面本身不到 3:1 时封顶为 100%，由配对检查报出。
+        grounds = [paper] + [ground for ground in (flatten(parse_color(colors[g]), paper) for g in ("surface", "field")) if ground != paper]
+        grounds += interaction_grounds(colors, grounds)
+        percent = next((p for p in range(5, 101, 5)
+                        if all(contrast(flatten((*ink, p / 100), g), g) >= LEVELS["ui"] for g in grounds)), 100)
+        return with_alpha(colors["ink"], percent / 100), f"推导：`ink` {percent}%，对所在的底至少 3:1 的最低透明度"
+    percent = {"rule": 16, "hover": 4, "selected": 8, "disabled": 40}[name]
+    return with_alpha(colors["ink"], percent / 100), f"推导：`ink` {percent}%"
+
+
+def interface_entry(seed, name: str, variant: str | None) -> dict | None:
+    """Seed 原文里一个界面色在变体下的写法：{"value": ...} 或 {"ref": ...}；没写时为 None。
+
+    变体可以是「强调色+深浅」：先强调色，再深浅，最后是组合补丁，后一步改写了这个角色就以后一步为准。"""
+    written = seed.get("interface") or {}
+    if name not in written:
+        return None
+    raw = written[name]
+    for step in variant_patches(variant):
+        change = (seed.get("variants") or {}).get(step) or {}
+        if name in change:
+            raw = change[name]
+    return raw if isinstance(raw, dict) else {"value": raw}
+
+
+def interface_colors(seed, colors, variant: str | None) -> dict[str, tuple[str, str]]:
+    """界面色：Seed 写了的角色取它的值或指向的基础色，没写的按清单推导。
+
+    colors 是已应用变体与场景覆盖的基础色，其中已有的角色不再出现在结果里。变体可以改写界面色的值或指向。
+    返回 {角色: (值, 说明)}。"""
+    written = seed.get("interface") or {}
+    palette, found = dict(colors), {}
+    # field-border 要量选中底、悬停底上的对比，所以先推这两个；输出仍按清单的顺序。
+    order = [name for name in INTERFACE_ROLES if name != "field-border"]
+    order.insert(order.index("selected") + 1, "field-border")
+    for name in order:
+        usage = INTERFACE_ROLES[name]
+        if name in colors:
+            continue
+        entry = interface_entry(seed, name, variant)
+        if entry is not None:
+            if "ref" in entry:
+                if entry["ref"] not in colors:
+                    raise MuseError(f"界面色 {name} 指向的 {entry['ref']} 不是基础色")
+                value, note = colors[entry["ref"]], f"同 `{entry['ref']}`"
+            else:
+                value, note = entry.get("value"), ""
+            parse_color(value)
+            role = written[name].get("role") or usage
+        else:
+            (value, note), role = derive_role(name, palette), usage
+        palette[name] = value
+        found[name] = (value, f"{role}（{note}）" if note else role)
+    return {name: found[name] for name in INTERFACE_ROLES if name in found}
+
+
+def state_collisions(seed, palette, variant: str | None) -> list[str]:
+    """四种状态色要彼此分得开，也要和 accent、ink 分得开；Seed 用 ref 指向 accent 或 ink 的，算有意共用。"""
+    found = []
+    states = [name for name in STATE_ROLES if name in palette]
+    shown = {name: hex_color(solid(palette, name)) for name in [*states, "accent", "ink"] if name in palette}
+    for i, a in enumerate(states):
+        for b in states[i + 1:]:
+            distance = color_distance(shown[a], shown[b])
+            if distance < STATE_DISTANCE:
+                found.append(f"状态色 {a} 和 {b} 分不开（ΔE {distance:.1f}，至少 {STATE_DISTANCE}）")
+    for name in states:
+        entry = interface_entry(seed, name, variant) or {}
+        for other in ("accent", "ink"):
+            if other not in shown or entry.get("ref") == other:
+                continue
+            distance = color_distance(shown[name], shown[other])
+            if distance < STATE_DISTANCE:
+                found.append(f"状态色 {name} 和 `{other}` 分不开（ΔE {distance:.1f}，至少 {STATE_DISTANCE}）："
+                             f"换一个颜色；有意共用时用 ref 指向 `{other}`")
+    return found
+
+
+def row_pairs(names) -> list[list[str]]:
+    """状态色、控件边线和焦点放在选中底、悬停底上的配对，只取两端都在 names 里的。
+    选中行里的复选框得到焦点时，焦点环就画在这两种底上。"""
+    return [[fg, bg, level] for bg in INTERACTION_GROUNDS if bg in names
+            for fg, level in [*((state, "body") for state in STATE_ROLES), ("field-border", "ui"), ("focus", "ui")] if fg in names]
+
+
+def required_pairs(names) -> list[list[str]]:
+    """界面色清单规定的配对，只取两端都在 names 里的。names 是颜色表：选中底、悬停底只有半透明时才要求放状态色和控件边线。"""
+    pairs = [[fg, bg, "body"] for fg in ("ink", "ink-muted") for bg in ("surface", "field", "hover", "selected")]
+    pairs += [pair for pair in row_pairs(names) if translucent(names[pair[1]])]
+    pairs += [[state, bg, "body"] for state in STATE_ROLES for bg in ("paper", "surface", f"{state}-surface")]
+    pairs += [["ink", f"{state}-surface", "body"] for state in STATE_ROLES]
+    pairs += [[f"on-{state}", state, "body"] for state in STATE_ROLES]
+    pairs += [["field-border", bg, "ui"] for bg in ("paper", "surface", "field")]
+    pairs += [["focus", bg, "ui"] for bg in ("paper", "surface")]
+    return [pair for pair in pairs if pair[0] in names and pair[1] in names]
+
+
+def color_pairs(seed, names) -> list[list[str]]:
+    """颜色 Seed 自己写的配对加上清单规定的配对，两端都在 names 里才列出；同一组前景与背景只留要求高的一条。"""
+    found = {}
+    for fg, bg, level in [*(seed.get("pairs") or []), *required_pairs(names)]:
+        if fg in names and bg in names and LEVELS[level] > LEVELS.get(found.get((fg, bg)), 0):
+            found[(fg, bg)] = level
+    return [[fg, bg, level] for (fg, bg), level in found.items()]
+
+
+def pair_ratios(colors, fg: str, bg: str) -> list[tuple[str | None, float]]:
+    """前景放在背景上的对比度，返回 [(垫在下面的底, 对比度)]；背景不透明时底为 None。
+
+    半透明的背景先叠在 paper 上，surface 与 paper 不同时也叠在 surface 上，两种都算；半透明的前景再叠在背景上。"""
+    paper = solid(colors, "paper")
+    back = parse_color(colors[bg])
+    if back[3] >= 1:
+        grounds = [(None, flatten(back, back))]
+    else:
+        bases = [("paper", paper)]
+        if "surface" in colors and bg != "surface":
+            surface = flatten(parse_color(colors["surface"]), paper)
+            if surface != paper:
+                bases.append(("surface", surface))
+        grounds = [(name, flatten(back, base)) for name, base in bases]
+    front = parse_color(colors[fg])
+    return [(name, contrast(flatten(front, ground), ground)) for name, ground in grounds]
+
+
 # 机检：Seed 和 Template 用 checks 声明可量的版式规则，inspect_page.mjs 按声明测量。
 # 每种规则：必填的角色参数、可选的角色参数、阈值参数（token 名或数字）、整数参数、可选的颜色 token、可选的布尔开关。
 CHECK_SCENES = ("graphic", "web", "slides")
@@ -344,15 +761,25 @@ def check_section(roles, rules) -> list[str]:
     return out
 
 
+def scheme_axis(template) -> list[str]:
+    """Template 声明的深浅这条轴（variants.schemes）；没声明时为空，Seed 有 dark 也不跟着变。"""
+    return list((template.get("variants") or {}).get("schemes") or [])
+
+
 def follows_system(template) -> bool:
-    options = (template.get("variants") or {}).get("options") or []
-    return all(name in options for name in SCHEME_VARIANTS)
+    variants = template.get("variants") or {}
+    names = [*(variants.get("options") or []), *(variants.get("schemes") or [])]
+    return all(name in names for name in SCHEME_VARIANTS)
 
 
-def template_tokens(lib: Library, template, scene: str | None, variant: str | None):
-    """合并 Seed 的值，依次应用变体与场景覆盖值。返回 (值, 角色, 所属类别)。
+def template_tokens(lib: Library, template, scene: str | None, variant: str | None, groups=None, scheme: str | None = None):
+    """合并 Seed 的值，依次应用变体与场景覆盖值；取了界面色组时，最后补上界面色。返回 (值, 角色, 所属类别, 变体)。
 
-    变体名来自颜色 Seed；其他 Seed 也可以按同一个变体名改写自己的 token，例如深色下的阴影。"""
+    变体名来自颜色 Seed；其他 Seed 也可以按同一个变体名改写自己的 token，例如深色下的阴影。
+    声明了深浅轴（variants.schemes）的 Template 先套强调色变体，再套 scheme（light 或 dark），
+    最后套 Seed 写了的组合补丁「强调色+深浅」。
+    groups 是要取的颜色组，默认按场景取；不给场景时只取基础色。"""
+    groups = SCENE_GROUPS.get(scene, ("base",)) if groups is None else groups
     values, roles, owner = {}, {}, {}
     for category, seed_id in (template.get("seeds") or {}).items():
         seed = lib.seed(seed_id, template)
@@ -366,18 +793,36 @@ def template_tokens(lib: Library, template, scene: str | None, variant: str | No
             owner[name] = category
     variants = template.get("variants") or {}
     variant = variant or variants.get("default")
-    if variant:
-        if variant not in (variants.get("options") or []):
-            raise MuseError(f"没有变体 {variant}（可用：{', '.join(variants.get('options') or [])}）")
+    if variant and variant not in (variants.get("options") or []):
+        raise MuseError(f"没有变体 {variant}（可用：{', '.join(variants.get('options') or [])}）")
+    if scheme and scheme not in scheme_axis(template):
+        raise MuseError(f"{template.get('id')} 没有声明深浅（variants.schemes），不能指定 scheme {scheme}")
+    for step in variant_patches(combine(variant, scheme)):
         for seed_id in template["seeds"].values():
-            values.update((lib.seed(seed_id, template).get("variants") or {}).get(variant) or {})
+            seed = lib.seed(seed_id, template)
+            # 颜色 Seed 的变体也可以改写界面色，那部分由 interface_colors 处理。
+            interface = seed.get("interface") or {}
+            values.update((name, value) for name, value in ((seed.get("variants") or {}).get(step) or {}).items()
+                          if name not in interface)
     if scene:
         for name, value in ((template.get("overrides") or {}).get(scene) or {}).items():
             if name == "breakpoints":
                 continue
-            if name not in values:
+            if name not in values and name not in SHAPE_ROLES:
                 raise MuseError(f"场景覆盖值 {name} 不对应任何 token")
             values[name] = value
+    # 形态角色在覆盖值之后推导：覆盖了 radius-control，跟随它的角色也跟着变。
+    for name, (value, role) in derive_shape(values).items():
+        values[name], roles[name], owner[name] = value, role, "derived"
+    for name in SHAPE_ROLES:
+        if name in values and not roles.get(name):
+            roles[name] = SHAPE_ROLES[name][0]
+    if "interface" in groups:
+        colors = {name: value for name, value in values.items() if owner.get(name) == "color"}
+        for name, (value, role) in interface_colors(lib.seed(template["seeds"]["color"], template), colors, combine(variant, scheme)).items():
+            if name in values:
+                raise MuseError(f"token {name} 同时来自 {owner.get(name)} 和界面色")
+            values[name], roles[name], owner[name] = value, role, "color"
     derived = column_width(values)
     if derived is not None:
         values["column-width"] = f"{round(derived, 2):g}px"
@@ -386,8 +831,10 @@ def template_tokens(lib: Library, template, scene: str | None, variant: str | No
     return values, roles, owner, variant
 
 
-def scene_breakpoints(template, scene: str | None, values) -> dict[str, dict]:
-    """返回 {断点名: {"max-width": ..., "tokens": {名: 值}}}，token 必须已存在于场景值中。"""
+def scene_breakpoints(template, scene: str | None, values, owner=None) -> dict[str, dict]:
+    """返回 {断点名: {"max-width": ..., "tokens": {名: 值}}}，token 必须已存在于场景值中。
+
+    给了 owner 时，断点改了被跟随的形态角色（如 radius-control），推导出来跟随它的角色也写进这个断点。"""
     found = {}
     raw = ((template.get("overrides") or {}).get(scene) or {}).get("breakpoints") or {} if scene else {}
     for name, entry in raw.items():
@@ -398,6 +845,10 @@ def scene_breakpoints(template, scene: str | None, values) -> dict[str, dict]:
         for token in entry:
             if token not in values or token == "column-width":
                 raise MuseError(f"断点 {name} 的覆盖值 {token} 不对应任何 token")
+        if owner is not None:
+            base = {token: value for token, value in {**values, **entry}.items() if owner.get(token) != "derived" or token in entry}
+            entry.update({token: value for token, (value, _) in derive_shape(base).items()
+                          if value != values.get(token)})
         found[name] = {"max-width": width, "tokens": entry}
     return found
 
@@ -581,10 +1032,43 @@ def cmd_search(args, lib: Library):
             print(f"    命中：{', '.join(hits)}")
 
 
+def variant_notes(template) -> dict[str, str]:
+    """Template 给各变体写的选用说明（`variants.notes`），按 options、schemes 的顺序；没写的变体不列。"""
+    variants = template.get("variants") or {}
+    notes = variants.get("notes") if isinstance(variants.get("notes"), dict) else {}
+    return {name: notes[name] for name in [*(variants.get("options") or []), *scheme_axis(template)] if name in notes}
+
+
+def template_summary(template) -> list[str]:
+    """Template 的摘要：选风格和定变体要的事实。值和规则不在这里，制作时从 resolve 出的 style.md 取。"""
+    variants = template.get("variants") or {}
+    options, schemes = variants.get("options") or [], scheme_axis(template)
+    adapted = sections(sections(template["_body"]).get("场景适配", ""), 3)
+    scenes = [f"{scene}（{'已写适配' if scene in adapted else '未验证适配'}）" for scene in template.get("scenes", [])]
+    lines = [f"{template['id']}  {template['name']}  {template.get('name_en', '')}".rstrip(),
+             f"状态：{template.get('status')}",
+             f"场景：{'、'.join(scenes)}",
+             f"变体：{', '.join(options) if options else '无'}"
+             + (f"（默认 {variants['default']}）" if variants.get("default") else ""),
+             *(f"  {name}：{text}" for name, text in variant_notes(template).items()),
+             f"深浅：{', '.join(schemes) if schemes else '未声明'}",
+             f"气质：{'、'.join(map(str, template.get('mood', [])))}"]
+    specimen = TEMPLATES / f"{template['id']}.png"
+    components = components_path(template)
+    lines.append(f"样张：{specimen.relative_to(SKILL) if specimen.exists() else '无'}")
+    lines.append(f"组件样张：{components.relative_to(SKILL) if components and components.exists() else '无'}")
+    lines.append(f"制作时用 resolve {template['id']} --scene <场景> 取 style.md；看 Template 原文用 show {template['id']} --full。")
+    return lines
+
+
 def cmd_show(args, lib: Library):
     ref = args.ref
     if ref in lib.templates:
-        print(lib.templates[ref]["_path"].read_text(encoding="utf-8"), end="")
+        template = lib.templates[ref]
+        if args.full:
+            print(template["_path"].read_text(encoding="utf-8"), end="")
+        else:
+            print("\n".join(template_summary(template)))
     elif ref in lib.seeds:
         print(lib.seed_paths[ref].read_text(encoding="utf-8"), end="")
     elif ref in lib.precedents:
@@ -596,13 +1080,45 @@ def cmd_show(args, lib: Library):
 
 
 def data_palette(color, variant):
-    """颜色 Seed 在某个变体下的数据色板：变体在 data.variants 里有整组色板时用它，否则用默认色板。"""
+    """颜色 Seed 在某个变体下的数据色板：变体在 data.variants 里有整组色板时用它，否则用默认色板。
+
+    「强调色+深浅」先看组合补丁，再看深浅（深色纸面要自己的一组），最后看强调色。"""
     data = (color or {}).get("data")
     if not isinstance(data, dict):
         return data
-    by_variant = data.get("variants")
-    own = by_variant.get(variant) if isinstance(by_variant, dict) else None
-    return own if isinstance(own, dict) else data
+    by_variant = data.get("variants") if isinstance(data.get("variants"), dict) else {}
+    for step in reversed(variant_patches(variant)):
+        if isinstance(by_variant.get(step), dict):
+            return by_variant[step]
+    return data
+
+
+def near_error(categorical, error) -> list[int]:
+    """分类色里离出错色不到 STATE_DISTANCE 的位置（从 1 数起）：图和出错状态同页时，读者会把这个序列读成出错。"""
+    return [i for i, color in enumerate(categorical, 1) if color_distance(color, error) < STATE_DISTANCE]
+
+
+def variant_error(lib: Library, template, scene: str | None, variant: str | None, scheme: str | None = None) -> str:
+    """这个变体的出错色；data 场景不取界面色，也照样算出来。"""
+    values = template_tokens(lib, template, scene, variant, ("base", "interface"), scheme)[0]
+    return hex_color(solid(values, "error"))
+
+
+def none_near_error_note(error: str, prefix: str = "") -> str:
+    """算过、没有近出错色时也写一句，制作者才分得清「不近」和「漏标」。"""
+    return f"{prefix}分类色里没有和出错色 `error`（{error}）相近的颜色：页面有出错状态时，图也照顺序取色。"
+
+
+def near_error_note(categorical, near: list[int], error: str, prefix: str = "") -> str:
+    shown = "、".join(f"第 {i} 色 {categorical[i - 1]}" for i in near)
+    it = "它" if len(near) == 1 else "它们"
+    return (f"{prefix}分类色{shown} 和出错色 `error`（{error}）相近：页面同时出现出错状态时跳过{it}，后面的颜色依次前移，"
+            "并在交付说明里写明跳过了哪一色。")
+
+
+def data_variables(data) -> list[str]:
+    return [f"  --data-{short}-{i}: {color};" for kind, short in zip(DATA_KINDS, ("cat", "seq", "div"))
+            for i, color in enumerate(data[kind], 1)]
 
 
 def data_note(data, values) -> str:
@@ -612,12 +1128,18 @@ def data_note(data, values) -> str:
     text_colors = "`ink` 与 `ink-muted`" if has_muted else "`ink`"
     accent = str(values.get("accent", "")).upper()
     shared = [i for i, color in enumerate(data["categorical"], 1) if color.upper() == accent]
+    # 离 accent 不到「分得开」的距离，读者看来就是同一个颜色：照「也是分类色」处理。
+    close = [i for i, color in enumerate(data["categorical"], 1)
+             if not shared and accent.startswith("#") and color_distance(color, accent) < STATE_DISTANCE]
     if accent and contrast(accent, values["paper"]) < 3:
         lead = (f"强调色 `accent` 对纸面不到 3:1：不在分类色里，也不能做线、点和文字，只能做带 `ink` 边框的填充；"
                 f"只想突出一项时，用它填充那一项并加边框，其余用 {rest}。")
     elif shared:
         lead = (f"强调色 `accent` 也是分类色的第 {shared[0]} 色：只想突出一项时，用 `accent` 标那一项，其余用 {rest}；"
                 "按分类色区分多个序列时，不再另用 `accent` 强调。")
+    elif close:
+        lead = (f"强调色 `accent` 和分类色第 {close[0]} 色 {data['categorical'][close[0] - 1]} 相近，读起来是同一个颜色："
+                f"只想突出一项时，用 `accent` 标那一项，其余用 {rest}；按分类色区分多个序列时，不再另用 `accent` 强调。")
     else:
         lead = f"强调色 `accent` 不在分类色里：只想突出一项时，用 `accent` 标那一项，其余用 {rest}。"
     return f"{lead}数值、刻度、标注和图例的文字用 {text_colors}，不用序列色。"
@@ -629,56 +1151,94 @@ def cmd_resolve(args, lib: Library):
     template = lib.template(args.template)
     if args.scene not in template.get("scenes", []):
         raise MuseError(f"{template['id']} 没有声明适用于 {args.scene}")
-    # web 不指定变体、风格又有浅色和深色两个变体时，跟随系统：:root 取浅色，深色块只写深色改写的值。
-    auto = args.scene == "web" and not args.variant and follows_system(template)
-    values, roles, owner, variant = template_tokens(lib, template, args.scene, "light" if auto else args.variant)
-    dark_values = template_tokens(lib, template, args.scene, "dark")[0] if auto else {}
+    # 场景给默认的颜色组，--with 再加组；顺序固定为基础色、界面色、数据色板。
+    groups = [group for group in COLOR_GROUPS if group in SCENE_GROUPS[args.scene] or group in (args.groups or [])]
+    # web 不指定外观、风格又有浅色和深色时，跟随系统：:root 取浅色，深色块只写深色改写的值。
+    # 深浅只有两个变体的风格（light、dark）用 --variant 选外观；声明了深浅轴的风格用 --variant 选强调色、--scheme 选深浅。
+    axis = bool(scheme_axis(template))
+    if args.scheme and not axis:
+        raise MuseError(f"{template['id']} 没有声明深浅（variants.schemes），不能指定 --scheme；只取一个变体时用 --variant")
+    if axis:
+        auto = args.scene == "web" and not args.scheme and follows_system(template)
+        scheme = "light" if auto else (args.scheme or "light")
+        values, roles, owner, variant = template_tokens(lib, template, args.scene, args.variant, groups, scheme)
+        dark_values = template_tokens(lib, template, args.scene, args.variant, groups, "dark")[0] if auto else {}
+        light_name, dark_name = combine(variant, scheme), combine(variant, "dark")
+    else:
+        auto = args.scene == "web" and not args.variant and follows_system(template)
+        scheme = None
+        values, roles, owner, variant = template_tokens(lib, template, args.scene, "light" if auto else args.variant, groups)
+        dark_values = template_tokens(lib, template, args.scene, "dark", groups)[0] if auto else {}
+        light_name, dark_name = variant, "dark"
     dark = {name: value for name, value in dark_values.items() if values.get(name) != value}
-    if auto:
+    color = lib.seed(template["seeds"]["color"], template)
+    data = dark_data = None
+    if "data" in groups:
+        if not color.get("data"):
+            raise MuseError(f"{template['id']} 的颜色 Seed {color['id']} 没有数据色板，取不了 data 组。"
+                            "在这个颜色 Seed 里补上 `data`（分类、顺序、发散三套，规则见 musepool 的字段约定，可以交给 style-builder 补），"
+                            "再重新解析。")
+        data = data_palette(color, light_name)
+        # 跟随系统时，深色变体有自己的色板就写进深色块。
+        dark_data = data_palette(color, dark_name) if auto else None
+        if dark_data == data:
+            dark_data = None
+        # 离出错色太近的分类色：跟随系统时浅色、深色各算各的，色板相同而出错色不同时也要算。
+        error = variant_error(lib, template, args.scene, variant, scheme)
+        near = near_error(data["categorical"], error)
+        if auto:
+            dark_error = (variant_error(lib, template, args.scene, variant, "dark") if axis
+                          else variant_error(lib, template, args.scene, "dark"))
+            dark_near = near_error((dark_data or data)["categorical"], dark_error)
+    if auto and not axis:
         variant = "auto"
     parts = sections(template["_body"])
     adaptation = sections(parts.get("场景适配", ""), 3).get(args.scene)
     out = ["---", f"template: {template['id']}", f"name: {template['name']}",
-           f"variant: {variant or 'none'}", f"scene: {args.scene}", f"status: {template['status']}",
-           f"source: {template.get('source', 'library')}",
+           f"variant: {variant or 'none'}", *([f"scheme: {'auto' if auto else scheme}"] if axis else []), f"scene: {args.scene}", f"color-groups: [{', '.join(groups)}]",
+           f"status: {template['status']}", f"source: {template.get('source', 'library')}",
            f"adaptation: {'provided' if adaptation else 'missing'}", "tokens:"]
     for name, value in values.items():
         out.append(f"  {name}: {json.dumps(value, ensure_ascii=False)}")
     if dark:
         out.append("dark:")
         out += [f"  {name}: {json.dumps(value, ensure_ascii=False)}" for name, value in dark.items()]
-    data = data_palette(lib.seed(template["seeds"]["color"], template), variant) if args.scene == "data" else None
     if data:
         out.append("data:")
         out += [f"  {kind}: {json.dumps(data[kind])}" for kind in DATA_KINDS]
-    breakpoints = scene_breakpoints(template, args.scene, values)
+    breakpoints = scene_breakpoints(template, args.scene, values, owner)
     if breakpoints:
         out.append("breakpoints:")
         for name, entry in breakpoints.items():
             out += [f"  {name}:", f"    max-width: {entry['max-width']}"]
             out += [f"    {token}: {json.dumps(value, ensure_ascii=False)}" for token, value in entry["tokens"].items()]
     out += ["---", "", f"# 风格：{template['name']} · {args.scene}", "", "## 来源与状态", ""]
-    shown_variant = "light / dark，跟随系统深浅色切换" if auto else variant or "无"
+    note = variant_notes(template).get(variant)
+    named = f"{variant}（{note}）" if variant and note else variant or "无"
+    if axis:
+        shown_variant = f"{named}，深浅{'跟随系统切换' if auto else '取 ' + scheme}"
+    else:
+        shown_variant = "light / dark，跟随系统深浅色切换" if auto else named
     out.append(f"- Template `{template['id']}`，来源 {template.get('source', 'library')}，状态 {template['status']}，变体 {shown_variant}。")
     if auto:
         out.append("- 跟随系统深浅色：`:root` 是浅色值，`@media (prefers-color-scheme: dark)` 块改写深色下变化的值（颜色、阴影等）。"
-                   "页面的颜色与阴影都从变量取，不写死；只要一种外观时，用 `--variant light` 或 `--variant dark` 重新解析。")
+                   "页面的颜色与阴影都从变量取，不写死；只要一种外观时，用 "
+                   + ("`--scheme light` 或 `--scheme dark`" if axis else "`--variant light` 或 `--variant dark`") + " 重新解析。")
     if template["status"] != "verified":
         out.append("- 这个风格尚未通过人工确认，交付时说明它是 draft。")
     css = ["```css", ":root {"]
     if auto:
         css.append("  color-scheme: light dark;")
-    elif variant == "dark" and follows_system(template):
+    elif (scheme == "dark" if axis else variant == "dark" and follows_system(template)):
         css.append("  color-scheme: dark;")
     css += css_variables(lib, values, owner)
     if data:
-        for kind, short in zip(DATA_KINDS, ("cat", "seq", "div")):
-            css += [f"  --data-{short}-{i}: {color};" for i, color in enumerate(data[kind], 1)]
+        css += data_variables(data)
     css.append("}")
-    if dark:
+    if dark or dark_data:
         # 写在断点之前：断点改写的值在窄屏上照样生效，和只取一个变体时一致。
         css += ["/* 深色：跟随系统 */", "@media (prefers-color-scheme: dark) {", "  :root {"]
-        css += ["  " + line for line in css_variables(lib, dark, owner)]
+        css += ["  " + line for line in css_variables(lib, dark, owner) + (data_variables(dark_data) if dark_data else [])]
         css += ["  }", "}"]
     for name, entry in breakpoints.items():
         if not entry["tokens"]:
@@ -690,26 +1250,82 @@ def cmd_resolve(args, lib: Library):
     out += ["", "## Tokens", "", *css, "```", ""]
     out += ["| token | 角色 |", "| --- | --- |"]
     out += [f"| `{name}` | {role} |" for name, role in roles.items() if role]
-    out += ["", "## 文字配对", "", "文字只能按下表放在对应背景上。大字指不小于 24px，或不小于 18.7px 的粗体。", ""]
-    # 跟随系统时，每组配对在浅色和深色下各列一个对比度。
+    # 跟随系统时，每组配对在浅色和深色下各列一个对比度；半透明的颜色叠在底上算，取各种底里最低的一个。
     schemes = {"浅色对比": values, "深色对比": dark_values} if auto else {"对比": values}
-    out += [f"| 文字 | 背景 | {' | '.join(schemes)} | 可用字号 |", "| --- | --- | " + "--- | " * len(schemes) + "--- |"]
-    for fg, bg, level in lib.seed(template["seeds"]["color"], template).get("pairs") or []:
-        ratios = " | ".join(f"{contrast(scheme[fg], scheme[bg]):.2f}:1" for scheme in schemes.values())
-        out.append(f"| `{fg}` | `{bg}` | {ratios} | {'任意字号' if level == 'body' else '仅大字'} |")
-    out += ["", "未列出的组合不要使用。", ""]
+    # 选中底、悬停底上的状态色和控件边线过线才列出：半透明的底 check 已经要求过线（用户 Seed 不够时只提示）；
+    # 实色底（新粗野的主色格、日式间的纸面）不要求，过线时照样列出，代理才知道能不能这样用。
+    def holds(fg, bg, level):
+        return all(ratio >= LEVELS[level] for scheme in schemes.values() for _, ratio in pair_ratios(scheme, fg, bg))
+    pairs = [pair for pair in color_pairs(color, values) if not interaction_pair(*pair[:2])]
+    pairs += [pair for pair in row_pairs(values) if holds(*pair)]
+
+    def pair_rows(chosen, usage):
+        rows = [f"| `{fg}` | `{bg}` | " + " | ".join(f"{min(r for _, r in pair_ratios(scheme, fg, bg)):.2f}:1"
+                                                     for scheme in schemes.values()) + f" | {usage(level)} |"
+                for fg, bg, level in chosen]
+        def layered(end):
+            return any(parse_color(scheme[pair[end]])[3] < 1 for scheme in schemes.values() for pair in chosen)
+        ways = (["半透明的前景叠在背景上"] if layered(0) else []) + (
+            ["半透明的背景叠在 `paper` 上，`surface` 与 `paper` 不同时也叠在 `surface` 上，取较低的一个"] if layered(1) else [])
+        return rows, ("表里的对比已经把半透明的颜色叠在底上算过：" + "；".join(ways) + "。") if ways else ""
+
+    rows, note = pair_rows([pair for pair in pairs if pair[2] != "ui"], lambda level: "任意字号" if level == "body" else "仅大字")
+    out += ["", "## 文字配对", "", "文字只能按下表放在对应背景上。大字指不小于 24px，或不小于 18.7px 的粗体。" + note, ""]
+    out += [f"| 文字 | 背景 | {' | '.join(schemes)} | 可用字号 |", "| --- | --- | " + "--- | " * len(schemes) + "--- |", *rows]
+    out += ["", "未列出的组合不要使用。" + ("`disabled` 不在表里：它写停用控件的文字、输入框的占位字和空格里的「—」，这些不要求对比度；要读的正文、说明和数字不用它。"
+                                    if "disabled" in values else ""), ""]
+    ui = [pair for pair in pairs if pair[2] == "ui"]
+    if ui:
+        rows, note = pair_rows(ui, lambda level: "控件边界与焦点，3:1")
+        loose = [f"`{name}`" for name in ("rule", "disabled") if name in values]
+        out += ["## 非文字配对", "", "控件的边界和焦点描边只按下表放在对应背景上。" + note
+                + (f"{'、'.join(loose)} 不要求对比度，不能用来画控件边界。" if loose else ""), ""]
+        out += [f"| 颜色 | 背景 | {' | '.join(schemes)} | 用途 |", "| --- | --- | " + "--- | " * len(schemes) + "--- |", *rows, ""]
     if data:
-        out += ["## 数据色板", "", "按数据要做的事选一组。颜色按顺序取用，不循环、不跳号；同一序列在各面板里用同一个颜色。", "",
+        skipping = near or (auto and dark_near)
+        order = ("颜色按顺序取用，不循环；只有下面写明的近出错色可以跳过" if skipping else "颜色按顺序取用，不循环、不跳号")
+        out += ["## 数据色板", "", f"按数据要做的事选一组。{order}；同一序列在各面板里用同一个颜色。本场景适配写了焦点怎么画时，按适配，下面的强调做法只在适配没写时用。", "",
                 "| 用途 | 颜色 | 怎么用 |", "| --- | --- | --- |",
                 f"| 分类 `categorical` | {'、'.join(data['categorical'])} | 区分序列身份。序列比颜色多时，把小项合并为「其他」或分面，不另造颜色；除颜色外再配直接标注、形状或线型 |",
-                f"| 顺序 `sequential` | {'、'.join(data['sequential'])} | 表示多少，由浅到深 |",
+                f"| 顺序 `sequential` | {'、'.join(data['sequential'])} | 表示多少：第一色最接近纸面，越往后离纸面越远 |",
                 f"| 发散 `diverging` | {'、'.join(data['diverging'])} | 表示偏离基准的方向，中点对应基准值 |", "",
                 data_note(data, values), ""]
+        if near:
+            out += [near_error_note(data["categorical"], near, error, "浅色下" if auto else ""), ""]
+        else:
+            out += [none_near_error_note(error, "浅色下" if auto else ""), ""]
+        if dark_data:
+            out += ["深色下换用另一组，CSS 的深色块已经改写 `--data-*`：" + "；".join(
+                f"{kind} {'、'.join(dark_data[kind])}" for kind in DATA_KINDS) + "。", ""]
+            dark_note = data_note(dark_data, {**values, **dark})
+            if dark_note != data_note(data, values):
+                out += ["深色下" + dark_note, ""]
+        if auto and dark_near:
+            out += [near_error_note((dark_data or data)["categorical"], dark_near, dark_error, "深色下"), ""]
+        elif auto:
+            out += [none_near_error_note(dark_error, "深色下"), ""]
     out += ["## 字体", ""]
     for font in used_fonts(lib, values):
         links = f"网页加载 {font['css']}" if font.get("css") else "无网页加载地址，本地安装使用"
         out.append(f"- {font['family']}（{font.get('license', font['kind'])}）：{links}；下载 {font.get('download', '无')}。")
-    out += ["", "## 文法", "", parts.get("文法", ""), "", "## 本场景适配", ""]
+    out += ["", "要离线、内嵌或自包含时，从下载地址取字体文件，自己写 `@font-face`，`font-family` 用字体栈里的名字。"
+            "可变字体（文件名带 `[wght]` 这类轴）写一条，`font-weight` 写它支持的范围（如 `100 900`），各个字重才都对应到这个文件。"
+            "静态字体每个字重一个文件、各写一条，`font-weight` 写这个文件的字重，以字体里的 "
+            "`usWeightClass` 为准（通常 Regular 400、Medium 500、SemiBold 600、Bold 700、ExtraBold 800、Black 900）；"
+            "上面用到的每个字重都要有文件，缺了浏览器会借相邻字重或合成粗体。"]
+    out += ["", "## 文法", "", parts.get("文法", "")]
+    if "interface" in groups:
+        # 取了界面色就有交互组件：web 默认取，画了应用界面的演示文稿用 --with interface 也取。
+        out += ["", "## 组件", "", parts.get("组件") or (
+            "未验证：本风格还没有写组件的做法。由 Workflow 按上面的文法和「Tokens」里的形态角色推导每个组件，"
+            "并在交付时说明推导了哪些决定。")]
+        specimen = components_path(template)
+        if parts.get("组件") and specimen and specimen.exists():
+            where = (f"插件内的 `{specimen.relative_to(PLUGIN).as_posix()}`" if specimen.is_relative_to(PLUGIN)
+                     else f"`{specimen}`")
+            out += ["", f"组件样张：{where} 画出了上面每个组件和它的状态。取它的 CSS 画法（线、框、字重、状态怎么画）；"
+                    "字号是缩小的示意，作品里按「Tokens」和本场景适配；内容和布局不照抄；和上面的文字冲突时以文字为准。"]
+    out += ["", "## 本场景适配", ""]
     out.append(adaptation or f"未验证适配：本风格没有为 {args.scene} 写过适配。由 Workflow 按上面的文法推导，并在交付时说明推导了哪些决定。")
     out += ["", "## Seed 要点", ""]
     for category, seed_id in template["seeds"].items():
@@ -770,12 +1386,17 @@ def cmd_compose(args, lib: Library):
             sys.stderr.write(f"警告：{seed['id']} 没有声明与 {args.family} 的亲和关系，组合前写明采用它的理由。\n")
     scenes = [scene for scene in SCENES if all(scene in seed.get("scenes", []) for seed in chosen)]
     color = by_category["color"]
-    options = list((color.get("variants") or {}).keys())
+    names = [name for name in (color.get("variants") or {}) if not is_patch(name)]
+    # 颜色 Seed 既有强调色变体又有 dark 时，深浅单独成一条轴；只有 light、dark 时照旧当两个变体。
+    options = [name for name in names if name not in SCHEME_VARIANTS] or names
+    schemes = list(SCHEME_VARIANTS) if "dark" in names and options != names else []
     out = ["---", f"id: {args.id}", "kind: template", f"name: {args.name}", f"family: {args.family}",
            "status: draft", "source: composed", f"scenes: [{', '.join(scenes)}]", "mood: []", "seeds:"]
     out += [f"  {category}: {seed['id']}" for category, seed in by_category.items()]
     if options:
         out += ["variants:", f"  default: {options[0]}", f"  options: [{', '.join(options)}]"]
+        if schemes:
+            out.append(f"  schemes: [{', '.join(schemes)}]")
     out += ["exemplars: []", "---", "", f"# {args.name}", "", "## 精神", "",
             "（混搭：写一段话，说明这组 Seed 合起来要解决什么阅读问题。）", "", "## 文法", ""]
     for seed in chosen:
@@ -790,17 +1411,226 @@ def cmd_compose(args, lib: Library):
     return 0
 
 
-def specimen_html(lib: Library, template, variant: str | None) -> str:
-    values, roles, owner, variant = template_tokens(lib, template, None, variant)
+def components_path(template) -> Path | None:
+    """组件样张：和 Template 文件同名、后缀 .components.html 的 HTML 片段。"""
+    path = template.get("_path")
+    return path.with_name(f"{path.stem}.components.html") if path else None
+
+
+def component_entries(template) -> list[str] | None:
+    """「## 组件」里粗体引导的条目名，按出现顺序；没有这一节时为 None。"""
+    part = sections(template.get("_body", "")).get("组件")
+    if part is None:
+        return None
+    return re.findall(r"^- \*\*(.+?)\*\*[：:]", part, re.M)
+
+
+def component_problems(template) -> list[str]:
+    """「## 组件」要按组件清单逐条写，一条不多一条不少，顺序和名字都照清单。"""
+    found = component_entries(template)
+    if found is None:
+        return ["正文缺少「## 组件」"]
+    if found != list(COMPONENTS):
+        return [f"「## 组件」要按组件清单的顺序写 {len(COMPONENTS)} 条粗体条目（{'、'.join(COMPONENTS)}）：{list_mismatch(found)}"]
+    return []
+
+
+def standard_shortfalls(lib: Library, template) -> list[str]:
+    """库内 Template 离组件标准还差什么：必需的 Seed 类别、全部场景及其适配、web 的应用界面、组件一节与组件样张。"""
+    found = []
+    seeds = template.get("seeds") or {}
+    missing = [category for category in LIBRARY_CATEGORIES if category not in seeds]
+    if missing:
+        found.append(f"缺少必需类别 {', '.join(missing)}")
+    scenes = template.get("scenes") or []
+    undeclared = [scene for scene in SCENES if scene not in scenes]
+    if undeclared:
+        found.append(f"没有声明场景 {', '.join(undeclared)}（库内 Template 五个场景都要声明并写适配）")
+    adaptations = sections(sections(template.get("_body", "")).get("场景适配", ""), 3)
+    unwritten = [scene for scene in SCENES if scene in scenes and scene not in adaptations]
+    if unwritten:
+        found.append(f"「## 场景适配」缺少 {', '.join(f'### {scene}' for scene in unwritten)}")
+    if "web" in adaptations and "**应用界面**" not in adaptations["web"]:
+        found.append("「### web」缺少粗体引导的「**应用界面**」一条")
+    found += component_problems(template)
+    path = components_path(template)
+    if not (path and path.exists()):
+        found.append(f"缺少组件样张 {path.name if path else str(template.get('id')) + '.components.html'}")
+    return found
+
+
+def literal_colors(markup: str) -> list[str]:
+    """片段里写死的颜色：颜色只用 var(--color-*)，色值改了样张才跟着变。"""
+    return sorted(set(re.findall(r"#[0-9A-Fa-f]{3,8}\b|\b(?:rgba?|hsla?)\(", markup)))
+
+
+def list_mismatch(found: list[str]) -> str:
+    """和组件清单比，说出缺了哪些、多了哪些，都不缺不多就是顺序不对。"""
+    missing = [name for name in COMPONENTS if name not in found]
+    extra = [name for name in found if name not in COMPONENTS]
+    return "；".join([*([f"缺少 {'、'.join(missing)}"] if missing else []),
+                     *([f"清单外的 {'、'.join(extra)}"] if extra else [])]) or "顺序不对"
+
+
+def fragment_problems(markup: str) -> list[str]:
+    """组件样张（风格的或基准片段）的全部规矩：不写死颜色和形态，照骨架画区块、文字和状态。"""
+    problems = []
+    colors = literal_colors(markup)
+    if colors:
+        problems.append(f"写了字面色值 {', '.join(colors)}，颜色只用 var(--color-*)")
+    shapes = literal_shapes(markup)
+    if shapes:
+        problems.append(f"写死了形态 {'；'.join(sorted(set(shapes)))}，圆角、阴影和线宽用形态角色的变量")
+    return problems + skeleton_problems(markup)
+
+
+def literal_shapes(markup: str) -> list[str]:
+    """组件样张里写死的形态：圆角、阴影、边线和描边的宽度要取形态角色的变量，写死了换风格值也不跟着变。"""
+    found = []
+    for prop, value in re.findall(r"(?<![\w-])(box-shadow|outline(?:-width)?|border(?:-(?!spacing)[a-z]+)*)\s*:\s*([^;{}]+)", markup):
+        bare = re.sub(r"var\([^()]*(?:\([^()]*\)[^()]*)*\)", "", value)
+        if re.search(r"(?<![\w-])\d*\.?\d+(?:px|rem|em)\b", bare):
+            found.append(f"{prop}: {value.strip()}")
+    return found
+
+
+class _BlockParser(HTMLParser):
+    """把组件样张拆成区块：带 data-component 的元素，收集它里面的文字（含 placeholder、value、aria-label）和 data-state。"""
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+    def __init__(self):
+        super().__init__()
+        self.blocks: list[dict] = []
+        self.depth = 0  # 当前区块里打开的元素层数；0 表示不在区块里
+        self.outer = 0  # 区块之外打开的元素层数：区块要在最外层，样张的外框才认得出
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if self.depth == 0:
+            if "data-component" in attrs:
+                self.blocks.append({"name": attrs["data-component"], "text": [], "states": [], "nested": self.outer > 0})
+                self.depth = 1
+            elif tag not in self.VOID:
+                self.outer += 1
+            return
+        block = self.blocks[-1]
+        # 图标按钮的文字写在 aria-label 里，输入框的写在 placeholder、value 里，都算。
+        block["text"] += [attrs[k] for k in ("placeholder", "value", "aria-label") if attrs.get(k)]
+        if attrs.get("data-state"):
+            block["states"].append(attrs["data-state"])
+        if tag not in self.VOID:
+            self.depth += 1
+
+    def handle_startendtag(self, tag, attrs):
+        # 自闭合标签开了就关：区块里的照常收文字和状态，区块外的不改层数。
+        if self.depth == 0 and "data-component" not in dict(attrs):
+            return
+        self.handle_starttag(tag, attrs)
+        if tag not in self.VOID:
+            self.depth -= 1
+
+    def handle_endtag(self, tag):
+        if tag in self.VOID:
+            return
+        if self.depth:
+            self.depth -= 1
+        elif self.outer:
+            self.outer -= 1
+
+    def handle_data(self, data):
+        if self.depth and data.strip():
+            self.blocks[-1]["text"].append(data.strip())
+
+
+def component_blocks(markup: str) -> list[dict]:
+    """组件样张的区块，按出现顺序：{name, text: [文字片段], states: [data-state]}。"""
+    parser = _BlockParser()
+    parser.feed(markup)
+    return parser.blocks
+
+
+def skeleton_problems(markup: str) -> list[str]:
+    """组件样张要照基准片段的骨架：区块按组件清单排，每块里有基准那块的全部文字和要画的状态。怎么排、怎么画不管。"""
+    blocks = component_blocks(markup)
+    nested = [b["name"] for b in blocks if b["nested"]]
+    if nested:
+        # 样张的外框只给最外层的区块编号、定宽；包在别的元素里的区块不进外框，对照图的宽度也就对不齐。
+        return [f"区块 {'、'.join(nested)} 包在别的元素里，data-component 要写在片段最外层"]
+    names = [b["name"] for b in blocks]
+    if names != list(COMPONENTS):
+        return [f"区块要按组件清单的顺序写 {len(COMPONENTS)} 个 data-component：{list_mismatch(names)}"]
+    skeleton = COMPONENT_SKELETON.read_text(encoding="utf-8")
+    problems = []
+    squash = lambda text: re.sub(r"\s+", "", text)
+    for block, base in zip(blocks, component_blocks(skeleton)):
+        drawn = squash("".join(block["text"]))
+        lost = [t for t in dict.fromkeys(base["text"]) if squash(t) not in drawn]
+        if lost:
+            problems.append(f"「{block['name']}」缺少骨架里的文字 {'、'.join(f'「{t}」' for t in lost)}")
+        unset = [state for state in dict.fromkeys(base["states"]) if state not in block["states"]]
+        if unset:
+            problems.append(f"「{block['name']}」没有画出状态 {'、'.join(unset)}（用 data-state 标出）")
+    return problems
+
+
+def states_path(template) -> Path | None:
+    """样张的状态示意：和 Template 文件同名、后缀 .states.html 的 HTML 片段。"""
+    path = template.get("_path")
+    return path.with_name(f"{path.stem}.states.html") if path else None
+
+
+def states_markup(template) -> str:
+    path = states_path(template)
+    return path.read_text(encoding="utf-8") if path and path.exists() else ""
+
+
+def components_markup(template, baseline: bool = False) -> str:
+    """样张的组件一节：风格自己的组件样张；baseline 时换成基准片段（零号）。都没有时为空，样张照旧画通用的形态。"""
+    if baseline:
+        return COMPONENT_SKELETON.read_text(encoding="utf-8")
+    path = components_path(template)
+    return path.read_text(encoding="utf-8") if path and path.exists() else ""
+
+
+def specimen_html(lib: Library, template, variant: str | None, scheme: str | None = None, baseline: bool = False) -> str:
+    values, roles, owner, variant = template_tokens(lib, template, None, variant, None, scheme)
+    # 界面色另取一份：色彩一节只列基础色，界面色一节用它画状态色和其他界面色。
+    full, full_roles, full_owner, _ = template_tokens(lib, template, None, variant, ("base", "interface"), scheme)
     color = lib.seed(template["seeds"]["color"], template)
+    # 色彩一节演示基础色之间的文字配对；状态色的对比度写在界面色一节。
     pairs = []
-    for fg, bg, level in color.get("pairs") or []:
-        ratio = contrast(values[fg], values[bg])
+    for fg, bg, level in color_pairs(color, values):
+        if level == "ui":
+            continue
+        ratio = min(r for _, r in pair_ratios(values, fg, bg))
         pairs.append({"fg": fg, "bg": bg, "level": level, "ratio": round(ratio, 2), "pass": ratio >= LEVELS[level]})
+
+    def lowest(fg, bg):
+        return round(min(r for _, r in pair_ratios(full, fg, bg)), 2)
+
+    state_family = {name for state in STATE_ROLES for name in (state, f"{state}-surface", f"on-{state}")}
+    palette = data_palette(color, combine(variant, scheme))
+    near = near_error(palette["categorical"], hex_color(solid(full, "error"))) if palette else []
     data = {
         "id": template["id"], "name": template["name"], "name_en": template.get("name_en", ""),
-        "status": template["status"], "variant": variant,
+        "status": template["status"], "variant": combine(variant, scheme),
         "colors": [{"name": n, "value": v, "role": roles.get(n, "")} for n, v in values.items() if owner[n] == "color"],
+        "states": [{"name": s, "value": full[s], "role": full_roles.get(s, "")} for s in STATE_ROLES],
+        "statePairs": [{"fg": fg, "bg": bg, "ratio": lowest(fg, bg), "pass": lowest(fg, bg) >= LEVELS["body"]}
+                       for s in STATE_ROLES for fg, bg in ((s, f"{s}-surface"), (f"on-{s}", s))],
+        # 组件样张：有了它，组件一节替代通用的「形态」，状态示意并进组件里；baseline 时画基准片段。
+        "componentsHtml": (components := components_markup(template, baseline)),
+        "baseline": baseline,
+        # 还没有组件样张的风格（过渡期）：和 Template 同名的 .states.html 画状态示意，没有就只列色样和配对。
+        "statesHtml": "" if components else states_markup(template),
+        "interface": [{"name": n, "value": full[n], "role": full_roles.get(n, "")}
+                      for n in INTERFACE_ROLES if n not in values and n not in state_family],
+        # 数据色板：三套色样和各色对纸面的对比度；用户的颜色 Seed 没写色板时这一节不出现。
+        # 分类色离出错色太近的标「近出错色」：图和出错状态同页时跳过它。
+        "data": [{"kind": kind, "colors": [{"value": c, "ratio": round(contrast(c, values["paper"]), 2),
+                                            "nearError": kind == "categorical" and i in near}
+                                           for i, c in enumerate(palette[kind], 1)]}
+                 for kind in DATA_KINDS] if palette else [],
         "type": [{"name": n, "value": v} for n, v in values.items() if n.startswith("size-")],
         "fonts": [{"family": f["family"], "license": f.get("license", f["kind"])} for f in used_fonts(lib, values)],
         "space": values.get("space-scale", []), "columns": values.get("columns", 12),
@@ -810,7 +1640,7 @@ def specimen_html(lib: Library, template, variant: str | None) -> str:
                   if seed["nature"] == "rule"],
     }
     links = "\n".join(f'<link rel="stylesheet" href="{f["css"]}">' for f in used_fonts(lib, values) if f.get("css"))
-    css = "\n".join(css_variables(lib, values, owner))
+    css = "\n".join(css_variables(lib, full, full_owner))
     page = SPECIMEN.read_text(encoding="utf-8")
     return (page.replace("__FONT_LINKS__", links).replace("__CSS_VARS__", css)
             .replace("__SPEC__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
@@ -819,8 +1649,15 @@ def specimen_html(lib: Library, template, variant: str | None) -> str:
 def cmd_fit(args, lib: Library):
     template = lib.template(args.template)
     values = template_tokens(lib, template, args.scene, None)[0]
+    point = None
     if args.breakpoint:
-        values = {**values, **scene_breakpoints(template, args.scene, values)[args.breakpoint]["tokens"]}
+        declared = scene_breakpoints(template, args.scene, values)
+        if args.breakpoint not in declared:
+            names = "、".join(declared) or "没有"
+            raise MuseError(f"--breakpoint {args.breakpoint} 不是 {args.template} 在 {args.scene} 场景声明的断点（已声明：{names}）。"
+                            "它只接受断点名，不接受像素宽；画布宽不是参照画布时，不用 fit，按 style.md 的写法定字号")
+        point = declared[args.breakpoint]
+        values = {**values, **point["tokens"]}
     columns, margin, gutter = values.get("columns"), px(values.get("margin")), px(values.get("gutter"))
     if not isinstance(columns, int) or margin is None or gutter is None:
         raise MuseError("需要 columns、margin、gutter 三个 token")
@@ -850,7 +1687,8 @@ def cmd_fit(args, lib: Library):
                else f"字数 {args.chars}，字距 {tracking:g}em")
     note = (f"{measure}，{side_note('内边距', padding)}"
             + (f"，{side_note('边框', border)}" if any(border) else "")
-            + ("" if args.em is not None else "（按全角汉字等宽计算；中西混排时改用 --em）"))
+            + ("" if args.em is not None else "（按全角汉字等宽计算；中西混排、或行首行尾有全角标点（引号、句号的墨迹只占半个字宽）时，"
+                                     "改用浏览器实测的 --em，开引号可以悬挂到行外）"))
     if args.sub_length is not None and not args.vertical:
         raise MuseError("--sub-length 只用于竖排（--vertical）")
     if args.vertical:
@@ -891,9 +1729,9 @@ def cmd_fit(args, lib: Library):
     if insets:
         span = f"{span} - {insets:g}px"
     print(f"流式表达式：calc(({span}) / {units:g})")
-    print("表达式里的 100cqi 需要在标题的祖先上声明 container-type: inline-size；这个祖先要和视口同宽、没有左右内边距（通常是 body，并把 body 的 margin 设为 0），否则外边距会被扣两次。")
+    print("表达式里的 100cqi 需要在标题的祖先上声明 container-type: inline-size；这个祖先要和视口同宽、没有左右内边距（通常是包住整页内容的一层，例如 main，把 body 的 margin 设为 0），否则外边距会被扣两次。不要声明在 body 上：它会成为 fixed 元素的包含块，弹层和吸顶条跟着错位。")
     if args.breakpoint:
-        edge = px(scene_breakpoints(template, args.scene, values)[args.breakpoint]["max-width"])
+        edge = px(point["max-width"])
         print(f"这个断点的流式字号在断点上沿 {edge:g}px 时为 {span_width(edge) / units:.1f}px，是它的最大值。"
               "它不应大于断点以上的版面在同一宽度的标题字号；大于时用 min(流式表达式, 那个字号) 封顶，避免窗口变窄时标题反而变大。")
     print("适配要求跨满栏时以这个结果为准，它可以超过参照值；标题设为不换行；汉字墨迹比字身略窄，对齐强左轴时按浏览器实测的墨迹边界微调。")
@@ -901,23 +1739,11 @@ def cmd_fit(args, lib: Library):
 
 def cmd_specimen(args, lib: Library):
     template = lib.template(args.template)
-    Path(args.out).write_text(specimen_html(lib, template, args.variant), encoding="utf-8")
+    Path(args.out).write_text(specimen_html(lib, template, args.variant, args.scheme, args.baseline), encoding="utf-8")
     print(f"已写入 {args.out}")
 
 
 # ---------------------------------------------------------------- 检查
-
-def luminance(hex_color: str) -> float:
-    value = hex_color.lstrip("#")
-    channels = [int(value[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-    linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
-    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
-
-
-def contrast(a: str, b: str) -> float:
-    high, low = sorted((luminance(a), luminance(b)), reverse=True)
-    return (high + 0.05) / (low + 0.05)
-
 
 DATA_KINDS = ("categorical", "sequential", "diverging")
 # 色盲模拟：Machado、Oliveira、Fernandes 2009，严重度 1.0，作用在线性 RGB 上。
@@ -953,16 +1779,20 @@ def color_distance(a: str, b: str, matrix=None) -> float:
     return math.dist(lab(a), lab(b)) * 100
 
 
-def data_problems(data, paper: str) -> list[str]:
-    """数据色板的机检：分类色可辨、顺序色单调、发散色两臂对称且中点中性。"""
+def data_problems(data, paper: str, library: bool = False) -> list[str]:
+    """数据色板的机检：分类色可辨，顺序色和发散色从纸面往外走，发散色中点中性。库内色板的分类色正好 6 个。"""
     if not isinstance(data, dict) or any(not isinstance(data.get(kind), list) for kind in DATA_KINDS):
         return ["数据色板必须有 categorical、sequential、diverging 三组颜色列表"]
     bad = [c for kind in DATA_KINDS for c in data[kind] if not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(c))]
     if bad:
         return [f"数据色板含无效颜色 {', '.join(map(str, bad))}"]
+    # 纸面可以写成 #RGB 或 rgb()，下面按 OKLab 算亮度前先统一成 #RRGGBB。
+    paper = hex_color(solid({"paper": paper}, "paper"))
     problems = []
     categorical, sequential, diverging = (data[kind] for kind in DATA_KINDS)
-    if not 3 <= len(categorical) <= 6:
+    if library and len(categorical) != 6:
+        problems.append(f"数据色板 categorical 在库内必须正好 6 个颜色，现在是 {len(categorical)} 个")
+    elif not 3 <= len(categorical) <= 6:
         problems.append("数据色板 categorical 需要 3–6 个颜色")
     for c in categorical:
         if contrast(c, paper) < 3:
@@ -974,13 +1804,17 @@ def data_problems(data, paper: str) -> list[str]:
         for name, matrix in CVD.items():
             if color_distance(a, b, matrix) < 8:
                 problems.append(f"数据色板 categorical 的 {a} 与 {b} 在色盲模拟下太接近（{name} ΔE {color_distance(a, b, matrix):.1f}，至少 8）")
+    # 色带从纸面往外走：第一色最接近纸面，越往后离纸面越远。浅色纸面上就是由浅到深，深色纸面上反过来由深到浅。
     lightness = lambda c: oklab(linear_rgb(c))[0]
+    dark = lightness(paper) < 0.5
+    away = (lambda c: lightness(c)) if dark else (lambda c: -lightness(c))
     if not 3 <= len(sequential) <= 9:
         problems.append("数据色板 sequential 需要 3–9 个颜色")
-    if any(lightness(a) <= lightness(b) for a, b in zip(sequential, sequential[1:])):
-        problems.append("数据色板 sequential 必须由浅到深排列")
+    if any(away(a) >= away(b) for a, b in zip(sequential, sequential[1:])):
+        problems.append("数据色板 sequential 必须由深到浅排列：深色纸面上从接近纸面的暗色排起" if dark
+                        else "数据色板 sequential 必须由浅到深排列")
     elif sequential and contrast(sequential[-1], paper) < 3:
-        problems.append(f"数据色板 sequential 最深的 {sequential[-1]} 对纸面不到 3:1")
+        problems.append(f"数据色板 sequential 最后一色 {sequential[-1]} 对纸面不到 3:1")
     if len(diverging) < 5 or len(diverging) % 2 == 0:
         problems.append("数据色板 diverging 必须是奇数个颜色，至少 5 个")
     else:
@@ -990,8 +1824,8 @@ def data_problems(data, paper: str) -> list[str]:
         if math.hypot(a, b) > 0.03:
             problems.append(f"数据色板 diverging 的中点必须是中性色，{mid} 带有色相")
         for arm in (diverging[half::-1], diverging[half:]):
-            if any(lightness(x) <= lightness(y) for x, y in zip(arm, arm[1:])):
-                problems.append("数据色板 diverging 从中点向两端必须逐级变深")
+            if any(away(x) >= away(y) for x, y in zip(arm, arm[1:])):
+                problems.append(f"数据色板 diverging 从中点向两端必须逐级变{'浅（深色纸面上从纸面往外走）' if dark else '深'}")
                 break
         for end in (diverging[0], diverging[-1]):
             if contrast(end, paper) < 3:
@@ -1031,7 +1865,7 @@ def font_urls(font) -> list[str]:
     return [u for u in [font.get("official"), font.get("download"), font.get("css"), *(font.get("mirrors") or [])] if u]
 
 
-def check_seed(lib: Library, seed, path: Path | None, errors: list[str]):
+def check_seed(lib: Library, seed, path: Path | None, errors: list[str], notes: list[str] | None = None):
     where = f"seed {seed.get('id')}"
     for field in ("id", "category", "nature", "name", "status", "scenes"):
         if not seed.get(field):
@@ -1061,20 +1895,52 @@ def check_seed(lib: Library, seed, path: Path | None, errors: list[str]):
     if "checks" in seed:
         errors += [f"{where}：{problem}" for problem in check_spec_problems(seed["checks"])]
     tokens = seed.get("tokens") or {}
+    # 颜色 Seed 的 token、界面色和变体有结构问题时，先修结构，不再计算配对。
+    shaped = len(errors)
     for name, token in tokens.items():
         if not isinstance(token, dict) or "value" not in token:
             errors.append(f"{where}：token {name} 缺少 value")
     for name in REQUIRED_TOKENS.get(category, ()):
         if name not in tokens:
             errors.append(f"{where}：{category} seed 必须定义 {name}")
+    for name in sorted(set(tokens) & set(RETIRED_SHAPE_TOKENS)):
+        errors.append(f"{where}：token {name} 已改成形态角色，{RETIRED_SHAPE_TOKENS[name]}（见 musepool 字段约定的「形态角色」）")
+    if category not in SHAPE_CATEGORIES:
+        for name in sorted(set(tokens) & set(SHAPE_ROLES)):
+            errors.append(f"{where}：token {name} 是形态角色，只能由形态或深度 Seed 给值，换一个名字")
+    else:
+        for name, token in tokens.items():
+            problem = isinstance(token, dict) and shape_value_problem(name, token.get("value"))
+            if problem:
+                errors.append(f"{where}：{problem}")
+        for variant, change in (seed.get("variants") or {}).items():
+            for name, value in (change.items() if isinstance(change, dict) else ()):
+                problem = shape_value_problem(name, value.get("value") if isinstance(value, dict) else value)
+                if problem:
+                    errors.append(f"{where}：变体 {variant} 中{problem}")
+    interface = seed.get("interface") or {}
+    if not isinstance(interface, dict) or (interface and category != "color"):
+        errors.append(f"{where}：interface 只用于颜色 Seed，是界面色角色到颜色的映射")
+        interface = {}
     variants = seed.get("variants") or {}
     if not (isinstance(variants, dict) and all(isinstance(change, dict) for change in variants.values())):
         errors.append(f"{where}：variants 必须是按变体名给出的 token 改写映射")
         variants = {}
     for variant, change in variants.items():
-        unknown = [name for name in change if name not in tokens]
+        if is_patch(variant) and category == "color":
+            # 组合补丁的两半必须是本 Seed 已有的强调色变体和深浅变体，见 ADR 0006；其他类别的 Seed 由 Template 对照颜色 Seed 检查。
+            if not valid_patch(variant, variants):
+                errors.append(f"{where}：组合补丁 {variant} 要写成「强调色变体+深浅变体」，两半都得是本 Seed 已有的变体")
+        unknown = [name for name in change if name not in tokens and name not in interface]
         if unknown:
             errors.append(f"{where}：变体 {variant} 改写了不存在的 token {', '.join(unknown)}")
+        for name, value in change.items():
+            if not isinstance(value, dict):
+                continue
+            if name not in interface or set(value) != {"ref"}:
+                errors.append(f"{where}：变体 {variant} 的 {name} 只能写一个颜色值；只有界面色角色能用 ref 改指向")
+            elif value["ref"] not in tokens:
+                errors.append(f"{where}：变体 {variant} 让 {name} 指向的 {value['ref']} 不是基础色")
     if category == "typography":
         for name, token in tokens.items():
             if not name.startswith("font-"):
@@ -1106,24 +1972,64 @@ def check_seed(lib: Library, seed, path: Path | None, errors: list[str]):
         if seed.get("archetype") and seed["archetype"] not in lib.fonts:
             errors.append(f"{where}：原型字体 {seed['archetype']} 未登记")
     if category == "color":
-        palettes = {"default": {n: t["value"] for n, t in tokens.items() if isinstance(t, dict)}}
+        # 基础色按变体展开；再补上界面色，每个变体都要过 Seed 自己的配对和清单规定的配对。
+        palettes = {"default": {n: t["value"] for n, t in tokens.items() if isinstance(t, dict) and "value" in t}}
+        apply = lambda palette, change: {**palette, **{n: v for n, v in change.items() if n in tokens and not isinstance(v, dict)}}
         for variant, change in variants.items():
-            palettes[variant] = {**palettes["default"], **change}
-        for variant, palette in palettes.items():
-            for pair in seed.get("pairs") or []:
-                fg, bg, level = pair
-                if fg not in palette or bg not in palette or level not in LEVELS:
-                    errors.append(f"{where}：对比配对 {pair} 无效")
-                    continue
-                ratio = contrast(palette[fg], palette[bg])
-                if ratio < LEVELS[level]:
-                    errors.append(f"{where}：{variant} 中 {fg}/{bg} 对比 {ratio:.2f} 低于 {level} 要求 {LEVELS[level]}")
+            if not is_patch(variant):
+                palettes[variant] = apply(palettes["default"], change)
+        # 强调色变体和深浅叠在一起用时（Template 声明了深浅轴），每种组合也要过：先套强调色，再套深浅，最后套组合补丁。
+        accents = [name for name in variants if name not in SCHEME_VARIANTS and not is_patch(name)]
+        for accent in accents:
+            for scheme in (name for name in SCHEME_VARIANTS if name in variants):
+                name = combine(accent, scheme)
+                palettes[name] = apply(apply(palettes[accent], variants[scheme]), variants.get(name) or {})
+        for name, token in interface.items():
+            if name not in INTERFACE_ROLES:
+                errors.append(f"{where}：界面色 {name} 不在角色清单里（可用：{'、'.join(INTERFACE_ROLES)}）")
+            elif name in tokens:
+                errors.append(f"{where}：{name} 同时写在基础色和界面色里，只留一处")
+            elif not isinstance(token, dict) or ("value" in token) == ("ref" in token):
+                errors.append(f"{where}：界面色 {name} 要写 value 或 ref 中的一个")
+            elif "ref" in token and token["ref"] not in tokens:
+                errors.append(f"{where}：界面色 {name} 指向的 {token['ref']} 不是基础色")
+        full = {}
+        if len(errors) == shaped:
+            try:
+                for variant, palette in palettes.items():
+                    roles = interface_colors(seed, palette, None if variant == "default" else variant)
+                    full[variant] = {**palette, **{name: value for name, (value, _) in roles.items()}}
+            except MuseError as error:
+                errors.append(f"{where}：{error}")
+                full = {}
+        names = set(tokens) | set(INTERFACE_ROLES)
+        valid = []
+        for pair in seed.get("pairs") or []:
+            if isinstance(pair, list) and len(pair) == 3 and pair[0] in names and pair[1] in names and pair[2] in LEVELS:
+                valid.append(pair)
+            else:
+                errors.append(f"{where}：对比配对 {pair} 无效")
+        for variant, palette in full.items():
+            try:
+                for fg, bg, level in color_pairs({"pairs": valid}, palette):
+                    for ground, ratio in pair_ratios(palette, fg, bg):
+                        if ratio < LEVELS[level]:
+                            problem = f"{where}：{variant} 中 {pair_shortfall(fg, bg, ground, ratio, level)}"
+                            user_row = path is None and notes is not None and interaction_pair(fg, bg)
+                            (notes if user_row else errors).append(problem)
+                # 用户 Seed 放在用户自己的项目里，插件更新时改不到，状态色撞色只提示；库内 Seed 必须分得开。
+                collisions = [f"{where}：{variant} 中 {problem}"
+                              for problem in state_collisions(seed, palette, None if variant == "default" else variant)]
+                (notes if path is None and notes is not None else errors).extend(collisions)
+            except MuseError as error:
+                errors.append(f"{where}：{variant} 中 {error}")
         if "data" in seed:
             by_variant = seed["data"].get("variants") if isinstance(seed["data"], dict) else None
             if by_variant is not None and not (isinstance(by_variant, dict) and all(isinstance(v, dict) for v in by_variant.values())):
                 errors.append(f"{where}：data.variants 必须是按变体名给出的色板映射")
                 by_variant = None
-            stray = [name for name in by_variant or {} if name not in (seed.get("variants") or {})]
+            known = seed.get("variants") or {}
+            stray = [name for name in by_variant or {} if name not in known and not (is_patch(name) and valid_patch(name, known))]
             if stray:
                 errors.append(f"{where}：数据色板给了不存在的变体 {', '.join(stray)}")
             checked = set()
@@ -1133,7 +2039,10 @@ def check_seed(lib: Library, seed, path: Path | None, errors: list[str]):
                     continue
                 checked.add((id(data), palette["paper"]))
                 label = f"变体 {variant} 的" if data is not seed["data"] else ""
-                errors += [f"{where}：{label}{problem}" for problem in data_problems(data, palette["paper"])]
+                errors += [f"{where}：{label}{problem}" for problem in data_problems(data, palette["paper"], path is not None)]
+        elif path is not None:
+            # 库内每个风格都能画多序列的图，见 ADR 0005；用户 Seed 的色板仍可不写。
+            errors.append(f"{where}：库内颜色 Seed 必须有数据色板 data")
 
 
 def css_weights(css: str) -> set[int]:
@@ -1152,7 +2061,7 @@ def css_weights(css: str) -> set[int]:
     return weights
 
 
-def check_template(lib: Library, template, errors: list[str]):
+def check_template(lib: Library, template, errors: list[str], notes: list[str]):
     where = f"template {template.get('id')}"
     for field in ("id", "name", "family", "status", "scenes", "seeds"):
         if not template.get(field):
@@ -1186,15 +2095,41 @@ def check_template(lib: Library, template, errors: list[str]):
         if not seed or category == "color" or not color or not isinstance(seed.get("variants"), dict):
             continue
         for name in seed["variants"]:
-            if name not in (color.get("variants") or {}):
+            known = color.get("variants") or {}
+            if name not in known and not (is_patch(name) and valid_patch(name, known)):
                 errors.append(f"{where}：{seed['id']} 的变体 {name} 不是颜色 Seed {color['id']} 的变体")
     for name in ((template.get("variants") or {}).get("options") or []) if color else []:
         if name not in (color.get("variants") or {}):
             errors.append(f"{where}：变体 {name} 不是颜色 Seed {color['id']} 的变体")
+    advice = (template.get("variants") or {}).get("notes")
+    if advice is not None:
+        selectable = [*((template.get("variants") or {}).get("options") or []), *scheme_axis(template)]
+        if not isinstance(advice, dict):
+            errors.append(f"{where}：variants.notes 要写成「变体名: 一句选用说明」")
+        else:
+            for name, text in advice.items():
+                if name not in selectable:
+                    errors.append(f"{where}：variants.notes 的 {name} 不是能选的变体（可选：{', '.join(selectable)}）")
+                elif not isinstance(text, str) or not text.strip():
+                    errors.append(f"{where}：variants.notes 的 {name} 要写一句选用说明")
+    schemes = scheme_axis(template)
+    if schemes:
+        # 深浅轴只有 light 和 dark；light 可以就是默认值，dark 要由颜色 Seed 给出。强调色和深浅分两条轴，不混写。
+        if sorted(schemes) != sorted(SCHEME_VARIANTS):
+            errors.append(f"{where}：variants.schemes 只能是 [light, dark]")
+        if color and "dark" not in (color.get("variants") or {}):
+            errors.append(f"{where}：声明了深浅轴，但颜色 Seed {color['id']} 没有 dark 变体")
+        mixed = [name for name in ((template.get("variants") or {}).get("options") or []) if name in SCHEME_VARIANTS]
+        patched = [name for name in ((template.get("variants") or {}).get("options") or []) if is_patch(name)]
+        if patched:
+            errors.append(f"{where}：options 只列强调色变体，组合补丁 {', '.join(patched)} 由解析自动套用，不能单独选")
+        if mixed:
+            errors.append(f"{where}：声明了深浅轴时，options 只列强调色变体，{', '.join(mixed)} 写在 schemes 里")
     if follows_system(template):
         # 覆盖值排在变体之后，会盖掉深色值：深色下就用错了值。
         darkened = {name for seed in loaded if isinstance(seed.get("variants"), dict)
-                    for name in (seed["variants"].get("dark") or {})}
+                    for variant, change in seed["variants"].items() if variant_steps(variant)[-1:] == ["dark"]
+                    for name in (change or {})}
         for scene, entry in (template.get("overrides") or {}).items():
             entry = entry if isinstance(entry, dict) else {}
             places = [(scene, entry), *((f"{scene}/{name}", point or {}) for name, point in (entry.get("breakpoints") or {}).items())]
@@ -1203,6 +2138,12 @@ def check_template(lib: Library, template, errors: list[str]):
                     errors.append(f"{where}：{label} 的覆盖值 {name} 也被 dark 变体改写，深色下会被覆盖值盖掉；只留一处")
     if "data" in (template.get("scenes") or []) and color and "data" not in color:
         errors.append(f"{where}：声明了 data 场景，但颜色 Seed {color['id']} 没有数据色板")
+    # 界面色的角色名全库统一，其他类别的 token 不能占用。
+    for category, seed_id in seeds.items():
+        seed = lib.seed(seed_id, template)
+        if seed and category != "color":
+            for name in sorted(set(seed.get("tokens") or {}) & set(INTERFACE_ROLES)):
+                errors.append(f"{where}：{seed['id']} 的 token {name} 和界面色角色重名，换一个名字")
     for scene in (template.get("overrides") or {}):
         if scene not in SCENES:
             errors.append(f"{where}：overrides 含未知场景 {scene}")
@@ -1236,7 +2177,11 @@ def check_template(lib: Library, template, errors: list[str]):
             if scene not in (template.get("scenes") or []):
                 continue
             roles, rules = scene_checks(lib, template, scene)
-            names = template_tokens(lib, template, scene, None)[0]
+            try:
+                names = template_tokens(lib, template, scene, None)[0]
+            except MuseError as error:
+                errors.append(f"{where}：{scene}：{error}")
+                continue
             for rule in rules:
                 spec = CHECK_KINDS.get(rule.get("kind"))
                 if not spec:
@@ -1251,21 +2196,61 @@ def check_template(lib: Library, template, errors: list[str]):
     if all(lib.seed(seed_id, template) for seed_id in seeds.values()):
         try:
             variants = template.get("variants") or {}
-            for variant in variants.get("options") or [None]:
+            # 声明了深浅轴时，每个强调色在浅色和深色下各算一次。
+            combos = [(variant, scheme) for variant in variants.get("options") or [None] for scheme in scheme_axis(template) or [None]]
+            for variant, scheme in combos:
                 for scene in [None, *(template.get("overrides") or {})]:
-                    values = template_tokens(lib, template, scene, variant)[0]
-                    if variant == (variants.get("options") or [None])[0]:
+                    values = template_tokens(lib, template, scene, variant, None, scheme)[0]
+                    if (variant, scheme) == combos[0]:
                         errors += [f"{where}：{p}" for p in ratio_problems(values, scene or "基础值")]
                         errors += [f"{where}：{p}" for p in spacing_problems(values, scene or "基础值")]
                         for name, entry in scene_breakpoints(template, scene, values).items():
                             merged = {**values, **entry["tokens"]}
                             errors += [f"{where}：{p}" for p in ratio_problems(merged, f"{scene}/{name}")]
                             errors += [f"{where}：{p}" for p in spacing_problems(merged, f"{scene}/{name}")]
+                if "web" in (template.get("scenes") or []):
+                    # 界面色在每个变体下都要解析得出来。用户的颜色 Seed 撞色在这里提示：用户平时 check 的是 Template；
+                    # 库内 Seed 由 check_seed 报错。
+                    web = template_tokens(lib, template, "web", variant, None, scheme)[0]
+                    if str(seeds["color"]).endswith(".md"):
+                        problems = state_collisions(color, web, combine(variant, scheme))
+                        problems += [pair_shortfall(fg, bg, ground, ratio, level)
+                                     for fg, bg, level in color_pairs(color, web) if interaction_pair(fg, bg)
+                                     for ground, ratio in pair_ratios(web, fg, bg) if ratio < LEVELS[level]]
+                        for problem in problems:
+                            note = f"{where}：{combine(variant, scheme) or 'default'} 中 {problem}"
+                            if note not in notes:
+                                notes.append(note)
         except MuseError as error:
             errors.append(f"{where}：{error}")
     if template.get("status") == "verified" and template.get("source", "library") == "library":
         if not (TEMPLATES / f"{template['id']}.png").exists():
             errors.append(f"{where}：verified 的 template 必须附样张 {template['id']}.png")
+    # 状态示意的颜色只能取 CSS 变量，色值改了样张才跟着变。
+    literal = literal_colors(states_markup(template))
+    if literal:
+        errors.append(f"{where}：样张的状态示意 {states_path(template).name} 写了字面色值 {', '.join(literal)}，颜色只用 var(--color-*)")
+    path = components_path(template)
+    if path and path.exists():
+        errors += [f"{where}：组件样张 {path.name} {problem}" for problem in fragment_problems(path.read_text(encoding="utf-8"))]
+        # 状态示意已经并进组件样张，两份都在时样张只画组件，旧文件就成了没人看的残留。
+        if states_markup(template):
+            errors.append(f"{where}：有了组件样张，状态示意 {states_path(template).name} 已并进去，删掉它")
+    source = template.get("source", "library")
+    if source == "library":
+        errors += [f"{where}：{problem}" for problem in standard_shortfalls(lib, template)]
+    elif source == "user":
+        if "shape" not in seeds:
+            errors.append(f"{where}：缺少必需类别 shape（组件的圆角、线宽、阴影由它给值，见 musepool 字段约定的「形态角色」）")
+        if "web" in (template.get("scenes") or []):
+            # 用户 Template 放在用户自己的项目里，插件更新时改不到，组件一节和组件样张只提示。
+            missing = component_problems(template)
+            path = components_path(template)
+            # 样张按 Template 的文件名找：用户风格目录里的 template.md 对应 template.components.html，不是 <id>.components.html。
+            if not (path and path.exists()):
+                missing.append(f"缺少组件样张 {path.name if path else str(template.get('id')) + '.components.html'}（放在 Template 旁边）")
+            if missing:
+                notes.append(f"{where}：声明了 web，建议补上组件的写法：{'；'.join(missing)}")
 
 
 def check_links(lib: Library) -> list[str]:
@@ -1314,25 +2299,34 @@ def check_precedent(entry, used: set[str], errors: list[str]):
             errors.append(f"{where}：第三方来源没有登记在 references/third-party-notices.md")
 
 
+def check_skeleton(errors: list[str]) -> None:
+    """基准片段本身也守组件样张的规矩：它是每个风格的骨架，也是去色对照的零号。"""
+    markup = COMPONENT_SKELETON.read_text(encoding="utf-8")
+    errors += [f"基准组件片段 {COMPONENT_SKELETON.name} {problem}" for problem in fragment_problems(markup)]
+
+
 def cmd_check(args, lib: Library):
+    # 提示不影响结果：写在结论之后，退出码只看 errors。
     errors: list[str] = []
+    notes: list[str] = []
     if args.paths:
         for raw in args.paths:
             path = Path(raw).resolve()
             meta, body = frontmatter(path)
             meta["_body"], meta["_path"] = body, path
             if meta.get("kind") == "template":
-                check_template(lib, meta, errors)
+                check_template(lib, meta, errors, notes)
             else:
-                check_seed(lib, meta, None, errors)
+                check_seed(lib, meta, None, errors, notes)
     else:
         check_fonts(lib, errors)
+        check_skeleton(errors)
         for seed_id, seed in lib.seeds.items():
             check_seed(lib, seed, lib.seed_paths[seed_id], errors)
         for template in lib.templates.values():
             if template["_path"].stem != template.get("id"):
                 errors.append(f"template {template.get('id')}：文件名应为 {template.get('id')}.md")
-            check_template(lib, template, errors)
+            check_template(lib, template, errors, notes)
         used = {e for template in lib.templates.values() for e in template.get("exemplars") or []}
         for entry in lib.precedents.values():
             check_precedent(entry, used, errors)
@@ -1341,11 +2335,14 @@ def cmd_check(args, lib: Library):
     if errors:
         print("检查未通过：")
         print("\n".join(f"- {error}" for error in errors))
-        return 1
-    scope = f"{len(args.paths)} 个文件" if args.paths else (
-        f"{len(lib.seeds)} 个 seed，{len(lib.templates)} 个 template，{len(lib.precedents)} 个 precedent，{len(lib.fonts)} 个字体")
-    print(f"检查通过：{scope}{'，链接均可访问' if args.links else ''}。")
-    return 0
+    else:
+        scope = f"{len(args.paths)} 个文件" if args.paths else (
+            f"{len(lib.seeds)} 个 seed，{len(lib.templates)} 个 template，{len(lib.precedents)} 个 precedent，{len(lib.fonts)} 个字体")
+        print(f"检查通过：{scope}{'，链接均可访问' if args.links else ''}。")
+    if notes:
+        print("提示：")
+        print("\n".join(f"- {note}" for note in notes))
+    return 1 if errors else 0
 
 
 def cmd_frontmatter(args, lib: Library):
@@ -1366,12 +2363,17 @@ def main(argv=None) -> int:
     p.add_argument("--scene", choices=SCENES)
     p.add_argument("--seeds", action="store_true")
     p.add_argument("-n", type=int, default=5)
-    p = sub.add_parser("show", help="查看完整内容")
+    p = sub.add_parser("show", help="查看 template 的摘要（--full 看原文），或 seed、precedent、字体的完整内容")
     p.add_argument("ref")
+    p.add_argument("--full", action="store_true", help="template 打印原文；seed、precedent、字体本来就是完整内容")
     p = sub.add_parser("resolve", help="把 template 解析成某个场景的 style.md")
     p.add_argument("template")
     p.add_argument("--scene", required=True)
     p.add_argument("--variant")
+    p.add_argument("--scheme", choices=SCHEME_VARIANTS,
+                   help="声明了深浅轴的风格只取一种外观：light 或 dark；不给时 web 跟随系统，其他场景取 light")
+    p.add_argument("--with", dest="groups", action="append", choices=("interface", "data"),
+                   help="在场景默认的颜色组之外再取一组，可重复：interface（界面色）、data（数据色板）")
     p.add_argument("--out")
     p = sub.add_parser("compose", help="把一组 seed 组合成 draft template")
     p.add_argument("--id", required=True)
@@ -1399,6 +2401,8 @@ def main(argv=None) -> int:
     p = sub.add_parser("specimen", help="生成样张 HTML")
     p.add_argument("template")
     p.add_argument("--variant")
+    p.add_argument("--scheme", choices=SCHEME_VARIANTS, help="声明了深浅轴的风格：画 light 或 dark 那一套")
+    p.add_argument("--baseline", action="store_true", help="组件一节画基准片段（零号），用这个风格的 token，供去色对照")
     p.add_argument("--out", required=True)
     p = sub.add_parser("check", help="机检字体、seed 与 template")
     p.add_argument("paths", nargs="*")

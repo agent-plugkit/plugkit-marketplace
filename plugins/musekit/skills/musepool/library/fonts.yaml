@@ -32,7 +32,7 @@ fonts:
     scripts: [han-simplified, latin]
     official: "https://fonts.google.com/noto/specimen/Noto+Sans+SC"
     download: "https://github.com/notofonts/noto-cjk/releases"
-    css: "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+    css: "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@200;300;400;500;600;700;800;900&display=swap"
     mirrors:
       - "https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/index.css"
     fallback: ["Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif]
@@ -103,6 +103,16 @@ fonts:
       - "https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5/index.css"
     fallback: ["Source Serif 4", Georgia, "Times New Roman", serif]
 
+  - family: Zhuque Fangsong (technical preview)
+    kind: open
+    license: OFL-1.1
+    scripts: [han-simplified, latin]
+    official: "https://github.com/TrionesType/zhuque"
+    download: "https://github.com/TrionesType/zhuque/releases"
+    css: "https://cdn.jsdelivr.net/npm/@chinese-fonts/zqfs@3.0.0/dist/ZhuqueFangsong-Regular/result.css"
+    fallback: ["Zhuque Fangsong (technical preview)", "STFangsong", "FangSong", "Noto Serif SC", serif]
+    notes: 朱雀仿宋，只有常规一个字重，版本 0.108 是技术预览，family 名照字体文件写。约 8100 字，常用字里缺少「磺硷楞矽」等少数字，缺的字落到回退栈。加载地址是 cn-font-split 按字切片的网页包（npm @chinese-fonts/zqfs，由原始发布包切出），不是官方维护的分发。
+
   - family: Archivo
     kind: open
     license: OFL-1.1
@@ -114,6 +124,32 @@ fonts:
       - "https://cdn.jsdelivr.net/npm/@fontsource/archivo@5/index.css"
     fallback: [Archivo, "Arial Black", Arial, sans-serif]
     notes: 可变字体，带字宽轴（wdth 62–125）和字重轴；加宽字形用 font-stretch 取。
+
+  - family: Jost
+    kind: open
+    license: OFL-1.1
+    scripts: [latin, cyrillic]
+    official: "https://fonts.google.com/specimen/Jost"
+    download: "https://github.com/indestructible-type/Jost/releases"
+    css: "https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&display=swap"
+    mirrors:
+      - "https://cdn.jsdelivr.net/npm/@fontsource/jost@5/index.css"
+    fallback: [Jost, Futura, "Century Gothic", "Trebuchet MS", sans-serif]
+    notes: 几何无衬线，细字重仍然清楚，适合拉开字距的大写小字和细的大数字。
+
+  - family: Manrope
+    kind: open
+    license: OFL-1.1
+    scripts: [latin, greek, cyrillic]
+    official: "https://fonts.google.com/specimen/Manrope"
+    download: "https://github.com/sharanda/manrope/releases"
+    css: "https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&display=swap"
+    mirrors:
+      - "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/300.css"
+      - "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css"
+      - "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/500.css"
+    fallback: [Manrope, "Avenir Next", "Helvetica Neue", Arial, sans-serif]
+    notes: 圆而宽的无衬线，300 的细字在大字号上仍然清楚；镜像按字重分文件，用到几档就引几个。
 
   - family: Space Mono
     kind: open

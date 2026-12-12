@@ -5,36 +5,43 @@
 <title>栖苇植物园 春季开放日 · 海报</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
 <style>
 :root {
   --color-paper: #E9EAE8;
   --color-ink: #111111;
   --color-ink-muted: #4A4B4A;
-  --color-accent: #111111;
-  --color-on-accent: #E9EAE8;
-  --color-veil: rgba(233, 234, 232, 0.55);
-  --color-veil-hover: rgba(233, 234, 232, 0.7);
+  --color-accent: #2A2A2A;
+  --color-on-accent: #F4F4F3;
+  --color-veil: rgba(255, 255, 255, 0.5);
+  --color-veil-strong: rgba(255, 255, 255, 0.66);
+  --color-veil-edge: rgba(255, 255, 255, 0.8);
+  --color-glow: #FFFFFF;
+  --color-photo-light: #C9D4D9;
+  --color-photo-deep: #34443B;
   --color-veil-floor: #808080;
-  --color-rule: rgba(17, 17, 17, 0.18);
-  --font-display: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-text: "Inter", "Noto Sans SC", "Helvetica Neue", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-cjk: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --weight-display: 900;
+  --color-haze-floor: #BDBDBB;
+  --color-haze-wash: rgba(233, 234, 232, 0.45);
+  --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  --font-text: "Source Serif 4", "Noto Serif SC", "Georgia", "Times New Roman", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  --font-cjk: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  --weight-display: 700;
   --weight-text: 400;
-  --weight-strong: 700;
+  --weight-strong: 600;
   --size-display: 320px;
   --size-figure: 112px;
+  --size-subtitle: 40px;
   --size-title: 32px;
   --size-body: 24px;
   --size-meta: 24px;
   --leading-display: 1;
   --leading-figure: 1;
-  --leading-title: 1.25;
-  --leading-body: 1.6;
-  --leading-meta: 1.4;
-  --tracking-figure: -0.03em;
-  --tracking-title: -0.01em;
+  --leading-title: 1.3;
+  --leading-body: 1.65;
+  --leading-meta: 1.45;
+  --tracking-body: 0.03em;
+  --tracking-caps: 0.28em;
+  --tracking-figure: -0.02em;
   --canvas-width: 1080px;
   --canvas-height: 1440px;
   --columns: 12;
@@ -54,36 +61,52 @@
   --space-8: 96px;
   --space-9: 128px;
   --space-10: 192px;
-  --veil-filter: blur(12px) saturate(1.05);
-  --shadow: none;
+  --radius-control: 8px;
+  --radius-container: 14px;
+  --radius-overlay: 18px;
+  --radius-badge: 6px;
+  --control-height: 42px;
+  --row-height: 50px;
+  --elevation-raised: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 12px 28px -14px rgba(40, 30, 20, 0.36);
+  --elevation-overlay: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 36px 80px -24px rgba(30, 22, 14, 0.5);
+  --elevation-glow: 0 0 0 4px rgba(255, 255, 255, 0.6), 0 0 22px 2px rgba(255, 255, 255, 0.75);
+  --elevation-dot: 0 0 8px 1px currentColor;
+  --veil-filter: blur(40px) saturate(2) brightness(1.1);
+  --haze-filter: blur(72px) saturate(1.3);
+  --rule-width: 1px;
+  --control-border: 1px;
+  --rule-state: 2px;
   --column-width: 57.33px;
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { width: var(--canvas-width); height: var(--canvas-height); overflow: hidden; background: var(--color-paper); }
 .frame { position: relative; width: var(--canvas-width); height: var(--canvas-height); overflow: hidden; }
 .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* strip: bleeds top, left and bottom; right edge on the line after column 5 */
+/* the strip bleeds top, left and bottom; its right edge is the line after column 5, with one hairline toward the photo */
 .veil { position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--margin) + 5 * var(--column-width) + 4 * var(--gutter));
   background: var(--color-veil); -webkit-backdrop-filter: var(--veil-filter); backdrop-filter: var(--veil-filter);
+  border-right: var(--rule-width) solid var(--color-veil-edge);
   padding: var(--veil-padding); color: var(--color-ink); display: flex; flex-direction: column; justify-content: space-between; container-type: inline-size; }
 .glyph { font: var(--weight-display) calc(100cqw / var(--ink-w, 1))/1 var(--font-display); white-space: nowrap; pointer-events: none;
   margin: calc(-1em * var(--ink-t, 0)) calc(-1em * var(--ink-r, 0)) calc(-1em * var(--ink-b, 0)) calc(-1em * var(--ink-l, 0)); }
-.title { font: var(--weight-strong) var(--size-title)/var(--leading-title) var(--font-cjk); letter-spacing: var(--tracking-title); margin-top: var(--space-4); }
-/* fixed 184px (a multiple of 8) so the lower group starts on the 8px rhythm (content top + 1160) */
-.lower { font: var(--weight-text) var(--size-body)/var(--leading-body) var(--font-text); height: 184px; }
+.title { font: var(--weight-display) var(--size-title)/var(--leading-title) var(--font-display); margin-top: var(--space-5); }
+.sub { font: italic var(--weight-text) var(--size-subtitle)/var(--leading-title) var(--font-text); margin-top: var(--space-2); }
+.lower { font: var(--weight-text) var(--size-body)/var(--leading-body) var(--font-cjk); letter-spacing: var(--tracking-body); }
+.lower .date { font-family: var(--font-text); font-style: italic; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .note { margin-top: var(--space-4); }
 </style>
 </head>
 <body>
 <div class="frame" data-mk="frame">
-  <img src="magnolia.jpg" alt="雾天里的玉兰树，开花的长枝被风吹向左侧，树下是深色灌木">
+  <img src="magnolia.jpg" alt="晴朗上午的白玉兰树，开花的长枝被风吹着横穿到画面左边，花瓣飞散，树下是深色的灌木">
   <div class="veil" data-mk="veil">
     <div class="upper">
       <div class="glyph" data-mk="glyph" aria-hidden="true">春</div>
       <h1 class="title" data-mk="title">栖苇植物园<br>春季开放日</h1>
+      <p class="sub" lang="en">Spring Open Days</p>
     </div>
     <div class="lower">
-      <p>2027.04.03—04.05</p>
+      <p class="date">2027.04.03—04.05</p>
       <p>每天两场 · 需预约</p>
       <p>栖苇植物园 南门入园</p>
       <p class="note">虚构示例活动</p>
@@ -91,6 +114,7 @@ html, body { width: var(--canvas-width); height: var(--canvas-height); overflow:
   </div>
 </div>
 <script>
+// Ink metrics of the glyph, measured once after the fonts load (typography Seed: glyph-serif).
 document.fonts.ready.then(() => {
   const c = document.createElement("canvas").getContext("2d");
   for (const el of document.querySelectorAll(".glyph")) {

@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>测光本 · 公测申请（虚构示例）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* style.md 的变量块，逐字取自 muse.py resolve frosted-grid --scene web（跟随系统深浅色） */
+:root {
+  color-scheme: light dark;
+  --color-paper: #f6f6f3;
+  --color-ink: #1b1c19;
+  --color-ink-muted: #4e4f4a;
+  --color-ink-subtle: #5f605a;
+  --color-accent: #1d1e1b;
+  --color-on-accent: #f7f7f3;
+  --color-accent-hover: #3a3b36;
+  --color-surface: #ebebe6;
+  --color-glass: rgba(228, 228, 222, 0.62);
+  --color-glass-border: rgba(28, 29, 26, 0.1);
+  --color-glass-overlay: rgba(240, 240, 235, 0.86);
+  --color-well: rgba(255, 255, 255, 0.44);
+  --color-well-ring: rgba(28, 29, 26, 0.26);
+  --color-rule: rgba(28, 29, 26, 0.07);
+  --color-grid-line: rgba(28, 29, 26, 0.045);
+  --color-tone-slate: #3f5277;
+  --color-tone-lavender: #5a5085;
+  --color-tile-sage: #8aa286;
+  --color-tile-lavender: #a39cc4;
+  --color-tile-slate: #8597b5;
+  --color-tile-ochre: #bf9a6a;
+  --color-tile-clay: #c9948b;
+  --color-tile-ash: #a9a8a1;
+  --font-display: "Manrope", "Noto Sans SC", "Avenir Next", "Helvetica Neue", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-text: "Manrope", "Noto Sans SC", "Avenir Next", "Helvetica Neue", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-cjk: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans SC", "Menlo", "Consolas", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", monospace;
+  --weight-display: 300;
+  --weight-text: 400;
+  --weight-strong: 500;
+  --size-display: 96px;
+  --size-figure: 64px;
+  --size-headline: 32px;
+  --size-title: 20px;
+  --size-body: 16px;
+  --size-label: 14px;
+  --size-ui: 14px;
+  --size-ui-label: 13px;
+  --size-meta: 12px;
+  --leading-display: 1.1;
+  --leading-display-cjk: 1.08;
+  --leading-headline: 1.2;
+  --leading-title: 1.3;
+  --leading-body: 1.55;
+  --leading-meta: 1.4;
+  --tracking-display: -0.03em;
+  --tracking-display-cjk: 0em;
+  --tracking-figure: -0.035em;
+  --tracking-headline: -0.02em;
+  --tracking-title: -0.005em;
+  --tracking-meta: 0.01em;
+  --canvas-width: 1440px;
+  --canvas-height: 900px;
+  --columns: 12;
+  --gutter: 24px;
+  --margin: 96px;
+  --content-span: 8;
+  --space-unit: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+  --space-9: 64px;
+  --space-10: 96px;
+  --space-11: 128px;
+  --panel-padding: 20px;
+  --radius-control: 6px;
+  --radius-container: 14px;
+  --radius-overlay: 18px;
+  --radius-badge: 5px;
+  --radius-md: 10px;
+  --rule-width: 0.5px;
+  --rule-state: 1.5px;
+  --radius-key: 4px;
+  --radius-tile: 2px;
+  --control-height: 32px;
+  --row-height: 36px;
+  --elevation-raised: 0 1px 2px rgba(24, 24, 18, 0.03), 0 18px 48px -18px rgba(24, 24, 18, 0.2), 0 2px 64px rgba(24, 24, 18, 0.035);
+  --shadow-low: 0 1px 2px rgba(24, 24, 18, 0.06);
+  --shadow-chrome: 0 1px 2px rgba(24, 24, 18, 0.04), 0 8px 20px -8px rgba(24, 24, 18, 0.12);
+  --elevation-overlay: 0 4px 10px rgba(24, 24, 18, 0.05), 0 28px 56px -20px rgba(24, 24, 18, 0.24);
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.66);
+  --well-shadow: inset 0 1px 1px rgba(24, 24, 18, 0.035);
+  --glass-filter: blur(16px) saturate(1.2);
+  --grid-size: 10px;
+  --motion-state: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-enter: 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-field-frame: 66ms;
+  --control-border: 0.5px;
+  --color-field: #f6f6f2;
+  --color-overlay: rgba(28, 29, 26, 0.22);
+  --color-field-border: rgba(28, 29, 26, 0.55);
+  --color-hover: rgba(27, 28, 25, 0.04);
+  --color-selected: rgba(27, 28, 25, 0.08);
+  --color-focus: #1b1c19;
+  --color-disabled: #5f605a;
+  --color-info: #3f5277;
+  --color-info-surface: rgba(63, 82, 119, 0.1);
+  --color-on-info: #f6f6f3;
+  --color-success: #3d6a3b;
+  --color-success-surface: rgba(61, 106, 59, 0.1);
+  --color-on-success: #f6f6f3;
+  --color-warning: #7f580e;
+  --color-warning-surface: rgba(127, 88, 14, 0.1);
+  --color-on-warning: #f6f6f3;
+  --color-error: #a3392d;
+  --color-error-surface: rgba(163, 57, 45, 0.1);
+  --color-on-error: #f6f6f3;
+  --column-width: 82px;
+}
+/* 深色：跟随系统 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #121311;
+    --color-ink: #ecebe5;
+    --color-ink-muted: #b3b4ad;
+    --color-ink-subtle: #90918a;
+    --color-accent: #e9e8e1;
+    --color-on-accent: #161714;
+    --color-accent-hover: #ffffff;
+    --color-surface: #1c1d1a;
+    --color-glass: rgba(34, 35, 31, 0.64);
+    --color-glass-border: rgba(255, 255, 255, 0.08);
+    --color-glass-overlay: rgba(30, 31, 28, 0.86);
+    --color-well: rgba(255, 255, 255, 0.035);
+    --color-well-ring: rgba(255, 255, 255, 0.3);
+    --color-rule: rgba(255, 255, 255, 0.06);
+    --color-grid-line: rgba(255, 255, 255, 0.04);
+    --color-tone-slate: #a3b4d6;
+    --color-tone-lavender: #bab1e0;
+    --color-tile-sage: #5f7a5b;
+    --color-tile-lavender: #6f6894;
+    --color-tile-slate: #5a6c8a;
+    --color-tile-ochre: #8c6f45;
+    --color-tile-clay: #8f5f57;
+    --color-tile-ash: #55554f;
+    --elevation-raised: 0 1px 2px rgba(0, 0, 0, 0.2), 0 16px 36px -16px rgba(0, 0, 0, 0.55);
+    --shadow-low: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --shadow-chrome: 0 1px 2px rgba(0, 0, 0, 0.24), 0 8px 20px -8px rgba(0, 0, 0, 0.42);
+    --elevation-overlay: 0 4px 10px rgba(0, 0, 0, 0.3), 0 28px 56px -20px rgba(0, 0, 0, 0.62);
+    --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --well-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.22);
+    --color-field: #191a17;
+    --color-overlay: rgba(0, 0, 0, 0.5);
+    --color-field-border: rgba(255, 255, 255, 0.36);
+    --color-hover: rgba(236, 235, 229, 0.04);
+    --color-selected: rgba(236, 235, 229, 0.08);
+    --color-focus: #ecebe5;
+    --color-disabled: #90918a;
+    --color-info: #a3b4d6;
+    --color-info-surface: rgba(163, 180, 214, 0.16);
+    --color-on-info: #121311;
+    --color-success: #8fbb94;
+    --color-success-surface: rgba(143, 187, 148, 0.16);
+    --color-on-success: #121311;
+    --color-warning: #d8b066;
+    --color-warning-surface: rgba(216, 176, 102, 0.16);
+    --color-on-warning: #121311;
+    --color-error: #e48a7d;
+    --color-error-surface: rgba(228, 138, 125, 0.16);
+    --color-on-error: #121311;
+  }
+}
+/* tablet */
+@media (max-width: 1100px) {
+  :root {
+    --content-span: 10;
+    --margin: 48px;
+    --size-display: 72px;
+  }
+}
+/* mobile */
+@media (max-width: 767px) {
+  :root {
+    --columns: 4;
+    --content-span: 4;
+    --gutter: 16px;
+    --margin: 24px;
+    --size-display: 48px;
+    --size-figure: 40px;
+    --size-headline: 28px;
+    --size-title: 18px;
+  }
+}
+/* 作品推导的值 */
+:root {
+  --task: min(820px, 100cqi - 2 * var(--margin));   /* 任务列：中间 8 栏 824px 取到方格线上 */
+  --title-fit: calc(((min(100cqi, 1440px) - 192px - 11 * 24px) / 12 * 5 + 4 * 24px) / 3);  /* fit --chars 3 --span 5 */
+  --pause: var(--space-11);
+  --form-control: var(--control-height);
+}
+@supports (width: round(down, 1px, 1px)) {
+  :root { --task: min(820px, round(down, 100cqi - 2 * var(--margin), 20px)); }   /* 窄屏占满时宽度取 20px 的整数倍，两条边都落在格线上 */
+}
+@media (max-width: 1100px) {
+  :root { --title-fit: calc(((100cqi - 96px - 11 * 24px) / 12 * 7 + 6 * 24px) / 3); --pause: var(--space-10); }  /* fit --span 7 --breakpoint tablet */
+}
+@media (max-width: 767px) {
+  :root { --title-fit: calc((100cqi - 48px) / 3); --form-control: 40px; }  /* fit --span 4 --breakpoint mobile；手指点的表单控件用 40px 一档 */
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+body {
+  font: var(--weight-text) var(--size-body)/var(--leading-body) var(--font-text);
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+  /* 方格以页面中线为准：任务列左右对称，两条边都落在格线上 */
+  background-image:
+    linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-position: calc(50% + var(--grid-size) / 2) 0;
+}
+.page { position: relative; container-type: inline-size; padding-bottom: var(--space-10); }
+.fields { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.fields canvas { position: absolute; }
+.wrap { position: relative; z-index: 1; width: var(--task); margin-inline: auto; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.nb { white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: var(--space-4); top: -48px; z-index: 30; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--color-accent); color: var(--color-on-accent); font-size: var(--size-label); }
+.skip:focus { top: var(--space-4); }
+/* 直接排在方格上的字带地色光晕 */
+.halo { text-shadow: 0 0 1px var(--color-paper), 0 0 4px var(--color-paper), 0 0 10px var(--color-paper); }
+
+/* 玻璃 */
+.glass, .chrome {
+  border: var(--rule-width) solid var(--color-glass-border);
+  background: var(--color-glass);
+  -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter);
+}
+.glass { border-radius: var(--radius-container); box-shadow: var(--elevation-raised), var(--highlight); }
+.chrome { border-radius: var(--radius-md); box-shadow: var(--shadow-chrome), var(--highlight); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass, .chrome { background: var(--color-surface); } }
+@media (prefers-reduced-transparency: reduce) { .glass, .chrome { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* 外壳 */
+.top { display: flex; align-items: center; justify-content: flex-end; height: 36px; margin-top: var(--space-4); }
+.tool { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; cursor: pointer; color: var(--color-ink-muted); transition: color var(--motion-state); }
+.tool:hover { color: var(--color-ink); }
+.tool .i-play, .tool[aria-pressed="true"] .i-pause { display: none; }
+.tool[aria-pressed="true"] .i-play { display: block; }
+.nav { position: sticky; top: var(--space-4); z-index: 20; display: flex; gap: 2px; width: max-content; margin: -36px auto 0; padding: var(--space-1); }
+.nav a { display: flex; align-items: center; height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-control); font-size: var(--size-label); color: var(--color-ink-muted); text-decoration: none; transition: background-color var(--motion-state), color var(--motion-state); }
+.nav a:hover { background: var(--color-hover); color: var(--color-ink); }
+.nav a[aria-current="true"] { background: var(--color-selected); color: var(--color-ink); font-weight: var(--weight-strong); }
+:is(.nav a, .btn, .tool, .link):focus-visible { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
+
+/* 首屏 */
+.hero { padding-top: calc(var(--space-9) + var(--space-4)); }
+.hero > .pause { display: none; }
+h1 { margin-left: -0.04em; font: var(--weight-display) var(--title-fit)/var(--leading-display-cjk) var(--font-display); letter-spacing: var(--tracking-display-cjk); white-space: nowrap; }
+.sub { margin-top: var(--space-4); color: var(--color-ink-muted); }
+.hero .glass { width: min(480px, 100%); margin-top: var(--space-8); }
+
+/* 章节 */
+.pause { height: var(--pause); }
+h2 { font: var(--weight-display) var(--size-headline)/var(--leading-headline) var(--font-display); letter-spacing: var(--tracking-display-cjk); }   /* 中文标题不收紧 */
+.lead { max-width: 34em; margin-top: var(--space-3); color: var(--color-ink-muted); }
+.lead, .said, .result p { word-break: keep-all; overflow-wrap: anywhere; }   /* 只在标点和 wbr 处断行，不把词拆开 */
+.pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); gap: var(--space-5); align-items: start; margin-top: var(--space-7); }
+.pair.rev { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); }
+.pair.rev > .side { order: -1; }
+.chapter > .glass { margin-top: var(--space-7); }
+
+/* 玻璃里的行 */
+.ghead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--panel-padding) var(--space-3); }
+h3 { font-size: var(--size-title); line-height: var(--leading-title); font-weight: var(--weight-strong); letter-spacing: var(--tracking-display-cjk); }
+.meta { font-size: var(--size-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-meta); color: var(--color-ink-muted); }
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-5); padding: var(--space-3) var(--panel-padding); border-top: var(--rule-width) solid var(--color-rule); }
+.glass > .row:first-child { border-top: 0; }
+.row .k { flex: none; font-size: var(--size-label); color: var(--color-ink-muted); }
+.row .v { text-align: right; }
+.row.action { align-items: center; padding-block: var(--space-4); }
+.row.action span { font-size: var(--size-label); color: var(--color-ink-muted); }
+.figure { display: flex; align-items: baseline; gap: var(--space-2); padding: var(--space-2) var(--panel-padding) var(--space-4); }
+.figure b { font: var(--weight-display) var(--size-figure)/1 var(--font-display); letter-spacing: var(--tracking-figure); }
+.figure span { font-size: var(--size-label); color: var(--color-ink-muted); }
+.said { padding: var(--space-3) var(--panel-padding) var(--space-4); border-top: var(--rule-width) solid var(--color-rule); font-size: var(--size-label); color: var(--color-ink-muted); }
+.said .iso { font-family: var(--font-mono); white-space: nowrap; }
+.said .mono { display: block; margin-top: var(--space-1); color: var(--color-ink); }
+.said sub { font-size: 0.75em; line-height: 0; }   /* 下标的 2 用 sub：字体里没有「₂」这个字形，会回退 */
+
+/* 按钮 */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--control-height); padding: 0 var(--space-3); border: var(--rule-width) solid transparent; border-radius: var(--radius-control); font-size: var(--size-label); font-weight: var(--weight-strong); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--motion-state), border-color var(--motion-state); }
+.btn.primary { background: var(--color-accent); color: var(--color-on-accent); }
+.btn.primary:hover { background: var(--color-accent-hover); }
+.btn.primary:active { background: var(--color-accent); }   /* 按下回到 accent，不位移 */
+.btn.lg { height: 40px; padding: 0 var(--space-4); }
+.kbd { display: inline-grid; place-items: center; width: 18px; height: 18px; border: var(--rule-width) solid var(--color-well-ring); border-bottom-width: var(--rule-state); border-radius: var(--radius-key); background: var(--color-field); color: var(--color-ink-muted); }
+.kbd .i { width: 11px; height: 11px; stroke-width: 2; }
+@media (pointer: coarse) { .kbd { display: none; } }   /* 触屏上没有回车键 */
+.btn.primary .kbd { border-color: color-mix(in srgb, var(--color-on-accent) 36%, transparent); background: color-mix(in srgb, var(--color-on-accent) 14%, transparent); color: var(--color-on-accent); }
+.link { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; border-radius: var(--radius-key); }
+
+/* 一卷：密度方块 */
+.strip { display: grid; grid-template-columns: repeat(6, max-content); gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--panel-padding) var(--space-3); }   /* 六格一段，像一条底片；一行 36、18 或 12 格 */
+.six { display: flex; gap: var(--space-1); padding-bottom: 3px; border-bottom: var(--rule-state) solid transparent; }
+.six.shown, .legend .mark { border-bottom-color: var(--color-ink); }
+.legend .mark { width: 14px; height: 9px; border-bottom: var(--rule-state) solid var(--color-ink); }
+.tile { display: inline-grid; place-items: center; flex: none; width: 14px; height: 14px; border-radius: var(--radius-tile); font: 10px/1 var(--font-mono); color: var(--color-ink-muted); }
+.tile.l0 { box-shadow: inset 0 0 0 calc(var(--rule-width) * 2) var(--color-well-ring); }   /* 还没拍不是最低一档：只有发丝框，没有底 */
+.tile.l1 { background: color-mix(in srgb, var(--color-ink) 15%, transparent); }
+.tile.l2 { background: color-mix(in srgb, var(--color-ink) 28%, transparent); color: var(--color-ink); }
+.tile.l3 { background: var(--color-ink-subtle); color: var(--color-paper); }
+.tile.l4 { background: var(--color-ink); color: var(--color-paper); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; padding: 0 var(--panel-padding) var(--space-4); }
+.legend > span { display: inline-flex; align-items: center; gap: var(--space-2); }
+table { width: 100%; border-collapse: collapse; font-size: var(--size-label); }
+th { height: 32px; background: var(--color-well); font-size: var(--size-meta); font-weight: var(--weight-text); letter-spacing: var(--tracking-meta); color: var(--color-ink-subtle); text-align: left; }
+th, td { padding: 0 var(--space-3); border-top: var(--rule-width) solid var(--color-rule); white-space: nowrap; }
+th:first-child, td:first-child { padding-left: var(--panel-padding); }
+th:last-child, td:last-child { padding-right: var(--panel-padding); white-space: normal; }
+td { height: var(--row-height); }
+td .ev { display: inline-flex; align-items: center; gap: var(--space-2); }
+.tag { display: inline-flex; align-items: center; min-height: 20px; padding: 0 var(--space-2); border: var(--rule-width) solid var(--color-glass-border); border-radius: var(--radius-badge); background: var(--color-well); font-size: var(--size-meta); color: var(--color-ink-muted); }
+.none { color: var(--color-ink-muted); }
+
+/* 表单 */
+form { display: grid; gap: var(--space-5); padding: var(--panel-padding); }
+.field, fieldset { display: grid; gap: var(--space-2); min-width: 0; padding: 0; border: 0; }
+label.name, legend { padding: 0; font-size: var(--size-label); color: var(--color-ink-muted); }
+legend { margin-bottom: var(--space-2); }
+.input { width: 100%; height: var(--form-control); padding: 0 var(--space-3); font-size: var(--size-label); border: var(--rule-width) solid var(--color-field-border); border-radius: var(--radius-control); background: var(--color-field); box-shadow: var(--well-shadow); transition: border-color var(--motion-state), box-shadow var(--motion-state); }
+.input::placeholder { color: var(--color-ink-subtle); opacity: 1; }
+.input:focus-visible { outline: var(--rule-state) solid var(--color-focus); outline-offset: 0; }
+.input[aria-invalid="true"] { border-color: var(--color-error); box-shadow: var(--well-shadow), 0 0 0 calc(var(--rule-state) * 2) color-mix(in srgb, var(--color-error) 16%, transparent); }
+.err { display: flex; align-items: center; gap: var(--space-2); font-size: var(--size-meta); line-height: var(--leading-meta); color: var(--color-error); }
+.err .i { width: 14px; height: 14px; }
+.segmented { display: inline-flex; gap: 2px; width: max-content; max-width: 100%; padding: 3px; border: var(--rule-width) solid var(--color-rule); border-radius: var(--radius-md); background: var(--color-hover); box-shadow: var(--well-shadow); }
+.segmented label { position: relative; display: flex; }
+.segmented span { display: flex; align-items: center; height: calc(var(--form-control) - 6px); padding: 0 var(--space-3); border: var(--rule-width) solid transparent; border-radius: var(--radius-control); font-size: var(--size-label); color: var(--color-ink-muted); cursor: pointer; transition: background-color var(--motion-state), color var(--motion-state); }
+.segmented span:hover { background: var(--color-hover); color: var(--color-ink); }
+.segmented input, .check input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.segmented input:checked + span { border-color: var(--color-well-ring); background: var(--color-field); box-shadow: var(--shadow-low); color: var(--color-ink); font-weight: var(--weight-strong); }
+.segmented input:focus-visible + span, .check input:focus-visible + .box { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
+.checks { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
+.check { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); min-height: calc(var(--form-control) - 8px); font-size: var(--size-label); cursor: pointer; }
+.box { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; border: var(--rule-width) solid var(--color-field-border); border-radius: var(--radius-key); background: var(--color-field); box-shadow: var(--well-shadow); }
+.box .i { width: 11px; height: 11px; stroke-width: 2; visibility: hidden; }
+.check input:checked + .box { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); box-shadow: none; }
+.check input:checked + .box .i { visibility: visible; }
+.send { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-top: var(--space-4); border-top: var(--rule-width) solid var(--color-rule); }
+.inline { display: flex; align-items: center; gap: var(--space-2); font-size: var(--size-meta); line-height: var(--leading-meta); color: var(--color-ink-muted); }
+.inline .i { width: 14px; height: 14px; color: var(--color-info); }
+/* 操作结果：留在表单那块玻璃里的一行 */
+.result { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-3); padding: var(--panel-padding); animation: enter var(--motion-enter); }
+.result:focus { outline: none; }
+.result .i { margin-top: 4px; color: var(--color-info); }
+.result .echo { grid-column: 2; font-size: var(--size-label); color: var(--color-ink-muted); }
+.result .link { grid-column: 2; justify-self: start; font-size: var(--size-label); }
+@keyframes enter { from { opacity: 0; transform: translateY(4px); } }
+[hidden] { display: none !important; }
+
+footer { margin-top: var(--pause); font-size: var(--size-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-meta); color: var(--color-ink-muted); }
+
+/* 平板：边距放不下方块团，改成停顿里的带状团；900 以下主次两区上下排 */
+@media (max-width: 1100px) { .pair { grid-template-columns: minmax(0, 6fr) minmax(0, 4fr); } .pair.rev { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); } .hero { padding-top: 0; } .hero > .pause { display: block; } .tool { display: none; } }   /* 带状团是静止的，暂停键没有可暂停的东西 */
+@media (max-width: 900px) { .pair, .pair.rev { grid-template-columns: minmax(0, 1fr); } .pair.rev > .side { order: 0; } #beta .pair { row-gap: var(--pause); } }   /* 上下排；表单和公测面板之间放宽，留给一条带状团 */
+@media (max-width: 830px) { .strip { grid-template-columns: repeat(3, max-content); } }
+@media (max-width: 440px) { .strip { grid-template-columns: repeat(2, max-content); } }
+/* 手机 */
+@media (max-width: 767px) {
+  .top { height: 48px; } .nav { margin-top: -48px; } .nav a { height: 40px; }   /* 手指点的控件用 40px 一档 */
+  .input { font-size: max(16px, var(--size-label)); }   /* 小于 16px 时 iOS 聚焦会放大页面 */
+  .kbd { display: none; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; }
+  .check, .result .link { min-height: 40px; }
+  .row.action { flex-direction: column; align-items: stretch; }
+  .send { flex-direction: column; align-items: stretch; }
+  .segmented { width: 100%; } .segmented label { flex: 1; } .segmented span { flex: 1; justify-content: center; }
+  /* 表格改成每格一组的堆叠行 */
+  thead { display: none; }   /* 列名改由每格前面的小字给出 */
+  tbody tr { display: grid; grid-template-columns: auto 1fr 1fr; gap: var(--space-1) var(--space-4); align-items: center; padding: var(--space-3) var(--panel-padding); border-top: var(--rule-width) solid var(--color-rule); }
+  td { height: auto; padding: 0 !important; border: 0; }
+  td:first-child { grid-row: 1 / span 2; align-self: start; font-size: var(--size-title); }
+  td:last-child { grid-column: 2 / -1; }
+  td[data-k]::before { content: attr(data-k) " "; font-family: var(--font-text); font-size: var(--size-meta); color: var(--color-ink-muted); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+  .tool { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#beta">跳到申请表</a>
+<svg class="sr" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-enter" viewBox="0 0 24 24"><path d="M20 4v7a4 4 0 0 1-4 4H4"/><path d="m9 10-5 5 5 5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+</svg>
+<div class="page">
+  <div class="fields" id="fields" aria-hidden="true"></div>
+
+  <div class="top wrap">
+    <button class="tool chrome" id="motion" type="button" aria-pressed="false" aria-label="暂停背景的方块动画">
+      <svg class="i i-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="i i-play" aria-hidden="true"><use href="#i-play"/></svg>
+    </button>
+  </div>
+  <nav class="nav chrome" aria-label="章节">
+    <a href="#record">记什么</a><a href="#roll">一卷</a><a href="#beta">申请公测</a>
+  </nav>
+
+  <main>
+  <section class="hero wrap" id="top">
+    <div class="pause band" data-band="right"></div>
+    <h1 class="halo" data-on-grid>测光本</h1>
+    <p class="sub halo" data-on-grid>给胶片摄影者的测光与曝光记录工具</p>
+    <div class="glass" id="hero-glass">
+      <p class="row"><span class="k">公测</span><span class="v"><span class="mono">2027.03.15</span> 起</span></p>
+      <p class="row"><span class="k">名额</span><span class="v"><span class="mono">300</span> 个</span></p>
+      <p class="row"><span class="k">费用</span><span class="v">公测期间免费</span></p>
+      <p class="row action"><span>填一张表，四项。</span><a class="btn primary lg" href="#beta">申请公测</a></p>
+    </div>
+  </section>
+
+  <div class="pause band wrap" data-band="left"></div>
+  <section class="chapter wrap" id="record" aria-labelledby="h-record">
+    <h2 class="halo" id="h-record" data-on-grid>每一格记什么</h2>
+    <p class="lead halo" data-on-grid>按下快门前，<wbr>把这一格的<wbr>光圈、<wbr>快门和<wbr>感光度<wbr>记下来，<wbr>曝光值<wbr>跟着算出。<wbr>冲出来以后，<wbr>知道每一格<wbr>是怎么拍的。</p>
+    <div class="pair">
+      <div class="glass" id="record-glass">
+        <div class="ghead"><h3>示例卷 · 第 <span class="mono">12</span> 格</h3><span class="meta mono">12 / 36</span></div>
+        <p class="row"><span class="k">光圈</span><span class="v mono">f/8</span></p>
+        <p class="row"><span class="k">快门</span><span class="v mono">1/125</span></p>
+        <p class="row"><span class="k">感光度</span><span class="v mono">ISO 100</span></p>
+        <p class="row"><span class="k">测光方式</span><span class="v">点测</span></p>
+        <p class="row"><span class="k">备注</span><span class="v">逆光，按暗部测</span></p>
+      </div>
+      <div class="glass side" id="ev-glass">
+        <div class="ghead"><h3>曝光值</h3></div>
+        <p class="figure"><span class="mono">EV</span><b>13</b></p>
+        <p class="said">由光圈<wbr>和快门<wbr>算出，<wbr>按 <span class="iso">ISO 100</span>。<span class="mono">EV = log<sub>2</sub>(N² / t)</span></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="pause band wrap" data-band="right"></div>
+  <section class="chapter wrap" id="roll" aria-labelledby="h-roll">
+    <h2 class="halo" id="h-roll" data-on-grid>一卷看下来</h2>
+    <p class="lead halo" data-on-grid>一卷 <span class="mono">135</span> 胶片 <span class="mono">36</span> 格，<wbr>排成<wbr>一条方块：<wbr>越亮的场景，<wbr>方块越实。<wbr>哪几格<wbr>在暗处拍的，<wbr>一眼<wbr>看得出。</p>
+    <div class="glass" id="roll-glass">
+      <div class="ghead"><h3>示例卷</h3><span class="meta"><span class="mono">135</span> · <span class="mono">ISO 100</span> · 已拍 <span class="mono">24 / 36</span></span></div>
+      <div class="strip" role="img" aria-label="36 格里已拍 24 格：EV 9 以下 7 格，EV 10 到 11 有 4 格，EV 12 到 13 有 7 格，EV 14 以上 6 格；还没拍 12 格。下表列出第 19 到 24 格。"><span class="six"><i class="tile l3">x</i><i class="tile l4">#</i><i class="tile l4">#</i><i class="tile l2">:</i><i class="tile l3">x</i><i class="tile l2">:</i></span><span class="six"><i class="tile l3">x</i><i class="tile l4">#</i><i class="tile l4">#</i><i class="tile l3">x</i><i class="tile l2">:</i><i class="tile l3">x</i></span><span class="six"><i class="tile l1">·</i><i class="tile l1">·</i><i class="tile l1">·</i><i class="tile l1">·</i><i class="tile l2">:</i><i class="tile l4">#</i></span><span class="six shown"><i class="tile l4">#</i><i class="tile l3">x</i><i class="tile l3">x</i><i class="tile l1">·</i><i class="tile l1">·</i><i class="tile l1">·</i></span><span class="six"><i class="tile l0"></i><i class="tile l0"></i><i class="tile l0"></i><i class="tile l0"></i><i class="tile l0"></i><i class="tile l0"></i></span><span class="six"><i class="tile l0"></i><i class="tile l0"></i><i class="tile l0"></i><i class="tile l0"></i><i class="tile l0"></i><i class="tile l0"></i></span></div>
+      <p class="legend meta">
+        <span><i class="tile l1" aria-hidden="true">·</i><span><span class="mono">EV 9</span> 以下</span></span>
+        <span><i class="tile l2" aria-hidden="true">:</i><span class="mono">EV 10–11</span></span>
+        <span><i class="tile l3" aria-hidden="true">x</i><span class="mono">EV 12–13</span></span>
+        <span><i class="tile l4" aria-hidden="true">#</i><span><span class="mono">EV 14</span> 以上</span></span>
+        <span><i class="tile l0" aria-hidden="true"></i>还没拍</span>
+        <span><i class="mark" aria-hidden="true"></i><span>下表的 <span class="mono">6</span> 格</span></span>
+      </p>
+      <table role="table">
+        <caption class="sr">示例卷最近拍的六格</caption>
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">格</th><th role="columnheader" scope="col">光圈</th><th role="columnheader" scope="col">快门</th><th role="columnheader" scope="col">曝光值</th><th role="columnheader" scope="col">测光</th><th role="columnheader" scope="col">备注</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><td role="cell" class="mono"><span class="sr">第</span>19<span class="sr">格</span></td><td role="cell" class="mono" data-k="光圈">f/11</td><td role="cell" class="mono" data-k="快门">1/125</td><td role="cell" data-k="曝光值"><span class="ev"><i class="tile l4" aria-hidden="true">#</i><span class="mono">EV 14</span></span></td><td role="cell" data-k="测光"><span class="tag">平均</span></td><td role="cell">河面反光</td></tr>
+          <tr role="row"><td role="cell" class="mono"><span class="sr">第</span>20<span class="sr">格</span></td><td role="cell" class="mono" data-k="光圈">f/8</td><td role="cell" class="mono" data-k="快门">1/125</td><td role="cell" data-k="曝光值"><span class="ev"><i class="tile l3" aria-hidden="true">x</i><span class="mono">EV 13</span></span></td><td role="cell" data-k="测光"><span class="tag">点测</span></td><td role="cell">按桥墩的暗部测</td></tr>
+          <tr role="row"><td role="cell" class="mono"><span class="sr">第</span>21<span class="sr">格</span></td><td role="cell" class="mono" data-k="光圈">f/5.6</td><td role="cell" class="mono" data-k="快门">1/125</td><td role="cell" data-k="曝光值"><span class="ev"><i class="tile l3" aria-hidden="true">x</i><span class="mono">EV 12</span></span></td><td role="cell" data-k="测光"><span class="tag">平均</span></td><td role="cell"><span class="none" aria-hidden="true">—</span><span class="sr">没有备注</span></td></tr>
+          <tr role="row"><td role="cell" class="mono"><span class="sr">第</span>22<span class="sr">格</span></td><td role="cell" class="mono" data-k="光圈">f/2.8</td><td role="cell" class="mono" data-k="快门">1/60</td><td role="cell" data-k="曝光值"><span class="ev"><i class="tile l1" aria-hidden="true">·</i><span class="mono">EV 9</span></span></td><td role="cell" data-k="测光"><span class="tag">点测</span></td><td role="cell">室内，靠窗</td></tr>
+          <tr role="row"><td role="cell" class="mono"><span class="sr">第</span>23<span class="sr">格</span></td><td role="cell" class="mono" data-k="光圈">f/2</td><td role="cell" class="mono" data-k="快门">1/30</td><td role="cell" data-k="曝光值"><span class="ev"><i class="tile l1" aria-hidden="true">·</i><span class="mono">EV 7</span></span></td><td role="cell" data-k="测光"><span class="tag">点测</span></td><td role="cell">台灯下</td></tr>
+          <tr role="row"><td role="cell" class="mono"><span class="sr">第</span>24<span class="sr">格</span></td><td role="cell" class="mono" data-k="光圈">f/2</td><td role="cell" class="mono" data-k="快门">1/15</td><td role="cell" data-k="曝光值"><span class="ev"><i class="tile l1" aria-hidden="true">·</i><span class="mono">EV 6</span></span></td><td role="cell" data-k="测光"><span class="tag">平均</span></td><td role="cell">手持，可能糊</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="pause band wrap" data-band="left"></div>
+  <section class="chapter wrap" id="beta" aria-labelledby="h-beta">
+    <h2 class="halo" id="h-beta" data-on-grid>申请公测</h2>
+    <p class="lead halo" data-on-grid>四项，<wbr>前两项必填。</p>
+    <div class="pair">
+      <div class="glass" id="apply-glass">
+        <form id="apply" novalidate>
+          <div class="field">
+            <label class="name" for="name">称呼</label>
+            <input class="input" id="name" name="name" autocomplete="nickname" required aria-describedby="name-err">
+            <p class="err" id="name-err" hidden><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>写一个称呼。</span></p>
+          </div>
+          <div class="field">
+            <label class="name" for="email">邮箱</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required aria-describedby="email-err">
+            <p class="err" id="email-err" hidden><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>邮箱要有「@」和域名，例如 name@example.com。</span></p>
+          </div>
+          <fieldset>
+            <legend>常用片幅</legend>
+            <div class="segmented">
+              <label><input type="radio" name="format" value="135" checked><span class="mono">135</span></label>
+              <label><input type="radio" name="format" value="120"><span class="mono">120</span></label>
+              <label><input type="radio" name="format" value="大画幅"><span>大画幅</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>主要拍什么（选填）</legend>
+            <div class="checks">
+              <label class="check"><input type="checkbox" name="subject" value="街头"><span class="box"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>街头</label>
+              <label class="check"><input type="checkbox" name="subject" value="风光"><span class="box"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>风光</label>
+              <label class="check"><input type="checkbox" name="subject" value="人像"><span class="box"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>人像</label>
+              <label class="check"><input type="checkbox" name="subject" value="静物"><span class="box"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>静物</label>
+            </div>
+          </fieldset>
+          <div class="send">
+            <p class="inline"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>虚构示例：提交后不会发送任何信息。</span></p>
+            <button class="btn primary lg" id="send" type="button">提交申请<span class="kbd" aria-hidden="true"><svg class="i"><use href="#i-enter"/></svg></span></button>
+          </div>
+        </form>
+        <div class="result" id="done" tabindex="-1" role="status" hidden>
+          <svg class="i" aria-hidden="true"><use href="#i-info"/></svg>
+          <p><strong>没有发送。</strong>这是一份<wbr>虚构示例，<wbr>页面<wbr>没有后端，<wbr>你填的信息<wbr>只留在<wbr>这一页。</p>
+          <p class="echo" id="echo"></p>
+          <button class="link" id="again" type="button">返回修改</button>
+        </div>
+      </div>
+      <div class="glass side" id="beta-glass">
+        <div class="ghead"><h3>公测</h3></div>
+        <p class="row"><span class="k">日期</span><span class="v"><span class="mono">2027.03.15</span> 起</span></p>
+        <p class="row"><span class="k">名额</span><span class="v"><span class="mono">300</span> 个</span></p>
+        <p class="row"><span class="k">费用</span><span class="v">公测期间免费</span></p>
+        <p class="row"><span class="k">出品</span><span class="v">慢门工作室</span></p>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="wrap halo" data-on-grid>虚构示例：产品、日期、出品方和示例卷的数据都是编的。</footer>
+</div>
+
+<script>
+/*
+ * Musekit 密度方块团：在方格上生成一团软边的密度字形方块，对应 density-field Seed。
+ *
+ * 用法：把本文件复制进作品目录，用带 src="density-field.js" 的 script 标签引入（经典脚本，
+ * file:// 下也能运行），得到全局对象 MusekitDensityField。没有依赖，不访问网络。
+ * 单文件交付时，可以把本文件全文原样放进页面的一个 script 标签里；文件里没有会提前
+ * 结束标签的字样。
+ *
+ *   const cells = MusekitDensityField.cluster({ cols, rows, seed, cx, cy, rx, ry });
+ *   MusekitDensityField.draw(canvas, { cols, rows, cells, colors: { core, edge, ink } });
+ *
+ * cluster 返回 cols × rows 的密度表（按行排列，0 是空格，1 最浓）。cx、cy 是团心所在的格，
+ * rx、ry 是横竖半轴（格数）；轮廓按 seed 不规则起伏，团心浓，向外变稀，半轴之外还有零散的
+ * 淡格。同一 seed 在任何页面里结果相同；一个画面里的几团用不同的 seed 和半轴，不要复制。
+ *
+ * draw 按格画：每格一块底色加一个等宽字形。colors 取 style.md 的 token：
+ *   core ← 团心色，默认 --color-tile-ochre（密度大于 0.2 的格）
+ *   edge ← --color-tile-ash（外围与零散的格）
+ *   ink  ← --color-ink（字形）
+ * cell 默认 10（与方格同距），font 默认 9px 的 IBM Plex Mono（等 document.fonts 加载后再画）。
+ * 画布左上角要落在方格的格线上。trail 可选，是一串渐隐短划 [[列, 行, 长度, 不透明度], …]。
+ * strength 可选，是强度系数，或者按格给系数的函数 (列, 行) => 0..1：直接排在方格上的文字
+ * 下方那几行、有小字的玻璃背后那一段压到约 0.42，其余保持 1（海报的玻璃背后不压，见风格的 graphic 适配）。
+ *
+ * bounds(cells, cols) 返回团的外包框 { left, top, right, bottom, count }，单位是格，right 与
+ * bottom 不含；乘以格距、加上画布位置，就能和玻璃面板比面积。
+ *
+ * 网页里让团漂移：每隔一段时间把 cx（或 cy）挪一格重新 cluster 和 draw，方块始终落在格上；
+ * reduced-motion 下只画一帧。海报画一帧静止画面。
+ */
+(function (root) {
+  'use strict';
+
+  const GLYPHS = ['.', "'", ':', 'o', 't', 'x', 's', '%', '$', 'S', '#', '@', '8'];
+
+  // mulberry32：小而确定的随机数序列。
+  function random(seed) {
+    let s = seed | 0;
+    return function () {
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // 64 × 64 的平滑值噪声，取值在 [0, 1]。
+  function noise(seed) {
+    const r = random(seed), grid = [];
+    for (let i = 0; i < 64 * 64; i++) grid.push(r());
+    const at = (x, y) => grid[((y & 63) * 64) + (x & 63)];
+    const ease = (t) => t * t * (3 - 2 * t);
+    return function (x, y) {
+      const xi = Math.floor(x), yi = Math.floor(y), xf = ease(x - xi), yf = ease(y - yi);
+      const a = at(xi, yi), b = at(xi + 1, yi), c = at(xi, yi + 1), d = at(xi + 1, yi + 1);
+      return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf;
+    };
+  }
+
+  function cluster(opts) {
+    const { cols, rows, seed, cx, cy, rx, ry } = opts;
+    const r = random(seed), wobble = noise(seed + 7), grain = noise(seed + 13);
+    const phase = [r() * 6.28, r() * 6.28];
+    const out = [];
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const dx = (i + 0.5 - cx) / rx, dy = (j + 0.5 - cy) / ry;
+        const angle = Math.atan2(dy, dx);
+        // 轮廓：两三道谐波加低频噪声，让软边不圆。
+        const edge = 1 + 0.12 * Math.sin(2 * angle + phase[0]) + 0.07 * Math.sin(3 * angle + phase[1])
+          + 0.12 * (wobble(i * 0.09, j * 0.09) - 0.5);
+        const k = Math.hypot(dx, dy) / edge;
+        let d = 0;
+        if (k < 1) {
+          const t = 1 - k;
+          d = t * t * (3 - 2 * t);
+          d = d * (0.82 + 0.36 * grain(i * 0.35, j * 0.35)) + (r() - 0.5) * 0.08;
+        }
+        // 边缘之外按概率撒零散的淡格。
+        if (d < 0.04) d = (k < 1.25 && r() < 6 * 0.5 * (1.25 - k) * (1.25 - k)) ? (r() < 0.6 ? 0.02 : 0.09) : 0;
+        out.push(Math.max(0, Math.min(1, d)));
+      }
+    }
+    return out;
+  }
+
+  function glyph(v) {
+    return GLYPHS[Math.min(GLYPHS.length - 1, Math.floor(v * GLYPHS.length))];
+  }
+
+  const round = (x) => Math.round(x * 1000) / 1000;
+
+  // 一格的底色与字形强度：团心用 core 色，外围用 edge 色，都随密度变浓；strength 整体压淡。
+  function tone(v, strength) {
+    const k = strength === undefined ? 1 : strength;
+    const core = v > 0.2;
+    return {
+      fill: core ? 'core' : 'edge',
+      fillAlpha: round(k * (core ? Math.min(1, 0.42 + 0.8 * v) : 0.16 + 1.1 * v)),
+      inkAlpha: round(k * Math.min(0.9, 0.38 + 0.55 * v)),
+    };
+  }
+
+  function bounds(cells, cols) {
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity, count = 0;
+    cells.forEach((v, n) => {
+      if (!v) return;
+      const i = n % cols, j = Math.floor(n / cols);
+      count++;
+      left = Math.min(left, i); top = Math.min(top, j);
+      right = Math.max(right, i + 1); bottom = Math.max(bottom, j + 1);
+    });
+    return count ? { left, top, right, bottom, count } : { left: 0, top: 0, right: 0, bottom: 0, count: 0 };
+  }
+
+  function draw(canvas, opts) {
+    const { cols, rows, cells, colors } = opts;
+    const cell = opts.cell || 10;
+    const dpr = opts.dpr || root.devicePixelRatio || 1;
+    const width = cols * cell, height = rows * cell;
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    const c = canvas.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, width, height);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = opts.font || '400 9px "IBM Plex Mono", monospace';
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const v = cells[j * cols + i];
+        if (!v) continue;
+        const k = typeof opts.strength === 'function' ? opts.strength(i, j) : opts.strength;
+        const t = tone(v, k), x = i * cell, y = j * cell;
+        c.globalAlpha = t.fillAlpha;
+        c.fillStyle = t.fill === 'core' ? colors.core : colors.edge;
+        c.fillRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
+        c.globalAlpha = t.inkAlpha;
+        c.fillStyle = colors.ink;
+        c.fillText(glyph(v), x + cell / 2, y + cell / 2 + 0.5);
+      }
+    }
+    if (opts.trail) {
+      c.fillStyle = colors.edge;
+      for (const [i, j, length, alpha] of opts.trail) {
+        c.globalAlpha = alpha;
+        c.fillRect(i * cell, j * cell + cell / 2 - 0.5, length * cell, 1);
+      }
+    }
+    c.globalAlpha = 1;
+  }
+
+  root.MusekitDensityField = { glyphs: GLYPHS, cluster, glyph, tone, bounds, draw };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+// 背景的方块团。装饰：这一段出错或不运行，页面其余部分照常。
+(() => {
+  const F = window.MusekitDensityField; if (!F) return;
+  const CELL = 10, page = document.querySelector('.page'), layer = document.getElementById('fields');
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = matchMedia('(max-width: 1100px)');
+  const frame = new URLSearchParams(location.search).get('frame');   // ?frame=0…15 定住漂移的一帧，检查最不利的位置时用
+  let step = frame === null ? 0 : Number(frame), paused = frame !== null, timer = 0;
+
+  // 桌面：每屏一团，位置跟着玻璃走，大小、横竖和压进玻璃的角各不相同。
+  // [锚点, 横向取哪条边, 离它几格, 纵向取哪条边, 离它几格, 横半轴, 竖半轴, seed, 漂移方向]
+  // 漂移沿玻璃的边走，或者朝外走一小段再回来（方向里的 0.5 是只走一半）：漂到头时玻璃背后仍要留着团心。
+  const wide = [
+    ['#hero-glass', 'right', 9, 'top', 7, 27, 19, 11, [0, 1]],
+    ['#record-glass', 'left', -4, 'bottom', 1, 18, 12, 29, [-0.5, 0]],
+    ['#roll-glass', 'right', 11, 'bottom', -13, 21, 14, 53, [0, -1]],
+    ['#apply-glass', 'left', -5, 'top', 16, 12, 18, 71, [0, 1]],
+  ];
+  // 推进 4 格、停一段、再退回，每秒一格，方块始终落在格上。
+  const shift = (n) => { const k = ((n % 16) + 16) % 16; return k < 4 ? k : k < 8 ? 4 : k < 12 ? 12 - k : 0; };
+
+  function place() {
+    const box = page.getBoundingClientRect(), mid = box.width / 2;
+    const colOf = (x) => Math.round((x - box.left - mid) / CELL), rowOf = (y) => Math.round((y - box.top) / CELL);
+    const toCells = (r) => [(r.left - box.left - mid) / CELL, (r.top - box.top) / CELL, (r.right - box.left - mid) / CELL, (r.bottom - box.top) / CELL];
+    // 玻璃背后、直接排在方格上的文字下面压到 0.42，其余全强度。文字按每一行的墨迹量，不按整行的盒子。
+    const quiet = [...page.querySelectorAll('.glass, .chrome')].map((el) => toCells(el.getBoundingClientRect()));
+    for (const el of page.querySelectorAll('[data-on-grid]')) {
+      const range = document.createRange(); range.selectNodeContents(el);
+      for (const r of range.getClientRects()) if (r.width > 1) quiet.push(toCells({ left: r.left - CELL, top: r.top, right: r.right + CELL, bottom: r.bottom }));
+    }
+    const colors = { core: css('--color-tile-ochre'), edge: css('--color-tile-ash'), ink: css('--color-ink') };
+    const fields = [];
+    if (!narrow.matches) {
+      const edge = Math.floor(mid / CELL) - 2;   // 视口边往里 2 格
+      for (const [sel, sx, dx, sy, dy, rx0, ry0, seed, dir] of wide) {
+        const r = page.querySelector(sel).getBoundingClientRect(), k = shift(step);
+        // 边距比团窄时按边距缩小：朝玻璃的那一侧不动，朝视口边的那一侧收到边内。
+        let cx = colOf(r[sx]) + dx, rx = rx0;
+        const inner = sx === 'left' ? cx + rx : cx - rx, room = sx === 'left' ? inner + edge : edge - inner;
+        if (room < rx * 2) { rx = Math.max(9, Math.floor(room / 2)); cx = sx === 'left' ? inner - rx : inner + rx; }
+        const ry = Math.round(ry0 * rx / rx0);
+        fields.push({ cx, cy: rowOf(r[sy]) + dy, mx: Math.round(dir[0] * k), my: Math.round(dir[1] * k), rx, ry, seed, cols: Math.ceil(rx * 2.7) + 8, rows: Math.ceil(ry * 2.7) + 8 });
+      }
+    } else {
+      // 窄屏：边距放不下，改成停顿里的带状团，只画一帧。
+      const task = page.querySelector('.wrap').getBoundingClientRect();
+      const rx = Math.min(12, Math.floor(task.width / CELL / 2) - 5), ry = 2.6;
+      const band = (y, side, n) => fields.push({ cx: side === 'right' ? colOf(task.right) - rx - 3 : colOf(task.left) + rx + 3, cy: rowOf(y), mx: 0, my: 0, rx, ry, seed: 11 + n * 18, cols: Math.ceil(rx * 2.5), rows: 7 });
+      page.querySelectorAll('.band').forEach((el, n) => { const r = el.getBoundingClientRect(); band(r.top + r.height / 2, el.dataset.band, n); });
+      // 表单和公测面板上下排时，中间放宽的那道缝里再放一条。
+      const [a, b] = page.querySelectorAll('#beta .pair > .glass');
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      if (rb.top - ra.bottom > 6 * CELL) band((ra.bottom + rb.top) / 2, 'right', 5);
+    }
+    while (layer.children.length > fields.length) layer.lastChild.remove();
+    while (layer.children.length < fields.length) layer.append(document.createElement('canvas'));
+    fields.forEach((f, n) => {
+      // 画布不动，团心在画布里漂：轮廓随之起伏。
+      const left = f.cx - Math.floor(f.cols / 2), top = f.cy - Math.floor(f.rows / 2);
+      const cells = F.cluster({ cols: f.cols, rows: f.rows, seed: f.seed, cx: f.cx + f.mx - left, cy: f.cy + f.my - top, rx: f.rx, ry: f.ry });
+      const canvas = layer.children[n];
+      canvas.style.left = mid + left * CELL + 'px'; canvas.style.top = top * CELL + 'px';
+      const strength = (i, j) => { const x = left + i + 0.5, y = top + j + 0.5; return quiet.some((q) => x > q[0] && x < q[2] && y > q[1] && y < q[3]) ? 0.42 : 1; };
+      F.draw(canvas, { cols: f.cols, rows: f.rows, cells, colors, strength });
+      // 检查用：这一团有多少团心色的格压在玻璃或文字后面
+      canvas.dataset.behind = cells.reduce((sum, v, at) => sum + (v > 0.2 && strength(at % f.cols, Math.floor(at / f.cols)) < 1 ? 1 : 0), 0);
+    });
+    if (fontsIn) document.body.dataset.ready = '1';   // 字体到齐后的那一次才算画完
+  }
+
+  function run() {
+    clearInterval(timer);
+    const still = paused || reduce.matches || narrow.matches || document.hidden;
+    if (!still) timer = setInterval(() => { step++; place(); }, 1000);
+  }
+  let queued = 0;
+  const redraw = () => { cancelAnimationFrame(queued); queued = requestAnimationFrame(() => { place(); run(); }); };
+  let fontsIn = false;
+  document.fonts.ready.then(() => { fontsIn = true; redraw(); });
+  new ResizeObserver(redraw).observe(page);
+  for (const q of [reduce, narrow, matchMedia('(prefers-color-scheme: dark)')]) q.addEventListener('change', redraw);
+  document.addEventListener('visibilitychange', run);
+  const motion = document.getElementById('motion');
+  motion.addEventListener('click', () => { paused = !paused; motion.setAttribute('aria-pressed', String(paused)); run(); });
+})();
+</script>
+<script>
+// 导航当前项和表单。和上面的方块团互不依赖。
+(() => {
+  // 进入哪一章标哪一章，页首不标；滚到页底时标最后一章。
+  const links = [...document.querySelectorAll('.nav a')], chapters = [...document.querySelectorAll('.chapter')];
+  const mark = () => {
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const current = atEnd ? chapters[chapters.length - 1] : chapters.find((s) => s.dataset.in === '1');
+    for (const a of links) a.getAttribute('href') === '#' + (current && current.id) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+  };
+  const seen = new IntersectionObserver((entries) => { for (const e of entries) e.target.dataset.in = e.isIntersecting ? '1' : ''; mark(); }, { rootMargin: '-35% 0px -55% 0px' });
+  chapters.forEach((s) => seen.observe(s));
+  addEventListener('scroll', mark, { passive: true });
+
+  // 表单：没有后端。校验后在同一块玻璃里如实回显，不假装提交成功。
+  // 提交按钮在 HTML 里是 type="button"：脚本没运行时，什么也不会发出。
+  const form = document.getElementById('apply'), done = document.getElementById('done');
+  const rules = { name: (v) => v.trim().length > 0, email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) };
+  const check = (id) => {
+    const input = document.getElementById(id), ok = rules[id](input.value);
+    document.getElementById(id + '-err').hidden = ok;
+    ok ? input.removeAttribute('aria-invalid') : input.setAttribute('aria-invalid', 'true');
+    return ok;
+  };
+  for (const id of Object.keys(rules)) document.getElementById(id).addEventListener('input', (e) => { if (e.target.hasAttribute('aria-invalid')) check(id); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const bad = Object.keys(rules).filter((id) => !check(id));
+    if (bad.length) { document.getElementById(bad[0]).focus(); return; }
+    const data = new FormData(form), subjects = data.getAll('subject');
+    document.getElementById('echo').textContent = '你填的是：' + [data.get('name').trim(), data.get('email').trim(), data.get('format'), subjects.length ? subjects.join('、') : '没选题材'].join(' · ');
+    form.hidden = true; done.hidden = false; done.focus();
+  });
+  document.getElementById('again').addEventListener('click', () => { done.hidden = true; form.hidden = false; document.getElementById('name').focus(); });
+  document.getElementById('send').type = 'submit';   // 监听都挂好了，才让按钮能提交
+})();
+</script>
+</body>
+</html>

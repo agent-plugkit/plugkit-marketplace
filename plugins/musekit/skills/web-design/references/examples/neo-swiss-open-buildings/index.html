@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开放建筑 2027 · 东岸片区 12 座建筑免费开放（虚构示例）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Tokens：逐字取自 style.md（neo-swiss · web · signal-red · light） */
+:root {
+  --color-paper: #FFFFFF;
+  --color-ink: #111111;
+  --color-ink-muted: #5A5A5A;
+  --color-accent: #E1251B;
+  --color-on-accent: #FFFFFF;
+  --font-display: "Inter", "Noto Sans SC", "Helvetica Neue", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-text: "Inter", "Noto Sans SC", "Helvetica Neue", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-cjk: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans SC", "Menlo", "Consolas", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", monospace;
+  --weight-display: 600;
+  --weight-text: 400;
+  --weight-strong: 600;
+  --size-display: 176px;
+  --size-headline: 56px;
+  --size-title: 28px;
+  --size-body: 17px;
+  --size-meta: 13px;
+  --leading-display: 0.92;
+  --leading-display-cjk: 1.08;
+  --leading-headline: 1.08;
+  --leading-title: 1.2;
+  --leading-body: 1.55;
+  --tracking-display: -0.035em;
+  --tracking-display-cjk: 0em;
+  --tracking-meta: 0.04em;
+  --canvas-width: 1440px;
+  --canvas-height: 900px;
+  --columns: 12;
+  --gutter: 24px;
+  --margin: 64px;
+  --space-unit: 8px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+  --space-9: 128px;
+  --space-10: 192px;
+  --radius-control: 0;
+  --rule-width: 1px;
+  --rule-group: 2px;
+  --rule-current: 6px;
+  --rule-state: 2px;
+  --control-height: 44px;
+  --row-height: 44px;
+  --index-format: 01;
+  --meta-label-width: 4em;
+  --ratio-adjacent: 2;
+  --ratio-display: 5;
+  --radius-container: 0;
+  --radius-overlay: 0;
+  --radius-badge: 0;
+  --control-border: 1px;
+  --elevation-raised: none;
+  --elevation-overlay: none;
+  --column-width: 87.33px;
+  --surface: #FFFFFF;
+  --field: #FFFFFF;
+  --overlay: rgba(17, 17, 17, 0.5);
+  --rule: rgba(17, 17, 17, 0.16);
+  --field-border: rgba(17, 17, 17, 0.5);
+  --hover: rgba(17, 17, 17, 0.04);
+  --selected: rgba(17, 17, 17, 0.08);
+  --focus: #111111;
+  --disabled: rgba(17, 17, 17, 0.4);
+  --info: #2763AB;
+  --info-surface: rgba(39, 99, 171, 0.1);
+  --on-info: #FFFFFF;
+  --success: #0A7234;
+  --success-surface: rgba(10, 114, 52, 0.1);
+  --on-success: #FFFFFF;
+  --warning: #875900;
+  --warning-surface: rgba(135, 89, 0, 0.1);
+  --on-warning: #FFFFFF;
+  --error: #A4424E;
+  --error-surface: rgba(164, 66, 78, 0.1);
+  --on-error: #FFFFFF;
+}
+@media (max-width: 767px) {
+  :root {
+    --columns: 4;
+    --gutter: 16px;
+    --margin: 24px;
+    --size-display: 64px;
+    --size-headline: 36px;
+    --size-title: 22px;
+    --ratio-adjacent: 1.6;
+    --ratio-display: 3;
+  }
+}
+
+/* ---------- 本作品的派生值（交付说明里列出） ---------- */
+:root {
+  --nav-h: 88px;          /* 导航一行：上沿线 + 40px 当前编号 */
+  --index-current: 40px;  /* 组件：当前导航项的编号约 40px */
+  --title-ink-inset: 0.045em; /* 「开」的墨迹离字身左缘约 0.045em，左移压到左轴 */
+}
+@media (max-width: 767px) { :root { --nav-h: 56px; } }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-padding-top: calc(var(--nav-h) + var(--space-4)); background: var(--color-paper); }
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-text);
+  font-weight: var(--weight-text);
+  font-size: var(--size-body);
+  line-height: var(--leading-body);
+  font-variant-numeric: tabular-nums;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+main { container-type: inline-size; --cw: calc((100cqi - 2 * var(--margin) - (var(--columns) - 1) * var(--gutter)) / var(--columns)); }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+.mono { font-family: var(--font-mono); letter-spacing: var(--tracking-meta); }
+.muted { color: var(--color-ink-muted); }
+.nw { white-space: nowrap; }
+.tag { font-size: var(--size-meta); color: var(--color-ink-muted); white-space: nowrap; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 12 栏网格：每条边落在栏线上 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  padding-inline: var(--margin);
+}
+
+/* ---------- 导航：编号格子落在栏线上 ---------- */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--color-paper);
+  border-bottom: var(--rule-width) solid transparent;
+  transition: border-color 160ms ease-out;
+}
+.top.scrolled { border-bottom-color: var(--color-ink); }
+.top .grid { height: var(--nav-h); align-items: start; }
+.brand, .nav a, .top-meta {
+  border-top: var(--rule-width) solid var(--color-ink);
+  padding-top: var(--space-3);
+  height: 100%;
+}
+.brand { grid-column: 1 / 4; display: flex; flex-direction: column; text-decoration: none; }
+.brand b { font-weight: var(--weight-strong); }
+.nav { grid-column: 4 / 10; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gutter); }
+.nav a {
+  display: flex; align-items: baseline; gap: var(--space-3);
+  color: var(--color-ink); text-decoration: none;
+  transition: border-color 160ms ease-out;
+}
+.nav a .n { font-size: var(--size-meta); }
+.nav a:hover .t { text-decoration: underline; text-underline-offset: 4px; }
+.nav a[aria-current="true"] {
+  border-top: var(--rule-current) solid var(--color-accent);
+  padding-top: calc(var(--space-3) - var(--rule-current) + var(--rule-width));
+}
+.nav a[aria-current="true"] .n {
+  font-size: var(--index-current); line-height: 1; color: var(--color-accent); letter-spacing: 0;
+}
+.nav a[aria-current="true"] .t { font-weight: var(--weight-strong); }
+.top-meta { grid-column: 10 / 13; display: grid; grid-template-columns: 4.5em 1fr; font-size: var(--size-meta); line-height: 1.7; align-content: start; }
+.top-meta dt { color: var(--color-ink-muted); }
+.menu-btn { display: none; }
+
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: var(--rule-state) solid var(--focus); outline-offset: 3px;
+}
+
+/* ---------- 01 首屏 ---------- */
+.hero { padding-top: var(--space-8); row-gap: var(--space-5); }
+.hero h1 {
+  grid-column: 1 / 9;
+  font-family: var(--font-cjk);
+  font-weight: var(--weight-display);
+  /* muse.py fit neo-swiss --scene web --chars 4 --span 8 */
+  font-size: calc(((min(100cqi, 1440px) - 128px - 11 * 24px) / 12 * 8 + 7 * 24px) / 4);
+  line-height: var(--leading-display-cjk);
+  letter-spacing: var(--tracking-display-cjk);
+  white-space: nowrap;
+  margin-left: calc(-1 * var(--title-ink-inset));
+}
+.hero .en {
+  grid-column: 1 / 9; grid-row: 2;
+  font-family: var(--font-display); font-weight: var(--weight-strong);
+  font-size: var(--size-title); line-height: var(--leading-title);
+}
+.hero { grid-template-rows: auto auto 1fr; }
+.hero aside { grid-column: 9 / 13; grid-row: 1 / 4; align-self: start; padding-top: var(--space-4); display: flex; flex-direction: column; }
+.lead { max-width: 24em; margin-bottom: var(--space-5); }
+.facts { border-bottom: var(--rule-width) solid var(--color-ink); margin-bottom: var(--space-5); }
+.facts div {
+  display: grid; grid-template-columns: var(--meta-label-width) 1fr; gap: var(--space-3);
+  border-top: var(--rule-width) solid var(--color-ink); padding: var(--space-2) 0 var(--space-3);
+}
+.facts .times i { font-style: normal; }
+@media (min-width: 768px) and (max-width: 1100px) {
+  /* 平板的右栏只有 4 栏宽，三个时间各占一行，不让间隔点落到行首或行尾 */
+  .facts .times span { display: block; }
+  .facts .times i { display: none; }
+}
+.facts dt { font-size: var(--size-meta); color: var(--color-ink-muted); padding-top: 3px; }
+
+/* 按钮：直角、左对齐、右端箭头 */
+.btn {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  min-height: var(--control-height); padding: 0 var(--space-3);
+  font-weight: var(--weight-strong); text-decoration: none; cursor: pointer;
+  border: var(--control-border) solid var(--color-ink); background: transparent; color: var(--color-ink);
+  transition: background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
+}
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+.btn.primary:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+
+/* ---------- 章节头：细线 + 两位编号 + 章节名 ---------- */
+.chapter { margin-top: var(--space-9); }
+.chapter-head { align-items: start; }
+.chapter-head > * { border-top: var(--rule-width) solid var(--color-ink); padding-top: var(--space-3); }
+.chapter-head .n { grid-column: 1 / 2; font-size: var(--size-title); line-height: var(--leading-title); letter-spacing: 0; }
+.chapter-head h2 { grid-column: 2 / 9; font-size: var(--size-title); line-height: var(--leading-title); font-weight: var(--weight-strong); }
+.chapter-head p { grid-column: 9 / 13; font-size: var(--size-meta); color: var(--color-ink-muted); padding-top: calc(var(--space-3) + 10px); }
+
+/* ---------- 02 强调色面：第 1–6 栏，出血到左边 ---------- */
+.field-row { margin-top: var(--space-5); align-items: end; }
+.accent-field {
+  grid-column: 1 / 7;
+  margin-left: calc(-1 * var(--margin));
+  padding: var(--space-5) var(--space-4) var(--space-5) var(--margin);
+  background: var(--color-accent); color: var(--color-on-accent);
+  min-height: 360px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.accent-field .cap { font-size: var(--size-title); line-height: var(--leading-title); font-weight: var(--weight-strong); }
+.accent-field .num {
+  white-space: nowrap;
+  font-family: var(--font-display); font-weight: var(--weight-display);
+  font-size: var(--size-display); line-height: var(--leading-display); letter-spacing: var(--tracking-display);
+  margin-left: -0.04em;
+}
+.accent-field .num small { font-family: var(--font-cjk); font-size: var(--size-title); letter-spacing: 0; font-weight: var(--weight-strong); margin-left: var(--space-3); }
+.howto { grid-column: 8 / 13; }
+.howto p + p { margin-top: var(--space-3); }
+.legend { grid-column: 1 / 13; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); padding-top: var(--space-3); }
+.legend span { white-space: nowrap; }
+.sym-low { color: var(--warning); }
+.full { color: var(--color-ink-muted); }
+.txt { font-family: var(--font-text); letter-spacing: 0; }
+
+/* 场次表：没有框和竖线；行间淡线，日期组上沿组线 */
+.table-wrap { margin-top: var(--space-6); }
+table.slots { grid-column: 1 / 13; width: 100%; border-collapse: collapse; table-layout: fixed; }
+.slots col.c-n, .slots col.c-year, .slots col.c-s { width: calc(var(--cw) + var(--gutter)); }
+.slots col.c-name { width: calc(4 * (var(--cw) + var(--gutter))); }
+.slots col.c-last { width: var(--cw); }
+.slots th:last-child, .slots td.s:nth-last-child(3) { padding-right: 0; }
+.slots th, .slots td { text-align: left; font-weight: var(--weight-text); padding: 0 var(--gutter) 0 0; height: var(--row-height); vertical-align: middle; }
+.slots thead .day th { border-top: var(--rule-group) solid var(--color-ink); font-weight: var(--weight-strong); padding-top: var(--space-2); vertical-align: top; height: auto; padding-bottom: var(--space-2); }
+.slots thead .day th.blank { border-top: var(--rule-width) solid var(--color-ink); }
+.slots thead .time th { font-family: var(--font-mono); font-size: var(--size-meta); color: var(--color-ink-muted); letter-spacing: var(--tracking-meta); height: 32px; }
+.slots tbody tr { border-top: var(--rule-width) solid var(--rule); }
+.slots tbody tr:hover { background: var(--hover); }
+.slots tbody tr:last-child { border-bottom: var(--rule-width) solid var(--color-ink); }
+.slots .rn { font-family: var(--font-mono); font-size: var(--size-meta); color: var(--color-ink-muted); letter-spacing: var(--tracking-meta); }
+.slots .yr { font-family: var(--font-mono); letter-spacing: var(--tracking-meta); color: var(--color-ink-muted); }
+.slots td.s { font-family: var(--font-mono); letter-spacing: var(--tracking-meta); }
+.slots sup { font-size: var(--size-meta); margin-left: var(--space-1); }
+.notes { grid-column: 1 / 9; margin-top: var(--space-4); }
+.notes li { list-style: none; display: grid; grid-template-columns: 3em 1fr; border-top: var(--rule-width) solid var(--rule); padding: var(--space-2) 0; }
+.notes li:first-child { border-top-color: var(--color-ink); }
+.table-tag { grid-column: 9 / 13; margin-top: var(--space-4); justify-self: start; white-space: normal; }
+.m-only { display: none; }
+
+/* ---------- 03 预约表单：细线分行的三栏表 ---------- */
+.book { margin-top: var(--space-6); }
+.frow { grid-column: 1 / 13; display: grid; grid-template-columns: subgrid; border-top: var(--rule-width) solid var(--rule); padding: var(--space-4) 0; }
+.frow:first-child { border-top-color: var(--color-ink); }
+.frow > .lab { grid-column: 1 / 4; font-weight: var(--weight-strong); padding-top: 10px; }
+.frow > .ctl { grid-column: 4 / 10; }
+.frow > .note { grid-column: 10 / 13; font-size: var(--size-meta); color: var(--color-ink-muted); padding-top: 12px; }
+.frow > .note .err { display: none; color: var(--error); font-size: var(--size-body); }
+.frow.invalid > .note .hint { display: none; }
+.frow.invalid > .note .err { display: block; }
+.input, .select {
+  width: 100%; height: var(--control-height);
+  border: 0; border-bottom: var(--rule-width) solid var(--color-ink);
+  background: var(--field); border-radius: var(--radius-control);
+  padding: 0; outline: none;
+}
+.select { appearance: none; background: var(--field) no-repeat; padding-right: var(--space-6); cursor: pointer; }
+.sel-wrap { position: relative; }
+.sel-wrap::after { content: "↓"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.input:focus, .select:focus { border-bottom: var(--rule-state) solid var(--color-ink); outline: none; }
+.input:focus-visible, .select:focus-visible { outline: none; }
+.frow.invalid .input, .frow.invalid .select { border-bottom: var(--rule-state) solid var(--error); }
+/* 出错的字段被聚焦时，底线仍是 error，外面再加离字段 3px 的墨色描边，看得出焦点在哪 */
+.frow.invalid .input:focus, .frow.invalid .select:focus { outline: var(--rule-state) solid var(--focus); outline-offset: 3px; }
+
+/* 场次：两天 × 三场，单选 */
+.slotpick { border: 0; }
+.slotpick .day { display: grid; grid-template-columns: 7.5em repeat(3, minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; min-height: var(--control-height); }
+.slotpick .day + .day { border-top: var(--rule-width) solid var(--rule); }
+.slotpick .d { font-weight: var(--weight-strong); }
+.choice { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; min-height: var(--control-height); white-space: nowrap; }
+.choice input { appearance: none; width: 16px; height: 16px; border: var(--control-border) solid var(--color-ink); border-radius: 50%; display: grid; place-items: center; margin: 0; flex: none; cursor: pointer; }
+.choice input::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--color-ink); transform: scale(0); transition: transform 120ms ease-out; }
+.choice input:checked::after { transform: scale(1); }
+.choice input:checked + span { font-weight: var(--weight-strong); }
+.choice input:focus { outline: var(--rule-state) solid var(--focus); outline-offset: 3px; }
+.choice:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.choice .left { font-size: var(--size-meta); color: var(--color-ink-muted); font-weight: var(--weight-text); }
+.choice .left b { font-family: var(--font-mono); font-size: var(--size-body); font-weight: var(--weight-text); color: var(--color-ink); }
+.frow.invalid .slotpick { box-shadow: inset 0 calc(-1 * var(--rule-state)) 0 var(--error); }
+
+.submit-row > .ctl { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+.submit-row .btn { min-width: 16em; }
+
+/* 完成：原位替换表单，回显所填 */
+.done { margin-top: var(--space-6); }
+#done:focus { outline: none; } /* 完成区由上沿的组线标出；焦点移到这里只为读屏，不画浏览器默认框 */
+.done .say { grid-column: 1 / 13; display: grid; grid-template-columns: subgrid; border-top: var(--rule-group) solid var(--color-ink); padding-top: var(--space-4); }
+.done .say .sym { grid-column: 1 / 4; color: var(--info); font-weight: var(--weight-strong); }
+.done .say p { grid-column: 4 / 10; }
+.done dl { grid-column: 4 / 10; margin-top: var(--space-4); }
+.done dl div { display: grid; grid-template-columns: 6em 1fr; border-top: var(--rule-width) solid var(--rule); padding: var(--space-2) 0; }
+.done dt { color: var(--color-ink-muted); }
+.done .again { grid-column: 4 / 10; margin-top: var(--space-5); justify-self: start; min-width: 16em; }
+
+/* ---------- 页脚 ---------- */
+.foot { margin-top: var(--space-9); padding-bottom: var(--space-7); font-size: var(--size-meta); }
+.foot > * { border-top: var(--rule-width) solid var(--color-ink); padding-top: var(--space-3); }
+.foot .b { grid-column: 1 / 4; font-size: var(--size-body); font-weight: var(--weight-strong); }
+.foot dl { grid-column: 4 / 10; display: grid; grid-template-columns: 4.5em 1fr; }
+.foot dt { color: var(--color-ink-muted); }
+.foot .fic { grid-column: 10 / 13; color: var(--color-ink-muted); }
+
+/* ---------- 平板 768–1100：栏位不变，右栏 4 栏 ---------- */
+@media (max-width: 1100px) {
+  .nav { grid-column: 4 / 13; }
+  .nav a { gap: var(--space-2); }
+  .top-meta { display: none; }
+  .howto { grid-column: 7 / 13; }
+  .frow > .ctl { grid-column: 4 / 13; }
+  .frow > .note { grid-column: 4 / 13; padding-top: var(--space-2); }
+  .slots th, .slots td { padding-right: var(--space-2); }
+  /* 768 宽时最后一栏只有约 31px，放不下等宽的「15:30」：建筑名一栏让出一个 gutter 给最后一栏 */
+  .slots col.c-name { width: calc(4 * (var(--cw) + var(--gutter)) - var(--gutter)); }
+  .slots col.c-last { width: calc(var(--cw) + var(--gutter)); }
+  .facts div { grid-template-columns: 1fr; gap: 0; }
+  .chapter-head .n { grid-column: 1 / 3; }
+  .chapter-head h2 { grid-column: 3 / 9; }
+  .accent-field .num small { display: block; margin: var(--space-2) 0 0; }
+}
+
+/* ---------- 手机：4 栏 ---------- */
+@media (max-width: 767px) {
+  .top .grid { height: var(--nav-h); align-items: stretch; }
+  .brand { grid-column: 1 / 3; padding-top: var(--space-2); flex-direction: row; align-items: baseline; gap: var(--space-2); }
+  .brand .tag { display: none; }
+  .top-meta { display: none; }
+  .menu-btn {
+    display: flex; grid-column: 3 / 5; justify-content: space-between; align-items: baseline;
+    border: 0; border-top: var(--rule-current) solid var(--color-accent); background: transparent;
+    padding-top: calc(var(--space-2) - var(--rule-current) + var(--rule-width)); cursor: pointer; font-weight: var(--weight-strong);
+  }
+  .menu-btn .n { font-weight: var(--weight-text); } /* 17px 的编号不够大字，留在墨里；当前位置由上沿的红线表示 */
+  .top.open .menu-btn { border-top: var(--rule-width) solid var(--color-ink); padding-top: var(--space-2); }
+  .top.open .menu-btn .arrow { transform: rotate(180deg); }
+  .nav { display: none; }
+  .top.open .nav {
+    display: block; position: absolute; left: 0; right: 0; top: var(--nav-h);
+    background: var(--surface); padding: 0 var(--margin) var(--space-4); border-bottom: var(--rule-width) solid var(--color-ink);
+  }
+  .top.open .nav a { height: auto; min-height: var(--control-height); padding: var(--space-3) 0; border-top: var(--rule-width) solid var(--rule); }
+  .top.open .nav a:first-child { border-top-color: var(--color-ink); }
+  .top.open .nav a { padding-inline: var(--space-2); }
+  .top.open .nav a:focus-visible { outline-offset: -2px; } /* 描边收进项内，不压到下一项的上沿线；项内左右留 8px，描边不压字 */
+  .top.open .nav a[aria-current="true"] { border-top: var(--rule-current) solid var(--color-accent); padding-top: calc(var(--space-3) - var(--rule-current) + var(--rule-width)); }
+  .top.open .nav a[aria-current="true"] .n { font-size: var(--size-title); color: var(--color-ink); }
+
+  .hero { padding-top: var(--space-6); padding-bottom: var(--space-7); row-gap: var(--space-3); }
+  .hero h1 { grid-column: 1 / 5; font-size: min(calc((100cqi - 48px) / 4), 104px); }
+  .hero .en { grid-column: 1 / 5; }
+  .hero { grid-template-rows: none; }
+  .hero aside { grid-column: 1 / 5; grid-row: auto; padding-top: var(--space-3); }
+  /* 手机首屏先给主按钮：375 × 667 也看得到 */
+  .hero aside .btn { order: 1; margin-bottom: var(--space-5); }
+  .hero aside .facts { order: 2; }
+  .lead { margin-bottom: var(--space-4); }
+  .facts { margin-bottom: var(--space-4); }
+
+  .chapter { margin-top: var(--space-8); }
+  .chapter-head .n { grid-column: 1 / 2; }
+  .chapter-head h2 { grid-column: 2 / 5; }
+  .chapter-head p { grid-column: 1 / 5; border-top: 0; padding-top: var(--space-2); }
+
+  .accent-field { grid-column: 1 / 5; margin-right: calc(-1 * var(--margin)); padding: var(--space-4) var(--margin); min-height: 240px; }
+  .accent-field .num { font-size: min(calc((100cqi - 48px) / 4), 104px); } /* 和手机标题同一字号，不比它大 */
+  .howto { grid-column: 1 / 5; margin-top: var(--space-5); }
+
+  table.slots, .slots thead, .slots tbody, .slots tr, .slots th, .slots td { display: block; }
+  .slots colgroup, .slots thead { display: none; }
+  table.slots { grid-column: 1 / 5; }
+  .slots tbody tr { display: grid; grid-template-columns: 2.5em 1fr auto; padding: var(--space-3) 0; column-gap: var(--space-2); }
+  .slots tbody tr:hover { background: transparent; }
+  .slots td, .slots th { height: auto; padding: 0; }
+  /* 时间只在第一天上方写一次，第二天的数字落在同一列下 */
+  .slots td.mday + td.mday .tm { display: none; }
+  .slots td.rn { grid-column: 1; }
+  .slots td.nm { grid-column: 2; font-weight: var(--weight-strong); }
+  .slots td.yr { grid-column: 3; text-align: right; }
+  .slots td.s { display: none; }
+  .slots td.mday { display: grid; grid-column: 2 / 4; grid-template-columns: 3.5em repeat(3, minmax(0, 1fr)); font-family: var(--font-mono); letter-spacing: var(--tracking-meta); margin-top: var(--space-2); }
+  .slots td.mday .dl { color: var(--color-ink-muted); font-size: var(--size-meta); align-self: end; }
+  .slots td.mday > span:not(.dl) { display: flex; flex-direction: column; position: relative; }
+  .slots td.mday .tm { font-size: var(--size-meta); color: var(--color-ink-muted); }
+  .m-only { display: grid; }
+  .notes { grid-column: 1 / 5; }
+  .legend { grid-column: 1 / 5; }
+  .table-tag { grid-column: 1 / 5; }
+
+  .frow { grid-column: 1 / 5; padding: var(--space-3) 0; row-gap: var(--space-2); }
+  .frow > .lab, .frow > .ctl, .frow > .note { grid-column: 1 / 5; padding-top: 0; }
+  .slotpick .day { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-3); padding: var(--space-2) 0; }
+  .slotpick .d { grid-column: 1 / 4; }
+  .choice { flex-wrap: wrap; column-gap: var(--space-2); row-gap: 0; white-space: normal; align-content: center; }
+  .choice .left { white-space: nowrap; flex-basis: 100%; padding-left: var(--space-4); } /* 名额一律换到第二行，和时间对齐 */
+  .submit-row .btn { width: 100%; min-width: 0; }
+  .done .say, .done dl, .done .again { grid-column: 1 / 5; }
+  .done .say .sym, .done .say p { grid-column: 1 / 5; }
+  .done .again { width: 100%; }
+
+  .foot .b, .foot dl, .foot .fic { grid-column: 1 / 5; }
+  .foot dl, .foot .fic { border-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="grid">
+    <a class="brand" href="#overview"><b>开放建筑</b><span class="tag">2027.10.16—10.17</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span><span class="n mono">01</span> <span class="cur">概览</span></span><span class="arrow" aria-hidden="true">↓</span><span class="sr">目录</span></button>
+    <nav class="nav" id="nav" aria-label="页内目录">
+      <a href="#overview" aria-current="true"><span class="n mono">01</span><span class="t">概览</span></a>
+      <a href="#buildings"><span class="n mono">02</span><span class="t">建筑与场次</span></a>
+      <a href="#booking"><span class="n mono">03</span><span class="t">预约导览</span></a>
+    </nav>
+    <dl class="top-meta">
+      <dt>地点</dt><dd>东岸片区</dd>
+      <dt>主办</dt><dd>东岸城市档案馆</dd>
+    </dl>
+  </div>
+</header>
+
+<main>
+  <section id="overview" aria-labelledby="t-overview">
+    <div class="grid hero">
+      <h1 id="t-overview">开放建筑</h1>
+      <p class="en">Open Buildings 2027</p>
+      <aside>
+        <p class="lead">东岸片区 12 座建筑在两天里免费开放。每座每天三场导览，每场限 20&nbsp;人，需要预约。</p>
+        <dl class="facts">
+          <div><dt>日期</dt><dd><span class="nw">2027.10.16—10.17</span><br>周六、周日</dd></div>
+          <div><dt>导览</dt><dd class="mono times"><span>10:00</span><i> · </i><span>13:30</span><i> · </i><span>15:30</span></dd></div>
+          <div><dt>费用</dt><dd class="nw">免费，需预约导览</dd></div>
+        </dl>
+        <a class="btn primary" href="#booking">预约导览<span aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+  </section>
+
+  <section id="buildings" class="chapter" aria-labelledby="t-buildings">
+    <div class="grid chapter-head">
+      <span class="n mono">02</span>
+      <h2 id="t-buildings">建筑与场次</h2>
+      <p>每座每天三场，每场限 20 人</p>
+    </div>
+    <div class="grid field-row">
+      <div class="accent-field">
+        <p class="cap">两天里一共</p>
+        <p class="num">72<small>场导览</small></p>
+      </div>
+      <div class="howto">
+        <p>12 座建筑 × 2 天 × 3 场。下表的数字是每一场还剩几个名额；名额约满的那一场写「满」，在预约表里选它会提示换一场。</p>
+      </div>
+    </div>
+    <div class="grid table-wrap">
+      <table class="slots" id="slots">
+        <caption class="sr">12 座建筑在两天六场导览中各自剩余的名额（示例数据）</caption>
+        <colgroup><col class="c-n"><col class="c-name"><col class="c-year"><col class="c-s"><col class="c-s"><col class="c-s"><col class="c-s"><col class="c-s"><col class="c-last"></colgroup>
+        <thead>
+          <tr class="day"><th class="blank" scope="col"><span class="sr">编号</span></th><th class="blank" scope="col">建筑</th><th class="blank" scope="col">建成</th><th colspan="3" scope="colgroup">10.16 周六</th><th colspan="3" scope="colgroup">10.17 周日</th></tr>
+          <tr class="time"><th></th><th></th><th></th><th scope="col">10:00</th><th scope="col">13:30</th><th scope="col">15:30</th><th scope="col">10:00</th><th scope="col">13:30</th><th scope="col">15:30</th></tr>
+        </thead>
+        <tbody id="slot-rows"></tbody>
+      </table>
+      <p class="legend" aria-label="图例"><span>数字：剩余名额</span><span><span class="sym-low">○</span> 不足 5 个</span><span><span class="full">满</span> 已约满</span></p>
+      <ol class="notes" aria-label="脚注">
+        <li id="fn1"><span>※1</span><span>码头仓库二层楼板正在加固，导览只走一层。</span></li>
+        <li id="fn2"><span>※2</span><span>水厂滤池要下到池底，穿平底鞋。</span></li>
+      </ol>
+      <span class="tag table-tag">示例：建筑名、建成年份、剩余名额和脚注</span>
+    </div>
+  </section>
+
+  <section id="booking" class="chapter" aria-labelledby="t-booking">
+    <div class="grid chapter-head">
+      <span class="n mono">03</span>
+      <h2 id="t-booking">预约导览</h2>
+      <p>每次最多 4 人</p>
+    </div>
+    <form class="grid book" id="book" novalidate>
+      <div class="frow" data-field="building">
+        <label class="lab" for="building">建筑</label>
+        <div class="ctl sel-wrap"><select class="select" id="building" name="building" aria-describedby="n-building"><option value="">选一座建筑</option></select></div>
+        <p class="note" id="n-building"><span class="hint">12 座里选一座 · 建筑名为示例</span><span class="err"><span aria-hidden="true">▲ </span>还没有选建筑</span></p>
+      </div>
+      <div class="frow" data-field="slot">
+        <span class="lab" id="l-slot">场次</span>
+        <fieldset class="ctl slotpick" aria-labelledby="l-slot" aria-describedby="n-slot" id="slot-group"></fieldset>
+        <p class="note" id="n-slot"><span class="hint">选好建筑后，每场后面是剩余名额（示例）</span><span class="err"><span aria-hidden="true">▲ </span><span class="msg">还没有选场次</span></span></p>
+      </div>
+      <div class="frow" data-field="people">
+        <label class="lab" for="people">人数</label>
+        <div class="ctl sel-wrap"><select class="select" id="people" name="people" aria-describedby="n-people"><option value="1">1 人</option><option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option></select></div>
+        <p class="note" id="n-people"><span class="hint">每次最多 4 人</span><span class="err"><span aria-hidden="true">▲ </span><span class="msg"></span></span></p>
+      </div>
+      <div class="frow" data-field="name">
+        <label class="lab" for="name">称呼</label>
+        <div class="ctl"><input class="input" id="name" name="name" autocomplete="name" aria-describedby="n-name"></div>
+        <p class="note" id="n-name"><span class="hint">完成后在本页回显</span><span class="err"><span aria-hidden="true">▲ </span>写一个称呼</span></p>
+      </div>
+      <div class="frow" data-field="email">
+        <label class="lab" for="email">电子邮箱</label>
+        <div class="ctl"><input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="n-email"></div>
+        <p class="note" id="n-email"><span class="hint">只在本页回显，不会发送</span><span class="err"><span aria-hidden="true">▲ </span><span class="msg">写一个邮箱</span></span></p>
+      </div>
+      <div class="frow submit-row">
+        <span class="lab"></span>
+        <div class="ctl"><button class="btn primary" type="submit">提交预约<span aria-hidden="true">→</span></button><span class="tag">虚构示例活动，信息不会发送</span></div>
+      </div>
+    </form>
+    <div class="grid done" id="done" hidden tabindex="-1" aria-live="polite">
+      <div class="say"><span class="sym">◆ 没有发送</span><p>这是虚构示例活动，下面的预约只显示在本页，没有发送，也没有保存。</p></div>
+      <dl id="recap"></dl>
+      <button class="btn again" type="button" id="again">重新填写<span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+</main>
+
+<footer class="grid foot">
+  <p class="b">开放建筑 2027</p>
+  <dl><dt>主办</dt><dd>东岸城市档案馆</dd></dl>
+  <p class="fic">虚构示例活动</p>
+</footer>
+
+<script>
+// 示例数据：建筑名、建成年份、六场的剩余名额（10.16 三场、10.17 三场）
+const B = [
+  ["码头仓库", 1931, [12, 4, 0, 18, 9, 3], 1],
+  ["电报大楼", 1928, [6, 11, 15, 2, 0, 7], 0],
+  ["第一水厂滤池", 1936, [0, 0, 5, 8, 13, 20], 2],
+  ["纺织厂锯齿厂房", 1952, [17, 20, 14, 9, 16, 19], 0],
+  ["工人新村 3 号楼", 1953, [3, 8, 12, 0, 4, 11], 0],
+  ["东岸邮局", 1934, [20, 16, 18, 14, 20, 17], 0],
+  ["粮仓筒仓", 1962, [9, 2, 7, 0, 0, 6], 0],
+  ["港务大楼", 1979, [15, 19, 20, 13, 18, 20], 0],
+  ["少年宫", 1958, [5, 10, 4, 12, 7, 15], 0],
+  ["轮渡站", 1985, [11, 14, 20, 16, 12, 18], 0],
+  ["东岸图书馆", 1990, [0, 6, 9, 3, 10, 14], 0],
+  ["城市档案馆新馆", 2019, [8, 12, 16, 5, 1, 9], 0],
+];
+const SLOTS = [["10.16 周六", "10:00"], ["10.16 周六", "13:30"], ["10.16 周六", "15:30"], ["10.17 周日", "10:00"], ["10.17 周日", "13:30"], ["10.17 周日", "15:30"]];
+const pad = n => String(n).padStart(2, "0");
+const cell = n => n === 0 ? '<span class="full txt">满</span>' : n < 5 ? `<span class="sym-low">○</span> ${n}` : String(n);
+const cellLabel = n => n === 0 ? "已约满" : `剩 ${n} 个`;
+
+// 表
+const rows = document.getElementById("slot-rows");
+rows.innerHTML = B.map(([name, year, left, fn], i) => {
+  const mday = d => `<td class="mday m-only"><span class="dl">${d === 0 ? "10.16" : "10.17"}</span>${[0, 1, 2].map(t => { const k = d * 3 + t; return `<span><span class="sr">${SLOTS[k][0]} ${SLOTS[k][1]}：${cellLabel(left[k])}</span><span class="tm" aria-hidden="true">${SLOTS[k][1]}</span><span aria-hidden="true">${cell(left[k])}</span></span>`; }).join("")}</td>`;
+  return `<tr><td class="rn">${pad(i + 1)}</td><th scope="row" class="nm">${name}${fn ? `<sup><a href="#fn${fn}" aria-label="脚注 ${fn}">※${fn}</a></sup>` : ""}</th><td class="yr">${year}</td>${left.map((n, k) => `<td class="s" aria-label="${SLOTS[k][0]} ${SLOTS[k][1]}：${cellLabel(n)}">${cell(n)}</td>`).join("")}${mday(0)}${mday(1)}</tr>`;
+}).join("");
+
+// 表单
+const form = document.getElementById("book");
+const sel = document.getElementById("building");
+sel.insertAdjacentHTML("beforeend", B.map(([name], i) => `<option value="${i}">${pad(i + 1)} ${name}</option>`).join(""));
+const group = document.getElementById("slot-group");
+const renderSlots = () => {
+  const b = sel.value === "" ? null : B[+sel.value];
+  const checked = form.querySelector("input[name=slot]:checked")?.value;
+  group.innerHTML = [0, 1].map(d => `<div class="day"><span class="d">${SLOTS[d * 3][0]}</span>${[0, 1, 2].map(t => {
+    const k = d * 3 + t, n = b ? b[2][k] : null;
+    return `<label class="choice"><input type="radio" name="slot" value="${k}"${checked == k ? " checked" : ""}><span><span class="sr">${SLOTS[k][0]} </span>${SLOTS[k][1]}</span>${n === null ? "" : `<span class="left">${n === 0 ? "满" : `剩 <b>${n}</b>`}</span>`}</label>`;
+  }).join("")}</div>`).join("");
+};
+renderSlots();
+sel.addEventListener("change", () => { renderSlots(); validate(false); });
+
+const rowOf = f => form.querySelector(`[data-field="${f}"]`);
+const setErr = (f, msg) => {
+  const r = rowOf(f); r.classList.toggle("invalid", !!msg);
+  if (msg) { const m = r.querySelector(".err .msg"); if (m) m.textContent = msg; }
+  r.querySelectorAll("input, select").forEach(el => el.setAttribute("aria-invalid", msg ? "true" : "false"));
+};
+let tried = false;
+function validate(focus) {
+  if (!tried) return true;
+  const errs = {};
+  const b = sel.value === "" ? null : B[+sel.value];
+  const slot = form.querySelector("input[name=slot]:checked");
+  const people = +document.getElementById("people").value;
+  if (!b) errs.building = true;
+  if (!slot) errs.slot = "还没有选场次";
+  else if (b) {
+    const left = b[2][+slot.value];
+    if (left === 0) errs.slot = "这一场已约满，换一场";
+    else if (people > left) errs.people = `这一场只剩 ${left} 个名额`;
+  }
+  if (!document.getElementById("name").value.trim()) errs.name = true;
+  const email = document.getElementById("email").value.trim();
+  if (!email) errs.email = "写一个邮箱";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = "邮箱少了 @ 或域名";
+  ["building", "slot", "people", "name", "email"].forEach(f => setErr(f, errs[f] === true ? " " : errs[f] || ""));
+  const first = ["building", "slot", "people", "name", "email"].find(f => errs[f]);
+  if (first && focus) {
+    const el = first === "slot" ? (form.querySelector("input[name=slot]:checked") || form.querySelector("input[name=slot]")) : rowOf(first).querySelector("input, select");
+    el.focus();
+  }
+  return !first;
+}
+form.addEventListener("input", () => validate(false));
+form.addEventListener("change", () => validate(false));
+form.addEventListener("submit", e => {
+  e.preventDefault(); tried = true;
+  if (!validate(true)) return;
+  const b = B[+sel.value], k = +form.querySelector("input[name=slot]:checked").value;
+  const data = [["建筑", `${pad(+sel.value + 1)} ${b[0]}`], ["场次", `${SLOTS[k][0]} ${SLOTS[k][1]}`], ["人数", `${document.getElementById("people").value} 人`], ["称呼", document.getElementById("name").value.trim()], ["邮箱", document.getElementById("email").value.trim()]];
+  const recap = document.getElementById("recap");
+  recap.replaceChildren(...data.map(([k, v]) => { const d = document.createElement("div"); const t = document.createElement("dt"); t.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; dd.className = "nw"; d.append(t, dd); return d; }));
+  form.hidden = true; const done = document.getElementById("done"); done.hidden = false; done.focus();
+});
+document.getElementById("again").addEventListener("click", () => {
+  document.getElementById("done").hidden = true; form.hidden = false; sel.focus();
+});
+
+// 导航：当前章节压粗线、放大编号
+const top_ = document.getElementById("top");
+const links = [...document.querySelectorAll(".nav a")];
+const menuBtn = document.querySelector(".menu-btn");
+const setCurrent = id => links.forEach(a => {
+  const on = a.getAttribute("href") === "#" + id;
+  a.setAttribute("aria-current", on ? "true" : "false");
+  if (on) { menuBtn.querySelector(".n").textContent = a.querySelector(".n").textContent; menuBtn.querySelector(".cur").textContent = a.querySelector(".t").textContent; }
+});
+const secs = ["overview", "buildings", "booking"].map(id => document.getElementById(id));
+const spy = () => {
+  const y = Math.max(top_.offsetHeight + 120, innerHeight * 0.4);
+  let cur = secs[0].id;
+  secs.forEach(s => { if (s.getBoundingClientRect().top <= y) cur = s.id; });
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = secs[secs.length - 1].id;
+  setCurrent(cur);
+  top_.classList.toggle("scrolled", window.scrollY > 0);
+};
+addEventListener("scroll", spy, { passive: true }); addEventListener("resize", spy); spy();
+menuBtn.addEventListener("click", () => {
+  const open = !top_.classList.contains("open");
+  top_.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open));
+  if (open) links[0].focus();
+});
+links.forEach(a => a.addEventListener("click", () => { top_.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }));
+top_.addEventListener("focusout", e => { if (top_.classList.contains("open") && !top_.contains(e.relatedTarget)) { top_.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); } });
+addEventListener("keydown", e => { if (e.key === "Escape" && top_.classList.contains("open")) { top_.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); menuBtn.focus(); } });
+</script>
+</body>
+</html>

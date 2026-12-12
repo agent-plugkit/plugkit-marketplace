@@ -6,10 +6,14 @@ import test from 'node:test';
 import {
   environmentFailure,
   fontLabel,
+  ofFamily,
   parseArgs,
   pdfPages,
   readFacts,
   readStyle,
+  styleFonts,
+  svgPage,
+  svgSize,
   sweepSizes,
   tokensAt,
 } from '../plugins/musekit/scripts/inspect_page.mjs';
@@ -42,8 +46,68 @@ test('a canvas run and a web run take different options', () => {
     ['p.html', '--browser', 'firefox'],
     ['p.html', '--unknown', 'x'],
     ['p.html', '--out'],
+    ['figure.svg', '--canvas', '680x505'],
+    ['figure.svg', '--viewports', '680x505'],
+    ['index.html', '--margin', '40'],
+    ['deck.html', '--canvas', '10x10', '--margin', '40,40'],
+    ['deck.html', '--canvas', '10x10', '--margin', '-4'],
   ])
-    assert.throws(() => parseArgs(bad), /Usage|expects|--scale|--flow|--slides|not both|Unknown/, bad.join(' '));
+    assert.throws(() => parseArgs(bad), /Usage|expects|--scale|--flow|--slides|not both|Unknown|--margin/, bad.join(' '));
+});
+
+test('a margin is one length for every side or four in CSS order; 0 turns the check off', () => {
+  assert.deepEqual(parseArgs(['deck.html', '--canvas', '1920x1080', '--margin', '96']).margin, [96, 96, 96, 96]);
+  assert.deepEqual(parseArgs(['poster.html', '--canvas', '1080x1440', '--margin', '64, 48,80,48']).margin, [64, 48, 80, 48]);
+  assert.deepEqual(parseArgs(['deck.html', '--canvas', '1920x1080', '--margin', '0']).margin, [0, 0, 0, 0]);
+  assert.equal(parseArgs(['deck.html', '--canvas', '1920x1080']).margin, undefined);
+});
+
+test('an SVG figure is checked at its own size, shown inline in a page of that size', () => {
+  const figure = parseArgs(['figure.svg', '--facts', 'facts.txt']);
+  assert.equal(figure.svg, true);
+  assert.equal(figure.canvas, undefined);
+  assert.equal(figure.viewports, undefined);
+  assert.equal(parseArgs(['https://example.org/a.svg']).svg, false);
+
+  // matplotlib writes the size in pt (96 dpi design: 680 px = 510 pt); a figure may give only a viewBox.
+  assert.deepEqual(svgSize('<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="510pt" height="378.75pt" viewBox="0 0 510 378.75">'), { width: 680, height: 505 });
+  assert.deepEqual(svgSize('<svg stroke-width="3" viewBox="0 0 400 300">'), { width: 400, height: 300 });
+  assert.deepEqual(svgSize('<svg width="100%" viewBox="0,0,400,300">'), { width: 400, height: 300 });
+  assert.deepEqual(svgSize('<svg width="160mm" height="100mm">'), { width: 605, height: 378 });
+  assert.throws(() => svgSize('<html></html>'), /Not an SVG/);
+  assert.throws(() => svgSize('<svg width="auto">'), /no width and height/);
+
+  const page = svgPage('<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"\n  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n<svg viewBox="0 0 10 10"/>', { width: 680, height: 505 }, 'file:///work/');
+  assert.match(page, /^<!doctype html>/);
+  assert.match(page, /<base href="file:\/\/\/work\/">/);
+  assert.match(page, /width:680px;height:505px/);
+  assert.doesNotMatch(page, /<\?xml|DOCTYPE svg/);
+});
+
+test('the faces style.md names are the first family of each font token', () => {
+  const style = readStyle(`\`\`\`css
+:root {
+  --color-ink: #111111;
+  --font-text: "Inter", "Noto Sans SC", "Helvetica Neue", sans-serif;
+  --font-display: "Inter", sans-serif;
+  --font-cjk: 'Noto Sans SC', sans-serif;
+  --font-mono: IBM Plex Mono, monospace;
+}
+\`\`\``);
+  assert.deepEqual(styleFonts(style.tokens), ['Inter', 'Noto Sans SC', 'IBM Plex Mono']);
+  assert.deepEqual(styleFonts([]), []);
+});
+
+test('a system face named with its weight or style still belongs to its family; another family that starts the same does not', () => {
+  assert.equal(ofFamily('Source Han Sans CN Bold', 'Source Han Sans CN'), true);
+  assert.equal(ofFamily('pingfang sc', 'PingFang SC'), true);
+  assert.equal(ofFamily('Inter Semi Bold Italic', 'Inter'), true);
+  assert.equal(ofFamily('Hiragino Sans W6', 'Hiragino Sans'), true);
+  assert.equal(ofFamily('Source Han Sans CNX', 'Source Han Sans CN'), false);
+  assert.equal(ofFamily('Helvetica Neue', 'Helvetica'), false);
+  assert.equal(ofFamily('Noto Sans SC', 'Noto Sans'), false);
+  assert.equal(ofFamily('Inter Tight', 'Inter'), false);
+  assert.equal(ofFamily('Helvetica Neue', 'Inter'), false);
 });
 
 test('style.md gives breakpoint edges and the palette', () => {
@@ -54,6 +118,17 @@ test('style.md gives breakpoint edges and the palette', () => {
 @media (max-width: 1100px) { :root { --columns: 8; } }`);
   assert.deepEqual(style.breakpoints, [767, 768, 1100, 1101]);
   assert.deepEqual(style.palette, ['255,248,231', '10,10,10', '255,34,204', '112,49,138', '228,228,222', '28,29,26']);
+});
+
+test('the colours of blurred shadow layers are kept apart for decks, which redraw them as blurred blocks; hard layers add nothing', () => {
+  const style = readStyle(`
+:root { --color-paper: #FFF8E7; --space-1: 8px;
+  --elevation-raised: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 12px 28px -14px rgba(40, 30, 20, 0.36);
+  --shadow-press: 2px 2px 0 0 #0A0A0A; --well-shadow: inset 0 1px 1px rgb(0 0 0 / 0.22);
+  --elevation-glow: 0 0 0 4px #FFFFFF, 0 0 22px 2px #EDEEEE; --elevation-dot: 0 0 8px 1px currentColor; }`);
+  // The palette itself is not widened: a hardcoded white on a web page is still off it.
+  assert.deepEqual(style.palette, ['255,248,231']);
+  assert.deepEqual(style.softShadows, ['40,30,20', '0,0,0', '237,238,238']);
 });
 
 test('a style that follows the system keeps a dark palette and dark tokens apart from the light ones', () => {
