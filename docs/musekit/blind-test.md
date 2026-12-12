@@ -20,7 +20,7 @@
 ## 工作约束
 
 - 插件在 `<仓库根>/plugins/musekit/`。从它的 `plugin.yaml` 和各 Skill 的 `SKILL.md` 开始读，按 Skill 写的流程走（Brief → 取风格 → 结构 → 制作 → 评审）。插件目录全程只读，不得修改。
-- 产物全部写进 `<产物目录>`：`poster/`（poster.html、poster.png、style.md、facts.txt）和 `web/`（index.html、style.md、facts.txt），以及 `review/` 下的评审产物。facts.txt 用 `<事实文件路径>` 的内容。
+- 产物全部写进 `<产物目录>`：`poster/`（poster.html、poster.png、style.md、facts.txt）和 `web/`（index.html、style.md、facts.txt），以及 `review/` 下的评审产物（检查脚本传 `--out <产物目录>/review`，它默认写进 HTML 旁边）。facts.txt 用 `<事实文件路径>` 的内容。
 - 只读插件目录和产物目录，不读仓库里的其他文件、测试和 git 历史。
 - 临时文件（草稿、截图、脚本）只写进产物目录下的 `tmp/`，你起的评审子代理也一样；几个代理并行时，共用的临时目录里同名的草稿会互相覆盖。
 - 需要 Playwright 的命令在仓库根目录运行。
@@ -38,7 +38,7 @@
 声明了 web 的风格，再用 `briefs.md` 的工具借用 Brief 做一个后台。组件样张的文字取自志愿者排班，盲测换一个领域，才测得出换一种应用时要多推的那部分；所以这里不用排班 Brief。提示词照上面的模板，改这几处：
 
 - 请求原文换成「web 应用界面盲测：街坊修理站工具借用」那段。
-- 产物：`app/`（index.html、style.md、facts.txt、tool-library.csv）和 `review/`。开始前把 `briefs/tool-library.facts.txt` 复制成 `app/facts.txt`、`briefs/tool-library.csv` 复制进 `app/`，因为代理不读 `briefs/`。
+- 产物：`app/`（index.html、style.md、facts.txt、tool-library.csv）和 `review/`（检查脚本传 `--out <产物目录>/review`，不传会写进 `app/review/`）。开始前把 `briefs/tool-library.facts.txt` 复制成 `app/facts.txt`、`briefs/tool-library.csv` 复制进 `app/`，因为代理不读 `briefs/`。
 - 截图清单换成：`app-1440.png`（1440 × 900 首屏）、`app-1440-full.png`、`app-1440-full-gray.png`（灰度整页）、`app-375.png`、`app-375-full.png`、`app-selected.png`（选中几行，批量按钮可点）、`app-modal-error.png`（弹层里借给已借满 2 件的人）、`app-saved.png`（登记成功的提示）、`app-empty.png`（筛不出结果）、`app-loading.png`（地址加 `?loading`）、`app-chart.png`（每类工具各状态件数的图）。
 - 必答第 1 条换成：**去色后还认不认得出风格？** 看 `app-1440-full-gray.png`，写结论；认得出时写靠什么（版面、组件的画法、装置），认不出时写缺了什么。只靠颜色认出的算认不出。
 - 工作约束加一条：不读 `skills/style-builder/` 下的 `briefs.md` 和 `briefs/`。它们在插件目录里，「试做时对照」又写着要加的颜色组，读了就等于提示。

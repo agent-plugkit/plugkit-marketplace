@@ -1202,11 +1202,12 @@ function keyboardStop() {
   const kinds = ["blur", "focusout", "focus", "focusin"];
   for (const k of kinds) window.addEventListener(k, swallow, true);
   let on, off;
-  // A ring drawn outside the element (outline) is cut where a scrolling or clipping ancestor ends.
+  // A ring (outline) is cut where a scrolling or clipping ancestor ends. It reaches out by its width plus its
+  // offset: a negative offset draws it inside the element, and one at least as deep as the width reaches out not at all.
   const ring = (() => {
     const cs = getComputedStyle(a);
-    const reach = cs.outlineStyle === "none" ? 0 : parseFloat(cs.outlineWidth) + Math.max(0, parseFloat(cs.outlineOffset) || 0);
-    if (!reach) return false;
+    if (cs.outlineStyle === "none") return false;
+    const reach = Math.max(0, parseFloat(cs.outlineWidth) + (parseFloat(cs.outlineOffset) || 0));
     const r = a.getBoundingClientRect();
     const box = { l: r.left - reach, t: r.top - reach, r: r.right + reach, b: r.bottom + reach };
     for (let p = a.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
@@ -1766,10 +1767,12 @@ async function openPage(browser, url, viewport, opts, extra = {}) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e.message || e)));
   // CSS.enable (used to read rendered fonts) refetches the document itself; a file:// page
-  // refuses that, which is noise rather than a problem with the artwork.
-  const self = (text) => text.includes(url) && /Unsafe attempt to load URL|origin/.test(text);
+  // refuses that, which is noise rather than a problem with the artwork. The document is the one open now:
+  // a flow may have gone to another address of the page (index.html?loading).
+  const docs = () => [url, page.url()];
+  const self = (text) => docs().some((d) => text.includes(d)) && /Unsafe attempt to load URL|origin/.test(text);
   page.on("console", (m) => { if (m.type() === "error" && !self(m.text())) errors.push(m.text()); });
-  page.on("requestfailed", (r) => { if (r.url() !== url) errors.push(`request failed: ${r.url()} ${r.failure()?.errorText || ""}`); });
+  page.on("requestfailed", (r) => { if (!docs().includes(r.url())) errors.push(`request failed: ${r.url()} ${r.failure()?.errorText || ""}`); });
   // A deck is checked in its print layout; scripts that measure at load see that layout too.
   if (opts.slides) await page.emulateMedia({ media: "print" });
   await page.goto(url, { waitUntil: "load" });
