@@ -1268,6 +1268,8 @@ test('components: a template writes each listed component its own way, and its s
     assert.ok(!pointed.includes(dir), 'style.md names no absolute path');
     assert.match(cli('resolve', join(dir, 'written-style.md'), '--scene', 'web'), /组件样张：相对运行命令的目录的 `[^`/][^`]*\/written-style\.components\.html`/);
     assert.doesNotMatch(cli('resolve', join(dir, 'bare-style.md'), '--scene', 'web'), /组件样张/);
+    // show names a user template's components page by a path too.
+    assert.match(cli('show', join(dir, 'written-style.md')), /^组件样张：\S*written-style\.components\.html$/m);
     assert.match(cli('resolve', 'mono-print', '--scene', 'web'), /组件样张：插件内的 `skills\/musepool\/library\/templates\/mono-print\.components\.html` 画出了上面每个组件和它的状态。取它的 CSS 画法[^\n]*字号是缩小的示意[^\n]*内容和布局不照抄[^\n]*以文字为准/);
     assert.match(run('check', join(dir, 'shuffled-style.md')).stdout, /「## 组件」要按组件清单的顺序写 12 条粗体条目[^\n]*：缺少 导航；清单外的 侧栏/);
     const hard = run('check', join(dir, 'hard-style.md'));
