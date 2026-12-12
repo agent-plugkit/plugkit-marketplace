@@ -19,6 +19,7 @@ import argparse
 import itertools
 import json
 import math
+import os
 import re
 import sys
 import urllib.error
@@ -1053,17 +1054,29 @@ def template_summary(template) -> list[str]:
              *(f"  {name}：{text}" for name, text in variant_notes(template).items()),
              f"深浅：{', '.join(schemes) if schemes else '未声明'}",
              f"气质：{'、'.join(map(str, template.get('mood', [])))}"]
-    specimen = TEMPLATES / f"{template['id']}.png"
+    # A library template is named by its id and its files from the skill; a user's by the paths it was given as.
+    path = template["_path"]
+    mine = path.is_relative_to(TEMPLATES)
+    ref = template["id"] if mine else os.path.relpath(path)
+    shown = lambda file: file.relative_to(SKILL) if mine else os.path.relpath(file)
+    specimen = TEMPLATES / f"{template['id']}.png" if mine else None
     components = components_path(template)
-    lines.append(f"样张：{specimen.relative_to(SKILL) if specimen.exists() else '无'}")
-    lines.append(f"组件样张：{components.relative_to(SKILL) if components and components.exists() else '无'}")
-    lines.append(f"制作时用 resolve {template['id']} --scene <场景> 取 style.md；看 Template 原文用 show {template['id']} --full。")
+    lines.append(f"样张：{shown(specimen) if specimen and specimen.exists() else '无'}")
+    lines.append(f"组件样张：{shown(components) if components and components.exists() else '无'}")
+    lines.append(f"制作时用 resolve {ref} --scene <场景> 取 style.md；看 Template 原文用 show {ref} --full。")
     return lines
 
 
 def cmd_show(args, lib: Library):
     ref = args.ref
-    if ref in lib.templates:
+    path = Path(ref)
+    if path.suffix == ".md" and path.exists():
+        # A user's template, by its path. Its seeds and other files are read where they are, not shown here.
+        template = lib.load_template(path.resolve())
+        if template.get("kind") != "template":
+            raise MuseError(f"{ref} 不是 Template：show 接受 Template 的路径，Seed 直接读文件")
+        print(path.read_text(encoding="utf-8") if args.full else "\n".join(template_summary(template)), end="" if args.full else "\n")
+    elif ref in lib.templates:
         template = lib.templates[ref]
         if args.full:
             print(template["_path"].read_text(encoding="utf-8"), end="")
@@ -1076,7 +1089,7 @@ def cmd_show(args, lib: Library):
     elif ref in lib.fonts:
         print(json.dumps(lib.fonts[ref], ensure_ascii=False, indent=2))
     else:
-        raise MuseError(f"找不到 {ref}：可以是 template、seed、precedent 的 id 或字体名")
+        raise MuseError(f"找不到 {ref}：可以是 template、seed、precedent 的 id、字体名，或用户 Template 的路径")
 
 
 def data_palette(color, variant):
@@ -1272,7 +1285,8 @@ def cmd_resolve(args, lib: Library):
     rows, note = pair_rows([pair for pair in pairs if pair[2] != "ui"], lambda level: "任意字号" if level == "body" else "仅大字")
     out += ["", "## 文字配对", "", "文字只能按下表放在对应背景上。大字指不小于 24px，或不小于 18.7px 的粗体。" + note, ""]
     out += [f"| 文字 | 背景 | {' | '.join(schemes)} | 可用字号 |", "| --- | --- | " + "--- | " * len(schemes) + "--- |", *rows]
-    out += ["", "未列出的组合不要使用。" + ("`disabled` 不在表里：它写停用控件的文字、输入框的占位字和空格里的「—」，这些不要求对比度；要读的正文、说明和数字不用它。"
+    out += ["", "未列出的组合不要使用。" + ("`disabled` 不在表里：它写停用控件的文字、输入框的占位字，这些不要求对比度；要读的正文、说明和数字不用它。"
+                                    "表格空格里的「—」这类字用哪个颜色，照「组件」一节。"
                                     if "disabled" in values else ""), ""]
     ui = [pair for pair in pairs if pair[2] == "ui"]
     if ui:
@@ -1321,8 +1335,11 @@ def cmd_resolve(args, lib: Library):
             "并在交付时说明推导了哪些决定。")]
         specimen = components_path(template)
         if parts.get("组件") and specimen and specimen.exists():
+            # A user's page is named relative to this style.md (or to where the command ran, when printed), never by
+            # an absolute path, which would carry the machine's folders into the work.
             where = (f"插件内的 `{specimen.relative_to(PLUGIN).as_posix()}`" if specimen.is_relative_to(PLUGIN)
-                     else f"`{specimen}`")
+                     else f"相对{'本文件' if args.out else '运行命令的目录'}的 "
+                          f"`{Path(os.path.relpath(specimen, Path(args.out).resolve().parent if args.out else Path.cwd())).as_posix()}`")
             out += ["", f"组件样张：{where} 画出了上面每个组件和它的状态。取它的 CSS 画法（线、框、字重、状态怎么画）；"
                     "字号是缩小的示意，作品里按「Tokens」和本场景适配；内容和布局不照抄；和上面的文字冲突时以文字为准。"]
     out += ["", "## 本场景适配", ""]
@@ -1340,13 +1357,16 @@ def cmd_resolve(args, lib: Library):
         check_roles, check_rules = scene_checks(lib, template, args.scene)
         if check_rules:
             out += check_section(check_roles, check_rules)
-    out += ["## 常见误用", "", parts.get("常见误用", "无。"), "", "## 范例", ""]
+    out += ["## 常见误用", "", parts.get("常见误用", "无。"), ""]
+    shown = [e for e in template.get("exemplars") or [] if e in lib.precedents]
+    example = (template.get("examples") or {}).get(args.scene)
+    # 范例一节只在有东西可看时出现：正文、原始记录或制作示例。
+    if parts.get("范例") or shown or example:
+        out += ["## 范例", ""]
     if parts.get("范例"):
         out += [parts["范例"], ""]
-    shown = [e for e in template.get("exemplars") or [] if e in lib.precedents]
     if shown:
         out.append("原始记录：" + "、".join(f"`muse.py show {e}`" for e in shown) + "。只借方法，不搬运内容、文案、品牌和图片。")
-    example = (template.get("examples") or {}).get(args.scene)
     if example:
         out += ["", f"制作示例：插件内的 `{example}` 记录了这个风格在本场景的一次完整制作，包括 Brief、栏位决定、评审发现与修正。学判断过程，不照搬构图。"]
     text = "\n".join(out).rstrip() + "\n"
@@ -2309,13 +2329,21 @@ def cmd_check(args, lib: Library):
     # 提示不影响结果：写在结论之后，退出码只看 errors。
     errors: list[str] = []
     notes: list[str] = []
+    seen: set[Path] = set()
     if args.paths:
-        for raw in args.paths:
-            path = Path(raw).resolve()
+        # A template's own seeds (refs ending .md) are checked with it, each file once however it was reached.
+        queue = [Path(raw).resolve() for raw in args.paths]
+        while queue:
+            path = queue.pop(0)
+            if path in seen:
+                continue
+            seen.add(path)
             meta, body = frontmatter(path)
             meta["_body"], meta["_path"] = body, path
             if meta.get("kind") == "template":
                 check_template(lib, meta, errors, notes)
+                queue += [(path.parent / ref).resolve() for ref in (meta.get("seeds") or {}).values()
+                          if isinstance(ref, str) and ref.endswith(".md") and (path.parent / ref).exists()]
             else:
                 check_seed(lib, meta, None, errors, notes)
     else:
@@ -2336,7 +2364,7 @@ def cmd_check(args, lib: Library):
         print("检查未通过：")
         print("\n".join(f"- {error}" for error in errors))
     else:
-        scope = f"{len(args.paths)} 个文件" if args.paths else (
+        scope = f"{len(seen)} 个文件" if args.paths else (
             f"{len(lib.seeds)} 个 seed，{len(lib.templates)} 个 template，{len(lib.precedents)} 个 precedent，{len(lib.fonts)} 个字体")
         print(f"检查通过：{scope}{'，链接均可访问' if args.links else ''}。")
     if notes:
@@ -2364,7 +2392,7 @@ def main(argv=None) -> int:
     p.add_argument("--seeds", action="store_true")
     p.add_argument("-n", type=int, default=5)
     p = sub.add_parser("show", help="查看 template 的摘要（--full 看原文），或 seed、precedent、字体的完整内容")
-    p.add_argument("ref")
+    p.add_argument("ref", help="库内的 id、字体名，或用户 Template 的路径")
     p.add_argument("--full", action="store_true", help="template 打印原文；seed、precedent、字体本来就是完整内容")
     p = sub.add_parser("resolve", help="把 template 解析成某个场景的 style.md")
     p.add_argument("template")

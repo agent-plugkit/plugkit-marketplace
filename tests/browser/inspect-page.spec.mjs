@@ -753,6 +753,27 @@ ${chapter("bright", "#f4efe6")}${chapter("dark", "#120f0c")}<div style="height:4
   expect(report.problems.some((p) => p.startsWith('layout rule backdrop fails @800x600: section#bright.ch under "贴底的章节标题"'))).toBe(true);
 });
 
+test("a flow that opens another address of the page logs no refetch noise, and a missing file still shows", async () => {
+  write(
+    "address.html",
+    `<!doctype html><meta charset="utf-8"><title>地址</title><style>body{margin:0;font:16px/1.5 Arial,sans-serif;color:#111;background:#fff}</style>
+<p id="s">已载入</p><script>if (location.search.includes("loading")) { document.getElementById("s").textContent = "正在载入"; const i = new Image(); i.src = "missing.png"; document.body.append(i); }</script>`,
+  );
+  write(
+    "address-flow.mjs",
+    `export default async ({ page, check }) => {
+  await page.goto(page.url().split("?")[0] + "?loading");
+  await check("loading");
+};`,
+  );
+  const report = await inspectPage(parseArgs([join(work, "address.html"), "--viewports", "800x600", "--flow", join(work, "address-flow.mjs"), "--out", join(work, "address-review")]));
+  // Reading fonts refetches the open document, which a file:// page refuses: that is not the page's error.
+  const errors = report.flow["800x600"].errors;
+  expect(errors.some((e) => e.includes("address.html?loading"))).toBe(false);
+  // A file the page asks for and does not find is.
+  expect(errors.some((e) => e.startsWith("request failed") && e.includes("missing.png"))).toBe(true);
+});
+
 test("the keyboard walk leaves the page as it was, and a flow check reads the facts its sentences break", async () => {
   test.setTimeout(60000);
   const rows = Array.from({ length: 40 }, (_, i) => `<div class="row"><div class="cell"><input type="checkbox" id="c${i}" aria-label="选择 第${i + 1}人"></div><div class="cell"><button class="name">第${i + 1}人</button></div></div>`).join("");
@@ -771,7 +792,8 @@ body{margin:0;font:16px/1.5 Arial,sans-serif;background:#fff;color:#111}
 </style>
 <p id="msg" hidden style="width:2.5em;margin:0">已保存签售协助</p>
 <div style="overflow-y:auto;height:60px;padding:0"><input id="tight" aria-label="贴边的输入框" style="display:block;width:100%;box-sizing:border-box;border:1px solid #111"></div>
-<style>#tight{outline:none}#tight:focus{outline:3px solid #111;outline-offset:2px}</style>
+<div style="overflow-y:auto;height:60px;padding:0"><input id="inset" aria-label="内描边的输入框" style="display:block;width:100%;box-sizing:border-box;border:1px solid #111"></div>
+<style>#tight{outline:none}#tight:focus{outline:3px solid #111;outline-offset:2px}#inset:focus{outline:3px solid #111;outline-offset:-3px}</style>
 <nav><button id="menu" aria-expanded="false">菜单</button><div id="panel" hidden><a href="#a">排班表</a><a href="#b">每日人数</a></div></nav>
 <main>${rows}</main>
 <script>
@@ -807,6 +829,8 @@ panel.addEventListener("focusout", (e) => { if (!panel.contains(e.relatedTarget)
   expect(report.problems.some((p) => p.startsWith("no visible focus change"))).toBe(false);
   // A focus ring that sticks out of a scrolling box is cut by it: the walk says so.
   expect(report.problems.some((p) => p.startsWith("focus ring clipped") && p.includes('"贴边的输入框"'))).toBe(true);
+  // One drawn inward (an offset as deep as its width) stays inside the box and is not cut.
+  expect(report.problems.some((p) => p.startsWith("focus ring clipped") && p.includes('"内描边的输入框"'))).toBe(false);
   // A sentence the flow brings up is read for broken facts; a fact missing from it is not reported.
   expect(report.problems.some((p) => p.startsWith('fact breaks across') && p.includes('in flow @800x600 "saved": "签售协助"'))).toBe(true);
   expect(report.problems.some((p) => p.includes("in flow") && p.includes("fact missing"))).toBe(false);
