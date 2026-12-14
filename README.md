@@ -44,6 +44,25 @@ Musekit `0.1.0` 整体替换 `musepool`、`design-compile` 和 `mermaid-render` 
 
 agent-wake 在后台运行 `claude -p` 或 `codex exec` 长任务，任务结束（完成、失败或中断）时经 webhook 叫醒发起任务的 Bot；状态落盘在 `~/.agent-wake/`，通知丢失时可用 `pending` 补查。支持 Linux 与 macOS（Node.js 20+），不改动 Claude 或 Codex 的全局配置。Bot 侧按 tag 取源码安装，不经下文的 `install-repo`。安装、启动与醒来规程见 [agent-wake Skill](plugins/agent-wake/skills/agent-wake/SKILL.md)。
 
+## Zshkit Zsh 配置与补全工具箱
+
+Zshkit 提供面向 macOS / Linux 的无框架 Zsh 现代化配置方法论与本地诊断工具（Node.js 20+ 零外部依赖）：
+
+| Skill | 用途 |
+| --- | --- |
+| `zsh-modern-completion` | 按严格顺序迁移/搭建 `fzf-tab + carapace + zsh-autosuggestions + 语法高亮` 补全栈，无现代 Prompt 时交互式推荐安装 Starship，支持 Oh My Zsh 存量环境的兼容接入或平滑迁移（保留逃生舱），并为 Carapace 未内置的本地 CLI 生成与实测自定义 YAML 补全规范 |
+| `zsh-audit` | 体检并重构 `~/.zshrc` / `~/.zprofile`（重复 `compinit`、OMZ 插件顺序冲突、失效补全、无守卫 `source`、`PATH` 漂移、Homebrew LLVM 全局污染与启动耗时），并通过零回显脚本将明文 API-KEY 抽离至 `0600` 权限的 `~/.config/shell/secrets.zsh` |
+
+安装示例（Claude Code / Codex）：
+
+```bash
+# Claude Code
+npx agent-plugkit install-repo agent-plugkit/plugkit-marketplace --agent claude --plugin zshkit
+
+# Codex
+npx agent-plugkit install-repo agent-plugkit/plugkit-marketplace --agent codex --plugin zshkit
+```
+
 ## Install
 
 You need Node.js 20+ (for `npx`) and the agent's own CLI on `PATH`. One command registers this

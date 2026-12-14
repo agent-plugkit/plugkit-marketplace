@@ -33,6 +33,15 @@
       "author": {
         "name": "Agent Plugkit"
       }
+    },
+    {
+      "name": "zshkit",
+      "source": "./plugins/zshkit",
+      "description": "Zsh 现代化配置工具箱：无框架补全栈迁移（fzf-tab + carapace + autosuggestions）、可选 Starship Prompt 与 Oh My Zsh 兼容/平滑迁移、Carapace Spec 生成、配置体检重构与 API-KEY 零回显密钥分离。",
+      "version": "0.1.0",
+      "author": {
+        "name": "Agent Plugkit"
+      }
     }
   ]
 }

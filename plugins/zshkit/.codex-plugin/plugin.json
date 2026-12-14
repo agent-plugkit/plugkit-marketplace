@@ -1,0 +1,25 @@
+{
+  "name": "zshkit",
+  "version": "0.1.0",
+  "description": "Zsh 现代化配置工具箱：无框架补全栈迁移（fzf-tab + carapace + autosuggestions）、可选 Starship Prompt 与 Oh My Zsh 兼容/平滑迁移、Carapace Spec 生成、配置体检重构与 API-KEY 零回显密钥分离。",
+  "author": {
+    "name": "Agent Plugkit"
+  },
+  "interface": {
+    "displayName": "Zshkit",
+    "shortDescription": "Zsh 现代化补全栈、OMZ 迁移、配置体检与密钥分离",
+    "longDescription": "配置 fzf-tab + carapace + zsh-autosuggestions 补全栈、可选安装 Starship、兼容或平滑迁移 Oh My Zsh 并生成自定义 CLI 的 Carapace Spec；同时提供 ~/.zshrc 健康扫描、安全重构、启动耗时测量与零回显 API-KEY 分离。",
+    "category": "Tooling",
+    "developerName": "Agent Plugkit",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "帮我把 Zsh 补全改造成 fzf-tab + carapace + zsh-autosuggestions，保留我现有的 Prompt 和工具链。",
+      "帮我审计 ~/.zshrc 里的配置隐患，并把明文 API-KEY 安全抽离到 0600 的 secrets.zsh。"
+    ]
+  },
+  "skills": "./skills/"
+}

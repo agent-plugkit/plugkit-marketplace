@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "zshkit",
+  "version": "0.1.0",
+  "description": "Zsh 现代化配置工具箱：无框架补全栈迁移（fzf-tab + carapace + autosuggestions）、可选 Starship Prompt 与 Oh My Zsh 兼容/平滑迁移、Carapace Spec 生成、配置体检重构与 API-KEY 零回显密钥分离。",
+  "author": {
+    "name": "Agent Plugkit"
+  },
+  "keywords": [
+    "zsh",
+    "completion",
+    "fzf-tab",
+    "carapace",
+    "starship",
+    "oh-my-zsh",
+    "dotfiles",
+    "secrets"
+  ]
+}
