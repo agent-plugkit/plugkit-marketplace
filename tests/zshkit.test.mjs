@@ -77,8 +77,10 @@ test('scan produces zero errors and zero warnings on a clean refactored zshrc', 
   const { home, run } = createSandbox(t);
   mkdirSync(join(home, '.config/shell'), { recursive: true, mode: 0o700 });
   mkdirSync(join(home, '.local/bin'), { recursive: true });
-  mkdirSync(join(home, '.zsh/fzf-tab'), { recursive: true });
-  writeFileSync(join(home, '.zsh/fzf-tab/fzf-tab.plugin.zsh'), '# mock\n');
+  for (const plugin of ['fzf-tab/fzf-tab.plugin.zsh', 'zsh-autosuggestions/zsh-autosuggestions.zsh', 'zsh-syntax-highlighting/zsh-syntax-highlighting.zsh']) {
+    mkdirSync(dirname(join(home, '.zsh', plugin)), { recursive: true });
+    writeFileSync(join(home, '.zsh', plugin), '# mock\n');
+  }
 
   const secretsPath = join(home, '.config/shell/secrets.zsh');
   const secretValue = 'clean-dummy-value-991';
@@ -108,8 +110,8 @@ test('scan produces zero errors and zero warnings on a clean refactored zshrc', 
     'if [[ -f "$HOME/.zsh/fzf-tab/fzf-tab.plugin.zsh" ]]; then',
     '  source "$HOME/.zsh/fzf-tab/fzf-tab.plugin.zsh"',
     'fi',
-    '[[ -f "/opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] && source "/opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh"',
-    '[[ -f "/opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] && source "/opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"',
+    '[[ -f "$HOME/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] && source "$HOME/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh"',
+    '[[ -f "$HOME/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] && source "$HOME/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"',
     'if [[ ! -f "$HOME/.starship_init.zsh" ]]; then',
     '  starship init zsh > "$HOME/.starship_init.zsh"',
     'fi',

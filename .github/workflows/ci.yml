@@ -22,6 +22,9 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Install zsh for zshkit checks
+        run: sudo apt-get update && sudo apt-get install -y zsh
+
       - name: Install browser for diagram checks
         run: npx playwright install --with-deps chromium
 
