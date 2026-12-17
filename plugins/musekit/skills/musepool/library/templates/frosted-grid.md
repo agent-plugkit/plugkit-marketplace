@@ -7,7 +7,7 @@ family: frosted-grid
 status: verified
 source: library
 scenes: [graphic, web, slides, diagram, data]
-mood: [安静, 可信, 克制, 任务导向, 仪器感, 网格]
+mood: [安静, 可信, 克制, 任务导向, 仪器感, 网格, quiet, minimal, instrument, grid, frosted, glass, task, dashboard]
 seeds:
   color: warm-graphite
   typography: light-grotesk-mono

@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import {
   environmentFailure,
   fontLabel,
+  loadPlaywright,
   ofFamily,
   parseArgs,
   pdfPages,
+  playwrightCacheDir,
   readFacts,
   readStyle,
   styleFonts,
@@ -201,6 +204,30 @@ test('the script stays portable: no machine paths, no network, resolves Playwrig
   assert.doesNotMatch(source, /\bfetch\s*\(|XMLHttpRequest/);
   assert.match(source, /createRequire\(join\(process\.cwd\(\), "package\.json"\)\)/);
   assert.match(source, /visualReview: "not-performed"/);
+});
+
+test('playwrightCacheDir and loadPlaywright fall back to the shared user cache', () => {
+  assert.equal(playwrightCacheDir({ MUSEKIT_CACHE_DIR: '' }), '');
+  assert.equal(playwrightCacheDir({ MUSEKIT_CACHE_DIR: 'custom-cache' }), 'custom-cache');
+  assert.equal(playwrightCacheDir({ XDG_CACHE_HOME: 'xdg-root' }, 'linux'), join('xdg-root', 'musekit'));
+  assert.equal(playwrightCacheDir({ LOCALAPPDATA: 'appdata' }, 'win32'), join('appdata', 'musekit', 'Cache'));
+
+  const emptyDir = mkdtempSync(join(tmpdir(), 'musekit-empty-cwd-'));
+  const cacheDir = mkdtempSync(join(tmpdir(), 'musekit-cache-pw-'));
+  const prevCwd = process.cwd();
+  try {
+    const pkg = join(cacheDir, 'node_modules', 'playwright');
+    mkdirSync(pkg, { recursive: true });
+    writeFileSync(join(pkg, 'package.json'), '{"name":"playwright","main":"index.js"}');
+    writeFileSync(join(pkg, 'index.js'), 'exports.chromium = { marker: "from-shared-cache" };\n');
+    process.chdir(emptyDir);
+    assert.equal(loadPlaywright({ MUSEKIT_CACHE_DIR: cacheDir }).chromium.marker, 'from-shared-cache');
+    assert.throws(() => loadPlaywright({ MUSEKIT_CACHE_DIR: '' }), /Playwright is unavailable/);
+  } finally {
+    process.chdir(prevCwd);
+    rmSync(emptyDir, { recursive: true, force: true });
+    rmSync(cacheDir, { recursive: true, force: true });
+  }
 });
 
 test('a webfont is listed by the family that asked for it, not by its default instance name', () => {

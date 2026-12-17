@@ -88,3 +88,52 @@ test('inline edge text counts as a condition and as an edge', () => {
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('single-line flowcharts, compound node shapes, ampersand chains and stateDiagram-v2 are extracted accurately', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'article-illustration-'));
+  const path = join(directory, 'modern-mermaid.md');
+  writeFileSync(path, [
+    '```mermaid',
+    'flowchart LR; A[写文章]-->B[配图]-->C[发布]',
+    '```',
+    '',
+    '```mermaid',
+    'flowchart TD',
+    '  A((入口)) --> B([网关])',
+    '  B --> C[(数据库)]',
+    '  C --> D["items[0] 校验"]',
+    '  A & B --> E{{汇总}}',
+    '```',
+    '',
+    '```mermaid',
+    'stateDiagram-v2',
+    '  [*] --> 待审核',
+    '  待审核 --> 已通过 : 审批通过',
+    '  待审核 --> 已驳回 : 缺材料',
+    '  已通过 --> [*]',
+    '```',
+    '',
+  ].join('\n'));
+  try {
+    const { fences } = plan(path);
+    assert.equal(fences.length, 3);
+
+    assert.equal(fences[0].kind, 'flow');
+    assert.deepEqual(fences[0].signals.labels, ['写文章', '配图', '发布']);
+    assert.equal(fences[0].signals.edgeCount, 2);
+
+    assert.equal(fences[1].kind, 'flow');
+    assert.deepEqual(fences[1].signals.labels, ['入口', '网关', '数据库', 'items[0] 校验', '汇总']);
+    assert.equal(fences[1].signals.edgeCount, 5);
+    assert.equal(fences[1].signals.hasBranch, true);
+    assert.equal(fences[1].signals.hasPreciseNumber, true);
+
+    assert.equal(fences[2].kind, 'state');
+    assert.deepEqual(fences[2].signals.labels, ['待审核', '已通过', '已驳回']);
+    assert.deepEqual(fences[2].signals.conditions, ['审批通过', '缺材料']);
+    assert.equal(fences[2].signals.edgeCount, 4);
+    assert.equal(fences[2].signals.hasBranch, true);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

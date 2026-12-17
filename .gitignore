@@ -3,3 +3,6 @@ dist/
 .DS_Store
 **/.DS_Store
 .scratch/
+__pycache__/
+**/__pycache__/
+*.pyc

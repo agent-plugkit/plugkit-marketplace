@@ -1,6 +1,6 @@
 ---
 name: musepool
-description: 设计风格与灵感库：按场景检索已验证的风格 Template，比较候选、组合 Seed，或把用户品牌整理成同形风格。用于「有什么风格适合…」「找灵感」「这个品牌怎么延展」。不制作成品。
+description: 设计风格与灵感库：按场景检索已验证的风格 Template，比较候选、组合 Seed，或把用户品牌整理成同形风格。用于「有什么风格适合…」「找灵感」「这个品牌怎么延展」。不制作成品。（design system, style library, visual inspiration, tokens）
 ---
 
 # Musepool

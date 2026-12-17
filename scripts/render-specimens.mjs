@@ -49,7 +49,31 @@ try {
       console.error(`${id}: 样张有被裁切或溢出的内容：\n  ${clipped.join('\n  ')}`);
       continue;
     }
-    await page.screenshot({ path: join(templates, `${id}.png`), fullPage: true });
+    const outPng = join(templates, `${id}.png`);
+    await page.screenshot({ path: outPng, fullPage: true });
+    try {
+      execFileSync(
+        "python3",
+        [
+          "-B",
+          "-c",
+          `import os, sys
+from PIL import Image
+p = sys.argv[1]
+orig = os.path.getsize(p)
+im = Image.open(p)
+q = im.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+tmp = p + ".opt.png"
+q.save(tmp, format="PNG", optimize=True)
+if os.path.getsize(tmp) < orig * 0.85:
+    os.replace(tmp, p)
+else:
+    os.remove(tmp)`,
+          outPng,
+        ],
+        { stdio: "ignore" },
+      );
+    } catch {}
     console.log(`Rendered ${id}.png`);
   }
 } finally {

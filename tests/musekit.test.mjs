@@ -617,7 +617,7 @@ test('color seeds carry checked data palettes that the data scene takes by defau
 
 test('every library colour seed carries a data palette with six categorical colours, variant palettes included', () => {
   const seeds = walk(join(library, 'seeds/color')).filter((path) => path.endsWith('.md'));
-  assert.equal(seeds.length, 9);
+  assert.equal(seeds.length, 11);
   for (const path of seeds) {
     const { data } = frontmatter(path);
     assert.ok(data, relative(root, path));
@@ -1561,7 +1561,7 @@ ${overrides}
 
 test('every library template resolves for each declared scene and ranks by curated mood words', () => {
   const ids = readdirSync(join(library, 'templates')).filter((name) => name.endsWith('.md')).map((name) => name.slice(0, -3));
-  assert.deepEqual(new Set(ids), new Set(['neo-swiss', 'japanese-ma', 'editorial-serif', 'neo-brutalism', 'mono-print', 'broadsheet', 'frosted-grid', 'veiled-frame', 'light-field']));
+  assert.deepEqual(new Set(ids), new Set(['neo-swiss', 'japanese-ma', 'editorial-serif', 'neo-brutalism', 'mono-print', 'broadsheet', 'frosted-grid', 'veiled-frame', 'light-field', 'tactile-chassis', 'datasheet-ledger']));
   for (const id of ids) {
     const meta = frontmatter(join(library, `templates/${id}.md`));
     assert.ok(existsSync(join(library, `templates/${id}.png`)), `${id} specimen`);
@@ -1585,6 +1585,56 @@ test('unquoted hash values are rejected instead of silently diverging from YAML'
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('YAML subset parser handles inline maps, trailing comments after quoted scalars, and rejects block scalars explicitly', () => {
+  const dir = scratch({
+    'inline.yaml': 'tokens:\n  paper: {value: "#FFFFFF", role: "纸"} # ok\n  ink: "#111111" # comment\nlist: [a, b] # list comment\n',
+    'block.yaml': 'note: |\n  第一行\n',
+  });
+  try {
+    const parsed = JSON.parse(cli('frontmatter', join(dir, 'inline.yaml')));
+    assert.deepEqual(parsed, {
+      tokens: { paper: { value: '#FFFFFF', role: '纸' }, ink: '#111111' },
+      list: ['a', 'b'],
+    });
+    const bad = run('frontmatter', join(dir, 'block.yaml'));
+    assert.equal(bad.status, 2);
+    assert.match(bad.stderr, /不支持 YAML 多行块标量/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('resolve outputs font mirrors and supports --font-source mirror', () => {
+  const style = cli('resolve', 'neo-swiss', '--scene', 'web');
+  assert.match(style, /镜像：https:\/\/cdn\.jsdelivr\.net\/npm\/@fontsource\/inter@5\/index\.css/);
+  const mirrored = cli('resolve', 'neo-swiss', '--scene', 'web', '--font-source', 'mirror');
+  assert.match(mirrored, /网页加载 https:\/\/cdn\.jsdelivr\.net\/npm\/@fontsource\/inter@5\/index\.css（官方：https:\/\/fonts\.googleapis\.com/);
+  const dir = mkdtempSync(join(tmpdir(), 'musepool-mirror-'));
+  try {
+    const out = join(dir, 'mirror.html');
+    cli('specimen', 'neo-swiss', '--font-source', 'mirror', '--out', out);
+    assert.match(readFileSync(out, 'utf8'), /cdn\.jsdelivr\.net\/npm\/@fontsource\/inter@5\/index\.css/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('search expands common bilingual mood aliases and ranks dark-capable styles accurately', () => {
+  assert.match(cli('search', '--scene', 'web', '极简'), /japanese-ma|neo-swiss|frosted-grid/);
+  assert.match(cli('search', '--scene', 'web', 'minimalist'), /minimalist→minimal/);
+  assert.match(cli('search', '--scene', 'web', '活泼'), /neo-brutalism/);
+  assert.match(cli('search', '--scene', 'web', 'frosted'), /frosted-grid/);
+  const dark = cli('search', '--scene', 'web', '-n', '10', '深色');
+  assert.match(dark, /frosted-grid/);
+  assert.match(dark, /neo-swiss/);
+  assert.match(dark, /light-field/);
+  assert.match(dark, /tactile-chassis/);
+  assert.match(dark, /datasheet-ledger/);
+  assert.doesNotMatch(dark, /editorial-serif/);
+  assert.match(cli('search', '--scene', 'web', '工业'), /tactile-chassis/);
+  assert.match(cli('search', '--scene', 'diagram', '规格'), /datasheet-ledger/);
 });
 
 test('search is scene-aware and says when nothing matches', () => {
@@ -1781,7 +1831,7 @@ test('every production workflow shares one skeleton and indexes its own producti
 test('declared skills are discoverable and all local Markdown references are bundled', () => {
   const config = parse(readFileSync(join(plugin, 'plugin.yaml'), 'utf8'));
   assert.equal(config.name, 'musekit');
-  assert.equal(config.version, '2.0.1');
+  assert.equal(config.version, '2.1.0');
   const article = frontmatter(join(plugin, 'skills/article-illustration/SKILL.md'));
   assert.match(article.description, /整篇/);
   assert.match(article.description, /公众号排版/);
@@ -1824,7 +1874,7 @@ test('generated client indexes list musekit and keep portable metadata clean', (
   }
   const portable = JSON.parse(readFileSync(join(plugin, 'plugin.json'), 'utf8'));
   assert.equal(portable.name, 'musekit');
-  assert.equal(portable.version, '2.0.1');
+  assert.equal(portable.version, '2.1.0');
   for (const field of ['interface', 'platform', 'category']) assert.ok(!(field in portable));
   const codex = JSON.parse(readFileSync(join(plugin, '.codex-plugin/plugin.json'), 'utf8'));
   assert.equal(resolve(plugin, codex.skills), join(plugin, 'skills'));

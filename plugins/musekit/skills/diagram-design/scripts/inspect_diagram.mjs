@@ -2,6 +2,7 @@
 import { realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -15,10 +16,36 @@ Visual and source-semantic review remain the author's responsibility.`;
 // Fixes follow the selected browser: rerunning after installing Chromium cannot help
 // a Chrome or Edge channel launch, so those name the channel or switch to Chromium.
 const channelNames = { chrome: "Google Chrome", msedge: "Microsoft Edge" };
-// npm 9 fails with "Tracker idealTree already exists" when the directory has no
-// package.json, so create one first; an existing package.json is left untouched.
+// Install Playwright once in the user-level shared cache so non-Node working directories stay clean.
 const installPlaywright =
-  "[ -f package.json ] || npm init -y >/dev/null && npm install --no-save playwright";
+  'mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/musekit" && (cd "${XDG_CACHE_HOME:-$HOME/.cache}/musekit" && ([ -f package.json ] || npm init -y >/dev/null) && npm install --no-save playwright';
+
+export function playwrightCacheDir(
+  env = process.env,
+  platform = process.platform,
+) {
+  if (env.MUSEKIT_CACHE_DIR !== undefined) return env.MUSEKIT_CACHE_DIR;
+  if (env.XDG_CACHE_HOME) return join(env.XDG_CACHE_HOME, "musekit");
+  if (platform === "win32" && env.LOCALAPPDATA)
+    return join(env.LOCALAPPDATA, "musekit", "Cache");
+  return join(homedir(), ".cache", "musekit");
+}
+
+export function loadPlaywright(env = process.env) {
+  try {
+    return createRequire(join(process.cwd(), "package.json"))("playwright");
+  } catch {}
+  const cache = playwrightCacheDir(env);
+  if (cache) {
+    try {
+      return createRequire(join(cache, "package.json"))("playwright");
+    } catch {}
+  }
+  throw new Error(
+    "Playwright is unavailable in this working directory or the shared Musekit cache. Use your existing browser tools, or install Playwright in the shared Musekit cache and its Chromium browser. The HTML packager itself only needs Python 3.",
+  );
+}
+
 export function environmentFailure(
   message,
   { browser = "chromium", env = process.env } = {},
@@ -30,11 +57,11 @@ export function environmentFailure(
     return {
       cause: "playwright-missing",
       message: channel
-        ? `PNG export needs Node.js, Playwright and ${channel}; Playwright is not installed in this working directory.`
-        : "PNG export needs Node.js, Playwright and a Chromium browser; Playwright is not installed in this working directory.",
+        ? `PNG export needs Node.js, Playwright and ${channel}; Playwright is not installed in this working directory or the shared Musekit cache.`
+        : "PNG export needs Node.js, Playwright and a Chromium browser; Playwright is not installed in this working directory or the shared Musekit cache.",
       fix: channel
-        ? `${installPlaywright}   # ${where}; uses the installed ${channel}`
-        : `${installPlaywright} && npx playwright install chromium   # ${where}`,
+        ? `${installPlaywright})   # one-time shared cache; uses the installed ${channel}`
+        : `${installPlaywright} && npx playwright install chromium)   # one-time shared cache; or install in ${process.cwd()}`,
     };
   if (
     /Host system is missing dependencies|Missing system dependencies|error while loading shared libraries/i.test(
@@ -134,16 +161,8 @@ export async function inspectDiagram(input, options) {
   const source = resolve(input),
     out = resolve(options.output);
   const name = basename(source, ".html");
-  // Resolve the author's installed browser tools, not the plugin cache's dependencies.
-  const require = createRequire(join(process.cwd(), "package.json"));
-  let chromium;
-  try {
-    ({ chromium } = require("playwright"));
-  } catch {
-    throw new Error(
-      "Playwright is unavailable in this working directory. Use your existing browser tools, or install Playwright here and its Chromium browser. The HTML packager itself only needs Python 3.",
-    );
-  }
+  // Resolve the author's installed browser tools, falling back to the user-level shared Musekit cache.
+  const { chromium } = loadPlaywright();
   const htmlBytes = await readFile(source);
   const html = htmlBytes.toString("utf8");
   if (!html.includes("<!-- musekit-runtime:start -->"))

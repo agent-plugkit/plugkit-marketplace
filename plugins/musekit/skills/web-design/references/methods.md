@@ -83,6 +83,14 @@ style.md 的本场景适配主要按桌面和手机写。两者之间和高度�
 - **窄一档的标题不比宽一档大。** 断点下用 `fit` 推出的流式字号，在断点上沿最大；它大于断点以上版面的标题时，用 `min()` 封顶。
 - **矮视口只保证关键内容。** 视口高度不足约 800px（笔记本、横屏平板与手机）时，首屏保证标题、关键事实和主操作可见；版权行、装饰和次要信息可以移到首屏以下。焦点图像按高度裁切或换成横向构图，不压成窄条。
 
+## 接入存量组件化前端（React / Vue / Tailwind）
+
+在已有前端工程里新增或改造页面时，复用项目的路由、状态管理、表单校验与可访问性原语（如 Radix / React Aria / Headless UI），不要为了套风格把组件重写成独立静态 HTML：
+
+- **Token 映射**：将 `style.md` 的 `:root` 与 `@media (prefers-color-scheme: dark)` 声明放进项目的全局样式入口（如 `src/styles/tokens.css`）；使用 Tailwind CSS v4 时，在 `@theme` 中将语义变量映射过去（例如 `--color-paper: var(--color-paper); --color-surface: var(--color-surface); --radius-control: var(--radius-control);`），组件里用语义类名而不是写死色板（如 `bg-blue-500`）。
+- **组件契约优先**：优先通过样式覆盖或封装薄主题层把 `style.md`「组件」一节的边框、圆角、态色和密度落到既有按钮、输入框、表格与弹层原语上，保留组件库自带的键盘导航、焦点陷阱与 ARIA 语义。
+- **局部增量验证**：启动本地开发服务器后，直接把本地 URL 传给检查脚本，例如 `node <插件根>/scripts/inspect_page.mjs http://localhost:5173/orders --style ./style.md --facts facts.txt --flow flow.mjs`，只检查受影响的页面与主任务路径。
+
 ## 在浏览器验证
 
 先执行主任务，再看目标窄屏与内容极值。确认键盘能到达操作、焦点可见、状态说明可读取，尺寸变化没有藏起关键信息。若动效承载状态转换，检查 reduced-motion 下仍可理解。

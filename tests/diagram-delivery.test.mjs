@@ -22,8 +22,13 @@ const cli = resolve(
 );
 const sourceBytes = readFileSync("tests/fixtures/reader-quality.html");
 function run(args, options = {}) {
+  const env =
+    options.cwd && options.env?.MUSEKIT_CACHE_DIR === undefined
+      ? { ...process.env, ...options.env, MUSEKIT_CACHE_DIR: "" }
+      : options.env;
   const child = spawn(process.execPath, [cli, ...args, "--json"], {
     ...options,
+    ...(env ? { env } : {}),
     stdio: ["ignore", "pipe", "pipe"],
   });
   let out = "",
@@ -168,7 +173,7 @@ test("missing PNG dependencies still deliver HTML with an exact fix and never re
   assert.equal(noPlaywright.result.html, output);
   assert.match(
     noPlaywright.result.fix,
-    /^\[ -f package\.json \] \|\| npm init -y >\/dev\/null && npm install --no-save playwright && npx playwright install chromium /,
+    /^mkdir -p "\$\{XDG_CACHE_HOME:-\$HOME\/\.cache\}\/musekit" && \(cd "\$\{XDG_CACHE_HOME:-\$HOME\/\.cache\}\/musekit" && \(\[ -f package\.json \] \|\| npm init -y >\/dev\/null\) && npm install --no-save playwright && npx playwright install chromium\)/,
   );
   const delivered = readFileSync(output, "utf8");
   assert.match(delivered, /<!-- musekit-runtime:start -->/);
@@ -190,6 +195,7 @@ test("missing PNG dependencies still deliver HTML with an exact fix and never re
 
   const human = spawn(process.execPath, [cli, ...args], {
     cwd: dir,
+    env: { ...process.env, MUSEKIT_CACHE_DIR: "" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let err = "";
@@ -199,7 +205,7 @@ test("missing PNG dependencies still deliver HTML with an exact fix and never re
   assert.match(err, /^HTML delivered without browser checks: /m);
   assert.match(
     err,
-    /^Fix: \[ -f package\.json \] \|\| npm init -y >\/dev\/null && npm install --no-save playwright/m,
+    /^Fix: mkdir -p "\$\{XDG_CACHE_HOME:-\$HOME\/\.cache\}\/musekit" && \(cd "\$\{XDG_CACHE_HOME:-\$HOME\/\.cache\}\/musekit" && \(\[ -f package\.json \] \|\| npm init -y >\/dev\/null\) && npm install --no-save playwright/m,
   );
   assert.match(err, /^中文：/m);
   noTemps(dir);
@@ -349,13 +355,30 @@ test("recovery commands follow an explicit Chrome or Edge selection", async (t) 
   assert.doesNotMatch(edgeNoPlaywright.fix, /install chromium/);
   assert.match(
     edgeNoPlaywright.fix,
-    /^\[ -f package\.json \] \|\| npm init -y >\/dev\/null && npm install --no-save playwright /,
+    /^mkdir -p "\$\{XDG_CACHE_HOME:-\$HOME\/\.cache\}\/musekit" && \(cd "\$\{XDG_CACHE_HOME:-\$HOME\/\.cache\}\/musekit" && \(\[ -f package\.json \] \|\| npm init -y >\/dev\/null\) && npm install --no-save playwright\)/,
   );
   // The default browser keeps the Chromium download fix.
   assert.match(
     environmentFailure("Executable doesn't exist at /x/chrome").fix,
     /^npx playwright install chromium /,
   );
+});
+
+test("shared Musekit cache provides Playwright when the working directory has no package.json", async (t) => {
+  const { dir, output, args } = await fixture(t);
+  const cacheDir = mkdtempSync(join(tmpdir(), "musekit-shared-cache-"));
+  t.after(() => fs.rm(cacheDir, { recursive: true, force: true }));
+  fakePlaywright(cacheDir, "Executable doesn't exist at /cached/chromium");
+  const fromCache = await run(args, {
+    cwd: dir,
+    env: { ...process.env, MUSEKIT_CACHE_DIR: cacheDir },
+  });
+  assert.equal(fromCache.code, 2);
+  // Playwright was loaded from cacheDir rather than reporting playwright-missing; dir stayed clean.
+  assert.equal(fromCache.result.cause, "browser-missing");
+  assert.equal(existsSync(join(dir, "package.json")), false);
+  assert.equal(existsSync(join(dir, "node_modules")), false);
+  assert.equal(fromCache.result.html, output);
 });
 
 test("export failure and evidence-write failure leave the trusted file intact", async (t) => {

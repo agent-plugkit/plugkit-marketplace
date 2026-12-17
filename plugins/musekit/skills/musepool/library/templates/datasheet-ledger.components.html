@@ -1,0 +1,909 @@
+<!--
+  规格图册（datasheet-ledger）的组件样张（75% 工程规格书 + 25% 经纬账册）：
+  - 零圆角、零投影，全部区块收进 1px 共边闭合规格封套，附外缘坐标标尺带与右上图纸铭牌栏（Title Block）。
+  - 禁用槽位、未分配空档与空态区铺 45° 斜线剖面纹；表头与汇总行采用 3px 会计双细线分隔。
+  - 标签页做成 45° 切角阶梯分册耳标；选中焦点格高对比反色（cell-focus）；配额指标附单行游标卡尺刻度轨。
+-->
+<style>
+[data-component], [data-component] *, [data-component] *::before, [data-component] *::after { box-sizing: border-box; }
+[data-component] {
+  position: relative;
+  padding: 18px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: var(--weight-text) var(--size-ui)/1.45 var(--font-text);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  --hatch: repeating-linear-gradient(-45deg, var(--color-hatch-line) 0 1px, transparent 1px var(--hatch-step));
+  --caliper-ticks: repeating-linear-gradient(to right, var(--color-cell-rule) 0 1px, transparent 1px 8px);
+}
+p, h4 { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; cursor: pointer; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-meta); }
+
+/* 1px 共边闭合图纸封套与外缘坐标标尺 */
+.sheet {
+  border: var(--rule-width) solid var(--color-grid-border);
+  border-radius: var(--radius-container);
+  background: var(--color-paper);
+}
+.ruler-top {
+  display: grid;
+  grid-template-columns: 28px repeat(4, 1fr);
+  border-bottom: var(--rule-width) solid var(--color-grid-border);
+  background: var(--color-surface);
+  font: var(--weight-text) 10px/1.8 var(--font-mono);
+  color: var(--color-ink-subtle);
+}
+.ruler-top span {
+  text-align: center;
+  border-left: var(--rule-width) solid var(--color-cell-rule);
+}
+.ruler-top span:first-child { border-left: 0; font-weight: var(--weight-strong); color: var(--color-ink); }
+.sheet-body {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+}
+.ruler-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  border-right: var(--rule-width) solid var(--color-grid-border);
+  background: var(--color-surface);
+  font: var(--weight-text) 10px/1 var(--font-mono);
+  color: var(--color-ink-subtle);
+}
+.sheet-content { padding: 14px 16px; min-width: 0; }
+.sheet-content.flush { padding: 0; }
+
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.row + .row { margin-top: 12px; }
+
+/* 0px 共边规格触发按钮 */
+.sbtn {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  height: var(--control-height);
+  border: var(--control-border) solid var(--color-grid-border);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--size-ui-label);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+.sbtn .idx {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 7px;
+  border-right: var(--rule-width) solid var(--color-cell-rule);
+  background: var(--color-surface);
+  font: var(--weight-text) 10px/1 var(--font-mono);
+  color: var(--color-ink-subtle);
+}
+.sbtn .txt {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+}
+.sbtn.primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.sbtn.primary .idx {
+  background: color-mix(in srgb, var(--color-on-accent) 14%, transparent);
+  border-right-color: color-mix(in srgb, var(--color-on-accent) 32%, transparent);
+  color: var(--color-on-accent);
+}
+.sbtn.primary[data-state="hover"] {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+.sbtn[data-state="hover"]:not(.primary) {
+  background: var(--color-hover);
+  outline: var(--rule-width) solid var(--color-grid-border);
+  outline-offset: calc(var(--rule-state) * -1);
+}
+.sbtn.danger {
+  border-color: var(--color-error);
+  border-left-width: var(--rule-double);
+  color: var(--color-error);
+}
+.sbtn[data-state="focus"] {
+  outline: var(--rule-state) solid var(--color-focus);
+  outline-offset: var(--rule-state);
+}
+.sbtn[data-state="disabled"], .sbtn:disabled {
+  background: var(--hatch);
+  color: var(--color-disabled);
+  border-color: var(--color-cell-rule);
+  cursor: default;
+}
+.sbtn[data-state="disabled"] .idx, .sbtn:disabled .idx {
+  background: transparent;
+  color: var(--color-disabled);
+}
+
+/* 共边规格参数登记输入格 */
+.spec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.param-cell {
+  border-right: var(--rule-width) solid var(--color-grid-border);
+  border-bottom: var(--rule-width) solid var(--color-grid-border);
+  background: var(--color-field);
+  min-width: 0;
+}
+.param-cell:nth-child(2n) { border-right: 0; }
+.param-cell:nth-last-child(-n+2) { border-bottom: 0; }
+.param-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  border-bottom: var(--rule-width) solid var(--color-cell-rule);
+  background: var(--color-surface);
+  font-size: var(--size-ui-label);
+  color: var(--color-ink-muted);
+}
+.param-code {
+  font: var(--weight-strong) 10px/1 var(--font-mono);
+  color: var(--color-ink-subtle);
+}
+.param-val {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--control-height);
+  padding: 0 10px;
+  color: var(--color-ink);
+}
+.param-val .ph { color: var(--color-ink-subtle); }
+.param-val .caret { display: inline-block; width: 2px; height: 15px; margin-left: 2px; background: var(--color-accent); vertical-align: middle; }
+.param-val .drop-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: var(--control-height);
+  margin-right: -10px;
+  border-left: var(--rule-width) solid var(--color-cell-rule);
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.param-cell[data-state="focus"] {
+  outline: var(--rule-state) solid var(--color-focus);
+  outline-offset: calc(var(--rule-state) * -1);
+}
+.param-cell[data-state="focus"] .param-head {
+  background: var(--color-cell-focus);
+  color: var(--color-on-focus);
+}
+.param-cell[data-state="focus"] .param-code { color: var(--color-on-focus); }
+.param-cell[data-state="error"] .param-head {
+  background: var(--color-error-surface);
+  color: var(--color-error);
+}
+.param-cell[data-state="error"] .param-code { color: var(--color-error); }
+.param-err {
+  padding: 5px 10px;
+  border-top: var(--rule-width) solid var(--color-error);
+  background: var(--color-error-surface);
+  font-size: var(--size-meta);
+  color: var(--color-error);
+}
+.param-cell[data-state="disabled"] {
+  background: var(--hatch);
+  color: var(--color-disabled);
+}
+.param-cell[data-state="disabled"] .param-head,
+.param-cell[data-state="disabled"] .param-val,
+.param-cell[data-state="disabled"] .drop-btn {
+  background: transparent;
+  color: var(--color-disabled);
+}
+
+/* 0px 精密方格复选、十字瞄准单选与共边二进制 [0|1] 寄存器开关 */
+.choice { display: inline-flex; align-items: center; gap: 8px; font-size: var(--size-ui-label); }
+.sq {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: var(--control-border) solid var(--color-field-border);
+  border-radius: var(--radius-badge);
+  background: var(--color-field);
+  font: var(--weight-strong) 11px/1 var(--font-mono);
+}
+.choice[data-state="selected"] .sq {
+  background: var(--color-cell-focus);
+  border-color: var(--color-cell-focus);
+  color: var(--color-on-focus);
+}
+.choice[data-state="selected"] .sq::after { content: "×"; }
+.reticle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: var(--control-border) solid var(--color-field-border);
+  background: var(--color-field);
+}
+.choice[data-state="selected"] .reticle::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--color-accent);
+}
+.bin-sw {
+  display: inline-grid;
+  grid-template-columns: 24px 24px;
+  border: var(--control-border) solid var(--color-grid-border);
+  font: var(--weight-strong) 10px/1.9 var(--font-mono);
+  text-align: center;
+}
+.bin-sw i { font-style: normal; background: var(--color-paper); color: var(--color-ink-subtle); }
+.bin-sw i + i { border-left: var(--rule-width) solid var(--color-grid-border); }
+.choice:not([data-state="selected"]) .bin-sw i:first-child {
+  background: var(--color-cell-focus);
+  color: var(--color-on-focus);
+}
+.choice[data-state="selected"] .bin-sw i:last-child {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.choice[data-state="focus"] .sq {
+  outline: var(--rule-state) solid var(--color-focus);
+  outline-offset: var(--rule-state);
+}
+.choice[data-state="disabled"] { color: var(--color-disabled); }
+.choice[data-state="disabled"] .sq {
+  background: var(--hatch);
+  border-color: var(--color-cell-rule);
+}
+
+/* 反色分段格与 45° 切角阶梯分册耳标（25% C 核心装置） */
+.seg-strip {
+  display: inline-flex;
+  border: var(--control-border) solid var(--color-grid-border);
+}
+.seg-strip > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-height);
+  padding: 0 12px;
+  font-size: var(--size-ui-label);
+  color: var(--color-ink-muted);
+}
+.seg-strip > span + span { border-left: var(--rule-width) solid var(--color-grid-border); }
+.seg-strip > span[data-state="selected"] {
+  background: var(--color-cell-focus);
+  color: var(--color-on-focus);
+  font-weight: var(--weight-strong);
+}
+.seg-strip > span[data-state="hover"] { background: var(--color-hover); color: var(--color-ink); }
+
+.dossier-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: var(--rule-width) solid var(--color-grid-border);
+}
+.dossier-tabs.flush { border-bottom: 0; }
+.param-cell.single { border-right: 0; border-bottom: 0; }
+.dtab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 18px 6px 12px;
+  background: var(--color-surface);
+  color: var(--color-ink-muted);
+  font: var(--weight-text) var(--size-ui-label)/1.2 var(--font-mono);
+  border: var(--rule-width) solid var(--color-grid-border);
+  border-bottom: 0;
+  clip-path: polygon(0 0, calc(100% - var(--chamfer-size)) 0, 100% var(--chamfer-size), 100% 100%, 0 100%);
+}
+.dtab[data-state="selected"] {
+  background: var(--color-cell-focus);
+  color: var(--color-on-focus);
+  font-weight: var(--weight-strong);
+}
+.dtab[data-state="hover"] { background: var(--color-hover); color: var(--color-ink); }
+.dtab[data-state="focus"] {
+  outline: var(--rule-state) solid var(--color-focus);
+  outline-offset: var(--rule-state);
+}
+
+/* 顶部图纸铭牌栏（Title Block）+ 切角分册导航 */
+.title-shell {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  border-bottom: var(--rule-double) double var(--color-grid-border);
+  background: var(--color-paper);
+}
+.nav-left { padding: 10px 14px 0; }
+.doc-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.doc-head strong { font-size: 15px; font-weight: var(--weight-display); }
+.title-block {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  border-left: var(--rule-width) solid var(--color-grid-border);
+  background: var(--color-surface);
+}
+.tb-cell {
+  padding: 6px 10px;
+  border-left: var(--rule-width) solid var(--color-cell-rule);
+}
+.tb-cell:first-child { border-left: 0; }
+.tb-cell small { display: block; font: var(--weight-text) 9px/1.2 var(--font-mono); color: var(--color-ink-subtle); }
+.tb-cell b { font: var(--weight-strong) 11px/1.3 var(--font-mono); color: var(--color-ink); }
+.tb-count {
+  padding: 0 5px;
+  border: var(--rule-width) solid currentColor;
+  font: var(--weight-strong) 10px/1.2 var(--font-mono);
+}
+
+/* 共边账表：坐标列 + 3px 会计双细线表头/汇总 + 45° 斜线空档 + 反色焦点格 */
+.ledger-tbl {
+  display: grid;
+  grid-template-columns: 36px 94px repeat(4, 1fr) 108px;
+}
+.lrow {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  min-height: var(--row-height);
+  border-bottom: var(--rule-width) solid var(--color-cell-rule);
+}
+.lrow > span {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  min-width: 0;
+  border-left: var(--rule-width) solid var(--color-cell-rule);
+}
+.lrow > span:first-child {
+  justify-content: center;
+  border-left: 0;
+  background: var(--color-surface);
+  font: var(--weight-text) 11px/1 var(--font-mono);
+  color: var(--color-ink-subtle);
+}
+.lrow.lhead {
+  background: var(--color-surface);
+  border-bottom: var(--rule-double) double var(--color-grid-border);
+  font: var(--weight-strong) var(--size-ui-label)/1.2 var(--font-mono);
+  color: var(--color-ink);
+}
+.lrow.ltotal {
+  background: var(--color-surface);
+  border-top: var(--rule-double) double var(--color-grid-border);
+  border-bottom: 0;
+  font: var(--weight-strong) var(--size-meta)/1.2 var(--font-mono);
+}
+.lrow[data-state="hover"] { background: var(--color-hover); }
+.lrow[data-state="selected"] { background: var(--color-selected); }
+.lrow[data-state="selected"] > span:first-child {
+  background: var(--color-cell-focus);
+  color: var(--color-on-focus);
+  font-weight: var(--weight-strong);
+}
+.lrow .void {
+  background: var(--hatch);
+  justify-content: center;
+  color: var(--color-ink-subtle);
+}
+.lrow .err-cell {
+  background: var(--color-error-surface);
+  color: var(--color-error);
+  font-weight: var(--weight-strong);
+}
+
+/* 规格印记徽标与单行游标卡尺刻度轨（25% C） */
+.stamp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 7px;
+  border: var(--rule-width) solid var(--color-grid-border);
+  border-left-width: var(--rule-double);
+  border-radius: var(--radius-badge);
+  background: var(--color-paper);
+  font-size: var(--size-meta);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+.stamp-tag .code { font: var(--weight-strong) 10px/1 var(--font-mono); }
+.stamp-tag.ok { border-left-color: var(--color-success); color: var(--color-success); }
+.stamp-tag.wait { border-left-color: var(--color-warning); background: var(--color-warning-surface); color: var(--color-warning); }
+.stamp-tag.bad { border-left-color: var(--color-error); background: var(--color-error-surface); color: var(--color-error); }
+
+.caliper-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.caliper {
+  position: relative;
+  width: 140px;
+  height: 16px;
+  border: var(--rule-width) solid var(--color-grid-border);
+  background: var(--caliper-ticks), var(--color-paper);
+}
+.caliper .fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 83%;
+  background: color-mix(in srgb, var(--color-accent) 26%, transparent);
+  border-right: var(--rule-state) solid var(--color-caliper);
+}
+.caliper .needle {
+  position: absolute;
+  top: -1px;
+  left: 83%;
+  width: 6px;
+  height: 6px;
+  margin-left: -4px;
+  background: var(--color-caliper);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* 共边公差通知条 */
+.notice-strip {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  border-bottom: var(--rule-width) solid var(--color-grid-border);
+  background: var(--color-warning-surface);
+}
+.notice-code {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-right: var(--rule-double) double var(--color-warning);
+  font: var(--weight-strong) 11px/1 var(--font-mono);
+  color: var(--color-warning);
+}
+.notice-msg {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  font-size: var(--size-ui-label);
+  color: var(--color-ink);
+}
+.notice-act {
+  display: flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-left: var(--rule-width) solid var(--color-grid-border);
+  background: var(--color-paper);
+  font-size: var(--size-ui-label);
+  font-weight: var(--weight-strong);
+  color: var(--color-ink);
+}
+.inline-spec {
+  padding: 8px 12px;
+  font-size: var(--size-meta);
+  color: var(--color-ink-muted);
+}
+
+/* 0px 零投影规格修订单弹层与共边检视抽屉 */
+.stage {
+  position: relative;
+  width: 100%;
+  height: 270px;
+  border: var(--rule-width) solid var(--color-grid-border);
+  background: var(--color-paper);
+}
+.scrim { position: absolute; inset: 0; background: var(--color-overlay); }
+.spec-dialog {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  width: 430px;
+  translate: -50% 0;
+  background: var(--color-paper);
+  border: var(--rule-width) solid var(--color-grid-border);
+  border-radius: var(--radius-overlay);
+}
+.sd-head {
+  display: grid;
+  grid-template-columns: auto 1fr 32px;
+  align-items: stretch;
+  border-bottom: var(--rule-double) double var(--color-grid-border);
+  background: var(--color-surface);
+}
+.sd-head .tag {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border-right: var(--rule-width) solid var(--color-grid-border);
+  font: var(--weight-strong) 10px/1 var(--font-mono);
+  color: var(--color-ink-subtle);
+}
+.sd-head h4 {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: var(--weight-strong);
+}
+.sd-close {
+  border-left: var(--rule-width) solid var(--color-grid-border);
+  font: var(--weight-strong) 14px/1 var(--font-mono);
+}
+.sd-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px;
+  border-top: var(--rule-width) solid var(--color-grid-border);
+  background: var(--color-surface);
+}
+.spec-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 310px;
+  background: var(--color-paper);
+  border-left: var(--rule-width) solid var(--color-grid-border);
+}
+.spec-drawer .kv {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  border-bottom: var(--rule-width) solid var(--color-cell-rule);
+  font-size: var(--size-ui-label);
+}
+.spec-drawer .kv span { padding: 8px 10px; }
+.spec-drawer .kv span:first-child {
+  border-right: var(--rule-width) solid var(--color-cell-rule);
+  background: var(--color-surface);
+  font: var(--weight-text) 11px/1.3 var(--font-mono);
+  color: var(--color-ink-subtle);
+}
+
+/* 共边无隙双格遥测规格面板 */
+.shared-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.sp-cell {
+  border-right: var(--rule-width) solid var(--color-grid-border);
+}
+.sp-cell:last-child { border-right: 0; }
+.sp-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-bottom: var(--rule-width) solid var(--color-grid-border);
+  background: var(--color-surface);
+  font: var(--weight-strong) 11px/1.2 var(--font-mono);
+}
+.sp-body { padding: 14px 12px; }
+.sp-num {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: var(--size-ui-label);
+  color: var(--color-ink-muted);
+}
+.sp-num b { font: var(--weight-display) 34px/1 var(--font-display); letter-spacing: var(--tracking-figure); color: var(--color-ink); }
+
+/* 加载刻度与 45° 斜线剖面空状态 */
+.tick-load {
+  height: 12px;
+  margin-top: 8px;
+  border: var(--rule-width) solid var(--color-cell-rule);
+  background: var(--caliper-ticks), var(--color-surface);
+}
+.null-zone {
+  padding: 16px;
+  border: var(--rule-width) solid var(--color-cell-rule);
+  background: var(--hatch);
+}
+.null-box {
+  display: inline-block;
+  padding: 10px 14px;
+  border: var(--rule-width) solid var(--color-grid-border);
+  background: var(--color-paper);
+}
+
+/* 账册审计日志操作结果 */
+.audit-wrap {
+  border-top: var(--rule-double) double var(--color-grid-border);
+}
+.audit-row {
+  display: grid;
+  grid-template-columns: 74px 1fr 64px;
+  border-bottom: var(--rule-width) solid var(--color-cell-rule);
+  font-size: var(--size-ui-label);
+}
+.audit-row:last-child { border-bottom: 0; }
+.audit-row > span { padding: 9px 10px; display: flex; align-items: center; }
+.audit-row > span + span { border-left: var(--rule-width) solid var(--color-cell-rule); }
+.audit-row .st { justify-content: center; font: var(--weight-strong) 11px/1 var(--font-mono); }
+.audit-row.ok .st { background: var(--color-success-surface); color: var(--color-success); }
+.audit-row.bad .st { background: var(--color-error-surface); color: var(--color-error); }
+.audit-row.bad .msg { color: var(--color-error); }
+.audit-row .tm { justify-content: flex-end; font: var(--weight-text) 11px/1 var(--font-mono); color: var(--color-ink-subtle); }
+</style>
+
+<div data-component="按钮">
+  <div class="sheet">
+    <div class="ruler-top"><span>DL</span><span>A</span><span>B</span><span>C</span><span>D</span></div>
+    <div class="sheet-body">
+      <div class="ruler-side"><span>01</span><span>02</span></div>
+      <div class="sheet-content">
+        <div class="row">
+          <button class="sbtn primary" type="button"><span class="idx">01</span><span class="txt">批量确认</span></button>
+          <button class="sbtn primary" type="button" data-state="hover"><span class="idx">01</span><span class="txt">批量确认</span></button>
+          <button class="sbtn primary" type="button" data-state="focus"><span class="idx">01</span><span class="txt">批量确认</span></button>
+          <button class="sbtn primary" type="button" data-state="disabled" disabled><span class="idx">01</span><span class="txt">批量确认</span></button>
+        </div>
+        <div class="row">
+          <button class="sbtn" type="button"><span class="idx">02</span><span class="txt">发通知</span></button>
+          <button class="sbtn" type="button" data-state="hover"><span class="idx">02</span><span class="txt">发通知</span></button>
+          <button class="sbtn" type="button" data-state="disabled" disabled><span class="idx">02</span><span class="txt">发通知</span></button>
+          <button class="sbtn danger" type="button"><span class="txt">移出排班</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-component="输入框">
+  <div class="sheet">
+    <div class="ruler-top"><span>IN</span><span>A · QUERY</span><span>B · FOCUS</span><span>C · VALID</span><span>D · LOCK</span></div>
+    <div class="spec-grid">
+      <div class="param-cell">
+        <div class="param-head"><span>搜索志愿者</span><span class="param-code">F-01</span></div>
+        <div class="param-val"><span class="ph">输入姓名</span></div>
+      </div>
+      <div class="param-cell" data-state="focus">
+        <div class="param-head"><span>搜索志愿者</span><span class="param-code">F-02 · ACTIVE</span></div>
+        <div class="param-val"><span>吕逗<span class="caret"></span></span></div>
+      </div>
+      <div class="param-cell" data-state="error">
+        <div class="param-head"><span><span class="mono">05.04</span> 岗位</span><span class="param-code">[ERR] F-03</span></div>
+        <div class="param-val"><span>物资搬运</span><span class="drop-btn">▾</span></div>
+        <div class="param-err">吕逗号报名时说 <span class="mono">05.04</span> 来不了</div>
+      </div>
+      <div class="param-cell" data-state="disabled">
+        <div class="param-head"><span><span class="mono">05.02</span> 岗位（已结束）</span><span class="param-code">HATCH · LOCK</span></div>
+        <div class="param-val"><span>入口引导</span><span class="drop-btn">▾</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-component="选择控件">
+  <div class="sheet">
+    <div class="ruler-top"><span>SW</span><span>A · FLAGS</span><span>B · MODE</span><span>C · REG</span><span>D · BIT</span></div>
+    <div class="sheet-body">
+      <div class="ruler-side"><span>01</span><span>02</span></div>
+      <div class="sheet-content">
+        <div class="row" style="gap:24px">
+          <span class="choice"><span class="sq"></span>只看冲突</span>
+          <span class="choice" data-state="selected"><span class="sq"></span>宋书签</span>
+          <span class="choice" data-state="focus"><span class="sq"></span>程墨点</span>
+          <span class="choice" data-state="disabled"><span class="sq"></span>周书脊</span>
+        </div>
+        <div class="row" style="gap:24px">
+          <span class="choice" data-state="selected"><span class="reticle"></span>按日期</span>
+          <span class="choice"><span class="reticle"></span>按岗位</span>
+          <span class="choice" data-state="selected"><span class="bin-sw"><i>0</i><i>1</i></span>发通知前先预览</span>
+          <span class="choice"><span class="bin-sw"><i>0</i><i>1</i></span>只看我负责的岗位</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-component="分段控件与标签页">
+  <div class="sheet">
+    <div class="ruler-top"><span>IX</span><span>A · FILTER</span><span>B · DOSSIER</span><span>C · DATE</span><span>D · REV</span></div>
+    <div class="sheet-body">
+      <div class="ruler-side"><span>01</span><span>02</span></div>
+      <div class="sheet-content">
+        <div class="row">
+          <span class="seg-strip">
+            <span data-state="selected">全部 <span class="mono">36</span></span>
+            <span data-state="hover">待确认 <span class="mono">4</span></span>
+            <span>已确认 <span class="mono">31</span></span>
+            <span>冲突 <span class="mono">1</span></span>
+          </span>
+        </div>
+        <div class="row">
+          <div class="dossier-tabs">
+            <span class="dtab" data-state="selected">01 // 05.02</span>
+            <span class="dtab">02 // 05.03</span>
+            <span class="dtab" data-state="focus">03 // 05.04</span>
+            <span class="dtab">04 // 05.05</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-component="导航">
+  <div class="sheet">
+    <div class="title-shell">
+      <div class="nav-left">
+        <div class="doc-head">
+          <strong>河岸图书节 <span class="mono">2027</span></strong>
+          <span class="mono" style="font-size:11px;color:var(--color-ink-subtle)">SPEC-DL04 // ROSTER</span>
+        </div>
+        <nav class="dossier-tabs flush">
+          <a class="dtab" data-state="selected">01 // 志愿者排班</a>
+          <a class="dtab" data-state="hover">02 // 岗位名额</a>
+          <a class="dtab">03 // 通知记录 <span class="tb-count">03</span></a>
+        </nav>
+      </div>
+      <div class="title-block">
+        <div class="tb-cell"><small>DOC NO.</small><b>DL-2027</b></div>
+        <div class="tb-cell"><small>REV</small><b>R04</b></div>
+        <div class="tb-cell"><small>SHEET</small><b>01 / 01</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-component="表格行">
+  <div class="sheet">
+    <div class="ruler-top"><span>#</span><span>A · ROSTER</span><span>B · D1–D2</span><span>C · D3–D4</span><span>D · STATUS</span></div>
+    <div class="ledger-tbl">
+      <div class="lrow lhead"><span>ID</span><span>姓名</span><span>05.02</span><span>05.03</span><span>05.04</span><span>05.05</span><span>状态</span></div>
+      <div class="lrow"><span>01</span><span>宋书签</span><span>入口引导</span><span>入口引导</span><span class="void">—</span><span class="void">—</span><span><span class="stamp-tag ok"><span class="code">OK</span>已确认</span></span></div>
+      <div class="lrow" data-state="hover"><span>02</span><span>程墨点</span><span>入口引导</span><span class="void">—</span><span class="void">—</span><span class="void">—</span><span><span class="stamp-tag wait"><span class="code">WT</span>待确认</span></span></div>
+      <div class="lrow" data-state="selected"><span>03</span><span>周书脊</span><span class="void">—</span><span>入口引导</span><span class="void">—</span><span class="void">—</span><span><span class="stamp-tag wait"><span class="code">WT</span>待确认</span></span></div>
+      <div class="lrow"><span>04</span><span>吕逗号</span><span class="void">—</span><span>物资搬运</span><span class="err-cell">物资搬运</span><span class="void">—</span><span><span class="stamp-tag bad"><span class="code">ER</span>冲突</span></span></div>
+      <div class="lrow ltotal"><span>Σ</span><span>TOTALS</span><span>02</span><span>03</span><span>01</span><span>00</span><span>04 ROWS</span></div>
+    </div>
+  </div>
+</div>
+
+<div data-component="徽标与状态标签">
+  <div class="sheet">
+    <div class="ruler-top"><span>ST</span><span>A · PASS</span><span>B · WARN</span><span>C · ERR</span><span>D · CALIPER</span></div>
+    <div class="sheet-body">
+      <div class="ruler-side"><span>01</span></div>
+      <div class="sheet-content">
+        <div class="row" style="gap:14px">
+          <span class="stamp-tag ok"><span class="code">[OK]</span>已确认</span>
+          <span class="stamp-tag wait"><span class="code">[WAIT]</span>待确认</span>
+          <span class="stamp-tag bad"><span class="code">[ERR]</span>冲突</span>
+          <div class="caliper-wrap">
+            <div class="caliper" aria-hidden="true"><span class="fill"></span><span class="needle"></span></div>
+            <span class="mono" style="font-size:12px">5/6 · 剩 1 个名额</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-component="提示">
+  <div class="sheet">
+    <div class="notice-strip">
+      <span class="notice-code">WARN // 01</span>
+      <span class="notice-msg"><span class="mono">05.02</span> 签售协助只剩 <span class="mono">1</span> 个名额。</span>
+      <a class="notice-act">去调整 →</a>
+    </div>
+    <p class="inline-spec"><span class="mono" style="color:var(--color-info)">[INFO]</span> 批量确认只对待确认的志愿者起作用。</p>
+  </div>
+</div>
+
+<div data-component="弹层">
+  <div class="row">
+    <div class="stage">
+      <div class="scrim"></div>
+      <div class="spec-dialog" role="dialog" aria-label="调整排班">
+        <div class="sd-head">
+          <span class="tag">FORM-04</span>
+          <h4>调整排班 · 吕逗号</h4>
+          <button class="sd-close" type="button" aria-label="关闭">×</button>
+        </div>
+        <div class="param-cell single" data-state="error">
+          <div class="param-head"><span><span class="mono">05.04</span> 岗位</span><span class="param-code">[ERR] F-03</span></div>
+          <div class="param-val"><span>物资搬运</span><span class="drop-btn">▾</span></div>
+          <div class="param-err">吕逗号报名时说 <span class="mono">05.04</span> 来不了</div>
+        </div>
+        <div class="sd-foot">
+          <button class="sbtn" type="button"><span class="txt">取消</span></button>
+          <button class="sbtn primary" type="button"><span class="idx">01</span><span class="txt">保存</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="stage" style="height:190px">
+      <div class="scrim"></div>
+      <div class="spec-drawer" role="dialog" aria-label="志愿者详情">
+        <div class="sd-head" style="grid-template-columns:auto 1fr">
+          <span class="tag">P-02</span>
+          <h4>志愿者详情 · 程墨点</h4>
+        </div>
+        <div class="kv"><span>SIGNUP</span><span>报名日期 <span class="mono">05.02、05.03</span></span></div>
+        <div class="kv"><span>ASSIGN</span><span>现在 <span class="mono">05.02</span> 入口引导，待确认</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-component="面板与卡片">
+  <div class="sheet">
+    <div class="ruler-top"><span>KPI</span><span>A · SLOT-01</span><span>B · CALIPER</span><span>C · SLOT-02</span><span>D · FULL</span></div>
+    <div class="shared-panels">
+      <div class="sp-cell">
+        <div class="sp-head"><span>SPEC-A // 05.02 签售协助</span><span>TOL 83%</span></div>
+        <div class="sp-body">
+          <div class="sp-num"><span>已排 <b>5</b> / 6</span><span class="mono">P01</span></div>
+          <div class="caliper" style="width:100%" aria-hidden="true"><span class="fill" style="width:83%"></span><span class="needle" style="left:83%"></span></div>
+        </div>
+      </div>
+      <div class="sp-cell">
+        <div class="sp-head"><span>SPEC-B // 05.03 儿童阅读角</span><span>TOL 100%</span></div>
+        <div class="sp-body">
+          <div class="sp-num"><span>已排 <b>4</b> / 4</span><span class="mono">P02</span></div>
+          <div class="caliper" style="width:100%" aria-hidden="true"><span class="fill" style="width:100%"></span><span class="needle" style="left:100%"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-component="加载与空状态">
+  <div class="sheet">
+    <div class="shared-panels">
+      <div class="sp-cell" aria-busy="true">
+        <div class="sp-head"><span>SYNC // BUFFER</span><span>WAIT</span></div>
+        <div class="sp-body">
+          <span style="font-size:var(--size-ui-label);color:var(--color-ink-muted)">正在载入名单</span>
+          <div class="tick-load"></div>
+          <div class="tick-load" style="width:78%"></div>
+          <div class="tick-load" style="width:90%"></div>
+        </div>
+      </div>
+      <div class="sp-cell">
+        <div class="sp-head"><span>NULL // ISOLATED</span><span>00</span></div>
+        <div class="sp-body">
+          <div class="null-zone">
+            <div class="null-box">
+              <p style="margin-bottom:10px">没有符合条件的志愿者</p>
+              <button class="sbtn" type="button"><span class="idx">CLR</span><span class="txt">清除筛选</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-component="操作结果">
+  <div class="sheet">
+    <div class="ruler-top"><span>LOG</span><span>A · CODE</span><span>B · LEDGER ENTRY</span><span>C · CHECK</span><span>D · UTC</span></div>
+    <div class="audit-wrap">
+      <div class="audit-row ok"><span class="st">[PASS]</span><span class="msg">已保存吕逗号的排班，状态变回待确认。</span><span class="tm">14:20</span></div>
+      <div class="audit-row bad"><span class="st">[FAIL]</span><span class="msg">没有保存：05.03 儿童阅读角已满。</span><span class="tm">14:21</span></div>
+    </div>
+  </div>
+</div>

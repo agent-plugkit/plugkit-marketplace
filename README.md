@@ -6,7 +6,7 @@ The official plugin marketplace maintained by the Agent Plugkit organization.
 
 Musekit 把「风格」和「场景制作」分成两层：
 
-- **风格库**由 `musepool` 管理：Seed 是按设计元素分类的可复用单元（配色、字体、网格、间距、形态、手法等），Template 是由 Seed 组合而成的风格（目前有新瑞士国际主义、日式留白、编辑衬线、新粗野主义、双色印版、报纸大版、雾面网格、隔纱、光场 9 种，均已验收为 verified），写明精神、文法、各场景适配与常见误用；17 个真实作品的拆解记录作为范例（14 个来自 0.x 的 seed，3 个随报纸大版新增）。musepool 按场景检索或组合风格，并解析成一份 `style.md`。
+- **风格库**由 `musepool` 管理：Seed 是按设计元素分类的可复用单元（配色、字体、网格、间距、形态、手法等），Template 是由 Seed 组合而成的风格（含新瑞士国际主义、日式留白、编辑衬线、新粗野主义、双色印版、报纸大版、雾面网格、隔纱、光场、精密机身、规格图册 11 种风格；其中雾面网格、隔纱、光场、精密机身、规格图册支持 Light/Dark 双主题），写明精神、文法、各场景适配与常见误用；17 个真实作品的拆解记录作为范例（14 个来自 0.x 的 seed，3 个随报纸大版新增）。musepool 按场景检索或组合风格，并解析成一份 `style.md`。
 - **场景工作流**负责制作：先写场景 Brief，再从 musepool 取 `style.md`，选结构原型、用风格文法排版，制作后按共享的评审循环检查。用户的品牌规范或既有设计系统会被整理成同形的风格。
 
 | Skill | 用途 |
@@ -117,17 +117,18 @@ directory.”) The result is a self-contained `.html` with a built-in layout edi
 | --- | --- |
 | Open or edit a delivered diagram `.html` | A desktop Chrome or Edge; nothing to install |
 | Package diagrams (`diagram-design`), search and resolve styles (`musepool`) | Python 3 |
-| Export diagram PNGs and run the browser checks | Node.js 20+, Playwright in the working directory, and a Chromium browser |
+| Export diagram PNGs and run the browser checks | Node.js 20+, Playwright (in the working directory or shared `~/.cache/musekit`), and a Chromium browser |
 | Other skills | The agent's own tools; a browser when the agent previews pages |
 
-Install the PNG dependencies in the directory where the agent works:
+Install the PNG / browser-check dependencies once in the user-level shared cache (keeps non-Node working directories clean; scripts still prefer project-local Playwright when present):
 
 ```bash
-[ -f package.json ] || npm init -y >/dev/null && npm install --no-save playwright && npx playwright install chromium
+mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/musekit" && (cd "${XDG_CACHE_HOME:-$HOME/.cache}/musekit" && ([ -f package.json ] || npm init -y >/dev/null) && npm install --no-save playwright && npx playwright install chromium)
 ```
 
 The `npm init -y` step only runs when the directory has no `package.json`: npm 9 refuses to install
-there (`Tracker "idealTree" already exists`). An existing `package.json` is left unchanged.
+there (`Tracker "idealTree" already exists`). You can also override the shared cache path via
+`MUSEKIT_CACHE_DIR` or install Playwright directly in your working directory.
 
 On a fresh Linux machine, `npx playwright install --with-deps chromium` also installs the system
 libraries Chromium needs (requires sudo). When these are missing, the diagram is still delivered as
@@ -137,8 +138,8 @@ HTML and the command prints the exact fix.
 
 ### `PNG not exported: ... Playwright is not installed`
 
-Run the printed fix in the working directory shown, then ask the agent to export again:
-`[ -f package.json ] || npm init -y >/dev/null && npm install --no-save playwright && npx playwright install chromium`.
+Run the one-time shared cache setup (or install in the working directory), then ask the agent to export again:
+`mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/musekit" && (cd "${XDG_CACHE_HOME:-$HOME/.cache}/musekit" && ([ -f package.json ] || npm init -y >/dev/null) && npm install --no-save playwright && npx playwright install chromium)`.
 
 ### `PNG not exported: ... its browser has not been downloaded`
 

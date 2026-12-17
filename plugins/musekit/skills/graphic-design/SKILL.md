@@ -1,6 +1,6 @@
 ---
 name: graphic-design
-description: 制作海报、封面、社媒图等单页平面作品：写场景 Brief，从 musepool 取风格，选构图原型，用排版或生图完成并评审。
+description: 制作海报、封面、社媒图等单页平面作品：写场景 Brief，从 musepool 取风格，选构图原型，用排版或生图完成并评审。（graphic design, poster, cover, social card）
 ---
 
 # Graphic Design
@@ -12,6 +12,7 @@ description: 制作海报、封面、社媒图等单页平面作品：写场景 
 - 单页、固定画布的作品：海报、封面、社媒图、题图和单张插画，用排版、生图或两者混合完成。
 - 多页、按顺序讲的作品交给 `slides-design`；关系、流程和科学过程示意交给 `diagram-design`；位置由数值决定的图交给 `data-figure`。
 - 一篇文章要配多张图时，由 `article-illustration` 编排后再交过来。
+- **快速草稿档**：用户明确要求「先快速看个草图/初稿」时，可跳过 `facts.txt` 与完整机检循环，快速交付初稿与 `style.md`，并在交付说明里写明未执行视觉机检。
 
 ## Brief → 风格 → 结构 → 制作 → 评审
 
@@ -27,7 +28,7 @@ description: 制作海报、封面、社媒图等单页平面作品：写场景 
 2. **取风格。** Brief 写完后再取，用户点名了风格也一样：变体和约束要从 Brief 里来。带着场景 `graphic`、Brief 里的气质和约束调用 `musepool`，得到作品目录里的 `style.md`，按[使用 style.md](../../references/style.md)使用；Brief 要了数据色板时加 `--with data`。完成标准：`style.md` 已写出，变体已定，frontmatter 的 `color-groups` 和 Brief 要的颜色组一致。
 3. **选结构并用文法排它。** 从[结构原型](references/structures.md)中按内容选一个，列出它的区域和阅读顺序。再按 style.md 的文法和本场景适配，决定每个区域占哪几栏、对齐在哪条轴、层级靠什么建立、留白落在哪里。完成标准：每个区域的栏位、尺寸级别和阅读次序都已定下。不需要写成文件，交付说明里用几句话交代栏位决定。
 4. **选路线并制作。** 按[制作路线](references/methods.md)判断排版优先、生图优先还是混合，然后制作。完成标准：HTML 作品按目标尺寸完成，PNG 由第 5 步的检查脚本导出；生图作品已经导出目标尺寸的文件。
-5. **评审。** 按[评审循环](../../references/critique.md#评审循环)检查。HTML 作品先跑插件的检查脚本（插件根目录是本文件往上两级；在能解析 Playwright 的目录里运行，缺少时它会打印安装命令）：
+5. **评审。** 按[评审循环](../../references/critique.md#评审循环)检查。HTML 作品先跑插件的检查脚本（插件根目录是本文件往上两级；优先解析当前目录的 Playwright，未安装时自动回退至 `~/.cache/musekit`，缺少时打印安装命令）：
 
    ```bash
    node <插件根>/scripts/inspect_page.mjs poster.html --canvas 1080x1440 --facts facts.txt

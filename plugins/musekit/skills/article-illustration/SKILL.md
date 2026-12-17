@@ -1,6 +1,6 @@
 ---
 name: article-illustration
-description: 为一整篇文章编排配图。识别已有 Mermaid 和确实帮助理解的图位，确认方案后交给图解、平面或数据图 Skill 制作，并把 PNG 插入不改原文的副本。用于「美化这篇文章」「给文章配图」「为文章安排插图」。不接单张封面、单张架构图、单张数据图，也不做公众号排版。
+description: 为一整篇文章编排配图。识别已有 Mermaid 和确实帮助理解的图位，确认方案后交给图解、平面或数据图 Skill 制作，并把 PNG 插入不改原文的副本。用于「美化这篇文章」「给文章配图」「为文章安排插图」。不接单张封面、单张架构图、单张数据图，也不做公众号排版。（article illustration, blog figures, markdown diagrams）
 ---
 
 # Article Illustration

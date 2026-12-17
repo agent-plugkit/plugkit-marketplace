@@ -1,6 +1,6 @@
 ---
 name: slides-design
-description: 制作演示文稿（幻灯片、讲稿配图、汇报 deck）：写讲述节奏的 Brief，从 musepool 取风格，按页型排每一页，做成可翻页的 HTML 并导出 PDF 与逐页 PNG，再评审整份。不做可编辑的 .pptx、Keynote 或 Google Slides 文件。
+description: 制作演示文稿（幻灯片、讲稿配图、汇报 deck）：写讲述节奏的 Brief，从 musepool 取风格，按页型排每一页，做成可翻页的 HTML 并导出 PDF 与逐页 PNG，再评审整份。不做可编辑的 .pptx、Keynote 或 Google Slides 文件。（slides, presentation deck, pitch deck）
 ---
 
 # Slides Design
@@ -11,6 +11,7 @@ description: 制作演示文稿（幻灯片、讲稿配图、汇报 deck）：�
 
 - 多页、按一条讲述线推进的作品：现场分享、汇报和讲稿配图。
 - 单页作品交给 `graphic-design`；要单独交付的数据图或图解交给 `data-figure`、`diagram-design`。
+- **快速草稿档**：用户明确要求「先快速看个大纲/初稿」时，可先交付页序表或 HTML 初稿与 `style.md`，跳过 PDF/逐页 PNG 导出与完整评审，并在交付说明里写明未执行视觉机检。
 
 ## Brief → 风格 → 页序 → 制作 → 评审
 
@@ -27,7 +28,7 @@ description: 制作演示文稿（幻灯片、讲稿配图、汇报 deck）：�
 2. **取风格。** Brief 写完后再取，用户点名了风格也一样：变体和约束要从 Brief 里来。带着场景 `slides`、Brief 里的气质和约束调用 `musepool`，得到作品目录里的 `style.md`，按[使用 style.md](../../references/style.md)使用；Brief 要了额外的颜色组时，用 `--with data` 或 `--with interface` 加上，两组都要就都加。完成标准：`style.md` 已写出，变体已定，frontmatter 的 `color-groups` 和 Brief 要的颜色组一致。
 3. **排页序，再用文法排每一页。** 先写一张页序表：每页一行，写页型和这一页要说的那一句话（页标题尽量写成断言）。页型从[页型原型](references/structures.md)里选，按讲述线安排节奏。再按 style.md 的文法和本场景适配，为每种页型定下区域的栏位、对齐轴、层级和留白；同一页型在整份里用同一套区域位置。页型原型和本场景适配说法不同时（要点编不编号、出处放在哪里），以适配为准。完成标准：页序表写完，每种页型的栏位已定。页序表写在对话里，交付说明里附上。
 4. **制作。** 按[制作方法](references/methods.md)从起始模板开始，每页一个 `<section class="slide">`，接入 style.md 的变量和字体。完成标准：HTML 能在浏览器里翻完全部页。起始模板的骨架和翻页脚本没改动时，翻页已由插件的测试覆盖，不用另写脚本验证。
-5. **评审。** 按[评审循环](../../references/critique.md#评审循环)检查。先跑插件的检查脚本（插件根目录是本文件往上两级；在能解析 Playwright 的目录里运行，缺少时它会打印安装命令）：
+5. **评审。** 按[评审循环](../../references/critique.md#评审循环)检查。先跑插件的检查脚本（插件根目录是本文件往上两级；优先解析当前目录的 Playwright，未安装时自动回退至 `~/.cache/musekit`，缺少时打印安装命令）：
 
    ```bash
    node <插件根>/scripts/inspect_page.mjs deck.html --canvas 1920x1080 --slides .slide --facts facts.txt

@@ -23,6 +23,7 @@
  * 输出一行 JSON：尺寸、前景占画面的比例、写出的文件。
  */
 import { readFile, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -107,10 +108,28 @@ async function compose({ photo, mask, threshold, feather, check }) {
   return result;
 }
 
+export function playwrightCacheDir(env = process.env, platform = process.platform) {
+  if (env.MUSEKIT_CACHE_DIR !== undefined) return env.MUSEKIT_CACHE_DIR;
+  if (env.XDG_CACHE_HOME) return join(env.XDG_CACHE_HOME, "musekit");
+  if (platform === "win32" && env.LOCALAPPDATA) return join(env.LOCALAPPDATA, "musekit", "Cache");
+  return join(homedir(), ".cache", "musekit");
+}
+
+export function loadPlaywright(env = process.env) {
+  try {
+    return createRequire(join(process.cwd(), "package.json"))("playwright");
+  } catch {}
+  const cache = playwrightCacheDir(env);
+  if (cache) {
+    try {
+      return createRequire(join(cache, "package.json"))("playwright");
+    } catch {}
+  }
+  throw new Error("Playwright is unavailable in this working directory or the shared Musekit cache.");
+}
+
 export async function cutout(opts) {
-  const require = createRequire(join(process.cwd(), "package.json"));
-  let chromium;
-  try { ({ chromium } = require("playwright")); } catch { throw new Error("Playwright is unavailable in this working directory."); }
+  const { chromium } = loadPlaywright();
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
@@ -130,7 +149,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
   } catch (error) {
     console.error(error.message);
     if (/Playwright is unavailable/.test(error.message))
-      console.error("Fix: [ -f package.json ] || npm init -y >/dev/null && npm install --no-save playwright && npx playwright install chromium");
+      console.error('Fix: mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/musekit" && (cd "${XDG_CACHE_HOME:-$HOME/.cache}/musekit" && ([ -f package.json ] || npm init -y >/dev/null) && npm install --no-save playwright && npx playwright install chromium)');
     process.exitCode = 1;
   }
 }

@@ -181,11 +181,73 @@ class MuseError(Exception):
 
 # ---------------------------------------------------------------- YAML 子集
 
+def _strip_quoted_trailing_comment(text: str) -> str:
+    """带引号的字符串或行内列表/映射后面可以跟合法的 YAML 行尾注释（# ...），先剥离再解析。"""
+    if not text:
+        return text
+    if text[0] in "\"'":
+        q = text[0]
+        i = 1
+        while i < len(text):
+            ch = text[i]
+            if q == '"' and ch == "\\" and i + 1 < len(text):
+                i += 2
+                continue
+            if ch == q:
+                if q == "'" and i + 1 < len(text) and text[i + 1] == "'":
+                    i += 2
+                    continue
+                rest = text[i + 1:].strip()
+                if not rest or rest.startswith("#"):
+                    return text[:i + 1]
+                return text
+            i += 1
+        return text
+    if text[0] in "[{":
+        close = "]" if text[0] == "[" else "}"
+        depth, quote, i = 0, "", 0
+        while i < len(text):
+            ch = text[i]
+            if quote:
+                if quote == '"' and ch == "\\" and i + 1 < len(text):
+                    i += 2
+                    continue
+                if ch == quote:
+                    quote = ""
+            elif ch in "\"'":
+                quote = ch
+            elif ch == text[0]:
+                depth += 1
+            elif ch == close:
+                depth -= 1
+                if depth == 0:
+                    rest = text[i + 1:].strip()
+                    if not rest or rest.startswith("#"):
+                        return text[:i + 1]
+                    return text
+            i += 1
+    return text
+
+
 def _scalar(text: str):
-    text = text.strip()
+    text = _strip_quoted_trailing_comment(text.strip())
+    if text in ("|", ">", "|-", ">-", "|+", ">+"):
+        raise MuseError("frontmatter 不支持 YAML 多行块标量（| 或 >），请改写成单行加引号的字符串")
     if text.startswith("[") and text.endswith("]"):
         inner = text[1:-1].strip()
         return [] if not inner else [_scalar(part) for part in _split_flow(inner)]
+    if text.startswith("{") and text.endswith("}"):
+        inner = text[1:-1].strip()
+        if not inner:
+            return {}
+        mapping = {}
+        for part in _split_flow(inner):
+            pair = _split_key(part)
+            if not pair:
+                raise MuseError(f"无法解析的行内映射项：{part}")
+            k, v = pair
+            mapping[k] = _scalar(v) if v else None
+        return mapping
     if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
         return json.loads(text) if text[0] == '"' else text[1:-1].replace("''", "'")
     if text in ("null", "~", ""):
@@ -196,28 +258,38 @@ def _scalar(text: str):
         return int(text)
     if re.fullmatch(r"-?\d+\.\d+", text):
         return float(text)
-    if text == "{}":
-        return {}
     if " #" in text:
         raise MuseError(f"含 # 的值要加引号：{text}")
     return text
 
 
 def _split_flow(text: str) -> list[str]:
-    parts, current, quote = [], "", ""
-    for char in text:
+    parts, current, quote, depth = [], "", "", 0
+    i = 0
+    while i < len(text):
+        char = text[i]
         if quote:
             current += char
-            if char == quote:
+            if quote == '"' and char == "\\" and i + 1 < len(text):
+                i += 1
+                current += text[i]
+            elif char == quote:
                 quote = ""
         elif char in "\"'":
             quote = char
             current += char
-        elif char == ",":
+        elif char in "[{":
+            depth += 1
+            current += char
+        elif char in "]}":
+            depth = max(0, depth - 1)
+            current += char
+        elif char == "," and depth == 0:
             parts.append(current)
             current = ""
         else:
             current += char
+        i += 1
     parts.append(current)
     return [part.strip() for part in parts]
 
@@ -990,6 +1062,40 @@ def cmd_list(args, lib: Library):
             print(f"{entry['id']}  {entry['category']}  —  {gist[:90]}")
 
 
+# 中英常见设计气质词同义扩展：无命中时仍回显封闭词表，这里只补充最高频的自然说法。
+SEARCH_ALIASES: dict[str, tuple[str, ...]] = {
+    "极简": ("克制", "留白", "minimal"),
+    "简约": ("克制", "留白", "minimal"),
+    "minimalist": ("minimal", "克制"),
+    "minimalism": ("minimal", "克制"),
+    "现代": ("当代", "秩序", "理性", "modern"),
+    "modern": ("当代", "swiss", "minimal"),
+    "科技": ("仪器感", "工程", "理性", "tech", "blueprint"),
+    "技术": ("仪器感", "工程", "理性", "tech", "blueprint"),
+    "活泼": ("好玩", "活力", "年轻", "playful"),
+    "俏皮": ("好玩", "playful"),
+    "brutalist": ("brutal", "新粗野"),
+    "文艺": ("文学", "人文", "诗意", "literary"),
+    "复古": ("复古而不旧", "印刷", "print", "newspaper"),
+    "vintage": ("复古而不旧", "print"),
+    "retro": ("复古而不旧", "risograph"),
+    "商务": ("可信", "机构感", "秩序", "saas", "workspace"),
+    "企业": ("机构感", "可信", "秩序", "saas", "workspace"),
+    "后台": ("任务导向", "工作台", "saas", "dashboard"),
+    "仪表盘": ("任务导向", "工作台", "仪器感", "dashboard"),
+    "暗黑": ("dark", "深色"),
+    "暗色": ("dark", "深色"),
+    "夜间": ("dark", "深色"),
+}
+DARK_WORDS = {"深色", "暗黑", "暗色", "夜间", "dark", "night"}
+
+
+def _supports_dark(item) -> bool:
+    variants = item.get("variants") or {}
+    options = variants.get("options") or []
+    return "dark" in options or "dusk" in options or "dark" in scheme_axis(item)
+
+
 def cmd_search(args, lib: Library):
     words = [word.lower() for word in args.words]
     pool = lib.seeds.values() if args.seeds else lib.templates.values()
@@ -998,13 +1104,32 @@ def cmd_search(args, lib: Library):
         if args.scene and args.scene not in item.get("scenes", []):
             continue
         # 名称与气质词是策展人写下的定位，命中权重高于正文里的偶然出现。
-        label = " ".join([item.get("name", ""), item.get("name_en", ""), item.get("family", ""),
+        label = " ".join([item.get("id", ""), item.get("name", ""), item.get("name_en", ""), item.get("family", ""),
                           " ".join(map(str, item.get("mood", []) + item.get("affinity", [])))]).lower()
         body = item["_body"].lower()
-        hits = [word for word in words if word in label or word in body]
+        dark_capable = not args.seeds and _supports_dark(item)
+        score = 0
+        hits = []
+        for word in words:
+            if word in DARK_WORDS and not args.seeds:
+                if dark_capable:
+                    score += 4
+                    hits.append(f"{word}（深色外观）")
+                continue
+            if word in label:
+                score += 3
+                hits.append(word)
+                continue
+            alias_hit = next((target for target in SEARCH_ALIASES.get(word, ()) if target in label), None)
+            if alias_hit:
+                score += 2
+                hits.append(f"{word}→{alias_hit}")
+                continue
+            if word in body:
+                score += 1
+                hits.append(word)
         if words and not hits:
             continue
-        score = sum(3 if word in label else 1 for word in hits)
         verified = item.get("status") == "verified"
         # 同分时，已经写了本场景适配的风格排在前面：「直接做取第一名」不该取到要推导的那个。
         adapted = bool(args.scene and not args.seeds
@@ -1319,10 +1444,21 @@ def cmd_resolve(args, lib: Library):
         elif auto:
             out += [none_near_error_note(dark_error, "深色下"), ""]
     out += ["## 字体", ""]
+    font_source = getattr(args, "font_source", "default") or "default"
     for font in used_fonts(lib, values):
-        links = f"网页加载 {font['css']}" if font.get("css") else "无网页加载地址，本地安装使用"
+        mirrors = font.get("mirrors") or []
+        if font_source == "mirror" and mirrors:
+            primary = "、".join(mirrors)
+            fallback_note = f"（官方：{font['css']}）" if font.get("css") else ""
+            links = f"网页加载 {primary}{fallback_note}"
+        elif font.get("css"):
+            mirror_note = f"（镜像：{'、'.join(mirrors)}）" if mirrors else ""
+            links = f"网页加载 {font['css']}{mirror_note}"
+        else:
+            links = "无网页加载地址，本地安装使用"
         out.append(f"- {font['family']}（{font.get('license', font['kind'])}）：{links}；下载 {font.get('download', '无')}。")
-    out += ["", "要离线、内嵌或自包含时，从下载地址取字体文件，自己写 `@font-face`，`font-family` 用字体栈里的名字。"
+    out += ["", "Google Fonts 受限或超时时，改用上面列出的镜像 CSS 地址（按字重分文件的镜像按实际用到的字重逐个引入），或在解析时传 `--font-source mirror`。",
+            "要离线、内嵌或自包含时，从下载地址取字体文件，自己写 `@font-face`，`font-family` 用字体栈里的名字。"
             "可变字体（文件名带 `[wght]` 这类轴）写一条，`font-weight` 写它支持的范围（如 `100 900`），各个字重才都对应到这个文件。"
             "静态字体每个字重一个文件、各写一条，`font-weight` 写这个文件的字重，以字体里的 "
             "`usWeightClass` 为准（通常 Regular 400、Medium 500、SemiBold 600、Bold 700、ExtraBold 800、Black 900）；"
@@ -1612,7 +1748,7 @@ def components_markup(template, baseline: bool = False) -> str:
     return path.read_text(encoding="utf-8") if path and path.exists() else ""
 
 
-def specimen_html(lib: Library, template, variant: str | None, scheme: str | None = None, baseline: bool = False) -> str:
+def specimen_html(lib: Library, template, variant: str | None, scheme: str | None = None, baseline: bool = False, font_source: str = "default") -> str:
     values, roles, owner, variant = template_tokens(lib, template, None, variant, None, scheme)
     # 界面色另取一份：色彩一节只列基础色，界面色一节用它画状态色和其他界面色。
     full, full_roles, full_owner, _ = template_tokens(lib, template, None, variant, ("base", "interface"), scheme)
@@ -1659,7 +1795,14 @@ def specimen_html(lib: Library, template, variant: str | None, scheme: str | Non
                   for c, seed in ((c, lib.seed(s, template)) for c, s in template["seeds"].items())
                   if seed["nature"] == "rule"],
     }
-    links = "\n".join(f'<link rel="stylesheet" href="{f["css"]}">' for f in used_fonts(lib, values) if f.get("css"))
+    link_urls = []
+    for f in used_fonts(lib, values):
+        mirrors = f.get("mirrors") or []
+        if font_source == "mirror" and mirrors:
+            link_urls.extend(mirrors)
+        elif f.get("css"):
+            link_urls.append(f["css"])
+    links = "\n".join(f'<link rel="stylesheet" href="{url}">' for url in link_urls)
     css = "\n".join(css_variables(lib, full, full_owner))
     page = SPECIMEN.read_text(encoding="utf-8")
     return (page.replace("__FONT_LINKS__", links).replace("__CSS_VARS__", css)
@@ -1759,7 +1902,10 @@ def cmd_fit(args, lib: Library):
 
 def cmd_specimen(args, lib: Library):
     template = lib.template(args.template)
-    Path(args.out).write_text(specimen_html(lib, template, args.variant, args.scheme, args.baseline), encoding="utf-8")
+    Path(args.out).write_text(
+        specimen_html(lib, template, args.variant, args.scheme, args.baseline, getattr(args, "font_source", "default") or "default"),
+        encoding="utf-8",
+    )
     print(f"已写入 {args.out}")
 
 
@@ -2402,6 +2548,8 @@ def main(argv=None) -> int:
                    help="声明了深浅轴的风格只取一种外观：light 或 dark；不给时 web 跟随系统，其他场景取 light")
     p.add_argument("--with", dest="groups", action="append", choices=("interface", "data"),
                    help="在场景默认的颜色组之外再取一组，可重复：interface（界面色）、data（数据色板）")
+    p.add_argument("--font-source", choices=("default", "mirror"), default="default",
+                   help="网页字体加载源：default（默认官方 CSS，附镜像地址）或 mirror（优先用镜像 CSS）")
     p.add_argument("--out")
     p = sub.add_parser("compose", help="把一组 seed 组合成 draft template")
     p.add_argument("--id", required=True)
@@ -2431,6 +2579,8 @@ def main(argv=None) -> int:
     p.add_argument("--variant")
     p.add_argument("--scheme", choices=SCHEME_VARIANTS, help="声明了深浅轴的风格：画 light 或 dark 那一套")
     p.add_argument("--baseline", action="store_true", help="组件一节画基准片段（零号），用这个风格的 token，供去色对照")
+    p.add_argument("--font-source", choices=("default", "mirror"), default="default",
+                   help="网页字体加载源：default（默认官方 CSS）或 mirror（优先用镜像 CSS）")
     p.add_argument("--out", required=True)
     p = sub.add_parser("check", help="机检字体、seed 与 template")
     p.add_argument("paths", nargs="*")

@@ -5,6 +5,7 @@
 // It never judges the design: every finding is a lead for the visual review.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { realpathSync } from "node:fs";
+import { homedir } from "node:os";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -256,13 +257,38 @@ export function readFacts(text) {
   return text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
 }
 
+const SHARED_CACHE_SETUP =
+  'mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/musekit" && (cd "${XDG_CACHE_HOME:-$HOME/.cache}/musekit" && ([ -f package.json ] || npm init -y >/dev/null) && npm install --no-save playwright';
+
+export function playwrightCacheDir(env = process.env, platform = process.platform) {
+  if (env.MUSEKIT_CACHE_DIR !== undefined) return env.MUSEKIT_CACHE_DIR;
+  if (env.XDG_CACHE_HOME) return join(env.XDG_CACHE_HOME, "musekit");
+  if (platform === "win32" && env.LOCALAPPDATA) return join(env.LOCALAPPDATA, "musekit", "Cache");
+  return join(homedir(), ".cache", "musekit");
+}
+
+export function loadPlaywright(env = process.env) {
+  try {
+    return createRequire(join(process.cwd(), "package.json"))("playwright");
+  } catch {}
+  const cache = playwrightCacheDir(env);
+  if (cache) {
+    try {
+      return createRequire(join(cache, "package.json"))("playwright");
+    } catch {}
+  }
+  throw new Error("Playwright is unavailable in this working directory or the shared Musekit cache.");
+}
+
 export function environmentFailure(message, browser = "chromium") {
   const where = `run in ${process.cwd()}`;
   if (/Playwright is unavailable/.test(message))
     return {
       cause: "playwright-missing",
-      message: "Rendering needs Node.js, Playwright and a Chromium browser; Playwright is not installed in this working directory.",
-      fix: `[ -f package.json ] || npm init -y >/dev/null && npm install --no-save playwright && npx playwright install chromium   # ${where}`,
+      message: "Rendering needs Node.js, Playwright and a Chromium browser; Playwright is not installed in this working directory or the shared Musekit cache.",
+      fix: browser === "chromium"
+        ? `${SHARED_CACHE_SETUP} && npx playwright install chromium)   # one-time shared cache; or install in ${process.cwd()}`
+        : `${SHARED_CACHE_SETUP})   # one-time shared cache; or install in ${process.cwd()}`,
     };
   if (/Executable doesn't exist|distribution.*not found/i.test(message))
     return browser === "chromium"
@@ -2115,9 +2141,7 @@ export async function inspectPage(opts) {
     if (!svg.liveText) facts = [];
   }
 
-  const require = createRequire(join(process.cwd(), "package.json"));
-  let chromium;
-  try { ({ chromium } = require("playwright")); } catch { throw new Error("Playwright is unavailable in this working directory."); }
+  const { chromium } = loadPlaywright();
   const browser = await chromium.launch(opts.browser === "chromium" ? {} : { channel: opts.browser });
 
   const report = {
