@@ -101,4 +101,4 @@ tokens:
 
 ## 适用与边界
 
-西文用 Manrope（OFL-1.1），和来源一致，只取 300、400、500 三档。来源的中文和等宽字体是 Apple 系统字体 PingFang SC 和 SF Mono，用户没有授权，这里换成注册表里的 Noto Sans SC 和 IBM Plex Mono；中文标题同样用 300。PingFang SC 仍在 Noto Sans SC 的回退栈里：它在苹果设备上可以免费使用，网页上只在 Noto Sans SC 加载失败时出现；导出海报不依赖它。字体加载失败时细字会回退成系统的常规体，标题明显变重，导出前看一眼 `document.fonts` 有没有失败的。
+西文用 Manrope（OFL-1.1），和来源一致，只取 300、400、500 三档。来源的中文和等宽字体是 Apple 系统字体 PingFang SC 和 SF Mono，用户没有授权，这里换成注册表里的 Noto Sans SC 和 IBM Plex Mono；中文标题同样用 300。PingFang SC 仍在 Noto Sans SC 的回退栈里：它在苹果设备上可以免费使用，网页上只在 Noto Sans SC 加载失败时出现；导出海报不依赖它。若站点因极严苛的零外联隐私合规（如 `font-src 'self'`）无法请求在线字体，优先将 Manrope 与 IBM Plex Mono 子集 WOFF2 自托管在站点目录中，或显式回退至系统原生无衬线与等宽栈（此时需在交付里说明细字重渲染差异）。字体加载失败时细字会回退成系统的常规体，标题明显变重，导出前看一眼 `document.fonts` 有没有失败的。

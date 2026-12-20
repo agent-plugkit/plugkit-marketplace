@@ -38,6 +38,12 @@ tokens:
   glass-border:
     value: "rgba(28, 29, 26, 0.1)"
     role: 玻璃边缘的 hairline
+  glass-border-hover:
+    value: "rgba(28, 29, 26, 0.22)"
+    role: 可交互玻璃面板悬停时的加深 hairline
+  glass-specular:
+    value: "rgba(255, 255, 255, 0.52)"
+    role: "网页指针设备上玻璃表面的极轻跟随镜面高光（仅 @media (hover: hover)）"
   glass-overlay:
     value: "rgba(240, 240, 235, 0.86)"
     role: 弹层的厚玻璃：对话框、抽屉、菜单、下拉和气泡。比面板的玻璃厚，压在变暗的页面上不发灰
@@ -116,6 +122,8 @@ variants:
     field: "#191a17"
     glass: "rgba(34, 35, 31, 0.64)"
     glass-border: "rgba(255, 255, 255, 0.08)"
+    glass-border-hover: "rgba(255, 255, 255, 0.2)"
+    glass-specular: "rgba(255, 255, 255, 0.08)"
     glass-overlay: "rgba(30, 31, 28, 0.86)"
     well: "rgba(255, 255, 255, 0.035)"
     well-ring: "rgba(255, 255, 255, 0.3)"

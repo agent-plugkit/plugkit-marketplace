@@ -22,7 +22,7 @@ const base = { cols: 40, rows: 30, seed: 3, cx: 20, cy: 15, rx: 12, ry: 9 };
 const at = (cells, i, j) => cells[j * base.cols + i];
 
 test('the module is a dependency-free classic script', () => {
-  for (const name of ['cluster', 'glyph', 'tone', 'draw']) assert.equal(typeof D[name], 'function', name);
+  for (const name of ['cluster', 'glyph', 'tone', 'bounds', 'draw', 'mount']) assert.equal(typeof D[name], 'function', name);
   assert.doesNotMatch(source, /^\s*(import|export)\s/m);
   assert.doesNotMatch(source, /\b(fetch|XMLHttpRequest|require)\s*\(|https?:\/\//);
   // Single-file pages inline the module, so nothing in it may close the script element early.
@@ -65,4 +65,54 @@ test('strength scales a cell, for the rows under text set directly on the grid',
   assert.equal(D.tone(0.5, 0.42).fillAlpha, 0.344);
   assert.equal(D.tone(0.5, 0.42).inkAlpha, 0.275);
   assert.equal(D.tone(0.5, 1).fillAlpha, D.tone(0.5).fillAlpha);
+});
+
+test('mount returns a safe controller when canvas is missing and paints cleanly in headless mock context', () => {
+  const noop = D.mount(null);
+  for (const name of ['repaint', 'resize', 'pause', 'resume', 'destroy']) assert.equal(typeof noop[name], 'function', name);
+  noop.repaint();
+  noop.destroy();
+
+  let fills = 0, texts = 0, strokes = 0;
+  const ctx = {
+    setTransform() {},
+    clearRect() {},
+    beginPath() {},
+    moveTo() {},
+    lineTo() {},
+    stroke() { strokes++; },
+    fillRect() { fills++; },
+    fillText() { texts++; },
+  };
+  const listeners = new Map();
+  const mockWin = {
+    innerWidth: 640,
+    innerHeight: 400,
+    devicePixelRatio: 1,
+    scrollY: 0,
+    addEventListener(type, fn) { listeners.set(type, (listeners.get(type) || 0) + 1); },
+    removeEventListener(type, fn) { listeners.set(type, (listeners.get(type) || 1) - 1); },
+  };
+  const docEl = { dataset: {} };
+  const canvas = {
+    style: {},
+    ownerDocument: { defaultView: mockWin, documentElement: docEl, hidden: false },
+    getContext() { return ctx; },
+  };
+  const ctrl = D.mount(canvas, {
+    animate: false,
+    cell: 16,
+    majorStep: 5,
+    colors: { core: '#bf9a6a', edge: '#a9a8a1', ink: '#1b1c19' },
+  });
+  assert.equal(docEl.dataset.frostedCanvas, 'ready');
+  assert.ok(strokes >= 2, `expected grid + crosshair strokes, got ${strokes}`);
+  assert.ok(fills > 20, `expected painted cluster cells, got ${fills}`);
+  assert.ok(texts > 10, `expected painted density glyphs, got ${texts}`);
+  const prevFills = fills;
+  ctrl.repaint();
+  assert.ok(fills > prevFills, 'repaint redraws');
+  ctrl.destroy();
+  assert.equal(docEl.dataset.frostedCanvas, undefined);
+  for (const [type, remaining] of listeners) assert.equal(remaining, 0, `${type} listener cleaned up`);
 });

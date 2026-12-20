@@ -45,12 +45,12 @@ variants:
 
 - 深度只有三层：网格底面与像素场、磨砂玻璃、玻璃之上的覆盖层。
 - 玻璃背后要真有东西：只压着方格的玻璃是一块平灰板，和不透明面分不出来。每一屏至少一块玻璃压着方块团的一角，磨砂才读得出来。
-- 玻璃 = `glass` 半透明底 + `glass-filter` + 0.5px `glass-border` + `elevation-raised` + `highlight`；经过玻璃背后的方格和方块团被虚化成纹理，这是风格的签名。
-- 玻璃里不再套玻璃：嵌套分组退化为 hairline 行或更亮的井（`well`），不再模糊。输入框是凹下去的井：`field` 底加 `well-shadow`。
-- 弹层也是玻璃，但更厚：`glass-overlay` 加同一个 `glass-filter`、`radius-overlay`、`elevation-overlay` 和顶边高光。菜单、下拉和气泡不带遮罩；对话框和抽屉背后压 `overlay`。
+- 玻璃 = `glass` 半透明底 + `glass-filter` + 0.5px `glass-border` + `elevation-raised` + `highlight`；经过玻璃背后的方格和方块团被虚化成纹理，这是风格的签名。网页指针设备（`@media (hover: hover)`）下，玻璃可叠加极轻的跟随指针径向镜面高光（`glass-specular` 配合 `--mx / --my`）；可交互玻璃悬停时边界加深到 `glass-border-hover`、阴影抬升到 `elevation-overlay`。
+- 玻璃里不再套玻璃：嵌套分组退化为 hairline 行或更亮的井（`well`），不再模糊。输入框和命令行块是凹下去的井：`field` 底加 `well-shadow`。
+- 弹层也是玻璃，但更厚：`glass-overlay` 加同一个 `glass-filter`、`radius-overlay`、`elevation-overlay` 和顶边高光。菜单、下拉和气泡不带遮罩（落在文字密集区时确保足够不透明度或回退实底，避免底字穿透干扰阅读）；对话框和抽屉背后压 `overlay`。
 - 阴影是暖中性色、始终向下偏移的柔和阴影；不用硬阴影、彩色阴影或发光。
 - 不支持模糊或用户要求减少透明度时，玻璃退为 `surface` 不透明面，层级不变。
-- 网页入场动画只动 opacity 与 transform，不动 filter，填充用 backwards，否则玻璃会失去磨砂。
+- **Backdrop Root 铁律**：网页入场或滚动驱动动画（如 `animation-timeline: view()`）只动 `opacity` 与 `transform`、不动 `filter`、填充用 `backwards`，并且**必须直接挂在 `.glass` 元素自身**（终态为 `opacity: 1; transform: none`）；绝不可在包裹 `.glass` 的父容器上设置 `opacity < 1`、`transform`、`filter`、`will-change: transform`、`mask`、`clip-path`、`mix-blend-mode` 或 `contain: paint`，否则会建立独立 Backdrop Root，直接截断子级玻璃的 `backdrop-filter` 模糊，使底面网格和字形穿透面板。
 
 ## 适用与边界
 

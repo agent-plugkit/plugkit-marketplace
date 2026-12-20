@@ -75,6 +75,11 @@ style.md 的手法要先翻译成界面行为，再落到组件上。
 - **停顿放在章节外面。** 章节之间的大间隔用 `margin`，不用章节自己的 `padding`，否则锚点会落在空白的停顿里。
 - **竖排元素不作滚动目标。** `writing-mode: vertical-rl` 的元素，`scrollIntoView` 的 block 方向是水平的，竖排章节名作锚点时页面不会纵向滚到它。锚点和 `scrollIntoView` 指向它所在的横排容器（整个章节）。
 
+## 多页站点与手动深浅切换
+
+- **多页产品与文档的层级一致性。** 同一产品或主题下的详情页与子文档（如概览、白皮书、隐私、条款、支持）统一提供语义化面包屑（`<nav aria-label="Breadcrumb">`，`/` 轻分隔、当前项标 `aria-current="page"`），并共用同一外框容器宽度，不因某页是文档就突然收窄外框造成切页跳动；长文档在统一宽容器内采用「吸顶目录侧栏 + 正文限行长（65–75ch）」同时兼顾等宽对齐与舒适阅读。子导航（局部标签页）在窄屏（375px）上收紧间距或支持单行横向滑动，避免出现 `4 + 1` 孤行折行或末项裁切。
+- **在跟随系统深浅色上叠加手动切换（Auto / Light / Dark）。** 若站点除了跟随系统还要允许访客手动指定浅色或深色，在 `<head>` 放极轻的首帧初始化脚本（读本地存储写入 `document.documentElement.dataset.theme = "light" | "dark"`，选自动时移除属性）避免跨页闪烁；CSS 中保留 `style.md` 的深色 token，但把 `@media (prefers-color-scheme: dark)` 内的选择器改为 `:root:not([data-theme="light"])`，并补一段同变量表的 `:root[data-theme="dark"]` 块（配 `color-scheme: dark`）与 `:root[data-theme="light"] { color-scheme: light; }`。切换主题时同步联动亮/暗色截图与 Canvas 背景重绘；这类三态开关与多语言菜单优先做成顶栏右侧的紧凑图标弹窗，支持点击和键盘 `focus` 展开、方向键切换与 `Esc` 关闭。
+
 ## 平板与矮视口
 
 style.md 的本场景适配主要按桌面和手机写。两者之间和高度不足时，按下面三条处理：
