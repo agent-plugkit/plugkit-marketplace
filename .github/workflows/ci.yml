@@ -6,15 +6,40 @@ on:
   pull_request:
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      agent-wake: ${{ steps.diff.outputs.agent-wake }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          sparse-checkout: .github
+
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Compare the tested merge commit on PRs and the entire push on main.
+          # Only skip macOS when the inputs are known to be unchanged.
+          if git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null &&
+             git diff --quiet --no-renames "$BASE" HEAD -- \
+               plugins/agent-wake/ tests/agent-wake.test.mjs \
+               package.json package-lock.json .github/workflows/ci.yml; then
+            echo "agent-wake=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "agent-wake=true" >> "$GITHUB_OUTPUT"
+          fi
+
   validate:
     runs-on: ubuntu-latest
     strategy:
       matrix:
         node-version: [20, 22]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
@@ -22,11 +47,20 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Install zsh for zshkit checks
-        run: sudo apt-get update && sudo apt-get install -y zsh
+      - name: Use only Ubuntu repositories for system dependencies
+        run: |
+          # Playwright also runs apt-get update. Neither install needs third-party feeds.
+          test -s /etc/apt/sources.list.d/ubuntu.sources
+          sudo tee /etc/apt/apt.conf.d/99-ubuntu-only <<'EOF'
+          Dir::Etc::sourcelist "/etc/apt/sources.list.d/ubuntu.sources";
+          Dir::Etc::sourceparts "-";
+          EOF
 
       - name: Install browser for diagram checks
         run: npx playwright install --with-deps chromium
+
+      - name: Install zsh for zshkit checks
+        run: sudo apt-get install -y --no-install-recommends zsh
 
       - name: Build and validate
         run: npm run check
@@ -40,16 +74,21 @@ jobs:
           fi
 
   agent-wake-macos:
+    needs: changes
+    if: needs.changes.outputs.agent-wake != 'false'
     runs-on: macos-latest
-    strategy:
-      matrix:
-        node-version: [20, 22]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      # Keep both Node versions on a single macOS runner.
+      - uses: actions/setup-node@v6
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: 20
+      - name: agent-wake tests (Node 20)
+        run: node --test tests/agent-wake.test.mjs
 
-      - name: agent-wake tests
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: agent-wake tests (Node 22)
         run: node --test tests/agent-wake.test.mjs

@@ -2183,7 +2183,7 @@ export async function inspectPage(opts) {
       }
       const clip = { x: 0, y: 0, ...opts.canvas };
       const png = file("png", svg ? join(out, `${name}-svg.png`) : remote ? join(out, `${name}.png`) : join(base, `${name}.png`));
-      await page.screenshot({ path: png, clip });
+      const exported = await page.screenshot({ path: png, clip });
       // After the export: repainting text in other fills can leave its edges rasterised a little differently.
       // A data figure's text is SVG text, which the contrast shots cannot lift off its ground.
       if (!svg) view.contrast = await contrastOn(page, { canvas: opts.canvas, palette: style.palette });
@@ -2193,15 +2193,25 @@ export async function inspectPage(opts) {
       report.views.push(strip(view));
       await gray(page);
       await page.screenshot({ path: file("gray", join(out, `${name}-gray.png`)), clip });
-      const data = (await readFile(png)).toString("base64");
-      for (const k of THUMBS) {
-        const w = Math.round(opts.canvas.width * k), h = Math.round(opts.canvas.height * k);
-        // At pixel ratio 1, so the thumbnail is the real reduced size whatever --scale exported.
-        const shrink = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
-        const thumb = await shrink.newPage();
-        await thumb.setContent(`<body style="margin:0"><img src="data:image/png;base64,${data}" style="display:block;width:${w}px;height:${h}px"></body>`);
-        await thumb.screenshot({ path: file(`at-${k}`, join(out, `${name}-at-${k}.png`)) });
-        await shrink.close();
+      // Decode the colour export once in a blank page, away from the artwork's scripts.
+      // Canvas pixels give the requested sizes regardless of --scale, without further screenshots.
+      const blank = await context.newPage();
+      const thumbs = await blank.evaluate(async ({ data, width, height, scales }) => {
+        const img = new Image();
+        img.src = "data:image/png;base64," + data;
+        await img.decode();
+        return scales.map((k) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(width * k));
+          canvas.height = Math.max(1, Math.round(height * k));
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          return [k, canvas.toDataURL("image/png").split(",")[1]];
+        });
+      }, { data: exported.toString("base64"), ...opts.canvas, scales: THUMBS });
+      for (const [k, data] of thumbs) {
+        await writeFile(file(`at-${k}`, join(out, `${name}-at-${k}.png`)), data, "base64");
       }
       report.errors.push(...errors);
       await context.close();

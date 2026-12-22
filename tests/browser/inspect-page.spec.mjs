@@ -306,19 +306,32 @@ test("a data figure's SVG is checked at its own size: facts, substitute fonts, a
   expect(outlined.problems.some((p) => /^the SVG has no live text/.test(p))).toBe(true);
 });
 
-test("thumbnails show the real reduced size at any export scale, and a fact may break only where it is marked", async () => {
+test("thumbnails show the real reduced size at any export scale, and a fact may break only where it is marked", async ({ page }) => {
   test.setTimeout(60000);
   write("marked.html", `<!doctype html><meta charset="utf-8"><style>
 html,body{margin:0;background:#fff;color:#111;font-family:Arial,sans-serif}
 h1{margin:0;width:200px;font-size:40px}
 p{margin:0;width:70px;font-size:30px}
 h2{margin:0;font-size:20px}
+body::after{content:"";position:absolute;right:0;bottom:0;width:40px;height:40px;background:#cc2200}
 </style><div aria-hidden="true" data-inspect-ignore style="position:absolute;left:0;bottom:0;font-size:48px;white-space:nowrap">城市里的植物</div><h1>河岸图书节 2027</h1><p>城市里的植物</p><h2>南门<br>书房</h2>
 <h3 style="margin:0;font-size:20px">书房二楼</h3><small style="display:block;width:30px;font-size:20px">书房二楼</small>`);
   write("marked-facts.txt", "河岸图书节 |2027\n城市里的植物\n南门|书房\n书房二楼\n");
   const report = await inspectPage(parseArgs([join(work, "marked.html"), "--canvas", "400x300", "--scale", "2", "--facts", join(work, "marked-facts.txt"), "--out", join(work, "marked-review")]));
   expect(png(report.files.png)).toEqual({ width: 800, height: 600 });
-  expect(png(report.files["at-0.25"])).toEqual({ width: 100, height: 75 });
+  for (const [key, width, height] of [["at-0.25", 100, 75], ["at-0.35", 140, 105]]) {
+    expect(png(report.files[key])).toEqual({ width, height });
+    // The colour marker should survive downscaling at the far edge of the poster.
+    const pixel = await page.evaluate(async (data) => {
+      const img = new Image();
+      img.src = "data:image/png;base64," + data;
+      await img.decode();
+      const ctx = document.createElement("canvas").getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      return [...ctx.getImageData(img.width - 5, img.height - 5, 1, 1).data];
+    }, readFileSync(report.files[key]).toString("base64"));
+    expect(pixel).toEqual([204, 34, 0, 255]);
+  }
   const facts = Object.fromEntries(report.views[0].facts.map((f) => [f.text, f]));
   expect(facts["河岸图书节 |2027"]).toMatchObject({ count: 1, exact: true, lines: 2 });
   expect(report.problems.some((p) => p.includes('"河岸图书节 |2027"'))).toBe(false);
