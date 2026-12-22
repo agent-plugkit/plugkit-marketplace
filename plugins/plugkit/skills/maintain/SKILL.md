@@ -1,12 +1,10 @@
 ---
 name: maintain
-description: "Guide agents to maintain agent-plugkit marketplace plugins."
+description: "Create, extend, build, validate and release plugins in an agent-plugkit marketplace repository, and register the marketplace with agent clients. Use when adding or editing skills, MCP servers, hooks or LSP components under plugins/, importing an existing skill, or running agent-plugkit build, index, validate, release-local or install-repo. Installing, updating or removing the agent-plugkit CLI itself belongs to setup."
 argument-hint: "<plugin-name-or-task>"
 ---
 
 # maintain
-
-Use this skill when creating or maintaining an `agent-plugkit` marketplace repository.
 
 ## Working Model
 
