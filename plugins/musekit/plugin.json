@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "musekit",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "设计风格库与场景制作工作流：按设计元素分类的 Seed、组合成风格的 Template，以及网页、平面、演示文稿、图解、数据图和文章配图。",
   "author": {
     "name": "Agent Plugkit"
@@ -32,7 +32,9 @@
         "defaultPrompt": [
           "为这项设计挑一个合适的风格，并用对应场景的工作流完成作品。",
           "为这篇文章安排配图，确认方案后再交给对应场景制作。"
-        ]
+        ],
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
       }
     }
   }
