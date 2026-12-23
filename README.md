@@ -2,6 +2,13 @@
 
 The official plugin marketplace maintained by the Agent Plugkit organization.
 
+| | 插件 | 用途 |
+| --- | --- | --- |
+| <img src="plugins/musekit/assets/icon.svg" width="40" height="40" alt=""> | [Musekit](#musekit-设计工具箱) | 设计风格库，以及网页、平面、演示文稿、图解、数据图和文章配图工作流 |
+| <img src="plugins/agent-wake/assets/icon.svg" width="40" height="40" alt=""> | [Agent Wake](#agent-wake-长任务叫醒) | Claude Code / Codex 长任务结束后经 webhook 叫醒 Bot |
+| <img src="plugins/zshkit/assets/icon.svg" width="40" height="40" alt=""> | [Zshkit](#zshkit-zsh-配置与补全工具箱) | Zsh 补全栈搭建与迁移、配置体检、密钥分离 |
+| <img src="plugins/plugkit/assets/icon.svg" width="40" height="40" alt=""> | [Plugkit](plugins/plugkit/skills/setup/SKILL.md) | 用 agent-plugkit 搭建和维护插件 marketplace |
+
 ## Musekit 设计工具箱
 
 Musekit 把「风格」和「场景制作」分成两层：

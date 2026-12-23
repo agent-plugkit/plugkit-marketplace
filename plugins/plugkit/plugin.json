@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "plugkit",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Set up and maintain Agent Plugins marketplaces with agent-plugkit",
   "author": {
     "name": "Agent Plugkit"
@@ -17,7 +17,9 @@
         "shortDescription": "Set up and maintain agent-plugkit marketplaces",
         "longDescription": "Official guidance for installing agent-plugkit and maintaining plugin marketplace repositories built with it.",
         "category": "Tooling",
-        "developerName": "Agent Plugkit"
+        "developerName": "Agent Plugkit",
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
       }
     }
   }

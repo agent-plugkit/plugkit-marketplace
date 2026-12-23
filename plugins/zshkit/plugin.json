@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "zshkit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zsh 现代化配置工具箱：无框架补全栈迁移（fzf-tab + carapace + autosuggestions）、可选 Starship Prompt 与 Oh My Zsh 兼容/平滑迁移、Carapace Spec 生成、配置体检重构与 API-KEY 零回显密钥分离。",
   "author": {
     "name": "Agent Plugkit"
@@ -32,7 +32,9 @@
         "defaultPrompt": [
           "帮我把 Zsh 补全改造成 fzf-tab + carapace + zsh-autosuggestions，保留我现有的 Prompt 和工具链。",
           "帮我审计 ~/.zshrc 里的配置隐患，并把明文 API-KEY 安全抽离到 0600 的 secrets.zsh。"
-        ]
+        ],
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
       }
     }
   }

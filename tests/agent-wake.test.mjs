@@ -258,3 +258,10 @@ test('run refuses to start without wake credentials or with hook-skipping flags'
   }
   assert.equal(existsSync(join(home, '.agent-wake/bot')), false);
 });
+
+test('the install command clones the tag of the current version', () => {
+  const plugin = join(root, 'plugins/agent-wake');
+  const { version } = JSON.parse(readFileSync(join(plugin, 'plugin.json'), 'utf8'));
+  const skill = readFileSync(join(plugin, 'skills/agent-wake/SKILL.md'), 'utf8');
+  assert.equal(skill.match(/git clone .* -b (\S+)/)?.[1], `agent-wake-v${version}`);
+});
