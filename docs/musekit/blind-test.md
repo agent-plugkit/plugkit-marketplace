@@ -19,7 +19,7 @@
 
 ## 工作约束
 
-- 插件在 `<仓库根>/plugins/musekit/`。从它的 `plugin.yaml` 和各 Skill 的 `SKILL.md` 开始读，按 Skill 写的流程走（Brief → 取风格 → 结构 → 制作 → 评审）。插件目录全程只读，不得修改。
+- 插件在 `<仓库根>/plugins/musekit/`。从它的 `plugin.json` 和各 Skill 的 `SKILL.md` 开始读，按 Skill 写的流程走（Brief → 取风格 → 结构 → 制作 → 评审）。插件目录全程只读，不得修改。
 - 产物全部写进 `<产物目录>`：`poster/`（poster.html、poster.png、style.md、facts.txt）和 `web/`（index.html、style.md、facts.txt），以及 `review/` 下的评审产物（检查脚本传 `--out <产物目录>/review`，它默认写进 HTML 旁边）。facts.txt 用 `<事实文件路径>` 的内容。
 - 只读插件目录和产物目录，不读仓库里的其他文件、测试和 git 历史。
 - 临时文件（草稿、截图、脚本）只写进产物目录下的 `tmp/`，你起的评审子代理也一样；几个代理并行时，共用的临时目录里同名的草稿会互相覆盖。

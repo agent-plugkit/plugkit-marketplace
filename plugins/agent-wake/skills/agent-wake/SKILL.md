@@ -18,7 +18,7 @@ and project configuration.
 
 ## Install
 
-Fetch the tagged source into `~/tools/agent-wake` (do not use `npx agent-plugkit install-repo` for this:
+Fetch the tagged source into `~/tools/agent-wake` (do not use `npx agent-plugkit install` for this:
 it writes the CLI's user-level plugin config, and the wake mechanism does not need it):
 
 ```bash

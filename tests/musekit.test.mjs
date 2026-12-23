@@ -2,11 +2,10 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { parse } from 'yaml';
-import { planLocalRelease } from 'agent-plugkit/dist/application/local-release.js';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const plugin = join(root, 'plugins/musekit');
@@ -1828,20 +1827,14 @@ test('every production workflow shares one skeleton and indexes its own producti
   }
 });
 
-test('declared skills are discoverable and all local Markdown references are bundled', () => {
-  const config = parse(readFileSync(join(plugin, 'plugin.yaml'), 'utf8'));
-  assert.equal(config.name, 'musekit');
-  assert.equal(config.version, '2.1.1');
+test('bundled skills are discoverable and all local Markdown references are bundled', () => {
   const article = frontmatter(join(plugin, 'skills/article-illustration/SKILL.md'));
   assert.match(article.description, /整篇/);
   assert.match(article.description, /公众号排版/);
-  assert.deepEqual(config.components.skills.map((skill) => skill.name), skillNames);
   assert.deepEqual(new Set(readdirSync(join(plugin, 'skills'))), new Set(skillNames));
-  for (const skill of config.components.skills) {
-    const directory = resolve(plugin, skill.path);
-    assert.ok(!relative(plugin, directory).startsWith('..'));
-    const metadata = frontmatter(join(directory, 'SKILL.md'));
-    assert.equal(metadata.name, skill.name);
+  for (const name of skillNames) {
+    const metadata = frontmatter(join(plugin, 'skills', name, 'SKILL.md'));
+    assert.equal(metadata.name, name);
     assert.ok(metadata.description.length > 0);
   }
   for (const path of walk(plugin).filter((path) => path.endsWith('.md'))) {
@@ -1857,12 +1850,12 @@ test('declared skills are discoverable and all local Markdown references are bun
 
 test('generated client indexes list musekit and keep portable metadata clean', () => {
   const declaredPlugins = readdirSync(join(root, 'plugins'), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(root, 'plugins', entry.name, 'plugin.yaml')))
-    .map((entry) => parse(readFileSync(join(root, 'plugins', entry.name, 'plugin.yaml'), 'utf8')).name)
+    .filter((entry) => entry.isDirectory() && existsSync(join(root, 'plugins', entry.name, 'plugin.json')))
+    .map((entry) => JSON.parse(readFileSync(join(root, 'plugins', entry.name, 'plugin.json'), 'utf8')).name)
     .sort();
   assert.ok(declaredPlugins.includes('musekit'));
   for (const path of [
-    'marketplace.json', '.github/plugin/marketplace.json', '.cursor-plugin/marketplace.json',
+    '.github/plugin/marketplace.json', '.cursor-plugin/marketplace.json',
     '.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json',
     '.grok-plugin/marketplace.json',
   ]) {
@@ -1876,22 +1869,20 @@ test('generated client indexes list musekit and keep portable metadata clean', (
   assert.equal(portable.name, 'musekit');
   assert.equal(portable.version, '2.1.1');
   for (const field of ['interface', 'platform', 'category']) assert.ok(!(field in portable));
-  const codex = JSON.parse(readFileSync(join(plugin, '.codex-plugin/plugin.json'), 'utf8'));
-  assert.equal(resolve(plugin, codex.skills), join(plugin, 'skills'));
+  // Codex reads its display fields only from here once the block exists.
+  const { displayName, shortDescription } = portable.extensions['com.openai'].interface;
+  assert.ok(displayName && shortDescription);
 });
 
-test('local release inventory contains every Musekit source and shared reference', () => {
-  // Inspect the CLI packaging plan without creating a release or archive.
-  const plan = planLocalRelease(root);
-  const bundled = new Map(plan.releaseEntries
-    .filter((entry) => entry.kind === 'file')
-    .map((entry) => [entry.releaseRelativePath, entry.bytes]));
-  for (const path of walk(plugin)) {
-    const name = relative(root, path).split(sep).join('/');
-    assert.ok(bundled.has(name), `Missing from package: ${name}`);
-    assert.deepEqual(bundled.get(name), readFileSync(path), `Package content differs: ${name}`);
-  }
+test('no Musekit source is ignored by Git and shared references are bundled', () => {
+  // Clients copy the plugin directory from Git, so an ignored source file would be missing for users.
+  const ignored = execFileSync(
+    'git',
+    ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--', plugin],
+    { cwd: root, encoding: 'utf8' },
+  ).split('\0').filter((path) => path && !/(^|\/)(\.DS_Store$|__pycache__\/)/.test(path));
+  assert.deepEqual(ignored, []);
   for (const shared of ['references/style.md', 'references/critique.md']) {
-    assert.ok(bundled.has(`plugins/musekit/${shared}`));
+    assert.ok(existsSync(join(plugin, shared)));
   }
 });

@@ -14,17 +14,15 @@
     "check:diagram": "node scripts/build-diagram.mjs --check",
     "build:specimens": "node scripts/render-specimens.mjs",
     "test:browser": "playwright test",
-    "build:plugins": "agent-plugkit build --all",
-    "build:index": "agent-plugkit index",
-    "validate": "agent-plugkit validate --all",
+    "build:plugins": "agent-plugkit build",
+    "validate": "agent-plugkit validate",
     "test:plugins": "node --test tests/*.test.mjs",
     "check:public": "node scripts/check-public-tree.mjs",
-    "check": "npm run check:public && npm run check:diagram && npm run build:plugins && npm run build:index && npm run validate && npm run test:plugins && npm run test:browser",
-    "release:local": "npm run check && agent-plugkit release-local"
+    "check": "npm run check:public && npm run check:diagram && npm run build:plugins && npm run validate && npm run test:plugins && npm run test:browser"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
-    "agent-plugkit": "0.1.2",
+    "agent-plugkit": "0.2.0",
     "esbuild": "0.28.2",
     "html-to-image": "1.11.13",
     "yaml": "^2.9.0"

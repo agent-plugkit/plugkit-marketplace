@@ -6,27 +6,35 @@
   "plugins": [
     {
       "name": "agent-wake",
+      "description": "Claude Code / Codex 长任务结束后经 webhook 叫醒调度 Bot；状态落盘可补查。",
+      "version": "0.1.2",
+      "interface": {
+        "displayName": "agent-wake",
+        "shortDescription": "Claude Code / Codex 长任务结束后经 webhook 叫醒调度 Bot；状态落盘可补查。",
+        "developerName": "Agent Plugkit"
+      },
       "source": {
         "source": "local",
         "path": "./plugins/agent-wake"
-      },
-      "interface": {
-        "displayName": "Agent Wake"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "tooling"
+      "category": "Tooling"
     },
     {
       "name": "musekit",
+      "description": "设计风格库与场景制作工作流：按设计元素分类的 Seed、组合成风格的 Template，以及网页、平面、演示文稿、图解、数据图和文章配图。",
+      "version": "2.1.1",
+      "interface": {
+        "displayName": "Musekit",
+        "shortDescription": "从设计风格到场景作品",
+        "developerName": "Agent Plugkit"
+      },
       "source": {
         "source": "local",
         "path": "./plugins/musekit"
-      },
-      "interface": {
-        "displayName": "Musekit"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -36,12 +44,16 @@
     },
     {
       "name": "plugkit",
+      "description": "Set up and maintain Agent Plugins marketplaces with agent-plugkit",
+      "version": "0.2.0",
+      "interface": {
+        "displayName": "Plugkit",
+        "shortDescription": "Set up and maintain agent-plugkit marketplaces",
+        "developerName": "Agent Plugkit"
+      },
       "source": {
         "source": "local",
         "path": "./plugins/plugkit"
-      },
-      "interface": {
-        "displayName": "Plugkit"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -51,12 +63,16 @@
     },
     {
       "name": "zshkit",
+      "description": "Zsh 现代化配置工具箱：无框架补全栈迁移（fzf-tab + carapace + autosuggestions）、可选 Starship Prompt 与 Oh My Zsh 兼容/平滑迁移、Carapace Spec 生成、配置体检重构与 API-KEY 零回显密钥分离。",
+      "version": "0.1.0",
+      "interface": {
+        "displayName": "Zshkit",
+        "shortDescription": "Zsh 现代化补全栈、OMZ 迁移、配置体检与密钥分离",
+        "developerName": "Agent Plugkit"
+      },
       "source": {
         "source": "local",
         "path": "./plugins/zshkit"
-      },
-      "interface": {
-        "displayName": "Zshkit"
       },
       "policy": {
         "installation": "AVAILABLE",

@@ -42,7 +42,7 @@ Musekit `0.1.0` 整体替换 `musepool`、`design-compile` 和 `mermaid-render` 
 
 ## agent-wake 长任务叫醒
 
-agent-wake 在后台运行 `claude -p` 或 `codex exec` 长任务，任务结束（完成、失败或中断）时经 webhook 叫醒发起任务的 Bot；状态落盘在 `~/.agent-wake/`，通知丢失时可用 `pending` 补查。支持 Linux 与 macOS（Node.js 20+），不改动 Claude 或 Codex 的全局配置。Bot 侧按 tag 取源码安装，不经下文的 `install-repo`。安装、启动与醒来规程见 [agent-wake Skill](plugins/agent-wake/skills/agent-wake/SKILL.md)。
+agent-wake 在后台运行 `claude -p` 或 `codex exec` 长任务，任务结束（完成、失败或中断）时经 webhook 叫醒发起任务的 Bot；状态落盘在 `~/.agent-wake/`，通知丢失时可用 `pending` 补查。支持 Linux 与 macOS（Node.js 20+），不改动 Claude 或 Codex 的全局配置。Bot 侧按 tag 取源码安装，不经下文的 `agent-plugkit install`。安装、启动与醒来规程见 [agent-wake Skill](plugins/agent-wake/skills/agent-wake/SKILL.md)。
 
 ## Zshkit Zsh 配置与补全工具箱
 
@@ -57,10 +57,10 @@ Zshkit 提供面向 macOS / Linux 的无框架 Zsh 现代化配置方法论与�
 
 ```bash
 # Claude Code
-npx agent-plugkit install-repo agent-plugkit/plugkit-marketplace --agent claude --plugin zshkit
+npx agent-plugkit install agent-plugkit/plugkit-marketplace --agent claude --plugin zshkit
 
 # Codex
-npx agent-plugkit install-repo agent-plugkit/plugkit-marketplace --agent codex --plugin zshkit
+npx agent-plugkit install agent-plugkit/plugkit-marketplace --agent codex --plugin zshkit
 ```
 
 ## Install
@@ -71,7 +71,7 @@ marketplace and installs Musekit through that CLI:
 ### Claude Code
 
 ```bash
-npx agent-plugkit install-repo agent-plugkit/plugkit-marketplace --agent claude --plugin musekit
+npx agent-plugkit install agent-plugkit/plugkit-marketplace --agent claude --plugin musekit
 ```
 
 This runs `claude plugin marketplace add agent-plugkit/plugkit-marketplace` followed by
@@ -80,8 +80,10 @@ Start a new Claude Code session afterwards so the skills are loaded.
 
 ### Codex
 
+Needs Codex 0.146.0 or later, the first version that reads standard Agent Plugins manifests.
+
 ```bash
-npx agent-plugkit install-repo agent-plugkit/plugkit-marketplace --agent codex --plugin musekit
+npx agent-plugkit install agent-plugkit/plugkit-marketplace --agent codex --plugin musekit
 ```
 
 This runs `codex plugin marketplace add agent-plugkit/plugkit-marketplace` followed by
@@ -185,9 +187,9 @@ the delivered HTML and run the PNG export command yourself outside Codex. Verifi
 
 ## Contents
 
-Canonical plugin declarations live in `plugins/*/plugin.yaml`. Portable manifests, client-native
-manifests, marketplace indexes, and `plugins/CATALOG.md` are generated from those declarations and
-must not be edited by hand.
+Each directory under `plugins/` is a standard [Agent Plugins](https://agent-plugins.org/specification)
+package, listed in `marketplace.yaml`. The client indexes (`.claude-plugin/marketplace.json` and the
+others like it) are generated from them and must not be edited by hand.
 
 ## Development
 
@@ -195,11 +197,10 @@ must not be edited by hand.
 npm ci
 npx playwright install chromium
 npm run check
-npm run release:local
 ```
 
-`npm run check` checks the bundled diagram runtime and examples, regenerates plugin manifests and
-indexes, validates the marketplace, and runs geometry, packaging and browser tests. It also checks
+`npm run check` checks the bundled diagram runtime and examples, regenerates the marketplace
+indexes, validates the plugins, and runs geometry, packaging and browser tests. It also checks
 that public content contains no internal planning or machine-local material. Browser evidence and
 downloads go to the system temporary directory. After changing diagram runtime sources or example
 artwork in `references/examples/source/`, run `npm run build:diagram` before the check. The

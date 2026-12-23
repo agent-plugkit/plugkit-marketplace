@@ -1,109 +1,75 @@
 {
   "name": "agent-plugkit",
-  "description": "Official agent-plugkit plugin marketplace",
   "owner": {
     "name": "Agent Plugkit"
   },
+  "description": "Official agent-plugkit plugin marketplace",
   "plugins": [
     {
       "name": "agent-wake",
+      "version": "0.1.2",
+      "description": "Claude Code / Codex 长任务结束后经 webhook 叫醒调度 Bot；状态落盘可补查。",
+      "author": {
+        "name": "Agent Plugkit"
+      },
+      "keywords": [
+        "claude-code",
+        "codex",
+        "webhook"
+      ],
+      "category": "Tooling",
       "source": {
         "type": "local",
         "path": "./plugins/agent-wake"
-      },
-      "description": "Claude Code / Codex 长任务结束后经 webhook 叫醒调度 Bot；状态落盘可补查。",
-      "version": "0.1.2",
-      "author": {
-        "name": "Agent Plugkit"
-      },
-      "category": "tooling",
-      "tags": [
-        "claude-code",
-        "codex",
-        "webhook"
-      ],
-      "keywords": [
-        "claude-code",
-        "codex",
-        "webhook"
-      ]
+      }
     },
     {
       "name": "musekit",
+      "version": "2.1.1",
+      "description": "设计风格库与场景制作工作流：按设计元素分类的 Seed、组合成风格的 Template，以及网页、平面、演示文稿、图解、数据图和文章配图。",
+      "author": {
+        "name": "Agent Plugkit"
+      },
+      "keywords": [
+        "design",
+        "inspiration",
+        "ui",
+        "graphic",
+        "slides",
+        "diagram",
+        "data-figure",
+        "article-illustration"
+      ],
+      "category": "General",
       "source": {
         "type": "local",
         "path": "./plugins/musekit"
-      },
-      "description": "设计风格库与场景制作工作流：按设计元素分类的 Seed、组合成风格的 Template，以及网页、平面、演示文稿、图解、数据图和文章配图。",
-      "version": "2.1.1",
-      "author": {
-        "name": "Agent Plugkit"
-      },
-      "category": "general",
-      "tags": [
-        "design",
-        "inspiration",
-        "ui",
-        "graphic",
-        "slides",
-        "diagram",
-        "data-figure",
-        "article-illustration"
-      ],
-      "keywords": [
-        "design",
-        "inspiration",
-        "ui",
-        "graphic",
-        "slides",
-        "diagram",
-        "data-figure",
-        "article-illustration"
-      ]
+      }
     },
     {
       "name": "plugkit",
+      "version": "0.2.0",
+      "description": "Set up and maintain Agent Plugins marketplaces with agent-plugkit",
+      "author": {
+        "name": "Agent Plugkit"
+      },
+      "keywords": [
+        "plugkit",
+        "marketplace"
+      ],
+      "category": "Tooling",
       "source": {
         "type": "local",
         "path": "./plugins/plugkit"
-      },
-      "description": "Official agent-plugkit maintenance plugin",
-      "version": "0.1.1",
-      "author": {
-        "name": "Agent Plugkit"
-      },
-      "category": "tooling",
-      "tags": [
-        "plugkit",
-        "marketplace"
-      ],
-      "keywords": [
-        "plugkit",
-        "marketplace"
-      ]
+      }
     },
     {
       "name": "zshkit",
-      "source": {
-        "type": "local",
-        "path": "./plugins/zshkit"
-      },
-      "description": "Zsh 现代化配置工具箱：无框架补全栈迁移（fzf-tab + carapace + autosuggestions）、可选 Starship Prompt 与 Oh My Zsh 兼容/平滑迁移、Carapace Spec 生成、配置体检重构与 API-KEY 零回显密钥分离。",
       "version": "0.1.0",
+      "description": "Zsh 现代化配置工具箱：无框架补全栈迁移（fzf-tab + carapace + autosuggestions）、可选 Starship Prompt 与 Oh My Zsh 兼容/平滑迁移、Carapace Spec 生成、配置体检重构与 API-KEY 零回显密钥分离。",
       "author": {
         "name": "Agent Plugkit"
       },
-      "category": "tooling",
-      "tags": [
-        "zsh",
-        "completion",
-        "fzf-tab",
-        "carapace",
-        "starship",
-        "oh-my-zsh",
-        "dotfiles",
-        "secrets"
-      ],
       "keywords": [
         "zsh",
         "completion",
@@ -113,7 +79,12 @@
         "oh-my-zsh",
         "dotfiles",
         "secrets"
-      ]
+      ],
+      "category": "Tooling",
+      "source": {
+        "type": "local",
+        "path": "./plugins/zshkit"
+      }
     }
   ]
 }
