@@ -1,13 +1,24 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "plugkit",
-  "version": "0.1.1",
-  "description": "Official agent-plugkit maintenance plugin",
+  "version": "0.2.0",
+  "description": "Set up and maintain Agent Plugins marketplaces with agent-plugkit",
   "author": {
     "name": "Agent Plugkit"
   },
   "keywords": [
     "plugkit",
     "marketplace"
-  ]
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Plugkit",
+        "shortDescription": "Set up and maintain agent-plugkit marketplaces",
+        "longDescription": "Official guidance for installing agent-plugkit and maintaining plugin marketplace repositories built with it.",
+        "category": "Tooling",
+        "developerName": "Agent Plugkit"
+      }
+    }
+  }
 }

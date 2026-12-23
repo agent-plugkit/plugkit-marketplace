@@ -15,5 +15,25 @@
     "oh-my-zsh",
     "dotfiles",
     "secrets"
-  ]
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Zshkit",
+        "shortDescription": "Zsh 现代化补全栈、OMZ 迁移、配置体检与密钥分离",
+        "longDescription": "配置 fzf-tab + carapace + zsh-autosuggestions 补全栈、可选安装 Starship、兼容或平滑迁移 Oh My Zsh 并生成自定义 CLI 的 Carapace Spec；同时提供 ~/.zshrc 健康扫描、安全重构、启动耗时测量与零回显 API-KEY 分离。",
+        "category": "Tooling",
+        "developerName": "Agent Plugkit",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "defaultPrompt": [
+          "帮我把 Zsh 补全改造成 fzf-tab + carapace + zsh-autosuggestions，保留我现有的 Prompt 和工具链。",
+          "帮我审计 ~/.zshrc 里的配置隐患，并把明文 API-KEY 安全抽离到 0600 的 secrets.zsh。"
+        ]
+      }
+    }
+  }
 }

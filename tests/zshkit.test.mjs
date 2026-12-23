@@ -17,7 +17,6 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import YAML from 'yaml';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const pluginDir = join(root, 'plugins/zshkit');
@@ -38,24 +37,21 @@ function createSandbox(t) {
 }
 
 test('zshkit plugin declaration and bundled skill references are complete', () => {
-  const manifest = YAML.parse(readFileSync(join(pluginDir, 'plugin.yaml'), 'utf8'));
-  assert.equal(manifest.name, 'zshkit');
-  const skillNames = manifest.components.skills.map((s) => s.name);
-  assert.deepEqual(skillNames, ['zsh-modern-completion', 'zsh-audit']);
+  const skillNames = ['zsh-audit', 'zsh-modern-completion'];
+  assert.deepEqual(readdirSync(join(pluginDir, 'skills')).sort(), skillNames);
 
-  for (const skill of manifest.components.skills) {
-    const skillDir = join(pluginDir, skill.path);
+  for (const name of skillNames) {
+    const skillDir = join(pluginDir, 'skills', name);
     const skillMd = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
-    assert.match(skillMd, new RegExp(`^---\\nname: ${skill.name}\\n`));
+    assert.match(skillMd, new RegExp(`^---\\nname: ${name}\\n`));
     const refMatches = [...skillMd.matchAll(/\]\(((?:references|scripts)\/[^)]+)\)/g)];
-    assert.ok(refMatches.length > 0, `${skill.name} should link to its references or scripts`);
+    assert.ok(refMatches.length > 0, `${name} should link to its references or scripts`);
     for (const [, relPath] of refMatches) {
-      assert.ok(existsSync(join(skillDir, relPath)), `Missing linked asset: ${skill.path}/${relPath}`);
+      assert.ok(existsSync(join(skillDir, relPath)), `Missing linked asset: ${name}/${relPath}`);
     }
   }
 
   for (const idxPath of [
-    'marketplace.json',
     '.github/plugin/marketplace.json',
     '.cursor-plugin/marketplace.json',
     '.claude-plugin/marketplace.json',
