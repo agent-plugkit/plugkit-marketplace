@@ -2,7 +2,7 @@
 
 学这份示例的判断过程：同一系列怎样换一个题材。字位不变，光和光里的事都换：天光换成炉火，圆换成拱，一个人自己读换成一个人念、几个人围坐着听。不照搬构图：系列里的下一张，先问这件事是几个人在做、光从哪里来，再定光的形状和墙的颜色。
 
-![冬夜炉边朗读会社媒海报，1080 × 1440](light-field-fireside-reading/poster.jpg)
+![冬夜炉边朗读会社媒海报，1080 × 1440](light-field-fireside-reading/poster.webp)
 
 [可编辑源文件](light-field-fireside-reading/poster.html)：单个 HTML，照片用 data URL 内嵌，字是真的字；字体从 Google Fonts 在线加载。同一活动的官网见同名的 web 示例，天光外观的配套示例是[河岸图书节](light-field-riverbank-book-fair.md)。
 

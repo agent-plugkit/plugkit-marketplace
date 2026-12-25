@@ -2,10 +2,10 @@
 
 学这份示例的判断过程：几根线怎样替整页带路。动手前先列一张表，写清东西上要量哪几处、每一处说一句什么、线拉到哪围出哪一格，最后一处接到哪个键；照着这张表排版。不照搬构图：换了内容，先问要紧的是哪几段，再定线往哪拉。
 
-![桌面 1440 × 900 首屏，浅色外观](datasheet-ledger-saddle/desktop.jpg)
+![桌面 1440 × 900 首屏，浅色外观](datasheet-ledger-saddle/desktop.webp)
 
 - [可运行的源文件](datasheet-ledger-saddle/index.html)：单个 HTML，照片用 data URL 内嵌，拉线的 `assets/dimension.js` 全文内联；字体从 Google Fonts 和 jsDelivr 在线加载。
-- [从头滚到尾的八屏](datasheet-ledger-saddle/sections.jpg)、[桌面深色首屏](datasheet-ledger-saddle/desktop-dark.jpg)、[手机 390 首屏](datasheet-ledger-saddle/mobile.jpg)、[手机深色首屏](datasheet-ledger-saddle/mobile-dark.jpg)。静态图看不出线怎样缩回去、再从下一处拉出来，要打开源文件滚一遍，再选一档腿长、拖一拖座垫。
+- [从头滚到尾的八屏](datasheet-ledger-saddle/sections.webp)、[桌面深色首屏](datasheet-ledger-saddle/desktop-dark.webp)、[手机 390 首屏](datasheet-ledger-saddle/mobile.webp)、[手机深色首屏](datasheet-ledger-saddle/mobile-dark.webp)。静态图看不出线怎样缩回去、再从下一处拉出来，要打开源文件滚一遍，再选一档腿长、拖一拖座垫。
 - 换一件东西的配套示例是[差一点](datasheet-ledger-repair-station.md)。
 
 ## 请求

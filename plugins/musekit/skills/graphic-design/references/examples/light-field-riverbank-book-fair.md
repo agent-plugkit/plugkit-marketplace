@@ -2,7 +2,7 @@
 
 学这份示例的判断过程：「慢读」是一种状态，画面上画什么。答案是一面很高的墙、一块照进来的光，和光里一个坐着读书的小人。光比人大十几倍，看的人先被光吸住，再凑近看人在做什么，最后读到影子里的字。不照搬构图：换了题目，先想好光里的人在做什么，那件事要一眼看得懂；再看光在哪一侧，字放到另一侧。
 
-![河岸图书节社媒海报，1080 × 1440](light-field-riverbank-book-fair/poster.jpg)
+![河岸图书节社媒海报，1080 × 1440](light-field-riverbank-book-fair/poster.webp)
 
 [可编辑源文件](light-field-riverbank-book-fair/poster.html)：单个 HTML，照片用 data URL 内嵌，字是真的字；字体从 Google Fonts 在线加载。同一活动的官网见同名的 web 示例，炉火外观的配套示例是[冬夜炉边朗读会](light-field-fireside-reading.md)。
 

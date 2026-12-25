@@ -2,10 +2,10 @@
 
 学这份示例的判断过程：图形、动画和要用的东西怎样分开。读的、点的、填的都写在玻璃上；会动的都在玻璃底下：一只翠鸟一格一格翻成一朵银莲花，再翻成一个柿子，读数跟着换。上面的字一动不动，底下爱怎么动都碍不着读。不照搬构图：换了内容，先问哪件东西能替它说话，再问哪几个数会跟着那件东西变。
 
-![桌面 1440 × 900 首屏](frosted-grid-exposure-log/desktop.jpg)
+![桌面 1440 × 900 首屏](frosted-grid-exposure-log/desktop.webp)
 
 - [可运行的源文件](frosted-grid-exposure-log/index.html)：单个 HTML，四张照片用 data URL 内嵌，画玻璃和方块的 `assets/frosted-grid.js` 全文内联；字体从 Google Fonts 在线加载。
-- [桌面整页](frosted-grid-exposure-log/desktop-full.jpg)、[桌面深色首屏](frosted-grid-exposure-log/desktop-dark.jpg)、[手机 375 首屏](frosted-grid-exposure-log/mobile.jpg)
+- [桌面整页](frosted-grid-exposure-log/desktop-full.webp)、[桌面深色首屏](frosted-grid-exposure-log/desktop-dark.webp)、[手机 375 首屏](frosted-grid-exposure-log/mobile.webp)
 
 ## 请求
 

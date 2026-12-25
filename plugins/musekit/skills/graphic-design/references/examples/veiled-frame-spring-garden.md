@@ -2,7 +2,7 @@
 
 学这份示例的判断过程：春天看不见，海报上画什么。答案是让人看见风：柳条被整片甩开，窗前的纱被掀起来一半。「春」字正好压在纱边上，露出来的半边是白的，隔着纱的半边是影子，看的人会想伸手把纱再拉开一点。不照搬构图：换了题目，先找那件正在动的东西，再看纱从哪边挂、大字断在哪几笔。
 
-![栖苇植物园春季开放日社媒海报，1080 × 1440](veiled-frame-spring-garden/poster.jpg)
+![栖苇植物园春季开放日社媒海报，1080 × 1440](veiled-frame-spring-garden/poster.webp)
 
 [可编辑源文件](veiled-frame-spring-garden/poster.html)：单个 HTML，照片和纱用 data URL 内嵌，画面由插件的 `assets/veil.js` 画，全文内联在页面里；字体从 Google Fonts 在线加载。同一活动的官网见同名的 web 示例。
 

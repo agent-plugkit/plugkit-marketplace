@@ -2,10 +2,10 @@
 
 学这份示例的判断过程：六件东西什么时候该收起来，什么时候该摆出来。首屏给路过的人看，只放一件；往下要让人挑摊位类别，六件才一起出现，而且排进一样大的格子。不照搬构图：换了内容，先问哪一步需要读者动手挑，图就放到那一步。
 
-![桌面 1440 × 900 首屏](neo-brutalism-maker-fair/desktop.jpg)
+![桌面 1440 × 900 首屏](neo-brutalism-maker-fair/desktop.webp)
 
 - [可运行的源文件](neo-brutalism-maker-fair/index.html)：单个 HTML，旁边是首屏的壶 `hero.webp` 和六件抠好的东西；字体从 Google Fonts 在线加载。
-- [桌面整页](neo-brutalism-maker-fair/desktop-full.jpg)、[手机 375 首屏](neo-brutalism-maker-fair/mobile.jpg)。
+- [桌面整页](neo-brutalism-maker-fair/desktop-full.webp)、[手机 375 首屏](neo-brutalism-maker-fair/mobile.webp)。
 
 ## 请求
 

@@ -2,10 +2,10 @@
 
 学这份示例的判断过程：叠印怎样从「好看」变成「有用」。首屏里两版叠上的地方是标题的焦点；往下，同一件事用来说名额：空位只印了字版，有人了再盖一次物版，叠成第三色。访客不用学图例，看到颜色最深的就知道是定下来的。不照搬构图：换了内容，先问页面里什么是「本来就有的」、什么是「盖上去的」，再分两版。
 
-![桌面 1440 × 900 首屏](mono-print-small-press/desktop.jpg)
+![桌面 1440 × 900 首屏](mono-print-small-press/desktop.webp)
 
 - [可运行的源文件](mono-print-small-press/index.html)：单个 HTML，抠好的墨辊照片和网点模块都内嵌在文件里；字体从 Google Fonts 在线加载。
-- [桌面整页](mono-print-small-press/desktop-full.jpg)、[手机 375 首屏](mono-print-small-press/mobile.jpg)。
+- [桌面整页](mono-print-small-press/desktop-full.webp)、[手机 375 首屏](mono-print-small-press/mobile.webp)。
 
 ## 请求
 

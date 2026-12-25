@@ -2,7 +2,7 @@
 
 学这份示例的判断过程：一本文学杂志的海报，怎样只用四个字、一条船和一句话把人留住。这个风格来自书，最容易犯的错是把书的内页搬上来。不照搬构图：换了内容，先找出主题词和一件真的东西，再看那件东西能压在哪个字上。
 
-![《长河》春季号发布会社媒海报，1080 × 1440](editorial-serif-long-river/poster.png)
+![《长河》春季号发布会社媒海报，1080 × 1440](editorial-serif-long-river/poster.webp)
 
 [可编辑源文件](editorial-serif-long-river/poster.html)，旁边是抠好的船 `boat.webp`；字体从 Google Fonts 和 jsDelivr 在线加载，离线打开会回退到系统字体。
 

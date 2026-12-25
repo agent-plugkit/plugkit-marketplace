@@ -1151,7 +1151,7 @@ def cmd_search(args, lib: Library):
             has = args.scene in sections(sections(item["_body"]).get("场景适配", ""), 3)
             line += f"  {args.scene} 适配：{'有' if has else '缺失，需推导'}"
         if not args.seeds:
-            specimen = TEMPLATES / f"{item['id']}.png"
+            specimen = TEMPLATES / f"{item['id']}.webp"
             line += f"  样张：{specimen.relative_to(SKILL) if specimen.exists() else '无'}"
         print(line)
         if hits:
@@ -1184,7 +1184,7 @@ def template_summary(template) -> list[str]:
     mine = path.is_relative_to(TEMPLATES)
     ref = template["id"] if mine else os.path.relpath(path)
     shown = lambda file: file.relative_to(SKILL) if mine else os.path.relpath(file)
-    specimen = TEMPLATES / f"{template['id']}.png" if mine else None
+    specimen = TEMPLATES / f"{template['id']}.webp" if mine else None
     components = components_path(template)
     lines.append(f"样张：{shown(specimen) if specimen and specimen.exists() else '无'}")
     lines.append(f"组件样张：{shown(components) if components and components.exists() else '无'}")
@@ -2404,8 +2404,8 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
         except MuseError as error:
             errors.append(f"{where}：{error}")
     if template.get("status") == "verified" and template.get("source", "library") == "library":
-        if not (TEMPLATES / f"{template['id']}.png").exists():
-            errors.append(f"{where}：verified 的 template 必须附样张 {template['id']}.png")
+        if not (TEMPLATES / f"{template['id']}.webp").exists():
+            errors.append(f"{where}：verified 的 template 必须附样张 {template['id']}.webp")
     # 封面和状态示意的颜色只能取 CSS 变量，色值改了样张才跟着变。
     literal = literal_colors(cover_markup(template))
     if literal:

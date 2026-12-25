@@ -2,10 +2,10 @@
 
 学这份示例的判断过程：首屏那块纱，往下滚以后怎么办。它先被拉到一边，让「春」字全部露出来；再落回来盖满整页，变成正文的底。所以整页只有一块纱，从头用到尾，首屏和正文之间没有接缝。不照搬构图：换了照片，先看哪里动、哪里暗，再定纱挂在哪边；换了内容，先问哪几样要掀开。
 
-![桌面 1440 × 900 首屏](veiled-frame-spring-garden/desktop.jpg)
+![桌面 1440 × 900 首屏](veiled-frame-spring-garden/desktop.webp)
 
 - [可运行的源文件](veiled-frame-spring-garden/index.html)：单个 HTML，照片和纱用 data URL 内嵌，画纱的 `assets/veil.js` 全文内联；字体从 Google Fonts 在线加载。
-- [桌面整页](veiled-frame-spring-garden/desktop-full.jpg)、[手机 375 首屏](veiled-frame-spring-garden/mobile.jpg)。整页图是按真实视口一屏一屏截下来拼的：前三张是首屏滚动时的三步，后面是正文。
+- [桌面整页](veiled-frame-spring-garden/desktop-full.webp)、[手机 375 首屏](veiled-frame-spring-garden/mobile.webp)。整页图是按真实视口一屏一屏截下来拼的：前三张是首屏滚动时的三步，后面是正文。
 
 ## 请求
 

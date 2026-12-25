@@ -2,7 +2,7 @@
 
 学这份示例的判断过程：先问「这件事如果是一台机器，窗里看见什么，动的是哪一件」。答案写成一句话：窗里是海，滑块沿着钟点走，走到几点，海就退到哪。写得出这句话，窗的形状、刻度刻什么、橙色落在哪都跟着定了。不照搬构图：换了题目先重写这句话，再画机器。
 
-![退潮步行社媒海报，1080 × 1440](tactile-chassis-low-tide/poster.jpg)
+![退潮步行社媒海报，1080 × 1440](tactile-chassis-low-tide/poster.webp)
 
 [可编辑源文件](tactile-chassis-low-tide/poster.html)：单个 HTML，照片用 data URL 内嵌，画机器的 `assets/chassis.js` 和 `chassis.css` 全文内联，字是真的字；字体从 Google Fonts 在线加载。同一活动的官网见同名的 web 示例。同一套规则、换一台机器的配套示例是[街坊修理站](tactile-chassis-repair-station.md)。
 

@@ -2,10 +2,10 @@
 
 学这份示例的判断过程：一本文学季刊的网页，怎样分清哪一屏是封面、哪一屏是目录、哪一屏才是内页。读者在首屏只扫一眼，所以那里只有四个大字、一条船、一句话和一个按钮；整段的正文要等读者决定坐下来读时才出现。不照搬构图：换了内容，先定首屏那一件实物，再看目录有几条、有没有原文可以节选；没有原文就没有内页这一屏，也没有引文和旁注。
 
-![桌面 1440 × 900 首屏](editorial-serif-long-river/desktop.jpg)
+![桌面 1440 × 900 首屏](editorial-serif-long-river/desktop.webp)
 
 - [可运行的源文件](editorial-serif-long-river/index.html)：单个 HTML，旁边是抠好的船 `boat.webp` 和三张照片；字体从 Google Fonts 和 jsDelivr 在线加载。
-- [桌面整页](editorial-serif-long-river/desktop-full.jpg)、[手机 375 首屏](editorial-serif-long-river/mobile.jpg)。
+- [桌面整页](editorial-serif-long-river/desktop-full.webp)、[手机 375 首屏](editorial-serif-long-river/mobile.webp)。
 
 ## 请求
 

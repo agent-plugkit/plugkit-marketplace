@@ -2,10 +2,10 @@
 
 学这份示例的判断过程：一束光怎样替整页带路。动手前先列一张表，写清光依次停在哪几处、每一处照到以后展开什么、线接下来指向哪；照着这张表排版，往下滚、选日子、填表单都是同一束光在走。不照搬构图：换了内容，先问读的人在每一屏最该看哪一样，再定光停在哪、是什么形状。
 
-![桌面 1440 × 900 首屏，浅色外观](light-field-riverbank-book-fair/desktop.jpg)
+![桌面 1440 × 900 首屏，浅色外观](light-field-riverbank-book-fair/desktop.webp)
 
 - [可运行的源文件](light-field-riverbank-book-fair/index.html)：单个 HTML，照片、墙和树影用 data URL 内嵌，画光的 `assets/light.js` 全文内联；字体从 Google Fonts 在线加载。
-- [光依次停的八处](light-field-riverbank-book-fair/sections.jpg)、[桌面深色首屏](light-field-riverbank-book-fair/desktop-dark.jpg)、[手机 390 首屏](light-field-riverbank-book-fair/mobile.jpg)、[手机深色首屏](light-field-riverbank-book-fair/mobile-dark.jpg)。静态图看不出光怎样走，要打开源文件滚一遍。
+- [光依次停的八处](light-field-riverbank-book-fair/sections.webp)、[桌面深色首屏](light-field-riverbank-book-fair/desktop-dark.webp)、[手机 390 首屏](light-field-riverbank-book-fair/mobile.webp)、[手机深色首屏](light-field-riverbank-book-fair/mobile-dark.webp)。静态图看不出光怎样走，要打开源文件滚一遍。
 - 只有深色外观的配套示例是[冬夜炉边朗读会](light-field-fireside-reading.md)。
 
 ## 请求

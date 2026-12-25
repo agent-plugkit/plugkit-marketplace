@@ -2,7 +2,7 @@
 
 学这份示例的判断过程：同一个风格换一个题目，东西、量的那一段、线的走法和纸的颜色都要跟着换，不只是换字和照片。修理站说的是「坏得不多，补上就能用」，要紧的是差的那一点，所以量的是短了一截的椅子腿，彩线从很长的一段变成很短的一段。不照搬构图：先看题目要紧的是多高、多宽，还是差多少，再定线往哪拉。
 
-![街坊修理站社媒海报，1080 × 1440](datasheet-ledger-repair-station/poster.jpg)
+![街坊修理站社媒海报，1080 × 1440](datasheet-ledger-repair-station/poster.webp)
 
 [可编辑源文件](datasheet-ledger-repair-station/poster.html)：单个 HTML，照片用 data URL 内嵌，线是 SVG，字是真的字；字体从 Google Fonts 和 jsDelivr 在线加载。配套示例是[合身](datasheet-ledger-saddle.md)，两份共用的做法写在那一份里。
 

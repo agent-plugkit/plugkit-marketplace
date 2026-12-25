@@ -2,7 +2,7 @@
 
 学这份示例的判断过程：先问「这件事拿什么东西来量，要紧的是哪一段」。答案写成一句话：量身试骑说的是一辆车合不合你，要紧的是座垫离地多高。写得出这句话，东西、彩线、线往哪拉、字放在哪一格都跟着定了。不照搬构图：换了题目先重写这句话，再找东西、量尺寸。
 
-![合身社媒海报，1080 × 1440](datasheet-ledger-saddle/poster.jpg)
+![合身社媒海报，1080 × 1440](datasheet-ledger-saddle/poster.webp)
 
 [可编辑源文件](datasheet-ledger-saddle/poster.html)：单个 HTML，照片用 data URL 内嵌，线是 SVG，字是真的字；字体从 Google Fonts 和 jsDelivr 在线加载。同一活动的官网见同名的 web 示例。同一套规则、换一件东西的配套示例是[街坊修理站](datasheet-ledger-repair-station.md)。
 

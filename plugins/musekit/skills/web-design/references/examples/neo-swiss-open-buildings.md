@@ -2,10 +2,10 @@
 
 这份示例要学的是判断过程：一个图形怎样从首屏的主视觉一路用到表格里的一个小格子。三件事：首屏的十二扇门是真数据，门开多大就是还剩多少名额，它同时是导航；同一扇门缩成 48 × 64px，排成 12 座 × 6 场的余位表，再变成表单里的选项和右边那张票；强调色只表示「打开」，关着的、约满的、不能选的都退成灰，不和它抢。不要照搬构图：换一份内容，先问有没有一个能当图形的数，没有就不要画门。
 
-![桌面 1440 × 900 首屏](neo-swiss-open-buildings/desktop.png)
+![桌面 1440 × 900 首屏](neo-swiss-open-buildings/desktop.webp)
 
 - [可运行的源文件](neo-swiss-open-buildings/index.html)：单个 HTML，没有图片；字体从 Google Fonts 在线加载。
-- [桌面整页](neo-swiss-open-buildings/desktop-full.png)、[手机 375 首屏](neo-swiss-open-buildings/mobile.png)。
+- [桌面整页](neo-swiss-open-buildings/desktop-full.webp)、[手机 375 首屏](neo-swiss-open-buildings/mobile.webp)。
 
 ## 请求
 

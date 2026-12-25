@@ -1,4 +1,4 @@
-// Render Musepool template specimens to PNG: npm run build:specimens [-- <template-id>...]
+// Render Musepool template specimens to WebP: npm run build:specimens [-- <template-id>...]
 // Specimens are reviewed by eye (validation layer 2) and committed beside each template.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";
@@ -10,8 +10,26 @@ import { chromium } from "@playwright/test";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const skill = resolve(root, "plugins/musekit/skills/musepool");
 const templates = join(skill, "library/templates");
-// 靠模糊、软影和照片说话的风格，减色时开抖动
-const SOFT = new Set(["frosted-grid", "veiled-frame", "light-field", "tactile-chassis", "datasheet-ledger"]);
+// 需要 Pillow。平色为主的样张减到 256 色再无损最省；照片和软影多的有损最省，减色还会出色带，所以无损要小一成以上才用
+const ENCODE = `
+import io, sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+# WebP 每边最多 16383 像素，更长的样张等比缩小到放得下
+if im.height > 16383:
+    im = im.resize((round(im.width * 16383 / im.height), 16383), Image.LANCZOS)
+def webp(image, **options):
+    out = io.BytesIO()
+    image.save(out, "WEBP", method=6, **options)
+    return out.getvalue()
+# 长图上直接聚类要十几分钟：在隔行取样的小图上定色板，NEAREST 取样保住色块的原色
+small = im.resize((im.width // 4, im.height // 4), Image.NEAREST)
+palette = small.quantize(colors=256, method=Image.Quantize.MAXCOVERAGE, kmeans=3, dither=Image.Dither.NONE)
+flat = im.quantize(palette=palette, dither=Image.Dither.NONE).convert("RGB")
+lossy = webp(im, quality=82, use_sharp_yuv=True)
+lossless = webp(flat, lossless=True, quality=100)
+open(sys.argv[2], "wb").write(lossless if len(lossless) < len(lossy) * 0.9 else lossy)
+`;
 const requested = process.argv.slice(2);
 const ids = requested.length
   ? requested
@@ -52,47 +70,10 @@ try {
       console.error(`${id}: 样张有被裁切或溢出的内容：\n  ${clipped.join('\n  ')}`);
       continue;
     }
-    const outPng = join(templates, `${id}.png`);
-    await page.screenshot({ path: outPng, fullPage: true });
-    try {
-      execFileSync(
-        "python3",
-        [
-          "-B",
-          "-c",
-          `import os, sys
-from PIL import Image
-p = sys.argv[1]
-orig = os.path.getsize(p)
-im = Image.open(p)
-# 照片的渐变用 FASTOCTREE 会压出色带；MAXCOVERAGE 加 kmeans 留得住，色块也不偏色。
-# 长图上直接聚类要十几分钟：在隔行取样的小图上定色板，再把整张图套进去，NEAREST 取样保住色块的原色
-im = im.convert("RGB")
-small = im.resize((im.width // 4, im.height // 4), Image.NEAREST)
-if sys.argv[2] == "soft":
-    # 满页是模糊和软影：开抖动才没有一圈圈色带；用得最多的 40 种平色原样留进色板，底面和字不起噪点
-    flat = [c for _, c in sorted(small.getcolors(1 << 24), reverse=True)[:40]]
-    n = 256 - len(flat)
-    rest = small.quantize(colors=n, method=Image.Quantize.MAXCOVERAGE, kmeans=3, dither=Image.Dither.NONE).getpalette()[:3 * n]
-    palette = Image.new("P", (1, 1))
-    palette.putpalette([v for c in flat for v in c] + rest)
-    q = im.quantize(palette=palette, dither=Image.Dither.FLOYDSTEINBERG)
-else:
-    palette = small.quantize(colors=256, method=Image.Quantize.MAXCOVERAGE, kmeans=3, dither=Image.Dither.NONE)
-    q = im.quantize(palette=palette, dither=Image.Dither.NONE)
-tmp = p + ".opt.png"
-q.save(tmp, format="PNG", optimize=True)
-if os.path.getsize(tmp) < orig * 0.85:
-    os.replace(tmp, p)
-else:
-    os.remove(tmp)`,
-          outPng,
-          SOFT.has(id) ? "soft" : "flat",
-        ],
-        { stdio: "ignore" },
-      );
-    } catch {}
-    console.log(`Rendered ${id}.png`);
+    const shot = join(work, `${id}.png`);
+    await page.screenshot({ path: shot, fullPage: true });
+    execFileSync("python3", ["-B", "-c", ENCODE, shot, join(templates, `${id}.webp`)], { stdio: "inherit" });
+    console.log(`Rendered ${id}.webp`);
   }
 } finally {
   await browser.close();

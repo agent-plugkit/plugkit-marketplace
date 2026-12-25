@@ -161,7 +161,7 @@ test('show gives a template summary for choosing it, and the full text only with
   assert.match(summary, /^变体：shu, ai（默认 shu）\n  shu：.+\n  ai：.+\n深浅：/m);
   assert.match(cli('show', 'light-field'), /^变体：cool, warm（默认 cool）\n  cool：.+\n  warm：.+\n深浅：/m);
   assert.match(cli('resolve', 'japanese-ma', '--scene', 'web', '--variant', 'ai'), /变体 ai（.+），深浅跟随系统切换。/);
-  assert.match(summary, /^样张：library\/templates\/japanese-ma\.png$/m);
+  assert.match(summary, /^样张：library\/templates\/japanese-ma\.webp$/m);
   assert.doesNotMatch(summary, /^seeds:|## 文法|overrides/m);
   assert.match(cli('show', 'light-field'), /^深浅：light, dark$/m);
   assert.equal(cli('show', 'japanese-ma', '--full'), readFileSync(join(library, 'templates', 'japanese-ma.md'), 'utf8'));
@@ -1669,7 +1669,7 @@ test('every library template resolves for each declared scene and ranks by curat
   assert.deepEqual(new Set(ids), new Set(['neo-swiss', 'japanese-ma', 'editorial-serif', 'neo-brutalism', 'mono-print', 'broadsheet', 'frosted-grid', 'veiled-frame', 'light-field', 'tactile-chassis', 'datasheet-ledger']));
   for (const id of ids) {
     const meta = frontmatter(join(library, `templates/${id}.md`));
-    assert.ok(existsSync(join(library, `templates/${id}.png`)), `${id} specimen`);
+    assert.ok(existsSync(join(library, `templates/${id}.webp`)), `${id} specimen`);
     for (const scene of meta.scenes) assert.match(cli('resolve', id, '--scene', scene), /## 文字配对/, `${id} ${scene}`);
     for (const variant of meta.variants.options) cli('resolve', id, '--scene', meta.scenes[0], '--variant', variant);
   }

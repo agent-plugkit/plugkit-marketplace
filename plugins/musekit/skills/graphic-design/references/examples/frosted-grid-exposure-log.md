@@ -2,7 +2,7 @@
 
 学这份示例的判断过程：产品是一个记录工具，本身没有样子，海报上画什么。答案从它做的事里找：拍照的人看见一样东西，停下来，看清它，记下来。所以画面上是一只翠鸟，外面是一格一格的色块，玻璃压过去的地方看清了羽毛。玻璃的形状也从这只鸟来：顺着它的背流下来，到底摊开，正好放日期。不照搬构图：换了题目，先换那件东西，再照它的姿态重新画玻璃。
 
-![「测光本」公测社媒海报，1080 × 1440](frosted-grid-exposure-log/poster.png)
+![「测光本」公测社媒海报，1080 × 1440](frosted-grid-exposure-log/poster.webp)
 
 [可编辑源文件](frosted-grid-exposure-log/poster.html)：单个 HTML，照片用 data URL 内嵌，玻璃和方块由插件的 `assets/frosted-grid.js` 画，全文内联在页面里；字体从 Google Fonts 在线加载。同一产品的官网见同名的 web 示例。
 

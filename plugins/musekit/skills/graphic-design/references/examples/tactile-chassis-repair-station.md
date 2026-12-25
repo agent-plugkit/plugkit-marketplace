@@ -2,7 +2,7 @@
 
 学这份示例的判断过程：同一个风格换一个题目，换掉的应该是机器，不只是字和照片。修理站的事从「坏了」走到「修好」，是一个程度，不是一段时间，所以窗是一只扇形的指针表，动的是指针。不照搬构图：先看题目里变的是时间、程度还是数量，再定窗的形状。
 
-![街坊修理站社媒海报，1080 × 1440](tactile-chassis-repair-station/poster.jpg)
+![街坊修理站社媒海报，1080 × 1440](tactile-chassis-repair-station/poster.webp)
 
 [可编辑源文件](tactile-chassis-repair-station/poster.html)：单个 HTML，没有照片，画机器的 `assets/chassis.js` 和 `chassis.css` 全文内联，字是真的字；字体从 Google Fonts 在线加载。配套示例是[退潮步行](tactile-chassis-low-tide.md)，两份共用的做法写在那一份里。
 

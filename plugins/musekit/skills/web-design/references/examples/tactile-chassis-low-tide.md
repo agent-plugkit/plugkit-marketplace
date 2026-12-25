@@ -2,10 +2,10 @@
 
 学这份示例的判断过程：一件橙色零件怎样替整页带路。动手前先列一张表，写清窗里的东西有哪几个时刻、指针依次停在哪几格、每一格说一句什么、几段看完橙色交给哪一件；照着这张表排版。不照搬构图：换了内容，先问这件事沿着什么变，再定窗的形状和指针走的路。
 
-![桌面 1440 × 900 首屏，浅色外观](tactile-chassis-low-tide/desktop.jpg)
+![桌面 1440 × 900 首屏，浅色外观](tactile-chassis-low-tide/desktop.webp)
 
 - [可运行的源文件](tactile-chassis-low-tide/index.html)：单个 HTML，照片用 data URL 内嵌，画机器的 `assets/chassis.js` 和 `chassis.css` 全文内联；字体从 Google Fonts 在线加载。
-- [从头滚到尾的八屏](tactile-chassis-low-tide/sections.jpg)、[桌面深色首屏](tactile-chassis-low-tide/desktop-dark.jpg)、[手机 390 首屏](tactile-chassis-low-tide/mobile.jpg)、[手机深色首屏](tactile-chassis-low-tide/mobile-dark.jpg)。静态图看不出指针怎样走、海怎样涨，要打开源文件滚一遍，再拨一拨指针。
+- [从头滚到尾的八屏](tactile-chassis-low-tide/sections.webp)、[桌面深色首屏](tactile-chassis-low-tide/desktop-dark.webp)、[手机 390 首屏](tactile-chassis-low-tide/mobile.webp)、[手机深色首屏](tactile-chassis-low-tide/mobile-dark.webp)。静态图看不出指针怎样走、海怎样涨，要打开源文件滚一遍，再拨一拨指针。
 - 换一台机器的配套示例是[街坊修理站](tactile-chassis-repair-station.md)。
 
 ## 请求

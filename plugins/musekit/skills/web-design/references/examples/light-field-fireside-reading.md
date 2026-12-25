@@ -2,10 +2,10 @@
 
 学这份示例的判断过程：同一套「一束光带路」，内容换成一个晚上的六个时刻，光停的地方和形状怎样跟着变。河岸图书节是一排空间，光是拱；这里首屏是一道拱形的火光，往下是一条时间，光是圆，像一炉火从一个时刻走到下一个时刻。不照搬构图：先看内容是并列的几处、一条时间，还是一列里选一个，再选光怎么停。
 
-![桌面 1440 × 900 首屏](light-field-fireside-reading/desktop.jpg)
+![桌面 1440 × 900 首屏](light-field-fireside-reading/desktop.webp)
 
 - [可运行的源文件](light-field-fireside-reading/index.html)：单个 HTML，照片和墙用 data URL 内嵌，画光的 `assets/light.js` 全文内联；字体从 Google Fonts 在线加载。
-- [光依次停的八处](light-field-fireside-reading/sections.jpg)、[手机 390 首屏](light-field-fireside-reading/mobile.jpg)。静态图看不出光怎样走，要打开源文件滚一遍。
+- [光依次停的八处](light-field-fireside-reading/sections.webp)、[手机 390 首屏](light-field-fireside-reading/mobile.webp)。静态图看不出光怎样走，要打开源文件滚一遍。
 - 跟随系统深浅的配套示例是[河岸图书节](light-field-riverbank-book-fair.md)，两页共用的做法写在那一份里，这里只写不一样的。
 
 ## 请求

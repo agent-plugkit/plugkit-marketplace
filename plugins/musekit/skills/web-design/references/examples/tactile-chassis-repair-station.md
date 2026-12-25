@@ -2,10 +2,10 @@
 
 学这份示例的判断过程：同一套「一扇窗、一件橙色零件」，换一个题目怎样换一台机器。退潮沿着钟点走，用竖长的窗和滑块；修东西是从坏到好的一个程度，用扇形的表和指针。窗的形状一换，手机上怎么摆也跟着换。不照搬构图：先看内容沿着什么变，再选机器。
 
-![桌面 1440 × 900 首屏，浅色外观](tactile-chassis-repair-station/desktop.jpg)
+![桌面 1440 × 900 首屏，浅色外观](tactile-chassis-repair-station/desktop.webp)
 
 - [可运行的源文件](tactile-chassis-repair-station/index.html)：单个 HTML，没有照片，画机器的 `assets/chassis.js` 和 `chassis.css` 全文内联；字体从 Google Fonts 在线加载。
-- [从头滚到尾的八屏](tactile-chassis-repair-station/sections.jpg)、[桌面深色首屏](tactile-chassis-repair-station/desktop-dark.jpg)、[手机 390 首屏](tactile-chassis-repair-station/mobile.jpg)、[手机深色首屏](tactile-chassis-repair-station/mobile-dark.jpg)。
+- [从头滚到尾的八屏](tactile-chassis-repair-station/sections.webp)、[桌面深色首屏](tactile-chassis-repair-station/desktop-dark.webp)、[手机 390 首屏](tactile-chassis-repair-station/mobile.webp)、[手机深色首屏](tactile-chassis-repair-station/mobile-dark.webp)。
 - 配套示例是[退潮步行](tactile-chassis-low-tide.md)，两页共用的做法写在那一份里，这里只写不一样的。
 
 ## 请求

@@ -2,10 +2,10 @@
 
 这份示例要学的是判断过程：一个风格的装置怎样变成操作。三件事：四场活动正好是四个折面，选哪一场，印就盖在哪一面，读者不用学新的控件；同一张纸在桌面从左到右折，在手机从上到下折，折面的意思不变；朱色只给人动过手的地方，页面静止时只有一枚印和一个主按钮。不要照搬构图：换一份内容，先数并列的东西有几个，再决定折几面；没有可选的并列项，就不要为了折而折。
 
-![桌面 1440 × 900 首屏](japanese-ma-kiln-opening/desktop.jpg)
+![桌面 1440 × 900 首屏](japanese-ma-kiln-opening/desktop.webp)
 
 - [可运行的源文件](japanese-ma-kiln-opening/index.html)：单个 HTML，旁边是纸纹 `washi.webp`、抠好的碗和一只碗的白天、夜里两张近景；字体从 Google Fonts 在线加载。
-- [桌面整页](japanese-ma-kiln-opening/desktop-full.jpg)、[手机 375 首屏](japanese-ma-kiln-opening/mobile.jpg)。
+- [桌面整页](japanese-ma-kiln-opening/desktop-full.webp)、[手机 375 首屏](japanese-ma-kiln-opening/mobile.webp)。
 
 ## 请求
 

@@ -2,7 +2,7 @@
 
 学这份示例的判断过程：六类摊位、五条事实、一个「报名中」，怎样只挑一样当主角。这个风格颜色亮、线条粗，每多放一样东西就多一分吵，最难的是收手。不照搬构图：换了内容，先定哪几个字撑满板，再从内容里挑一件认得出来的东西。
 
-![《造物集市》社媒海报，1080 × 1440](neo-brutalism-maker-fair/poster.png)
+![《造物集市》社媒海报，1080 × 1440](neo-brutalism-maker-fair/poster.webp)
 
 [可编辑源文件](neo-brutalism-maker-fair/poster.html)，旁边是抠好的茶壶 `teapot.webp`；字体从 Google Fonts 在线加载，离线打开会回退到系统字体。
 

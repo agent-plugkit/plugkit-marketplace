@@ -2,10 +2,10 @@
 
 学这份示例的判断过程：一份报纸怎样变成能用的页面。首屏只学头版的上半页：一条顶到两边的头条、一张照片、一栏说明。往下才是内页，每段一条线、一个撑满半幅的标题，而七天的安排正好是报纸最会排的东西：一天一栏，中间栏线，余位写在格子里，点一下就填进回执。不照搬构图：换了内容，先问哪件事该最高，再问哪一块本来就是一张表。
 
-![桌面 1440 × 900 首屏](broadsheet-north-dam/desktop.jpg)
+![桌面 1440 × 900 首屏](broadsheet-north-dam/desktop.webp)
 
 - [可运行的源文件](broadsheet-north-dam/index.html)：HTML 加几张印好的照片（同目录的 `.webp`）；字体从 Google Fonts 在线加载。
-- [桌面整页](broadsheet-north-dam/desktop-full.jpg)、[手机 375 首屏](broadsheet-north-dam/mobile.jpg)。
+- [桌面整页](broadsheet-north-dam/desktop-full.webp)、[手机 375 首屏](broadsheet-north-dam/mobile.webp)。
 
 ## 请求
 

@@ -2,10 +2,10 @@
 
 学这份示例的判断过程：同一套「一件东西、一段彩线」，换一个题目，线讲的故事也要换。合身是在一辆车上换三处量；修椅子是同一条缝从 2 厘米合到 0。东西要变的题目，线就守着变的那一处不走。不照搬构图：先看内容是「几处各多少」还是「一处怎样变」，再定线怎么拉。
 
-![桌面 1440 × 900 首屏，浅色外观](datasheet-ledger-repair-station/desktop.jpg)
+![桌面 1440 × 900 首屏，浅色外观](datasheet-ledger-repair-station/desktop.webp)
 
 - [可运行的源文件](datasheet-ledger-repair-station/index.html)：单个 HTML，照片用 data URL 内嵌，拉线的 `assets/dimension.js` 全文内联；字体从 Google Fonts 和 jsDelivr 在线加载。
-- [从头滚到尾的八屏](datasheet-ledger-repair-station/sections.jpg)、[桌面深色首屏](datasheet-ledger-repair-station/desktop-dark.jpg)、[手机 390 首屏](datasheet-ledger-repair-station/mobile.jpg)、[手机深色首屏](datasheet-ledger-repair-station/mobile-dark.jpg)。
+- [从头滚到尾的八屏](datasheet-ledger-repair-station/sections.webp)、[桌面深色首屏](datasheet-ledger-repair-station/desktop-dark.webp)、[手机 390 首屏](datasheet-ledger-repair-station/mobile.webp)、[手机深色首屏](datasheet-ledger-repair-station/mobile-dark.webp)。
 - 配套示例是[合身](datasheet-ledger-saddle.md)，两页共用的做法写在那一份里，这里只写不一样的。
 
 ## 请求
