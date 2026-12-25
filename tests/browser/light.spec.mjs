@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 // The module is copied next to the page and opened from file://, matching standalone delivery.
 // The wall is flat white, so a pixel is exactly the colour of what falls on it: red where lit, blue in the shade.
 // Three stops, one screen apart; the middle one is a group of two rows. Time is stepped by hand, so nothing depends on speed.
+// CI draws WebGL on a few CPU cores, so time goes in coarse steps and a drawing is read many times.
 let work;
 test.beforeAll(() => {
   work = mkdtempSync(join(tmpdir(), "musekit-light-e2e-"));
@@ -27,9 +28,14 @@ main > *, li { position: absolute; margin: 0; padding: 0; list-style: none; }
 <script>
 const seen = []; addEventListener("light", (e) => seen.push(e.target.id));
 const start = (opts) => MusekitLight.mount(Object.assign({ manual: true, open: false }, opts)).then((l) => (window.light = l));
-const run = (s) => { for (let t = 0; t < s; t += 1 / 60) light.step(1 / 60); };
+// Drawn once, then read as often as needed: another picture is taken only after something changed.
+let shot = null;
+const changed = () => (shot = null);
+const step = (dt) => { light.step(dt); changed(); };
+const run = (s) => { for (let t = 0; t < s; t += 1 / 20) step(1 / 20); };
 // One pixel of the wall, in page coordinates, read in the same task as the last drawing.
-const pixel = (x, y) => { light.step(0); const c = document.querySelector("#wall canvas"), k = c.width / wall.clientWidth, s = document.createElement("canvas"); s.width = s.height = 1; const t = s.getContext("2d"); t.drawImage(c, x * k, y * k, 1, 1, 0, 0, 1, 1); return [...t.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+const look = () => { light.step(0); const c = document.querySelector("#wall canvas"), s = document.createElement("canvas"); s.width = c.width; s.height = c.height; const t = s.getContext("2d", { willReadFrequently: true }); t.drawImage(c, 0, 0); return { t, k: c.width / wall.clientWidth }; };
+const pixel = (x, y) => { const { t, k } = (shot ??= look()); return [...t.getImageData(Math.floor(x * k), Math.floor(y * k), 1, 1).data].slice(0, 3); };
 const at = (x, y) => { const [r, , b] = pixel(x, y); return r > 180 && b < 60 ? "lit" : b > 180 && r < 60 ? "shade" : "edge"; };
 const line = (x, y) => Math.max(...[-2, -1, 0, 1, 2].map((d) => pixel(x + d, y)[1]));
 </script>`,
@@ -68,10 +74,10 @@ test("scrolling takes the light to the next stop; stopping halfway leaves it on 
     run(1.5);
     const half = { ring: line(80, 840), left: line(80, 300), light: at(200, 300), next: at(300, 840) };
     scrollTo(0, 600);
-    light.step(1 / 60);
+    step(1 / 60);
     // On its way the light keeps an edge and the line fades, so it never sweeps across the text in between.
     const crossing = [];
-    for (let i = 0; i < 40; i++) { light.step(1 / 60); crossing.push(line(80, 600)); }
+    for (let i = 0; i < 40; i++) { step(1 / 60); crossing.push(line(80, 600)); }
     run(2);
     return { half, crossing: Math.max(...crossing), inside: at(300, 840), left: at(200, 300), lit: [...document.querySelectorAll("[data-lit]")].map((e) => e.id), seen };
   });
@@ -137,10 +143,10 @@ test("reduced motion puts the light straight on the stop", async ({ page }) => {
     await start({ open: true });
     const first = at(200, 300);
     scrollTo(0, 600);
-    light.step(1 / 60);
+    step(1 / 60);
     const jump = [at(300, 840), at(200, 300)];
     light.to("#b2");
-    light.step(1 / 60);
+    step(1 / 60);
     return { first, jump, row: [at(300, 840), at(300, 960)] };
   });
   expect(got).toEqual({ first: "lit", jump: ["lit", "shade"], row: ["shade", "lit"] });
@@ -186,6 +192,7 @@ test("a theme switch repaints; destroy leaves nothing behind", async ({ page }) 
     const day = pixel(200, 300)[0];
     document.documentElement.dataset.theme = "dark";
     await new Promise((r) => setTimeout(r, 60));
+    changed();
     const night = pixel(200, 300)[0];
     light.destroy();
     return { day, night, left: document.querySelectorAll("canvas, [data-lit], [data-light-ready]").length, mode: document.documentElement.dataset.lightMode ?? null };

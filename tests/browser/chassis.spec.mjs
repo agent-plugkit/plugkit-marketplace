@@ -6,8 +6,11 @@ import { pathToFileURL } from "node:url";
 
 // The module and its stylesheet are copied next to the page and opened from file://, matching standalone delivery.
 // One grey sheet with a key, a window, a slide with a pointer, and a sticky face of its own. Time is stepped by hand,
-// so nothing depends on speed; a pixel is read in the same task as the last drawing.
+// so nothing depends on speed; a pixel is read in the same task as the last drawing. CI draws WebGL on a few CPU cores,
+// where compiling the shader takes seconds for each face and drawings left over from one test hold up the next. So the
+// second face is there only for the tests about it, the canvas is half size, and time goes in coarse steps.
 let work;
+test.describe.configure({ timeout: 60000 });
 test.beforeAll(() => {
   work = mkdtempSync(join(tmpdir(), "musekit-chassis-e2e-"));
   for (const name of ["chassis.js", "chassis.css"]) copyFileSync(resolve(`plugins/musekit/assets/${name}`), join(work, name));
@@ -29,8 +32,8 @@ aside { position: sticky !important; top: 0; margin-left: 480px !important; widt
 <script src="chassis.js"></script>
 <script>
 const $ = (q) => document.querySelector(q);
-const start = (opts) => MusekitChassis.mount(Object.assign({ manual: true }, opts)).then((c) => (changed(), (window.chassis = c)));
-const run = (s) => { for (let t = 0; t < s; t += 1 / 60) chassis.step(1 / 60); changed(); };
+const start = (opts) => MusekitChassis.mount(Object.assign({ manual: true, dpr: 0.5 }, opts)).then((c) => (changed(), (window.chassis = c)));
+const run = (s, fps = 20) => { for (let t = 0; t < s; t += 1 / fps) chassis.step(1 / fps); changed(); };
 // Drawn once, then read as often as needed: another picture is taken only after something changed.
 let shots = new Map();
 const changed = () => (shots = new Map());
@@ -43,13 +46,14 @@ const orange = (x, y) => { const [r, , b] = pixel(x, y); return r - b > 110; };
 });
 test.afterAll(() => rmSync(work, { recursive: true, force: true }));
 
-const open = async (page) => {
+const open = async (page, { aside = false } = {}) => {
   await page.setViewportSize({ width: 600, height: 400 });
   await page.goto(pathToFileURL(join(work, "index.html")).href);
+  if (!aside) await page.evaluate(() => $("aside").remove());
 };
 
 test("each face gets one decorative canvas, and the stylesheet's own drawing steps aside", async ({ page }) => {
-  await open(page);
+  await open(page, { aside: true });
   const before = await page.evaluate(() => getComputedStyle($("#key")).boxShadow);
   const got = await page.evaluate(async () => {
     await start();
@@ -138,7 +142,7 @@ test("orange is handed from one part to the next, never on two at once", async (
     const first = { hot: hot(), tip: orange(90, 310), key: orange(80, 75) };
     chassis.hand("#key");
     let most = 0;
-    for (let i = 0; i < 40; i++) { chassis.step(1 / 60); most = Math.max(most, hot().length); }
+    for (let i = 0; i < 24; i++) { chassis.step(1 / 60); most = Math.max(most, hot().length); }
     changed();
     const next = { hot: hot(), tip: orange(90, 310), key: orange(80, 75) };
     chassis.hand(null);
@@ -154,14 +158,15 @@ test("orange is handed from one part to the next, never on two at once", async (
 test("a pointer travels notch by notch and lands exactly; dragging sets it straight away", async ({ page }) => {
   await open(page);
   const got = await page.evaluate(async () => {
-    await start();
+    // Only the numbers matter here, so every frame is stepped and none is drawn.
+    await start({ webgl: false });
     const seen = [];
     let done = 0;
     const t = chassis.travel(0, { notch: 1, seconds: 0.6, draw: (v, arrived) => { $("#tip").style.left = 60 + v * 40 + "px"; if (!arrived) seen.push(v); }, end: () => done++ });
     t.to(3);
-    run(0.3);
+    run(0.3, 60);
     const half = t.value;
-    run(0.6);
+    run(0.6, 60);
     const there = [t.value, done, $("#tip").style.left];
     t.set(1.4);
     // Time spent close to a whole notch against time spent in between.
@@ -219,9 +224,9 @@ test("engraved words stay real text and are cut dark into the sheet", async ({ p
 });
 
 test("a sticky face keeps its own parts beside the words while the sheet scrolls", async ({ page }) => {
-  await open(page);
+  await open(page, { aside: true });
   const got = await page.evaluate(async () => {
-    await start();
+    await start({ dpr: 1 });
     // The upper left inside the inner window is in shade; it must still be there after scrolling.
     const at = () => { const r = $("#inner").getBoundingClientRect(); return [grey(r.left + 6, r.top + 8, "aside"), grey(r.right - 8, r.bottom - 8, "aside")]; };
     const before = at();
@@ -241,7 +246,9 @@ test("one drawing per frame while something moves, none once it is still", async
     let asked = 0, frames = 0, open = true;
     window.requestAnimationFrame = (f) => { asked++; return raf(f); };
     await start({ manual: false });
-    // A software renderer takes a while over the last passes, so wait for a quiet spell instead of a fixed time.
+    // Reading a pixel waits until the shader is compiled and drawn. The last passes then take a software renderer
+    // a while, so wait for a quiet spell instead of a fixed time.
+    grey(220, 250);
     let quiet = 0;
     for (const end = performance.now() + 12000; quiet < 5 && performance.now() < end; ) { asked = 0; await wait(100); quiet = asked ? 0 : quiet + 1; }
     const rest = asked;
