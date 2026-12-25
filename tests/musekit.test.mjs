@@ -1987,7 +1987,7 @@ test('generated client indexes list musekit and keep portable metadata clean', (
   }
   const portable = JSON.parse(readFileSync(join(plugin, 'plugin.json'), 'utf8'));
   assert.equal(portable.name, 'musekit');
-  assert.equal(portable.version, '2.1.2');
+  assert.equal(portable.version, '3.0.0');
   for (const field of ['interface', 'platform', 'category']) assert.ok(!(field in portable));
   // Codex reads its display fields only from here once the block exists.
   const { displayName, shortDescription } = portable.extensions['com.openai'].interface;
