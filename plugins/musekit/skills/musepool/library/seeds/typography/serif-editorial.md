@@ -20,32 +20,36 @@ tokens:
     role: 中文全部层级
   font-voice:
     value: Zhuque Fangsong (technical preview)
-    role: 中文的「另一种声音」：导语、引文、编者按、旁注、勘误、状态词、作者名，以及界面里伴着控件的说明句（出错说明、结果复述、计数、选项后的说明）；只用常规一个字重
+    role: 中文的「另一种声音」：引文、导语、作者名、旁注、勘误、图注、要处理的状态词和出错说明；只用常规一个字重
   font-mono:
     value: IBM Plex Mono
-    role: 日期、页码与元数据
+    role: 编号、代码和文件名；日期、页码和统计数用西文衬线
   weight-display:
     value: 600
+  weight-figure:
+    value: 300
+    role: 大数：西文衬线的细体，和半粗的宋体标题配成一对
   weight-text:
     value: 400
   weight-strong:
     value: 600
   size-display:
-    value: 104px
+    value: 240px
+    role: 大标题的参照值；标题总是占满版心，用 fit 推导
   size-headline:
-    value: 52px
+    value: 60px
   size-title:
-    value: 26px
+    value: 28px
   size-body:
     value: 19px
   size-meta:
-    value: 13px
+    value: 15px
   leading-display:
     value: 1.0
   leading-display-cjk:
-    value: 1.15
+    value: 1.04
   leading-headline:
-    value: 1.12
+    value: 1.2
   leading-title:
     value: 1.3
   leading-body:
@@ -53,21 +57,19 @@ tokens:
   tracking-display:
     value: "-0.015em"
   tracking-meta:
-    value: "0.06em"
+    value: "0"
 ---
 
 # 编辑衬线
 
 ## 要点
 
-- 标题与正文都用衬线体，中文用宋体；层级靠字号、声音和留白，字重只有常规和半粗两档。
-- 两种声音：正文是一种声音；伴着正文的文字（导语、引文、编者按、旁注、勘误、状态词、作者名，以及界面里伴着控件的说明句：出错说明、结果复述、计数、选项后的说明）是另一种。标签、篇名、按钮的字仍是正文的声音。西文用 `font-text` 的斜体；中文没有斜体，用 `font-voice` 的仿宋，不把宋体硬倾斜（设 `font-synthesis: none`）。仿宋只有常规一个字重，笔画细，比同级的宋体大 1px，最小用到 14px：正文级的仿宋是 `size-body` 加 1px，仿宋小字是 `size-meta` 加 1px、不小于 14px。
-- 导语用 `size-title`：西文斜体，中文仿宋淡墨，行距取 `leading-body`。
-- 正文字号比一般网页大一号（`size-body`），行距 1.7，适合长时间阅读。中西混排的正文段落用 `font-text`：栈里西文衬线在前，中文仍落到 `font-cjk` 的宋体；纯中文段落直接用 `font-cjk`。
-- 日期、页码和数字用等宽，与衬线正文形成质感对比；栏目名是中文，用正文字体加约 0.4em 字距（见 device「栏目名」）。等宽字体只排西文、数字和符号；含中文或长破折号「—」的值改用正文字体，因为中文落进等宽字体不再等宽，「—」在等宽字体里只占一格，看起来像短横。
+- 一处极大，其余都小：封面标题占满版心（`size-display` 只是参照值），紧接着就落到 `size-title` 和 `size-body`，中间不摆次大的标题。宋体半粗放大以后，横细竖粗和三角形的收笔本身就好看，不加描边、阴影和渐变。
+- 两种声音：标题、正文、标签、按钮用宋体；引文、导语、作者名、旁注、勘误、图注和要处理的状态词用 `font-voice` 的仿宋，西文用 `font-text` 的斜体。中文不做斜体（`font-synthesis: none`）。仿宋笔画细，比同级的宋体大 1px，最小 16px。
+- 仿宋里的「1」像字母 I：仿宋句子里的数字和西文先走西文衬线，写成 `font-family: "Source Serif 4", var(--font-voice)`。
+- 大数用 `font-display` 的 `weight-figure`，等高数字，字号约是旁边标题的三到四倍；目录的页码、表格里的数、日期用常规体，加 `font-variant-numeric: lining-nums tabular-nums`。等宽字体只写编号、代码和文件名；含中文或长破折号「—」的值改用正文字体。
+- 正文 `size-body`，行距 1.7；字重只有常规、半粗和大数的细体三档，状态不靠加粗。
 
 ## 适用与边界
 
-原型字体是 Tiempos Text（版权字体，这里换成 style.md「字体」一节列出的开源字体）。界面控件较多时，控件文字可以用系统无衬线回退，但页面的标题与正文保持衬线。
-
-仿宋（朱雀仿宋）是技术预览版，常用字里有少数缺字，缺的字落到回退栈里的系统仿宋或宋体。仿宋加载失败、或一段文字里缺字太多时，这一段整段改用 `font-cjk` 宋体加淡墨，不让一句话里混两种字形；字号回到同级宋体的字号，不再加 1px。
+原型字体是 Tiempos Text（版权字体，这里换成 style.md「字体」一节列出的开源字体）。仿宋（朱雀仿宋）是技术预览版，常用字里有少数缺字；加载失败或一段里缺字多时，整段改用宋体淡墨，不让一句话里混两种字形。

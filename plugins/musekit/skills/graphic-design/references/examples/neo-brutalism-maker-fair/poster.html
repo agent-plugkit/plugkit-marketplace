@@ -2,46 +2,42 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>造物集市 Maker Fair 2027 · 社媒海报（虚构示例）</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<title>造物集市 · Maker Fair 2027 海报</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
 <style>
-/* Tokens：逐字取自 style.md（neo-brutalism · graphic · yellow） */
 :root {
-  --color-paper: #FFF8E7;
+  --color-paper: #FFFFFF;
   --color-ink: #0A0A0A;
-  --color-ink-muted: #3D3B36;
-  --color-accent: #FFD23F;
-  --color-accent-2: #FF7AB6;
-  --color-accent-3: #3EC5F0;
+  --color-ink-muted: #404040;
+  --color-accent: #FFD21F;
+  --color-accent-2: #FF8CC6;
+  --color-accent-3: #7CD0FF;
   --color-on-accent: #0A0A0A;
   --font-display: "Archivo", "Noto Sans SC", "Arial Black", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-text: "Archivo", "Noto Sans SC", "Arial Black", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-cjk: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --weight-display: 900;
-  --weight-text: 400;
-  --weight-strong: 800;
-  --size-display: 200px;
-  --size-headline: 88px;
-  --size-title: 40px;
-  --size-body: 24px;
-  --size-meta: 16px;
+  --weight-text: 500;
+  --weight-strong: 900;
+  --size-display: 500px;
+  --size-headline: 72px;
+  --size-title: 36px;
+  --size-body: 30px;
+  --size-meta: 24px;
   --leading-display: 0.9;
   --leading-display-cjk: 1.05;
-  --leading-headline: 0.98;
-  --leading-title: 1.15;
+  --leading-headline: 1.1;
+  --leading-title: 1.25;
   --leading-body: 1.5;
   --tracking-display: -0.04em;
-  --tracking-meta: 0.02em;
+  --tracking-meta: 0;
   --canvas-width: 1080px;
   --canvas-height: 1440px;
   --columns: 12;
   --gutter: 16px;
   --margin: 48px;
   --panel-gap: 0px;
-  --dominant-ratio: 2;
+  --dominant-ratio: 1.1;
   --fill-ratio: 0.9;
   --space-unit: 8px;
   --space-1: 4px;
@@ -54,195 +50,57 @@
   --space-8: 96px;
   --space-9: 128px;
   --space-10: 192px;
-  --rule-width: 3px;
-  --rule-state: 4px;
-  --focus-offset: 4px;
-  --control-height: 44px;
-  --row-height: 44px;
-  --elevation-raised: 6px 6px 0 0 #0A0A0A;
-  --shadow-hover: 8px 8px 0 0 #0A0A0A;
-  --elevation-overlay: 10px 10px 0 0 #0A0A0A;
-  --shadow-press: 2px 2px 0 0 #0A0A0A;
+  --rule-width: 8px;
+  --rule-fine: 4px;
+  --rule-state: 8px;
+  --rule-current: 8px;
+  --focus-offset: 3px;
+  --box-size: 26px;
+  --unit-size: 14px;
+  --bar-height: 18px;
+  --control-height: 48px;
+  --row-height: 50px;
+  --elevation-raised: 1px 1px 0 #0A0A0A, 2px 2px 0 #0A0A0A, 3px 3px 0 #0A0A0A, 4px 4px 0 #0A0A0A, 5px 5px 0 #0A0A0A, 6px 6px 0 #0A0A0A, 7px 7px 0 #0A0A0A, 8px 8px 0 #0A0A0A, 9px 9px 0 #0A0A0A, 10px 10px 0 #0A0A0A, 11px 11px 0 #0A0A0A, 12px 12px 0 #0A0A0A, 13px 13px 0 #0A0A0A, 14px 14px 0 #0A0A0A, 15px 15px 0 #0A0A0A, 16px 16px 0 #0A0A0A;
+  --shadow-hover: 1px 1px 0 #0A0A0A, 2px 2px 0 #0A0A0A, 3px 3px 0 #0A0A0A, 4px 4px 0 #0A0A0A, 5px 5px 0 #0A0A0A, 6px 6px 0 #0A0A0A, 7px 7px 0 #0A0A0A, 8px 8px 0 #0A0A0A;
+  --shadow-press: 1px 1px 0 #0A0A0A;
+  --shadow-small: 1px 1px 0 #0A0A0A, 2px 2px 0 #0A0A0A, 3px 3px 0 #0A0A0A;
+  --elevation-overlay: 1px 1px 0 #0A0A0A, 2px 2px 0 #0A0A0A, 3px 3px 0 #0A0A0A, 4px 4px 0 #0A0A0A, 5px 5px 0 #0A0A0A, 6px 6px 0 #0A0A0A, 7px 7px 0 #0A0A0A, 8px 8px 0 #0A0A0A, 9px 9px 0 #0A0A0A, 10px 10px 0 #0A0A0A, 11px 11px 0 #0A0A0A, 12px 12px 0 #0A0A0A;
   --sticker-tilt: 6deg;
   --ratio-adjacent: 2;
   --ratio-display: 5;
+  --cut-rim: 8px;
+  --cut-thick: 14px;
   --radius-control: 0;
   --radius-container: 0;
   --radius-overlay: 0;
   --radius-badge: 0;
-  --control-border: 3px;
+  --control-border: 8px;
   --column-width: 67.33px;
-
-  /* 本作品推导值（写进交付说明）：fit --span 12 --padding 32 --tracking -0.04 → 237.1px */
-  --title-fit: 237px;
-  --pad: var(--space-5);
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: var(--color-paper); }
-body {
-  width: var(--canvas-width);
-  height: var(--canvas-height);
-  position: relative;
-  overflow: hidden;
-  color: var(--color-ink);
-  font-family: var(--font-text);
-  -webkit-font-smoothing: antialiased;
-}
-
-/* 一面墙：外框落在 margin 线上；板与板重叠一条 rule-width，接缝只有一条线 */
-.wall {
-  position: absolute;
-  left: var(--margin);
-  top: var(--margin);
-  width: calc(var(--canvas-width) - 2 * var(--margin));   /* 984 */
-  height: calc(var(--canvas-height) - 2 * var(--margin)); /* 1344 */
-  box-shadow: var(--elevation-raised);
-}
-.panel {
-  position: absolute;
-  border: var(--rule-width) solid var(--color-ink);
-  border-radius: var(--radius-control);
-  padding: var(--pad);
-}
-
-/* P1 主板：12 栏，墙高 57% */
-.p-main { left: 0; top: 0; width: 984px; height: 767px; background: var(--color-accent); }
-/* P2 地点：1–7 栏；竖缝中线 x≈623（第 7/8 栏间隙中线） */
-.p-venue { left: 0; top: 764px; width: 577px; height: 363px; background: var(--color-accent-3);
-  display: flex; flex-direction: column; justify-content: flex-end; }
-/* P3 主办：墨底 */
-.p-host { left: 0; top: 1124px; width: 577px; height: 220px; background: var(--color-ink); color: var(--color-paper);
-  display: flex; flex-direction: column; justify-content: space-between; }
-/* P4 类别列表板：8–12 栏 */
-.p-list { left: 574px; top: 764px; width: 410px; height: 580px; background: var(--color-paper); padding: 0;
-  display: flex; flex-direction: column; }
-
-.tag {
-  display: inline-block;
-  font-family: var(--font-text); font-variant-numeric: tabular-nums;
-  font-size: var(--size-body);
-  font-weight: 700;
-  letter-spacing: 0;
-  line-height: 1;
-  padding: var(--space-2) var(--space-3);
-  border: var(--rule-width) solid var(--color-ink);
-  background: var(--color-accent-2);
-  color: var(--color-ink);
-}
-
-.title-cjk {
-  margin-top: var(--space-5);
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--title-fit);
-  line-height: var(--leading-display-cjk);
-  letter-spacing: var(--tracking-display);
-  white-space: nowrap;
-}
-.headline {
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--size-headline);
-  line-height: var(--leading-headline);
-  white-space: nowrap;
-}
-.en { margin-top: var(--space-3); }
-.date { margin-top: var(--space-6); font-variant-numeric: tabular-nums; }
-
-.label {
-  font-family: var(--font-text); font-variant-numeric: tabular-nums;
-  font-size: var(--size-body);
-  font-weight: 700;
-  letter-spacing: 0;
-  line-height: var(--leading-title);
-}
-.title {
-  font-family: var(--font-cjk);
-  font-weight: var(--weight-strong);
-  font-size: var(--size-title);
-  line-height: var(--leading-title);
-  white-space: nowrap;
-}
-.p-venue .title { margin-top: var(--space-2); }
-.note {
-  font-family: var(--font-cjk);
-  font-size: var(--size-body);
-  font-weight: var(--weight-text);
-  line-height: var(--leading-body);
-}
-
-/* 列表板：表头 + 6 行，板内同样 3px 粗线分格 */
-.list-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 var(--pad);
-  height: 106px;
-}
-.list-row {
-  flex: 1;
-  display: flex; align-items: center; gap: var(--space-4);
-  padding: 0 var(--pad);
-  border-top: var(--rule-width) solid var(--color-ink);
-}
-.num {
-  font-family: var(--font-display); font-variant-numeric: tabular-nums;
-  font-size: var(--size-body);
-  font-weight: var(--weight-display);
-  width: 2.2em;
-}
-
-/* 压缝贴片：跨主板与地点板的接缝（墙内 y=764–767） */
-.sticker {
-  position: absolute;
-  left: 88px;
-  top: 718px;
-  padding: var(--space-4) var(--space-5);
-  background: var(--color-accent-2);
-  border: var(--rule-width) solid var(--color-ink);
-  box-shadow: var(--elevation-raised);
-  transform: rotate(calc(-1 * var(--sticker-tilt)));
-  z-index: 2;
-}
-.sticker .s1 { font-family: var(--font-cjk); font-weight: var(--weight-strong); font-size: var(--size-title); line-height: var(--leading-title); }
-.sticker .s2 { font-family: var(--font-cjk); font-weight: var(--weight-display); font-size: var(--size-headline); line-height: var(--leading-headline); }
+body { position: relative; width: var(--canvas-width); height: var(--canvas-height); overflow: hidden; color: var(--color-ink); font: var(--weight-display) var(--size-title)/44px var(--font-text), var(--font-cjk); -webkit-font-smoothing: antialiased; }
+.board { position: absolute; left: 0; right: 0; }
+.type { top: 0; height: 864px; background: var(--color-accent); border-bottom: var(--rule-width) solid var(--color-ink); }
+.rest { top: 864px; bottom: 0; background: var(--color-accent-2); }
+/* 每行两个字，撑满自己那半块板：字号管宽，scaleY 管高。数值由 block-type.js 量出后写死 */
+h1 { height: 100%; }
+h1 span { position: relative; display: block; height: 50%; }
+h1 b { position: absolute; font: var(--weight-display) 480px/1 var(--font-display), var(--font-cjk); white-space: nowrap; transform-origin: 0 0; }
+.thing { position: absolute; left: 412px; top: 832px; width: 620px; }
+.sticker { position: absolute; left: 57px; top: 944px; padding: 10px 24px 16px; border: var(--rule-width) solid var(--color-ink); background: var(--color-paper); box-shadow: var(--elevation-raised); transform: rotate(calc(-1 * var(--sticker-tilt))); }
+.sticker strong { display: block; font-size: var(--size-headline); font-weight: var(--weight-display); line-height: 80px; }
+.sticker::after { content: ""; position: absolute; inset: calc(-1 * var(--rule-width)); outline: 2px solid var(--color-ink); outline-offset: -1px; }
+.facts { position: absolute; left: var(--margin); right: var(--margin); bottom: 38px; display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: baseline; }
+.facts time { margin-left: -4px; font-size: var(--size-headline); line-height: 72px; letter-spacing: var(--tracking-display); }
+.lat { font-size: 1.14em; line-height: 1; }
+.facts .r { text-align: right; font-size: var(--size-body); font-weight: var(--weight-text); }
 </style>
 </head>
-<body>
-  <div class="wall" id="wall" data-mk="wall">
-    <section class="panel p-main" id="p-main" data-mk="panel main">
-      <span class="tag">虚构示例活动</span>
-      <h1 class="title-cjk" id="title" data-mk="title">造物集市</h1>
-      <p class="headline en" id="en">Maker Fair 2027</p>
-      <p class="headline date" id="date">2027.08.09—08.10</p>
-    </section>
-
-    <section class="panel p-venue" id="p-venue" data-mk="panel">
-      <p class="label">地点</p>
-      <p class="title" id="venue">西岸创意园 B 栋</p>
-    </section>
-
-    <section class="panel p-host" id="p-host" data-mk="panel">
-      <p class="title" id="host">主办：造物集市志愿团</p>
-      <p class="note">虚构示例活动 · 摊位类别为示例</p>
-    </section>
-
-    <section class="panel p-list" id="p-list" data-mk="panel list">
-      <div class="list-head">
-        <p class="title">摊位类别</p>
-        <span class="tag">示例</span>
-      </div>
-      <div class="list-row"><span class="num">01</span><span class="title">手作饰品</span></div>
-      <div class="list-row"><span class="num">02</span><span class="title">陶瓷器物</span></div>
-      <div class="list-row"><span class="num">03</span><span class="title">织物与缝纫</span></div>
-      <div class="list-row"><span class="num">04</span><span class="title">独立出版</span></div>
-      <div class="list-row"><span class="num">05</span><span class="title">木作与皮具</span></div>
-      <div class="list-row"><span class="num">06</span><span class="title">电子造物</span></div>
-    </section>
-  </div>
-
-  <div class="sticker" id="sticker" data-mk="sticker">
-    <p class="s1">创作者摊位</p>
-    <p class="s2">报名中</p>
-  </div>
+<body data-mk="wall">
+<div class="board type" data-mk="panel main"><h1 aria-label="造物集市"><span><b data-mk="title" style="left: 31.79px; top: 56.01px; font-size: 506.69px; transform: scaleY(0.753);">造物</b></span><span><b data-mk="title" style="left: 44.48px; top: 28.88px; font-size: 502.3px; transform: scaleY(0.754);">集市</b></span></h1></div>
+<div class="board rest" data-mk="panel"></div>
+<img class="thing" data-mk="thing" src="teapot.webp" alt="一把手拉坯的蓝釉茶壶">
+<p class="sticker">创作者摊位<strong>报名中</strong></p>
+<div class="facts"><time>2027.08.09—08.10</time><span class="r">Maker Fair 2027</span><span>西岸创意园 <span class="lat">B</span> 栋</span><span class="r">主办：造物集市志愿团</span></div>
 </body>
 </html>

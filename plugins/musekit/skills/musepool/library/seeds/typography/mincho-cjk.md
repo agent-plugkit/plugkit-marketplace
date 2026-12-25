@@ -2,7 +2,7 @@
 id: mincho-cjk
 category: typography
 nature: value
-name: 宋体为主、细黑做界面的疏朗排印
+name: 宋体写字，黑体做事
 status: draft
 scenes: [graphic, web, slides, diagram, data]
 affinity: [japanese-ma]
@@ -26,10 +26,10 @@ tokens:
   weight-text:
     value: 400
   weight-strong:
-    value: 600
-    role: 很少用：只给正文里的小标题；界面里不用
+    value: 500
+    role: 只给界面里的主按钮、状态词和站名；标题不加粗
   size-display:
-    value: 88px
+    value: 200px
   size-headline:
     value: 40px
   size-title:
@@ -39,34 +39,37 @@ tokens:
   size-meta:
     value: 13px
   leading-display:
-    value: 1.3
+    value: 1.12
   leading-display-cjk:
-    value: 1.3
+    value: 1.12
   leading-headline:
-    value: 1.45
+    value: 1.4
   leading-title:
     value: 1.6
   leading-body:
-    value: 1.95
+    value: 1.9
   tracking-display:
-    value: "0.12em"
-    role: 展示字拉开字距，让每个字单独被看见
+    value: "0.04em"
+    role: 横排的大字略微拉开
   tracking-meta:
-    value: "0.2em"
-    role: 元数据与注释的字距，中文同样加
+    value: "0.02em"
+    role: 注释和元数据的字距
+  tracking-vertical:
+    value: "0.12em"
+    role: 竖排的字距
 ---
 
-# 宋体为主、细黑做界面的疏朗排印
+# 宋体写字，黑体做事
 
 ## 要点
 
-- 宋体（明朝体）承担标题和正文。展示字用细一档的 300，靠尺寸和字距显得从容，而不是加粗；正文 400。
-- 网页和应用界面里的控件、表格、数字、状态词和界面小字用细黑 `font-label`（Noto Sans SC 400），这是屏幕上明朝体排版的常规做法：标题宋、干活的地方黑。海报、幻灯片和正文段落不用黑体。
-- 字重只用两档：细（300，只给 `size-title` 及以上的大字）和常规（400）。淡墨的小字一律 400，300 的细笔画在 16px 以下发虚。`weight-strong` 几乎不用。
-- 展示字拉开字距（约 0.12em），正文行距放到接近 2，让每一行之间留出呼吸。正文和导语不加字距。
-- 元数据和注释用小字号，加大字距，颜色退到淡墨；界面文字（导航、按钮、表单、表格）用黑体，只加 0.06em 的字距，不用元数据的大字距。
-- 竖排是一种可选的声音，不是必须：纸面上的标题、栏目名、目录可以竖排（`writing-mode: vertical-rl`）；屏幕上只给两到四个字的短名。竖排时数字保留原样，两位数字用 `text-combine-upright` 横排在一格里，较长的日期整体改为横排，嵌在竖排短语里的四位年份保持默认的横躺方向，不拆成单字；不把阿拉伯数字改写成汉字。
+- 标题、折面的名字、导语和正文用宋体。大字用 300，靠大和细站住：笔画的粗细差、横末的三角都看得清，纸才有字的味道。正文 400。
+- 控件、表格、数字、状态词和界面小字用细黑 `font-label`（Noto Sans SC 400），主按钮和状态词用 500。海报、幻灯片和正文段落里不出现黑体。
+- 一张里只有一处 `size-display`，其余都接近正文大小，中间不铺太多级。
+- 竖排大标题的行高就是列宽，用 `leading-display`；大字竖排不加字距，`size-headline` 和更小的竖排字加 `tracking-vertical`。竖排副题贴在大标题左边，字距放宽到两列一样长。
+- 正文行高接近 1.9，一行 24 到 34 个字，不加字距。
+- 300 的宋体不小于 20px，再小就发虚，改用 400。
 
 ## 适用与边界
 
-长篇正文在屏幕上可以继续用宋体，但字号不要小于 16px。表格、表单里的数字配 `font-variant-numeric: tabular-nums` 对齐；这个风格没有等宽字体。
+大标题不超过四个字时最好；更长的标题竖排两列，或者横排在两面之内。表格、表单里的数字配 `font-variant-numeric: tabular-nums`；这个风格没有等宽字体。

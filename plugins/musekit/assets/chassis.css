@@ -1,0 +1,62 @@
+/*
+ * Musekit 精密机身：零件的样子。和 chassis.js 用同一份标记（data-chassis、data-part、data-mat、data-hot、
+ * data-engrave），颜色和影子全部取自 style.md 的变量，放在它们后面引入。
+ *
+ * 两个用处：
+ *   1. 没有 WebGL、没有脚本、画布被收回时，键照样凸着、窗照样凹着，只是没有内壁透视和喷砂颗粒。
+ *   2. 小工具、组件样张、邮件里只要几个键和输入框，单用这一份就够，不必引脚本。
+ * chassis.js 画好一块面以后，会把那块面上这里的底和影子关掉，两份不会叠在一起。
+ *
+ * 位置、大小、内距由页面自己写；这里只管底、圆角、影子和按下去的样子。
+ */
+[data-chassis] { background: var(--metal-face) var(--color-paper); color: var(--color-ink); }
+[data-chassis] [data-chassis] { background: none; }   /* 停住的窗、导航各自成一块面，底还是外面那一块 */
+[data-chassis][data-chassis="plate"] { background: var(--key-face) var(--color-surface); border-radius: var(--radius-overlay); box-shadow: var(--elevation-overlay); }
+[data-chassis][data-chassis="well"] { background: var(--color-well); }
+
+/* 凹进去的 */
+[data-part="well"] { border-radius: var(--radius-container); background: var(--color-well); box-shadow: var(--well-inset); }
+[data-part="well"][data-floor="metal"] { background: var(--metal-face) var(--color-paper); }
+[data-part="well"][data-floor="tray"] { background: var(--color-tray); }
+[data-part="well"][data-floor="slot"] { background: var(--color-slot); }
+[data-part="well"][data-floor="black"], [data-part="well"][data-floor="dark"] { background: color-mix(in srgb, var(--color-table) 40%, #000); }
+[data-part="well"][data-floor="photo"] { overflow: hidden; box-shadow: 0 0 0 5px var(--color-metal-edge), 2px 3px 1px 5px rgb(255 255 255 / .5), -1px -2px 1px 5px rgb(8 10 12 / .4); }
+[data-part="fan"] { border-radius: 50% 50% 7% 7% / 24% 24% 11% 11%; background: var(--color-well); box-shadow: var(--well-inset); }   /* 扇形画不出来，用一扇拱顶的窗代替 */
+[data-part="well"] > img[data-view] { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+[data-part="well"][data-floor="photo"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 9px 12px 16px -3px rgb(8 10 12 / .62), inset 3px 4px 4px rgb(8 10 12 / .5), inset -1.5px -2px 1px rgb(255 255 255 / .3); pointer-events: none; }
+[data-part="well"] > img[data-view="to"] { opacity: var(--mix, 0); }
+[data-part="well"] > img[data-view="via"] { display: none; }
+
+/* 凸起来的 */
+[data-part="key"] { border: 0; border-radius: var(--radius-control); background: var(--key-face) var(--color-key); color: var(--color-ink); box-shadow: var(--elevation-raised); transition: box-shadow var(--motion-press, 90ms), background-color var(--motion-state, 140ms); }
+[data-part="key"][data-mat="dark"] { background-color: var(--color-key-dark); color: var(--color-on-key-dark); box-shadow: var(--key-dark-relief); }
+[data-part="key"]:is(:active, [data-pressing], [data-down], [aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), :has(> input:checked)) { box-shadow: var(--key-down); }
+[data-part="key"]:is([data-down], [aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), :has(> input:checked)) { background-color: var(--color-key-chosen); }
+@media (hover: hover) { [data-part="key"]:is(button, a, label, summary, [role]):not(:disabled, [aria-disabled="true"], [data-hot], [data-mat="dark"], [data-down], [aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), :has(> input:checked)):hover { background-color: var(--color-key-hover); }
+  [data-part="key"]:is([data-hot], [data-mat="dark"]):not(:disabled, [aria-disabled="true"]):hover { background-image: var(--key-face), linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / .16)); } }
+[data-part="key"]:is(:disabled, [aria-disabled="true"]) { background: none; color: var(--color-disabled); box-shadow: 0 0 0 var(--rule-width) var(--color-rule); }
+
+[data-part="knob"] { border-radius: 50%; background: conic-gradient(from -45deg, var(--color-key), var(--color-metal-edge), var(--color-key), var(--color-metal-edge), var(--color-key)); box-shadow: var(--elevation-raised); }
+[data-part="knob"]::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46%; height: max(3px, 2%); margin-top: -1.5px; border-radius: 3px; background: linear-gradient(90deg, transparent 58%, var(--color-ink) 0); transform-origin: 0 50%; transform: rotate(var(--turn, 0deg)); }
+[data-part="tip"], [data-part="needle"] { filter: drop-shadow(3px 5px 3px rgb(0 0 0 / .4)); }
+[data-part="needle"]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-key-dark); transform-origin: 50% 100%; transform: rotate(var(--turn, 0deg)); }   /* 平的画法里绕底端转 */
+[data-part="tip"]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--radius-control); background: var(--color-key-dark); clip-path: polygon(0 0, calc(100% - var(--tip, 26px)) 0, 100% 50%, calc(100% - var(--tip, 26px)) 100%, 0 100%); }   /* 只裁这一层：直接裁元素，焦点那一圈也会被裁掉 */
+[data-part="tip"][data-dir="down"]::before { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--tip, 26px)), 50% 100%, 0 calc(100% - var(--tip, 26px))); }
+
+/* 整页唯一的一件 */
+[data-part][data-hot] { color: var(--color-on-accent); }
+[data-part]:not([data-part="needle"], [data-part="tip"])[data-hot], :is([data-part="needle"], [data-part="tip"])[data-hot]::before { background-color: var(--color-accent); }
+[data-part="key"][data-hot] { box-shadow: var(--key-dark-relief); }
+[data-part="key"][data-hot]:is(:active, [data-pressing], [data-down]) { box-shadow: var(--key-down); }
+
+/* 刻进面板的字：右下接住一点光。窗里、键上的字不刻 */
+[data-engrave] { color: var(--color-ink); text-shadow: var(--engrave-lip); }
+svg[data-ticks] { stroke: currentColor; stroke-width: var(--rule-width); stroke-linecap: round; }
+svg[data-ticks] text { stroke: none; fill: currentColor; }
+
+/* 出错的边贴着窗，焦点离开控件一圈、只给键盘：正在改的出错框两圈都看得见 */
+[data-part] > :is(input, select, textarea):is(:user-invalid, [aria-invalid="true"]) { outline: var(--rule-state) solid var(--color-error); outline-offset: 0; border-radius: inherit; }
+[data-part]:focus-visible, [data-part]:has(> :is(input, select, textarea):focus-visible) { outline: var(--rule-state) solid var(--color-focus); outline-offset: 5px; }
+[data-part] > :is(input, select, textarea) { width: 100%; height: 100%; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
+@media (prefers-reduced-motion: reduce) { [data-part] { transition: none; } }
+@media (forced-colors: active) { [data-part] { border: 1px solid; } [data-part][data-hot] { border-width: 3px; } }

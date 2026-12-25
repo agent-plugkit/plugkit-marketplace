@@ -1,283 +1,90 @@
-<!--
-  光场的组件样张：组件直接落在墙上，不加面板；只用发丝线、留白和一种光色。
-  弹层、回执和提醒才用 surface。状态都是一个小记号加文字，不铺色块。
--->
+<!-- 光场的组件样张：都写在同一面墙上，要做的、当前的那一处在光里。文字和状态照 assets/components.html；墙的纹理和树影取自 assets/light-wall.jpg、light-leaf.jpg。 -->
 <style>
-[data-component] { font-family: var(--font-cjk); font-weight: var(--weight-text); font-size: var(--size-ui); line-height: 1.6; letter-spacing: var(--tracking-body); color: var(--color-ink); }
-.latin { font-family: var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-caps); font-size: var(--size-meta); font-weight: var(--weight-text); }
-.num { font-family: var(--font-text); font-variant-numeric: tabular-nums; }
-.row { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
-.row + .row { margin-top: 24px; }
-.dash { display: block; width: 24px; border-top: var(--rule-width) solid var(--color-ink); }
+/* 每一块都在同一面墙上：混凝土纹理、影子，要看的那一处照亮。光是影子上的一个洞，纹理从光里接到影子里 */
+[data-component], [data-component] * { box-sizing: border-box; } [data-component] :is(h4, p) { margin: 0; }
+[data-component] { --tex: url(data:image/jpeg;base64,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); --leaf: url(data:image/webp;base64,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); position: relative; isolation: isolate; clip-path: inset(0); padding: 44px 48px 48px; background: var(--tex) 0 0 / 960px, linear-gradient(100deg, color-mix(in srgb, var(--color-shade) 55%, var(--color-paper)), var(--color-paper) 60%, var(--color-shade-near)); background-blend-mode: multiply; font: var(--weight-text) var(--size-ui)/1.5 var(--font-text), var(--font-cjk); font-family: var(--font-text), var(--font-cjk); letter-spacing: var(--tracking-body); color: var(--color-ink); }
+.lamp { position: absolute; z-index: -1; box-shadow: var(--light-spill); } .lamp::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--leaves, none), radial-gradient(circle at 90% 0, color-mix(in srgb, var(--color-beam) 9%, transparent), transparent 62%), var(--tex) 0 0 / 960px, var(--color-sunlit); background-blend-mode: multiply, normal, multiply, normal; filter: blur(0.8px); } .lamp::after { content: ""; position: absolute; inset: calc(-1 * var(--light-gap)); border: var(--rule-width) solid var(--color-beam); border-radius: inherit; }
+.beam { border-radius: var(--radius-pill); } .arch { border-radius: 50% 50% 0 0 / var(--rise, 120px) var(--rise, 120px) 0 0; } .round { border-radius: 50%; }
+.row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; } .row + .row { margin-top: 22px; } .label { display: block; color: var(--color-ink-muted); font-size: var(--size-ui); }
+.o, .x, .v, .i { flex: none; display: inline-block; width: 9px; height: 9px; } .o { border: var(--rule-width) solid currentColor; border-radius: 50%; } .x { background: linear-gradient(45deg, transparent calc(50% - .7px), currentColor 0 calc(50% + .7px), transparent 0) 50% / 9px 9px no-repeat, linear-gradient(-45deg, transparent calc(50% - .7px), currentColor 0 calc(50% + .7px), transparent 0) 50% / 9px 9px no-repeat; } .i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; } .v { width: 10px; height: 6px; margin-top: -4px; border: solid currentColor; border-width: 0 0 var(--rule-width) var(--rule-width); transform: rotate(-45deg); }
 
-/* 按钮：直角；主按钮 action 实底，次按钮一圈发丝线，危险是 error 的发丝线框 */
-.btn { font: inherit; font-weight: var(--weight-strong); letter-spacing: 0.12em; height: var(--control-height); padding: 0 24px; border: var(--control-border) solid var(--color-field-border); border-radius: var(--radius-control); background: transparent; color: var(--color-ink); cursor: pointer; }
-.btn.primary { background: var(--color-action); border-color: var(--color-action); color: var(--color-on-action); }
-.btn.primary[data-state="hover"] { background: color-mix(in srgb, var(--color-action) 86%, var(--color-paper)); }
-.btn[data-state="hover"] { border-color: var(--color-ink); background: var(--color-hover); }
-.btn.primary[data-state="hover"] { border-color: var(--color-action); }
-.btn[data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: 3px; }
-.btn.danger { border-color: var(--color-error); color: var(--color-error); }
-.btn[data-state="disabled"] { background: transparent; border-color: var(--color-disabled); color: var(--color-disabled); cursor: default; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--control-height); padding: 0 26px; border: var(--rule-width) solid var(--color-field-border); border-radius: var(--radius-control); background: none; color: var(--color-ink); font: inherit; font-weight: var(--weight-strong); letter-spacing: 0.1em; cursor: pointer; }
+.btn[data-state="hover"] { border-color: var(--color-ink); background: var(--color-hover); } .btn.danger { border-color: var(--color-error); color: var(--color-error); }
+.btn.primary { border-color: transparent; background: var(--color-action); color: var(--color-on-action); } .btn.primary[data-state="hover"] { background: color-mix(in srgb, var(--color-action) 84%, var(--color-sunlit)); } .btn[data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: 3px; } .btn[data-state="disabled"], .btn.primary[data-state="disabled"] { border-color: var(--color-disabled); background: none; color: var(--color-disabled); cursor: default; }
+.link { padding-bottom: 3px; border-bottom: var(--rule-width) solid var(--color-rule); font-weight: var(--weight-strong); cursor: pointer; }
 
-/* 照片上：用 photo-quiet 代表照片的安静处。主按钮是 glow 实底，次按钮和导航是 on-photo 的细线字 */
-.photo { margin-top: 24px; padding: 28px 32px; background: var(--color-photo-quiet); color: var(--color-on-photo); }
-.photo .btn { border-color: var(--color-on-photo); color: var(--color-on-photo); }
-.photo .btn.glow { background: var(--color-glow); border-color: var(--color-glow); color: var(--color-on-glow); }
-.photo .nav { border-bottom: 0; padding: 0; }
-.photo .nav a { color: var(--color-on-photo); }
-.photo .nav a[data-state="selected"] { border-bottom-color: var(--color-on-photo); }
-.photo .brand .zh { color: var(--color-on-photo); }
-.pill { border: var(--rule-width) solid var(--color-on-photo); border-radius: var(--radius-pill); padding: 8px 22px; font-size: var(--size-meta); letter-spacing: 0.1em; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 96px; } .field { display: block; } .input { display: block; width: 100%; height: 42px; padding: 0 2px; border: 0; border-bottom: var(--rule-width) solid var(--color-ink); border-radius: 0; background: none; color: var(--color-ink); font: inherit; font-size: var(--size-body); letter-spacing: inherit; outline: 0; appearance: none; } .input::placeholder { color: var(--color-ink-muted); opacity: 1; } select.input { background: linear-gradient(45deg, transparent 46%, var(--color-ink) 46% 56%, transparent 56%) calc(100% - 11px) 50% / 8px 8px no-repeat, linear-gradient(-45deg, transparent 46%, var(--color-ink) 46% 56%, transparent 56%) calc(100% - 5px) 50% / 8px 8px no-repeat; }
+.field[data-state="focus"] .input { border-bottom: var(--rule-state) solid var(--color-focus); } .field[data-state="error"] .input { border-bottom: var(--rule-state) solid var(--color-error); } .hint { display: flex; align-items: center; gap: 9px; margin-top: 11px; color: var(--color-error); font-size: var(--size-ui); } .field[data-state="disabled"] .input { border-bottom: var(--rule-width) dashed var(--color-disabled); background: linear-gradient(45deg, transparent 46%, var(--color-disabled) 46% 56%, transparent 56%) calc(100% - 11px) 50% / 8px 8px no-repeat, linear-gradient(-45deg, transparent 46%, var(--color-disabled) 46% 56%, transparent 56%) calc(100% - 5px) 50% / 8px 8px no-repeat; color: var(--color-ink-muted); opacity: 1; }
 
-/* 输入框：没有框，只有一条底线 */
-.field { display: inline-block; width: 260px; }
-.label { display: block; font-size: var(--size-meta); color: var(--color-ink-muted); letter-spacing: 0.1em; }
-.input { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 38px; font: inherit; color: var(--color-ink); background: transparent; border: 0; border-bottom: var(--control-border) solid var(--color-field-border); border-radius: var(--radius-control); padding: 0; }
-.input::placeholder { color: var(--color-ink-muted); }
-.select::after { content: ""; width: 7px; height: 7px; border-right: var(--rule-width) solid var(--color-ink); border-bottom: var(--rule-width) solid var(--color-ink); rotate: 45deg; translate: 0 -3px; }
-.field[data-state="focus"] .input { border-bottom: var(--rule-state) solid var(--color-focus); }
-.field[data-state="error"] .input { border-bottom: var(--rule-state) solid var(--color-error); }
-.field[data-state="disabled"] .input { border-bottom: var(--control-border) dashed var(--color-disabled); color: var(--color-disabled); }
-.field[data-state="disabled"] .select::after { border-color: var(--color-disabled); }
-.hint { display: block; margin-top: 8px; font-size: var(--size-meta); font-weight: var(--weight-strong); color: var(--color-error); }
-.hint::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: linear-gradient(45deg, transparent calc(50% - 0.75px), currentColor calc(50% - 0.75px) calc(50% + 0.75px), transparent calc(50% + 0.75px)), linear-gradient(-45deg, transparent calc(50% - 0.75px), currentColor calc(50% - 0.75px) calc(50% + 0.75px), transparent calc(50% + 0.75px)); }
+.lists { display: grid; grid-template-columns: 1fr 1fr; gap: 0 96px; } .choice { display: flex; align-items: center; gap: 14px; min-height: 48px; border-bottom: var(--rule-width) solid var(--color-rule); } .choice[data-state="selected"] { font-weight: var(--weight-strong); }
+.choice > span { flex: none; display: inline-block; width: 15px; height: 15px; border: var(--rule-width) solid var(--color-ink); border-radius: var(--radius-badge); } .choice > .dot { border-radius: 50%; } .choice[data-state="selected"] > .box { position: relative; } .choice[data-state="selected"] > .box::after { content: ""; position: absolute; left: 2px; top: 2.5px; width: 9px; height: 5px; border: solid var(--color-accent); border-width: 0 0 var(--rule-state) var(--rule-state); transform: rotate(-45deg); } .choice[data-state="selected"] > .dot { background: radial-gradient(circle, var(--color-accent) 0 3.4px, transparent 4px); } .choice[data-state="focus"] > .box { outline: var(--rule-state) solid var(--color-focus); outline-offset: 3px; } .choice[data-state="disabled"] { color: var(--color-disabled); } .choice[data-state="disabled"] > .box { border-color: var(--color-disabled); }
+.choice > .switch { width: 38px; height: 18px; border-color: var(--color-field-border); border-radius: var(--radius-pill); background: radial-gradient(circle at 9px 50%, transparent 0 3.5px, var(--color-ink-muted) 4px 4.9px, transparent 5.5px); } .choice[data-state="selected"] > .switch { border-color: var(--color-accent); background: radial-gradient(circle at 27px 50%, var(--color-accent) 0 5.4px, transparent 6px); }
 
-/* 选择控件：14px 发丝线框，选中时线和勾换成光色 */
-.choice { display: inline-flex; align-items: center; gap: 12px; }
-.box { position: relative; width: 14px; height: 14px; border: var(--control-border) solid var(--color-field-border); border-radius: var(--radius-badge); flex: none; }
-.box.round { border-radius: 50%; }
-.choice[data-state="selected"] .box { border-color: var(--color-accent); }
-.choice[data-state="selected"] .box::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid var(--color-accent); border-width: 0 var(--rule-width) var(--rule-width) 0; rotate: 45deg; }
-.choice[data-state="selected"] .box.round::after { left: 3px; top: 3px; width: 6px; height: 6px; border: 0; border-radius: 50%; background: var(--color-accent); rotate: none; }
-.choice[data-state="focus"] .box { outline: var(--rule-state) solid var(--color-focus); outline-offset: 3px; }
-.choice[data-state="disabled"] { color: var(--color-disabled); }
-.choice[data-state="disabled"] .box { border-color: var(--color-disabled); }
-.switch { position: relative; width: 34px; height: 16px; border: var(--control-border) solid var(--color-field-border); border-radius: var(--radius-pill); flex: none; }
-.switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-ink-muted); }
-.choice[data-state="selected"] .switch { border-color: var(--color-accent); }
-.choice[data-state="selected"] .switch::after { left: 21px; background: var(--color-accent); }
+.segmented { display: inline-flex; } .segmented > span { display: flex; align-items: center; min-height: 42px; padding: 0 20px; color: var(--color-ink-muted); } .segmented > [data-state="hover"] { background: var(--color-hover); color: var(--color-ink); } .segmented > [data-state="selected"] { background: var(--color-selected); box-shadow: 0 0 0 var(--rule-width) color-mix(in srgb, var(--color-beam) 55%, transparent); color: var(--color-ink); font-weight: var(--weight-strong); }
+.days { display: grid; grid-template-columns: 330px 1fr 1fr 1fr; gap: 0 48px; align-items: end; height: 228px; margin: 0 -8px; } .day { position: relative; padding-bottom: 34px; } .day b { display: block; font-family: var(--font-display); font-weight: var(--weight-headline); font-size: 34px; line-height: 1.1; letter-spacing: var(--tracking-display); } .day p { display: flex; justify-content: space-between; margin-top: 8px; color: var(--color-ink-muted); font-size: var(--size-ui); white-space: nowrap; } .meter { display: block; height: 4px; margin-top: 10px; background: linear-gradient(var(--color-ink), var(--color-ink)) 0 0 / var(--n) 100% no-repeat, var(--color-rule); }
+.day[data-state="selected"] { padding: 0 34px 26px; } .day[data-state="selected"] b { font-size: 84px; font-weight: var(--weight-display); line-height: 1; } .day[data-state="selected"] p { color: var(--color-ink); } .day .arch { --rise: 176px; inset: -84px 0 -60px; --leaves: var(--leaf) 112% -8px / 176px auto no-repeat; } .day[data-state="focus"] > span { display: block; outline: var(--rule-state) solid var(--color-focus); outline-offset: 3px; outline-offset: 10px; }
 
-/* 分段控件与标签页：带下划线的文字 */
-.segmented { display: flex; align-items: center; }
-.segmented span { padding: 8px 20px; color: var(--color-ink-muted); letter-spacing: 0.1em; }
-.segmented span:first-child { padding-left: 0; }
-.segmented span + span { border-left: var(--rule-width) solid var(--color-rule); }
-.segmented [data-state="selected"] { color: var(--color-ink); font-weight: var(--weight-strong); text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 8px; }
-.segmented [data-state="hover"] { color: var(--color-ink); }
-.tabs { display: flex; gap: 40px; border-bottom: var(--rule-width) solid var(--color-rule); width: 100%; }
-.tabs span { font-family: var(--font-text); font-size: var(--size-title); font-weight: var(--weight-display); letter-spacing: var(--tracking-display); padding: 4px 0 10px; color: var(--color-ink-muted); border-bottom: var(--rule-state) solid transparent; margin-bottom: calc(-1 * var(--rule-width)); }
-.tabs [data-state="selected"] { color: var(--color-ink); border-bottom-color: var(--color-accent); }
-.tabs [data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: 3px; }
+.nav { display: flex; align-items: baseline; gap: 40px; } .nav b { margin-right: auto; font-size: 18px; font-weight: var(--weight-text); letter-spacing: var(--tracking-headline); } .nav a { padding: 7px 0; border-bottom: var(--rule-width) solid transparent; color: var(--color-ink-muted); } .nav [data-state="hover"] { margin: 0 -14px; padding: 7px 14px; background: var(--color-hover); color: var(--color-ink); } .nav [data-state="selected"] { border-color: var(--color-ink); color: var(--color-ink); font-weight: var(--weight-strong); }
 
-/* 导航：墙上的吸顶条，下缘一条发丝线 */
-.nav { display: flex; align-items: center; gap: 36px; padding: 16px 0; border-bottom: var(--rule-width) solid var(--color-rule); }
-.brand { margin-right: auto; display: flex; align-items: baseline; gap: 12px; }
-.brand .en { font-family: var(--font-display); font-weight: var(--weight-text); text-transform: uppercase; letter-spacing: 0.38em; font-size: 15px; }
-.brand .zh { font-size: var(--size-meta); letter-spacing: 0.3em; color: var(--color-ink-muted); }
-.nav a { color: var(--color-ink-muted); text-decoration: none; padding: 4px 0; letter-spacing: 0.1em; border-bottom: var(--rule-width) solid transparent; }
-.nav a[data-state="selected"] { color: var(--color-ink); border-bottom-color: var(--color-accent); }
-.nav a[data-state="hover"] { color: var(--color-ink); }
+table { width: 100%; border-collapse: collapse; } th { padding: 0 14px 12px; text-align: left; color: var(--color-ink-muted); font-size: var(--size-ui); font-weight: var(--weight-text); } th.d { font-family: var(--font-display); font-weight: var(--weight-headline); font-size: 24px; color: var(--color-ink); } td { height: var(--row-height); padding: 0 14px; border-top: var(--rule-width) solid var(--color-rule); } tr:last-child td { border-bottom: var(--rule-width) solid var(--color-rule); } tr[data-state="hover"] { background: var(--color-hover); } tr[data-state="selected"] { background: var(--tex) 0 0 / 960px, linear-gradient(var(--color-selected), var(--color-selected)), var(--color-paper); background-blend-mode: multiply, normal, normal; } tr[data-state="selected"] td:first-child { font-weight: var(--weight-strong); } td.none { color: var(--color-disabled); } td.hot { color: var(--color-error); font-weight: var(--weight-strong); } td.hot .x { margin-right: 9px; }
+.badge { display: inline-flex; align-items: center; gap: 9px; margin-right: 26px; white-space: nowrap; } td .badge { margin: 0; } .ok { color: var(--color-success); } .wait { color: var(--color-warning); } .bad { color: var(--color-error); font-weight: var(--weight-strong); }
 
-/* 表格行：只用发丝线分行；选中行左边一条光色竖线 */
-table { width: 100%; border-collapse: collapse; }
-th, td { height: var(--row-height); padding: 0 14px; text-align: left; border-bottom: var(--rule-width) solid var(--color-rule); white-space: nowrap; }
-th { height: 40px; font-size: var(--size-meta); font-weight: var(--weight-text); color: var(--color-ink-muted); letter-spacing: 0.1em; }
-td.none { color: var(--color-ink-muted); }
-tr[data-state="hover"] td { background: var(--color-hover); }
-tr[data-state="selected"] td { background: var(--color-selected); }
-tr[data-state="selected"] td:first-child { box-shadow: inset var(--rule-state) 0 0 var(--color-accent); }
-td .box { display: inline-block; vertical-align: -2px; margin-right: 14px; }
-tr[data-state="selected"] .box { border-color: var(--color-accent); }
-tr[data-state="selected"] .box::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid var(--color-accent); border-width: 0 var(--rule-width) var(--rule-width) 0; rotate: 45deg; }
+.notice { display: flex; align-items: center; gap: 14px; min-height: 56px; border: solid var(--color-rule); border-width: var(--rule-width) 0; } .notice .o { color: var(--color-warning); } .notice .link { margin-left: auto; } [data-component] .inline { display: flex; align-items: center; gap: 12px; margin-top: 20px; color: var(--color-info); }
 
-/* 徽标与状态标签：圆点加状态色文字，不做色块 */
-.status { display: inline-flex; align-items: center; gap: 8px; font-weight: var(--weight-strong); letter-spacing: 0.06em; }
-.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-/* 常态不用状态色：次要字前面一个发丝线细勾；表格行里要人处理的用不是光色的那一种状态色 */
-.status.ok { color: var(--color-ink-muted); }
-.status.ok::before { width: 4px; height: 8px; border-radius: 0; background: none; border: solid currentColor; border-width: 0 var(--rule-width) var(--rule-width) 0; rotate: 45deg; translate: 0 -2px; }
-.wait { color: var(--color-info); }
-.bad { color: var(--color-error); }
-.count { display: inline-flex; align-items: center; gap: 8px; color: var(--color-ink-muted); letter-spacing: 0.06em; }
-.count::before { content: ""; width: 12px; border-top: var(--rule-width) solid currentColor; }
+.stages { display: grid; grid-template-columns: 1fr 296px; height: 430px; margin: -44px -48px -48px; } .stage { position: relative; clip-path: inset(0); } .stage + .stage { border-left: var(--rule-width) solid var(--color-rule); } .scrim { position: absolute; inset: 0; background: var(--color-overlay); } .stage .arch { --rise: 210px; left: 90px; right: 90px; top: 56px; bottom: -40px; z-index: auto; }
+.dialog { position: absolute; left: 90px; right: 90px; top: 62px; padding: 32px 36px 34px; border-radius: var(--radius-overlay); background: var(--color-surface); box-shadow: var(--elevation-overlay); } h4 { font-size: var(--size-title); font-weight: var(--weight-headline); letter-spacing: 0.06em; line-height: 1.4; } .close { position: absolute; right: 20px; top: 22px; width: 44px; height: 44px; border: 0; background: linear-gradient(45deg, transparent calc(50% - .7px), var(--color-ink) 0 calc(50% + .7px), transparent 0) 50% / 14px 14px no-repeat, linear-gradient(-45deg, transparent calc(50% - .7px), var(--color-ink) 0 calc(50% + .7px), transparent 0) 50% / 14px 14px no-repeat; cursor: pointer; } .dialog .field { margin: 30px 0 32px; } .dialog .row { justify-content: flex-end; }
+.drawer { position: absolute; inset: 0 0 0 26px; padding: 62px 26px; background: var(--color-surface); box-shadow: var(--elevation-overlay); } .drawer .close { right: 10px; top: 10px; } [data-component] .drawer p { margin-top: 18px; padding-top: 18px; border-top: var(--rule-width) solid var(--color-rule); line-height: var(--leading-body); }
 
-/* 提示：墙上一行字，上下发丝线；行内说明前一个 i */
-.notice { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: var(--rule-width) solid var(--color-rule); border-bottom: var(--rule-width) solid var(--color-rule); }
-.notice::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--color-warning); flex: none; }
-.notice a { color: var(--color-ink); text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 5px; margin-left: auto; letter-spacing: 0.1em; }
-.inline { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: var(--size-meta); color: var(--color-ink-muted); }
-.inline::before { content: "i"; display: inline-grid; place-items: center; width: 14px; height: 14px; border: var(--rule-width) solid var(--color-info); border-radius: 50%; color: var(--color-info); font-family: var(--font-text); font-size: 10px; font-weight: var(--weight-strong); }
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 0 60px; align-items: end; height: 256px; } .card { position: relative; padding-left: 40px; } .big { display: flex; align-items: baseline; gap: 14px; margin-top: 6px; } .big em { font-family: var(--font-display); font-weight: var(--weight-headline); font-size: var(--size-date); font-style: normal; line-height: 1.1; } .card.lit em { font-size: 112px; font-weight: var(--weight-display); line-height: 1; } .seats { display: flex; gap: 5px; margin-top: 12px; } .seats i { width: 13px; height: 19px; border: var(--rule-width) solid var(--color-ink); border-radius: 50% 50% 0 0 / 34% 34% 0 0; background: var(--color-ink); } .seats .free { border-color: var(--color-field-border); background: none; } .card.lit .seats { gap: 9px; margin-top: 14px; } .card.lit .seats i { width: 24px; height: 36px; border-radius: 50% 50% 0 0 / 33% 33% 0 0; } .card .lamp { left: -70px; top: -164px; width: 460px; height: 460px; --leaves: var(--leaf) 88% 0 / 300px auto no-repeat; }
 
-/* 弹层：surface 底的直角面板，一圈发丝线和一道很淡的大阴影 */
-.stage { position: relative; width: 100%; display: flex; justify-content: center; align-items: flex-start; min-height: 360px; padding: 40px 0; border: var(--rule-width) solid var(--color-rule); overflow: hidden; }
-.stage.side { justify-content: flex-end; padding: 0; min-height: 280px; }
-.backdrop { position: absolute; inset: 0; padding: 24px 32px; color: var(--color-ink-muted); }
-.backdrop i { display: block; height: 30px; border-bottom: var(--rule-width) solid var(--color-rule); }
-.scrim { position: absolute; inset: 0; background: var(--color-overlay); }
-.dialog { position: relative; width: 460px; padding: 30px 34px 28px; background: var(--color-surface); border: var(--rule-width) solid var(--color-rule); border-radius: var(--radius-overlay); box-shadow: var(--elevation-overlay); }
-.dialog .latin, .drawer .latin { font-size: 10px; color: var(--color-ink-muted); }
-.dialog h4, .drawer h4 { font-weight: var(--weight-display-cjk); font-size: 26px; letter-spacing: 0.16em; margin: 6px 0 0; }
-.dialog .dash, .drawer .dash { margin: 14px 0 22px; }
-.close { position: absolute; right: 22px; top: 24px; width: 30px; height: 30px; border: 0; background: none; cursor: pointer; }
-.close::before, .close::after { content: ""; position: absolute; left: 7px; top: 14px; width: 16px; border-top: var(--rule-width) solid var(--color-ink); rotate: 45deg; }
-.close::after { rotate: -45deg; }
-.dialog .field { width: 100%; }
-.dialog .row { justify-content: flex-end; gap: 12px; margin-top: 28px; }
-.drawer { position: relative; width: 400px; padding: 28px 30px; background: var(--color-surface); border-left: var(--rule-width) solid var(--color-rule); box-shadow: var(--elevation-overlay); }
-.drawer p { color: var(--color-ink-muted); }
-.drawer p + p { margin-top: 6px; }
-
-/* 面板与卡片：墙上没有卡片，竖的发丝线分栏，细数字加短标签 */
-.stats { display: grid; grid-template-columns: repeat(2, 1fr); border-bottom: var(--rule-width) solid var(--color-rule); }
-.stat { padding: 4px 0 18px 28px; border-left: var(--rule-width) solid var(--color-rule); }
-.stat:first-child { padding-left: 0; border-left: 0; }
-.stat .label { margin-bottom: 6px; }
-.stat .big { font-family: var(--font-display); font-weight: var(--weight-display); font-size: 40px; line-height: 1.1; letter-spacing: var(--tracking-display); }
-.stat .big small { font-family: var(--font-cjk); font-size: var(--size-ui); font-weight: var(--weight-text); letter-spacing: 0.1em; color: var(--color-ink-muted); margin-right: 10px; }
-
-/* 加载与空状态 */
-.skeleton { height: var(--row-height); display: flex; align-items: center; border-bottom: var(--rule-width) solid var(--color-rule); }
-.skeleton::before { content: ""; width: 40%; height: 8px; background: var(--color-rule); }
-.skeleton:nth-child(3)::before { width: 55%; }
-.skeleton:nth-child(4)::before { width: 30%; }
-.empty { display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 32px; padding: 40px 0; }
-.empty p { color: var(--color-ink-muted); letter-spacing: 0.1em; }
-
-/* 操作结果：surface 底的一条回执，前面一条状态色短横 */
-.result { display: flex; align-items: center; gap: 14px; padding: 14px 20px; background: var(--color-surface); border: var(--rule-width) solid var(--color-rule); }
-.result::before { content: ""; width: 14px; flex: none; border-top: var(--rule-width) solid currentColor; }
-.result.ok::before { color: var(--color-success); }
-.result.bad::before { color: var(--color-error); }
-.result.bad { color: var(--color-ink); }
-.result b { font-weight: var(--weight-strong); }
-.result.ok b { color: var(--color-success); }
-.result.bad b { color: var(--color-error); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 90px; align-items: center; height: 250px; } .bones i { display: block; height: 1px; width: var(--w); margin-top: 34px; background: var(--color-rule); } .empty { position: relative; padding-top: 74px; text-align: center; } .empty .lamp { left: 50%; top: -70px; width: 380px; height: 380px; margin-left: -190px; --leaves: var(--leaf) 78% 4px / 236px auto no-repeat; } .empty .btn { margin-top: 18px; }
+[data-component] .result { position: relative; display: flex; align-items: center; gap: 14px; min-height: 64px; } .result.ok, .result.bad { color: var(--color-ink); font-weight: var(--weight-text); } .result.ok .v { color: var(--color-success); } .result.bad .x { color: var(--color-error); } .result .lamp { inset: -14px -120px -14px -26px; } .result .link { margin-left: 18px; } .result .num { color: var(--color-ink-muted); } .result.bad { margin-top: 34px; min-height: 40px; } .low { inset: 22px -120px auto 440px; height: 104px; } .first { inset: 28px -120px auto 24px; height: 76px; }
 </style>
 
 <div data-component="按钮">
-  <div class="row">
-    <button class="btn primary" type="button">批量确认</button>
-    <button class="btn primary" type="button" data-state="hover">批量确认</button>
-    <button class="btn primary" type="button" data-state="focus">批量确认</button>
-    <button class="btn primary" type="button" data-state="disabled" disabled>批量确认</button>
-  </div>
-  <div class="row">
-    <button class="btn" type="button">发通知</button>
-    <button class="btn" type="button" data-state="hover">发通知</button>
-    <button class="btn" type="button" data-state="disabled" disabled>发通知</button>
-    <button class="btn danger" type="button">移出排班</button>
-  </div>
-  <div class="photo row"><button class="btn glow" type="button">报名志愿者</button><button class="btn" type="button">看看空间</button></div>
+<i class="lamp beam first"></i><div class="row"><button class="btn primary" type="button">批量确认</button><button class="btn primary" type="button" data-state="hover">批量确认</button><button class="btn primary" type="button" data-state="focus">批量确认</button><button class="btn primary" type="button" data-state="disabled" disabled>批量确认</button></div><div class="row" style="margin-top: 40px"><button class="btn " type="button">发通知</button><button class="btn " type="button" data-state="hover">发通知</button><button class="btn " type="button" data-state="disabled" disabled>发通知</button><button class="btn danger" type="button">移出排班</button></div>
 </div>
 
 <div data-component="输入框">
-  <div class="row">
-    <label class="field"><span class="label">搜索志愿者</span><input class="input" placeholder="输入姓名"></label>
-    <label class="field" data-state="focus"><span class="label">搜索志愿者</span><input class="input" value="吕逗"></label>
-  </div>
-  <div class="row">
-    <label class="field" data-state="error"><span class="label">05.04 岗位</span><span class="input select">物资搬运</span><span class="hint">吕逗号报名时说 05.04 来不了</span></label>
-    <label class="field" data-state="disabled"><span class="label">05.02 岗位（已结束）</span><span class="input select">入口引导</span></label>
-  </div>
+<i class="lamp beam low"></i><div class="fields"><label class="field"><span class="label">搜索志愿者</span><input class="input" placeholder="输入姓名"></label><label class="field" data-state="focus"><span class="label">搜索志愿者</span><input class="input" value="吕逗"></label><label class="field" data-state="error"><span class="label">05.04 岗位</span><select class="input"><option>物资搬运</option></select><span class="hint"><i class="x"></i>吕逗号报名时说 05.04 来不了</span></label><label class="field" data-state="disabled"><span class="label">05.02 岗位（已结束）</span><select class="input" disabled><option>入口引导</option></select></label></div>
 </div>
 
 <div data-component="选择控件">
-  <div class="row">
-    <span class="choice"><span class="box"></span>只看冲突</span>
-    <span class="choice" data-state="selected"><span class="box"></span>宋书签</span>
-    <span class="choice" data-state="focus"><span class="box"></span>程墨点</span>
-    <span class="choice" data-state="disabled"><span class="box"></span>周书脊</span>
-  </div>
-  <div class="row">
-    <span class="choice" data-state="selected"><span class="box round"></span>按日期</span>
-    <span class="choice"><span class="box round"></span>按岗位</span>
-    <span class="choice" data-state="selected"><span class="switch"></span>发通知前先预览</span>
-    <span class="choice"><span class="switch"></span>只看我负责的岗位</span>
-  </div>
+<div class="lists"><div><span class="choice"><span class="box"></span>只看冲突</span><span class="choice" data-state="selected"><span class="box"></span>宋书签</span><span class="choice" data-state="focus"><span class="box"></span>程墨点</span><span class="choice" data-state="disabled"><span class="box"></span>周书脊</span></div><div><span class="choice" data-state="selected"><span class="dot"></span>按日期</span><span class="choice"><span class="dot"></span>按岗位</span><span class="choice" data-state="selected"><span class="switch"></span>发通知前先预览</span><span class="choice"><span class="switch"></span>只看我负责的岗位</span></div></div>
 </div>
 
 <div data-component="分段控件与标签页">
-  <div class="row">
-    <div class="segmented"><span data-state="selected">全部</span><span data-state="hover">待确认</span><span>已确认</span><span>冲突</span></div>
-  </div>
-  <div class="row">
-    <div class="tabs"><span data-state="selected">05.02</span><span>05.03</span><span data-state="focus">05.04</span><span>05.05</span></div>
-  </div>
+<div class="row" style="justify-content: flex-end"><span class="segmented"><span data-state="selected">全部</span><span data-state="hover">待确认</span><span>已确认</span><span>冲突</span></span></div><div class="days"><div class="day" data-state="selected" style="--n: 67.9%"><i class="lamp arch"></i><span><b>05.02</b><p><span>周日</span><span>19 / 28</span></p><i class="meter"></i></span></div><div class="day" style="--n: 57.1%"><span><b>05.03</b><p><span>周一</span><span>16 / 28</span></p><i class="meter"></i></span></div><div class="day" data-state="focus" style="--n: 42.9%"><span><b>05.04</b><p><span>周二</span><span>12 / 28</span></p><i class="meter"></i></span></div><div class="day" style="--n: 50.0%"><span><b>05.05</b><p><span>周三</span><span>14 / 28</span></p><i class="meter"></i></span></div></div>
 </div>
 
 <div data-component="导航">
-  <nav class="nav"><span class="brand"><span class="en">Riverbank</span><span class="zh">河岸图书节 2027</span></span><a data-state="selected">志愿者排班</a><a data-state="hover">岗位名额</a><a>通知记录</a></nav>
-  <div class="photo"><nav class="nav"><span class="brand"><span class="en">Riverbank</span><span class="zh">河岸图书节</span></span><a data-state="selected">主题</a><a>日程</a><a>空间</a><span class="pill">报名</span></nav></div>
+<nav class="nav"><b>河岸图书节 2027</b><a data-state="selected">志愿者排班</a><a data-state="hover">岗位名额</a><a>通知记录</a></nav>
 </div>
 
 <div data-component="表格行">
-  <table>
-    <thead><tr><th>姓名</th><th>05.02</th><th>05.03</th><th>05.04</th><th>05.05</th><th>状态</th></tr></thead>
-    <tbody>
-      <tr><td><span class="box"></span>宋书签</td><td>入口引导</td><td>入口引导</td><td class="none">—</td><td class="none">—</td><td><span class="status ok">已确认</span></td></tr>
-      <tr data-state="hover"><td><span class="box"></span>程墨点</td><td>入口引导</td><td class="none">—</td><td class="none">—</td><td class="none">—</td><td><span class="status wait">待确认</span></td></tr>
-      <tr data-state="selected"><td><span class="box"></span>周书脊</td><td class="none">—</td><td>入口引导</td><td class="none">—</td><td class="none">—</td><td><span class="status wait">待确认</span></td></tr>
-      <tr><td><span class="box"></span>吕逗号</td><td class="none">—</td><td>物资搬运</td><td>物资搬运</td><td class="none">—</td><td><span class="status bad">冲突</span></td></tr>
-    </tbody>
-  </table>
+<table><thead><tr><th>姓名</th><th class="d">05.02</th><th class="d">05.03</th><th class="d">05.04</th><th class="d">05.05</th><th>状态</th></tr></thead><tbody><tr><td>宋书签</td><td>入口引导</td><td>入口引导</td><td class="none">—</td><td class="none">—</td><td><span class="badge ok"><i class="v"></i>已确认</span></td></tr><tr data-state="hover"><td>程墨点</td><td>入口引导</td><td class="none">—</td><td class="none">—</td><td class="none">—</td><td><span class="badge wait"><i class="o"></i>待确认</span></td></tr><tr data-state="selected"><td>周书脊</td><td class="none">—</td><td>入口引导</td><td class="none">—</td><td class="none">—</td><td><span class="badge wait"><i class="o"></i>待确认</span></td></tr><tr><td>吕逗号</td><td class="none">—</td><td>物资搬运</td><td class="hot"><i class="x"></i>物资搬运</td><td class="none">—</td><td><span class="badge bad"><i class="x"></i>冲突</span></td></tr></tbody></table>
 </div>
 
 <div data-component="徽标与状态标签">
-  <div class="row">
-    <span class="status ok">已确认</span>
-    <span class="status wait">待确认</span>
-    <span class="status bad">冲突</span>
-    <span class="count">剩 1 个名额</span>
-  </div>
+<div class="row"><span class="badge ok"><i class="v"></i>已确认</span><span class="badge wait"><i class="o"></i>待确认</span><span class="badge bad"><i class="x"></i>冲突</span><span>剩 1 个名额</span></div>
 </div>
 
 <div data-component="提示">
-  <div class="notice"><span>05.02 签售协助只剩 1 个名额。</span><a>去调整</a></div>
-  <p class="inline">批量确认只对待确认的志愿者起作用。</p>
+<div class="notice"><i class="o"></i><span>05.02 签售协助只剩 1 个名额。</span><a class="link">去调整</a></div><p class="inline"><i class="i"></i>批量确认只对待确认的志愿者起作用。</p>
 </div>
 
 <div data-component="弹层">
-  <div class="row">
-    <div class="stage">
-      <div class="backdrop" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="scrim"></div>
-      <div class="dialog" role="dialog" aria-label="调整排班">
-        <span class="latin">Adjust shift</span>
-        <h4>调整排班 · 吕逗号</h4>
-        <span class="dash"></span>
-        <button class="close" type="button" aria-label="关闭"></button>
-        <label class="field" data-state="error"><span class="label">05.04 岗位</span><span class="input select">物资搬运</span><span class="hint">吕逗号报名时说 05.04 来不了</span></label>
-        <div class="row"><button class="btn" type="button">取消</button><button class="btn primary" type="button">保存</button></div>
-      </div>
-    </div>
-  </div>
-  <div class="row">
-    <div class="stage side">
-      <div class="drawer" role="dialog" aria-label="志愿者详情">
-        <span class="latin">Volunteer</span>
-        <h4>志愿者详情 · 程墨点</h4>
-        <span class="dash"></span>
-        <p>报名日期 05.02、05.03</p>
-        <p>现在 05.02 入口引导，待确认</p>
-      </div>
-    </div>
-  </div>
+<div class="stages"><div class="stage"><i class="lamp arch"></i><div class="scrim"></div><div class="dialog" role="dialog" aria-label="调整排班"><h4>调整排班 · 吕逗号</h4><button class="close" type="button" aria-label="关闭"></button><label class="field" data-state="error"><span class="label">05.04 岗位</span><select class="input"><option>物资搬运</option></select><span class="hint"><i class="x"></i>吕逗号报名时说 05.04 来不了</span></label><div class="row"><button class="btn " type="button">取消</button><button class="btn primary" type="button">保存</button></div></div></div><div class="stage"><div class="scrim"></div><div class="drawer" role="dialog" aria-label="志愿者详情"><button class="close" type="button" aria-label="关闭"></button><h4>志愿者详情 · 程墨点</h4><p>报名日期 05.02、05.03</p><p>现在 05.02 入口引导，待确认</p></div></div></div>
 </div>
 
 <div data-component="面板与卡片">
-  <div class="stats">
-    <div class="stat"><span class="label">05.02 签售协助</span><p class="big"><small>已排</small>5 / 6</p></div>
-    <div class="stat"><span class="label">05.03 儿童阅读角</span><p class="big"><small>已排</small>4 / 4</p></div>
-  </div>
+<div class="panels"><div class="card lit"><i class="lamp round"></i><span class="label">05.02 签售协助</span><p class="big">已排 <em>5 / 6</em></p><div class="seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="free"></i></div></div><div class="card"><span class="label">05.03 儿童阅读角</span><p class="big">已排 <em>4 / 4</em></p><div class="seats" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>
 </div>
 
 <div data-component="加载与空状态">
-  <div aria-busy="true"><span class="label">正在载入名单</span><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
-  <div class="empty"><span class="dash"></span><p>没有符合条件的志愿者</p><button class="btn" type="button">清除筛选</button></div>
+<div class="two"><div class="bones" aria-busy="true"><span class="label">正在载入名单</span><i style="--w: 100%"></i><i style="--w: 100%"></i><i style="--w: 100%"></i></div><div class="empty"><i class="lamp round"></i><p>没有符合条件的志愿者</p><button class="btn " type="button">清除筛选</button></div></div>
 </div>
 
 <div data-component="操作结果">
-  <p class="result ok"><b>已保存</b>吕逗号的排班，状态变回待确认。</p>
-  <div class="row"><p class="result bad"><b>没有保存：</b>05.03 儿童阅读角已满。</p></div>
+<p class="result ok"><i class="lamp beam"></i><i class="v"></i><span>已保存吕逗号的排班，状态变回待确认。</span><span class="num">14:32</span><a class="link">撤销</a></p><p class="result bad"><i class="x"></i><span>没有保存：05.03 儿童阅读角已满。</span></p>
 </div>

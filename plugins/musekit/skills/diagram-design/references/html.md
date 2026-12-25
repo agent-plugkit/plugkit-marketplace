@@ -39,6 +39,7 @@ node scripts/inspect_diagram.mjs artwork.editable.html --output checks
 - 未限制画幅时画布自动向右、向下增长，页脚跟随主体。固定画幅使用 `fixedSize: true`；不足时报告问题，由作者调整构图或提出扩大画布的具体取舍。只限制高度时写 `maxHeight`，画布在上限内增长，超出时报告越界节点。
 - 每个区域需要留出真实线槽。短箭头可以连接相邻模块，但带长标签的路径需要更多空间。路径受阻会给出提示，不保证任何密度下都能自动找到可读解。
 - **禁止外部资源**：封装前内嵌全部 CSS、字体与图片（图像用 data URL），禁止外部 `<script>`、`<link>` 及 CSS `@import`；装饰元素不承担精确关系，默认不标为可编辑节点。
+- **SVG 里的颜色写在属性上**：`fill="var(--color-surface)"`、`stroke="…"`。写在 class 里屏幕上看着对，导出的 PNG 会丢掉，变成黑块；交付前打开导出的 PNG 看一遍。
 - **字体处理（二选一）**：因不能引用外部字体 CSS，`font-family` 照抄 `style.md` 字体栈后按需选择：
 
   | 方案 | 适用条件 | 做法与说明 |

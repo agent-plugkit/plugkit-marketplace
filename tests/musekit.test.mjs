@@ -159,9 +159,9 @@ test('show gives a template summary for choosing it, and the full text only with
   assert.match(summary, /^变体：shu, ai（默认 shu）$/m);
   // Each variant's choosing note follows the variant line, before the scheme line.
   assert.match(summary, /^变体：shu, ai（默认 shu）\n  shu：.+\n  ai：.+\n深浅：/m);
-  assert.match(cli('show', 'light-field'), /^变体：warm, cool（默认 warm）\n  warm：.+\n  cool：.+\n深浅：/m);
-  assert.match(cli('resolve', 'japanese-ma', '--scene', 'web', '--variant', 'ai'), /变体 ai（.+）。/);
-  assert.match(summary, /^样张：library\/templates\/japanese-ma\.png$/m);
+  assert.match(cli('show', 'light-field'), /^变体：cool, warm（默认 cool）\n  cool：.+\n  warm：.+\n深浅：/m);
+  assert.match(cli('resolve', 'japanese-ma', '--scene', 'web', '--variant', 'ai'), /变体 ai（.+），深浅跟随系统切换。/);
+  assert.match(summary, /^样张：library\/templates\/japanese-ma\.webp$/m);
   assert.doesNotMatch(summary, /^seeds:|## 文法|overrides/m);
   assert.match(cli('show', 'light-field'), /^深浅：light, dark$/m);
   assert.equal(cli('show', 'japanese-ma', '--full'), readFileSync(join(library, 'templates', 'japanese-ma.md'), 'utf8'));
@@ -205,15 +205,18 @@ test('check rejects a precedent with a dead reference, a broken id, or no reason
   }
 });
 
-test('neo-brutalism lays out a zero-gap panel wall with checkable layout rules', () => {
+test('neo-brutalism lays out two boards that meet on one line, with checkable layout rules', () => {
   const graphic = cli('resolve', 'neo-brutalism', '--scene', 'graphic');
-  assert.match(graphic, /### 拼板墙（grid）/);
+  assert.match(graphic, /### 两块大板（grid）/);
   assert.match(graphic, /panel-gap: "0px"/);
-  assert.match(graphic, /dominant-ratio: 2/);
+  assert.match(graphic, /dominant-ratio: 1\.1/);
   assert.match(graphic, /fill-ratio: 0\.9/);
   assert.match(graphic, /sticker-tilt: "6deg"/);
+  // 撑满的字和描边的东西各有工具。
+  assert.match(graphic, /assets\/block-type\.js/);
+  assert.match(graphic, /assets\/cutout\.mjs/);
   assert.match(graphic, /radius-control: 0\n/);
-  assert.match(graphic, /control-border: "3px"/);
+  assert.match(graphic, /control-border: "8px"/);
   assert.doesNotMatch(graphic, /堆叠块面/);
   for (const scene of ['graphic', 'web']) {
     const adaptation = cli('resolve', 'neo-brutalism', '--scene', scene).split('## 本场景适配')[1].split('## Seed 要点')[0];
@@ -232,7 +235,7 @@ test('neo-brutalism lays out a zero-gap panel wall with checkable layout rules',
 test('resolve keeps what each exemplar is borrowed for', () => {
   const style = cli('resolve', 'neo-swiss', '--scene', 'web');
   const examples = style.split('## 范例')[1];
-  assert.match(examples, /`ljwyqi6u` 可持续设计宣言：.*看它怎样让细线本身成为结构/);
+  assert.match(examples, /`ljwyqi6u` 可持续设计宣言：.*看它怎样用位移做出节奏/);
   assert.match(examples, /muse\.py show ljwyqi6u/);
 });
 
@@ -245,6 +248,8 @@ test('templates link workflow examples per scene and resolve points to the curre
     'mono-print': ['graphic', 'slides', 'web'],
     'veiled-frame': ['graphic', 'web'],
     'light-field': ['graphic', 'web'],
+    'tactile-chassis': ['graphic', 'web'],
+    'datasheet-ledger': ['graphic', 'web'],
     'broadsheet': ['graphic', 'web'],
     'frosted-grid': ['graphic', 'web'],
   };
@@ -279,17 +284,19 @@ test('seeds declare shared production tools and resolve says to copy them into t
   const { tools, tokens } = frontmatter(join(library, 'seeds/texture/halftone-plate.md'));
   assert.deepEqual(tools, ['assets/halftone.js']);
   assert.ok(existsSync(join(plugin, 'assets/halftone.js')));
-  for (const name of ['halftone-cell', 'halftone-angle', 'halftone-angle-accent', 'ink-drift', 'dry-break', 'registration-offset']) {
+  for (const name of ['halftone-cell', 'halftone-body', 'halftone-fine', 'halftone-tile', 'halftone-angle', 'halftone-angle-accent']) {
     assert.ok(tokens[name], name);
   }
   for (const scene of ['graphic', 'web']) {
     const style = cli('resolve', 'mono-print', '--scene', scene);
-    const section = style.split('### 网点与套印')[1].split('\n### ')[0];
+    const section = style.split('### 看得见的网点')[1].split('\n### ')[0];
     assert.match(section, /制作工具：插件内的 `assets\/halftone\.js`/);
     assert.match(section, /复制进作品目录/);
     assert.match(style, /^  halftone-angle: "45deg"$/m);
   }
-  assert.doesNotMatch(cli('resolve', 'neo-swiss', '--scene', 'web'), /制作工具：/);
+  const figure = cli('resolve', 'neo-swiss', '--scene', 'web').split('### 构成图形')[1].split('\n### ')[0];
+  assert.match(figure, /制作工具：插件内的 `assets\/construct\.js`/);
+  assert.doesNotMatch(cli('resolve', 'editorial-serif', '--scene', 'web'), /制作工具：/);
   const withTools = (tools) => userSeed('brand', `tools: ${tools}`);
   const dir = scratch({
     'ok.md': withTools('[assets/halftone.js]'),
@@ -313,24 +320,37 @@ test('layout rules declared by seeds and templates reach style.md as roles, rule
   const block = (style) => JSON.parse(/```json musekit-checks\n([\s\S]*?)```/.exec(style)[1]).rules;
   const web = cli('resolve', 'neo-brutalism', '--scene', 'web');
   assert.match(web, /^## 机检$/m);
-  for (const role of ['wall', 'panel', 'main', 'list', 'title', 'sticker', 'hero']) assert.match(web, new RegExp('^- `' + role + '`：', 'm'));
-  assert.deepEqual(block(web).map((r) => r.kind), ['seams', 'dominant', 'fill', 'covers', 'max-size']);
-  // Thresholds stay token names, so the mobile breakpoint's dominant-ratio applies on phones.
+  for (const role of ['wall', 'panel', 'main', 'title', 'thing']) assert.match(web, new RegExp('^- `' + role + '`：', 'm'));
+  assert.deepEqual(block(web).map((r) => r.kind), ['seams', 'dominant', 'fill', 'covers']);
+  // Thresholds stay token names, so the mobile breakpoint's dominant-ratio applies on phones, where the thing stacks on the facts.
   assert.equal(block(web)[1].min, 'dominant-ratio');
-  assert.match(web, /--dominant-ratio: 1\.5;/);
-  // The template's own web rule is not on the poster.
+  assert.match(web, /--dominant-ratio: 0\.75;/);
   assert.deepEqual(block(cli('resolve', 'neo-brutalism', '--scene', 'graphic')).map((r) => r.kind), ['seams', 'dominant', 'fill', 'covers']);
-  assert.deepEqual(block(cli('resolve', 'editorial-serif', '--scene', 'graphic')).map((r) => r.kind), ['axis']);
-  // Veiled frame: the veil's share of its frame between two tokens, and the glyph's scale over title and figure.
-  const veiled = cli('resolve', 'veiled-frame', '--scene', 'web', '--variant', 'bright');
-  assert.deepEqual(block(veiled), [
-    { kind: 'scale', group: 'veil', item: 'glyph', than: 'title', min: 6 },
-    { kind: 'scale', group: 'veil', item: 'glyph', than: 'figure', min: 2, optional: true },
-    { kind: 'area', item: 'veil', of: 'frame', min: 'veil-min', max: 'veil-max' },
-  ]);
-  assert.match(veiled, /每块 `veil` 落在所在 `frame` 里的面积，占 `frame` 的 `veil-min` 到 `veil-max`/);
-  assert.match(veiled, /组里没有 `figure` 时不比较；整件作品没有 `figure` 时这条不适用/);
-  assert.doesNotMatch(veiled, /整件作品没有 `title`/);
+  assert.deepEqual(block(cli('resolve', 'editorial-serif', '--scene', 'graphic')), [{ kind: 'fill', text: 'title', box: 'cover', min: 'title-fill' }]);
+  // Veiled frame: words on the bare photo stay legible; how the cloth and the glyph sit is left to the eye.
+  assert.deepEqual(block(cli('resolve', 'veiled-frame', '--scene', 'web', '--variant', 'bright')), [{ kind: 'backdrop', item: 'bare', ceiling: 'photo-ceiling' }]);
+  // A slab inside a frame: its share between two tokens, and one item's scale over others in the same group.
+  const slab = scratch({
+    'slab.md': userSeed('slab', 'checks:\n  roles:\n    frame: 画框\n    slab: 板\n    glyph: 大字\n    title: 标题\n    figure: 数\n  rules:\n'
+      + '    - kind: scale\n      group: slab\n      item: glyph\n      than: title\n      min: 6\n'
+      + '    - kind: scale\n      group: slab\n      item: glyph\n      than: figure\n      min: 2\n      optional: true\n'
+      + '    - kind: area\n      item: slab\n      of: frame\n      min: slab-min\n      max: slab-max')
+      .replace('tokens:\n', 'tokens:\n  slab-min:\n    value: 0.2\n  slab-max:\n    value: 0.45\n'),
+    'style.md': userTemplate('slab.md'),
+  });
+  try {
+    const text = cli('resolve', join(slab, 'style.md'), '--scene', 'web');
+    assert.deepEqual(block(text), [
+      { kind: 'scale', group: 'slab', item: 'glyph', than: 'title', min: 6 },
+      { kind: 'scale', group: 'slab', item: 'glyph', than: 'figure', min: 2, optional: true },
+      { kind: 'area', item: 'slab', of: 'frame', min: 'slab-min', max: 'slab-max' },
+    ]);
+    assert.match(text, /每块 `slab` 落在所在 `frame` 里的面积，占 `frame` 的 `slab-min` 到 `slab-max`/);
+    assert.match(text, /组里没有 `figure` 时不比较；整件作品没有 `figure` 时这条不适用/);
+    assert.doesNotMatch(text, /整件作品没有 `title`/);
+  } finally {
+    rmSync(slab, { recursive: true, force: true });
+  }
   // Light field: the text on a photo is read off a screenshot, against the quiet tone its colour seed allows.
   const field = cli('resolve', 'light-field', '--scene', 'web', '--scheme', 'light');
   assert.deepEqual(block(field), [{ kind: 'backdrop', item: 'photo', ceiling: 'photo-quiet' }]);
@@ -377,10 +397,11 @@ test('layout rules declared by seeds and templates reach style.md as roles, rule
     rmSync(dir, { recursive: true, force: true });
   }
   // Templates: undeclared roles, unknown tokens and scenes the page inspector does not serve are refused.
-  const template = readFileSync(join(library, 'templates/neo-brutalism.md'), 'utf8');
+  const template = readFileSync(join(library, 'templates/neo-brutalism.md'), 'utf8')
+    .replace('\nexemplars:', '\nchecks:\n  web:\n    roles:\n      hero: 首屏标题\n    rules:\n      - kind: max-size\n        item: title\n        than: hero\nexemplars:');
   const bad = scratch({
     'role.md': template.replace('than: hero', 'than: banner'),
-    'token.md': template.replace('min: fill-ratio', 'min: fill-ratoi').replace('kind: max-size', 'kind: fill\n        text: hero\n        box: panel\n        min: fill-ratoi\n      - kind: max-size'),
+    'token.md': template.replace('kind: max-size', 'kind: fill\n        text: hero\n        box: panel\n        min: fill-ratoi\n      - kind: max-size'),
     'scene.md': template.replace('checks:\n  web:', 'checks:\n  diagram:'),
   });
   try {
@@ -394,7 +415,7 @@ test('layout rules declared by seeds and templates reach style.md as roles, rule
 
 test('every template has a slides adaptation on a 1920 × 1080 canvas, and its layout rules reach slides', () => {
   const block = (style) => JSON.parse(/```json musekit-checks\n([\s\S]*?)```/.exec(style)[1]).rules;
-  for (const id of ['neo-swiss', 'neo-brutalism', 'editorial-serif', 'japanese-ma', 'mono-print']) {
+  for (const id of ['neo-swiss', 'neo-brutalism', 'editorial-serif', 'japanese-ma', 'mono-print', 'broadsheet']) {
     const out = cli('resolve', id, '--scene', 'slides');
     assert.match(out, /^adaptation: provided$/m, id);
     const { tokens } = parse(/^---\n([\s\S]*?)\n---/.exec(out)[1]);
@@ -407,8 +428,8 @@ test('every template has a slides adaptation on a 1920 × 1080 canvas, and its l
     for (const page of ['封面', '章节页', '要点页', '数据页', '引文页', '对比页', '结尾页']) assert.match(adaptation, new RegExp(page), `${id} ${page}`);
   }
   assert.deepEqual(block(cli('resolve', 'neo-brutalism', '--scene', 'slides')).map((r) => r.kind), ['seams', 'dominant', 'fill', 'covers']);
-  assert.deepEqual(block(cli('resolve', 'editorial-serif', '--scene', 'slides')).map((r) => r.kind), ['axis']);
-  assert.match(cli('resolve', 'neo-brutalism', '--scene', 'slides'), /演示文稿每页一面/);
+  assert.deepEqual(block(cli('resolve', 'editorial-serif', '--scene', 'slides')).map((r) => r.kind), ['fill']);
+  assert.match(cli('resolve', 'neo-brutalism', '--scene', 'slides'), /一页只说一件事，那件事撑满一块板/);
   assert.match(cli('resolve', 'mono-print', '--scene', 'slides'), /制作工具：插件内的 `assets\/halftone\.js`/);
   assert.match(cli('fit', 'neo-swiss', '--scene', 'slides', '--chars', '6', '--span', '12'), /参照画布 1920px/);
   assert.match(cli('fit', 'japanese-ma', '--scene', 'slides', '--chars', '4', '--vertical'), /参照画布高 1080px/);
@@ -425,38 +446,43 @@ test('fit names the declared breakpoints when it is given one the scene does not
 
 test('tablet breakpoints narrow the margins that blocked line length, and narrow walls relax the area ratio', () => {
   // 768 宽时原来的 128px / 96px 外边距让正文栏放不下规定的行长。
-  for (const [id, margin] of [['japanese-ma', '64px'], ['editorial-serif', '48px'], ['mono-print', '64px']]) {
+  for (const [id, margin] of [['japanese-ma', '40px'], ['editorial-serif', '48px'], ['mono-print', '48px']]) {
     const meta = parse(/^---\n([\s\S]*?)\n---/.exec(cli('resolve', id, '--scene', 'web'))[1]);
     assert.equal(meta.breakpoints.tablet.margin, margin, id);
   }
   const nb = parse(/^---\n([\s\S]*?)\n---/.exec(cli('resolve', 'neo-brutalism', '--scene', 'web'))[1]);
-  assert.equal(nb.breakpoints.mobile['dominant-ratio'], 1.5);
-  assert.match(cli('resolve', 'neo-brutalism', '--scene', 'web'), /`min\(\)` 封顶/);
+  assert.equal(nb.breakpoints.mobile['dominant-ratio'], 0.75);
 });
 
 test('rules that collided across styles in the tracer rerun are settled in the resolved text', () => {
   // 等宽字体不排中文和长破折号。
-  for (const id of ['mono-print', 'editorial-serif', 'neo-swiss']) {
-    assert.match(cli('resolve', id, '--scene', 'web'), /含中文或长破折号「—」的值改用正文字体/, id);
-  }
-  // 新粗野不用等宽字体：编号和日期用 Archivo 的等宽数字。
+  assert.match(cli('resolve', 'editorial-serif', '--scene', 'web'), /含中文或长破折号「—」的值改用正文字体/);
+  // 双色印版、新粗野和新瑞士不用等宽字体：编号和日期用正文字体的等宽数字。
   assert.doesNotMatch(cli('resolve', 'neo-brutalism', '--scene', 'web'), /--font-mono|Space Mono/);
+  assert.doesNotMatch(cli('resolve', 'neo-swiss', '--scene', 'web'), /--font-mono|Plex Mono/);
+  assert.doesNotMatch(cli('resolve', 'mono-print', '--scene', 'web'), /--font-mono|Space Mono/);
   // 同一份 style.md 里不能再留「中文回退到等宽栈是预期的」这类相反说法。
   assert.doesNotMatch(cli('resolve', 'editorial-serif', '--scene', 'graphic'), /中文回退到宋体，这是预期的|书眉放一行等宽小字/);
   // 日式留白的 Seed 与 Template 对朱色、章节间隔说法一致。
   const ma = cli('resolve', 'japanese-ma', '--scene', 'web');
   assert.doesNotMatch(ma, /交互的当前与选中状态|例如半屏或一屏/);
-  // 新粗野主义的平板首屏封顶后不再要求顶满，--padding 写明从栏位外沿量起。
+  // 新粗野主义只有能按的键有厚度，彩色只说选中和要处理，抢眼的只留一样。
   const nbWeb = cli('resolve', 'neo-brutalism', '--scene', 'web');
-  assert.match(nbWeb, /封顶后标题不再要求顶满/);
-  assert.doesNotMatch(nbWeb, /--padding <板内边距>/);
+  assert.match(nbWeb, /能按的有厚度，放内容的没有/);
+  assert.match(nbWeb, /黄的是选中和主按钮，粉的是要处理的/);
+  assert.match(nbWeb, /箭头、星爆、手绘圈、跑马灯条带都不用/);
   // 状态反馈不占强调色的次数；没有后端时不盖「已登记」。
-  assert.match(cli('resolve', 'editorial-serif', '--scene', 'web'), /状态色只染字和线、不铺底，不计入这些次数：`error`、`warning` 只在出事时出现，`info` 只写说明，`success` 只给后端确认过的结果/);
-  assert.match(cli('resolve', 'japanese-ma', '--scene', 'web'), /出错说明用 `error`（朱），只在出错时出现、改正后消失，不计入这一种标记/);
-  assert.match(cli('resolve', 'broadsheet', '--scene', 'web'), /出错的框线和说明、状态词「！冲突」，这些和数据图的数据色板都不计入那一处/);
+  assert.match(cli('resolve', 'editorial-serif', '--scene', 'web'), /强调色只染东西、不染字[\s\S]*?状态色只染字和线、不铺底：`error`、`warning` 只在出事时出现，`info` 只写说明，`success` 只给后端确认过的结果/);
+  assert.match(cli('resolve', 'japanese-ma', '--scene', 'web'), /出错说明用 `error`，它和朱同色，但写成字、加傍点，不做成色块/);
+  // 报纸大版的应用界面没有报红的刊名，红留给冲突和出错；处理完一件，头条换成下一件。
+  const news = cli('resolve', 'broadsheet', '--scene', 'web');
+  assert.match(news, /红只给冲突：状态的词、波浪线/);
+  assert.match(news, /头条换成下一件要紧的事/);
+  // 双色印版的两种墨没有浅色：要淡只靠网点变小；叠出的第三色只说定下来的事，没真的发出就照实写。
   const mono = cli('resolve', 'mono-print', '--scene', 'web');
-  assert.match(mono, /只做了本地校验时写「已核对」/);
-  assert.match(mono, /印刷面积（有墨的面积，不算露出的纸）/);
+  assert.match(mono, /没有浅色/);
+  assert.match(mono, /提交的结果替换表单，标题写清有没有真的发出去/);
+  assert.match(mono, /没有真的保存或发出时照实写/);
   // 海报上的关键事实不用 size-meta。
   for (const id of ['japanese-ma', 'mono-print', 'editorial-serif']) {
     assert.match(cli('resolve', id, '--scene', 'graphic'), /`size-body`/, id);
@@ -484,14 +510,14 @@ test('rules that collided across styles in the tracer rerun are settled in the r
 test('resolve applies variants, scene overrides and reports missing adaptations', () => {
   const graphic = cli('resolve', 'neo-swiss', '--scene', 'graphic');
   assert.match(graphic, /^adaptation: provided$/m);
-  assert.match(graphic, /size-display: "200px"/);
-  assert.match(graphic, /--color-accent: #E1251B;/);
+  assert.match(graphic, /size-display: "140px"/);
+  assert.match(graphic, /--color-accent: #E8210F;/);
   assert.match(graphic, /--font-display: "Inter", "Noto Sans SC"/);
   assert.match(graphic, /### graphic|## 本场景适配\n\n单页平面/);
   const web = cli('resolve', 'neo-swiss', '--scene', 'web', '--variant', 'cobalt');
-  assert.match(web, /size-display: "176px"/);
-  assert.match(cli('resolve', 'neo-swiss', '--scene', 'slides'), /size-display: "240px"/);
-  assert.match(web, /--color-accent: #2F62E8;/);
+  assert.match(web, /size-display: "112px"/);
+  assert.match(cli('resolve', 'neo-swiss', '--scene', 'slides'), /size-display: "224px"/);
+  assert.match(web, /--color-accent: #2B54F2;/);
   withoutAdaptation('editorial-serif', 'diagram', (copied) => {
     const missing = copied('resolve', 'editorial-serif', '--scene', 'diagram');
     assert.match(missing, /^adaptation: missing$/m);
@@ -499,18 +525,49 @@ test('resolve applies variants, scene overrides and reports missing adaptations'
     assert.match(copied('search', '--scene', 'diagram', 'serif'), /editorial-serif .*diagram 适配：缺失/);
   });
   const parsed = parse(/^---\n([\s\S]*?)\n---/.exec(web)[1]);
-  assert.equal(parsed.tokens.accent, '#2F62E8');
+  assert.equal(parsed.tokens.accent, '#2B54F2');
   assert.equal(run('resolve', 'neo-swiss', '--scene', 'web', '--variant', 'pink').status, 2);
 });
 
+test('mono-print is two transparent inks: the third colour is their product in every variant', () => {
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  for (const variant of frontmatter(join(library, 'templates/mono-print.md')).variants.options) {
+    const { tokens } = parse(/^---\n([\s\S]*?)\n---/.exec(cli('resolve', 'mono-print', '--scene', 'web', '--variant', variant))[1]);
+    const plate = rgb(tokens.plate), accent = rgb(tokens.accent);
+    rgb(tokens.ink).forEach((value, i) => assert.ok(Math.abs(value - (plate[i] * accent[i]) / 255) <= 1, `${variant} ${tokens.ink}`));
+    // Paper is not an ink, and no interface colour is a tint: hover and selected stay paper, marked by the plates.
+    for (const role of ['hover', 'selected', 'surface', 'field']) assert.equal(tokens[role], tokens.paper, `${variant} ${role}`);
+  }
+});
+
+test('broadsheet headlines fill their columns: one serif, one stretch range, tools for both the type and the photo', () => {
+  for (const scene of ['graphic', 'web', 'slides']) {
+    const out = cli('resolve', 'broadsheet', '--scene', scene), { tokens } = parse(/^---\n([\s\S]*?)\n---/.exec(out)[1]);
+    assert.match(out, /制作工具：插件内的 `assets\/block-type\.js`/, scene);
+    assert.match(out, /制作工具：插件内的 `assets\/newsprint\.mjs`/, scene);
+    // The page writes the range into data-stretch, so the tokens and the module's own example must agree.
+    assert.match(readFileSync(join(plugin, 'assets/block-type.js'), 'utf8'), new RegExp(`data-stretch="${tokens['stretch-min']} ${tokens['stretch-max']}"`), scene);
+    // The masthead is a low strip: the headline is at least three times as tall.
+    assert.ok(parseFloat(tokens['size-display']) >= parseFloat(tokens['size-masthead']) * 2.8, scene);
+    // Four weights of rule, thin to heavy, and the heavy one is only for the masthead.
+    const rules = ['rule-hair', 'rule-width', 'rule-state', 'rule-heavy'].map((name) => parseFloat(tokens[name]));
+    assert.deepEqual(rules, [...rules].sort((x, y) => x - y), scene);
+    assert.doesNotMatch(out, /Source Serif|Plex Mono/, scene);
+  }
+  const style = readFileSync(join(library, 'templates/broadsheet.md'), 'utf8');
+  for (const law of ['**撑满**', '**压顶**', '**印上去**']) assert.ok(style.includes(law), law);
+  assert.match(style, /编「A1 版」「第二版」「本报讯」、天气、报价、栏目名来凑一份报纸的样子/);
+});
+
 test('every template that declares diagrams resolves for them with a written adaptation', () => {
-  for (const id of ['neo-swiss', 'neo-brutalism', 'japanese-ma', 'editorial-serif', 'mono-print']) {
+  for (const id of ['neo-swiss', 'neo-brutalism', 'japanese-ma', 'editorial-serif', 'mono-print', 'broadsheet']) {
     assert.ok(frontmatter(join(library, `templates/${id}.md`)).scenes.includes('diagram'), id);
     assert.match(cli('resolve', id, '--scene', 'diagram'), /^adaptation: provided$/m, id);
   }
-  // The editable runtime cannot measure rotated or skewed nodes.
+  // Thickness says "press me", so nothing in a diagram has it, and stage rules stay clear of the edges.
   const brutal = cli('resolve', 'neo-brutalism', '--scene', 'diagram').split('## 本场景适配')[1].split('## Seed 要点')[0];
-  assert.match(brutal, /不旋转/);
+  assert.match(brutal, /节点没有厚度/);
+  assert.match(brutal, /粗线不往右画，免得和连线搅在一起/);
   const diagram = join(plugin, 'skills/diagram-design');
   for (const gone of ['references/image.md', 'references/styles.md', 'references/composition.md']) {
     assert.ok(!existsSync(join(diagram, gone)), gone);
@@ -526,7 +583,7 @@ test('every template that declares diagrams resolves for them with a written ada
 test('color seeds carry checked data palettes that the data scene takes by default and other works add on request', () => {
   const metaOf = (text) => parse(/^---\n([\s\S]*?)\n---/.exec(text)[1]);
   for (const [id, first] of [['neo-swiss', '#2A6BC4'], ['editorial-serif', '#30609F'], ['japanese-ma', '#74726D'],
-    ['mono-print', '#2148B8'], ['neo-brutalism', '#1F4FE0']]) {
+    ['mono-print', '#09806F'], ['neo-brutalism', '#1F4FE0'], ['broadsheet', '#151514']]) {
     const data = cli('resolve', id, '--scene', 'data');
     const meta = metaOf(data);
     assert.deepEqual(meta['color-groups'], ['base', 'data'], id);
@@ -558,9 +615,9 @@ test('color seeds carry checked data palettes that the data scene takes by defau
   }
   const followed = cli('resolve', 'frosted-grid', '--scene', 'web', '--with', 'data');
   assert.equal(metaOf(followed).variant, 'auto');
-  assert.match(followed.split('/* 深色：跟随系统 */')[1].split('@media (max-width')[0], /--data-cat-1: #6894BD;/);
+  assert.match(followed.split('/* 深色：跟随系统 */')[1].split('@media (max-width')[0], /--data-cat-1: #88B2FF;/);
   // A combination patch has its own palette: cool light at dusk starts from the cool light colour.
-  assert.match(cli('resolve', 'light-field', '--scene', 'web', '--scheme', 'dark', '--variant', 'cool', '--with', 'data'), /--data-cat-1: #9DBBD9;/);
+  assert.match(cli('resolve', 'light-field', '--scene', 'web', '--scheme', 'dark', '--variant', 'cool', '--with', 'data'), /--data-cat-1: #B4D0EC;/);
   // Only a user's colour seed can lack a palette: asking for the data group says to add one, not to switch styles.
   const bare = scratch({ 'bare.md': userSeed('bare', 'pairs:\n  - [ink, paper, body]'), 'style.md': userTemplate('bare.md') });
   try {
@@ -571,12 +628,14 @@ test('color seeds carry checked data palettes that the data scene takes by defau
   } finally {
     rmSync(bare, { recursive: true, force: true });
   }
-  // mono-print's variants are different ink pairs, so each one carries its own palette built from those inks:
-  // the plates come first; oxblood-green's two plates collapse under colour blindness, so from the fourth colour on
-  // the palette adds a third plate in the variant's info blue.
-  const oxblood = cli('resolve', 'mono-print', '--scene', 'data', '--variant', 'oxblood-green');
-  assert.deepEqual(parse(/^---\n([\s\S]*?)\n---/.exec(oxblood)[1]).data.categorical,
-    ['#8F3434', '#001C0F', '#008A4B', '#366CAE', '#28395C', '#9E828A']);
+  // mono-print's variants are different ink pairs, so each one carries its own palette, opening with its own
+  // two printed colours: the type plate, then the overprint.
+  for (const [variant, plate, ink] of [['pine', '#09806F', '#093D2C'], ['leaf', '#2468E0', '#245617'],
+    ['indigo', '#2670C8', '#263D8C'], ['wine', '#CF3A2A', '#702E28']]) {
+    const { categorical } = metaOf(cli('resolve', 'mono-print', '--scene', 'data', '--variant', variant)).data;
+    assert.deepEqual(categorical.slice(0, 2), [plate, ink], variant);
+    assert.equal(categorical.length, 6, variant);
+  }
   const palette = (categorical, sequential, diverging) =>
     `data:\n  categorical: [${categorical}]\n  sequential: [${sequential}]\n  diverging: [${diverging}]\npairs:\n  - [ink, paper, body]`;
   const seq = '"#CEDFF8", "#93B5E5", "#598AD0", "#1D5FB7", "#00368B"';
@@ -710,7 +769,7 @@ pairs:
     // A page that follows the system gets the dark palette's own reading too.
     assert.match(note(cli('resolve', 'neo-swiss', '--scene', 'web', '--variant', 'cobalt', '--with', 'data')), /深色下强调色 `accent` 和分类色第 1 色 #3273CD 相近/);
     assert.match(note(cli('resolve', 'editorial-serif', '--scene', 'data')), /`accent` 不在分类色里.*其余用 `ink-muted`/);
-    // neo-brutalism's yellow accent is under 3:1 on its cream paper, so it may not be offered as a line or dot colour.
+    // neo-brutalism's yellow accent is under 3:1 on white paper, so it may not be offered as a line or dot colour.
     const brutal = note(cli('resolve', 'neo-brutalism', '--scene', 'data'));
     assert.match(brutal, /`accent` 对纸面不到 3:1.*只能做带 `ink` 边框的填充/);
     assert.doesNotMatch(brutal, /用 `accent` 标那一项/);
@@ -721,7 +780,17 @@ pairs:
 
 test('web takes the interface colours: unwritten roles are derived from paper and ink, other scenes leave them out', () => {
   const metaOf = (text) => parse(/^---\n([\s\S]*?)\n---/.exec(text)[1]);
-  const web = cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'light');
+  // A user style that writes no interface colours, on white paper: every role below is worked out.
+  const dir = scratch({
+    'plain.md': userSeed('plain', '  ink-muted:\n    value: "#5A5A5A"\npairs:\n  - [ink, paper, body]\n  - [ink-muted, paper, body]'),
+    'style.md': userTemplate('plain.md'),
+  });
+  let web;
+  try {
+    web = cli('resolve', join(dir, 'style.md'), '--scene', 'web');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
   const tokens = metaOf(web).tokens;
   assert.deepEqual(metaOf(web)['color-groups'], ['base', 'interface']);
   const derived = ['surface', 'field', 'overlay', 'rule', 'field-border', 'hover', 'selected', 'focus', 'disabled'];
@@ -740,21 +809,28 @@ test('web takes the interface colours: unwritten roles are derived from paper an
   assert.match(web, /\| `ink-muted` \| `selected` \| 5\.84:1 \| 任意字号 \|/);
   assert.match(web, /## 非文字配对\n[\s\S]*?\| `field-border` \| `paper` \| 3\.54:1 \| 控件边界与焦点，3:1 \|/);
   assert.match(web, /\| `focus` \| `surface` \| 18\.88:1 \| 控件边界与焦点，3:1 \|/);
+  // A style that writes a role keeps its own value: neo-swiss turns a row into a white surface and hinges a field in ink.
+  const swiss = metaOf(cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'light')).tokens;
+  assert.deepEqual([swiss.hover, swiss.selected, swiss['field-border']], ['#FFFFFF', '#FFFFFF', '#111111']);
   // A dark page is already as dark as its paper, so its overlay is black and heavier, or the flat paper would not dim.
   assert.equal(metaOf(cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'dark')).tokens.overlay, 'rgba(0, 0, 0, 0.6)');
   // field-border is the lowest 5% step that reaches 3:1 on paper and on a selected row, so a coloured ink needs more of it.
-  const border = (variant) => metaOf(cli('resolve', 'mono-print', '--scene', 'web', '--variant', variant)).tokens['field-border'];
-  assert.equal(border('cobalt-terracotta'), 'rgba(33, 72, 184, 0.65)');
-  assert.equal(border('charcoal-red'), 'rgba(48, 52, 58, 0.55)');
-  // japanese-ma marks a selection without a fill, so its selected background is the paper itself.
-  assert.equal(metaOf(cli('resolve', 'japanese-ma', '--scene', 'web')).tokens.selected, '#F4F1EA');
+  const border = (id, variant) => metaOf(cli('resolve', id, '--scene', 'web', '--variant', variant)).tokens['field-border'];
+  assert.equal(border('editorial-serif', 'burgundy'), 'rgba(27, 25, 22, 0.5)');
+  assert.equal(border('light-field', 'warm'), 'rgba(37, 34, 30, 0.55)');
+  // japanese-ma stamps the selected row with 印泥, and the row takes a faint wash of the same 朱.
+  assert.equal(metaOf(cli('resolve', 'japanese-ma', '--scene', 'web')).tokens.selected, 'rgba(181, 48, 31, 0.08)');
   // Other scenes take the base colours only, unless the brief asks for the interface group.
   const graphic = cli('resolve', 'neo-swiss', '--scene', 'graphic');
   assert.deepEqual(metaOf(graphic)['color-groups'], ['base']);
-  assert.doesNotMatch(graphic, /--color-hover|## 非文字配对/);
+  assert.doesNotMatch(graphic, /--color-hover|控件边界与焦点|控件的边界/);
+  // What is left of the non-text pairs on a poster is the figure's own colours; a style without any has no table.
+  assert.match(graphic, /## 非文字配对\n\n图形只按下表放在对应背景上。/);
+  assert.match(graphic, /\| `opening` \| `figure` \| 18\.88:1 \| 图形与底色，3:1 \|/);
+  assert.doesNotMatch(cli('resolve', 'mono-print', '--scene', 'graphic'), /## 非文字配对/);
   const mockup = cli('resolve', 'neo-swiss', '--scene', 'slides', '--with', 'interface');
   assert.deepEqual(metaOf(mockup)['color-groups'], ['base', 'interface']);
-  assert.match(mockup, /--color-field-border: rgba\(17, 17, 17, 0\.5\);/);
+  assert.match(mockup, /--color-overlay: rgba\(17, 17, 17, 0\.5\);/);
   assert.equal(run('resolve', 'neo-swiss', '--scene', 'web', '--with', 'base').status, 2);
 });
 
@@ -850,13 +926,16 @@ test('library colour seeds keep their state colours apart, and no other seed may
     // Library seeds ship with the plugin, so a state colour that cannot be told apart is an error, not a note.
     const color = join(seeds, 'color/paper-ink-signal.md');
     const text = readFileSync(color, 'utf8');
-    assert.match(text, / {2}warning:\n {4}value: "#875900"\n/);
-    writeFileSync(color, text.replace('  warning:\n    value: "#875900"\n', '  warning:\n    value: "#A4424E"\n'));
+    assert.match(text, / {2}warning:\n {4}value: "#7E5300"\n/);
+    writeFileSync(color, text.replace('  warning:\n    value: "#7E5300"\n', '  warning:\n    value: "#A0143C"\n'));
     // A style's own state drawing takes its colours from the variables, so the specimen follows the values.
     writeFileSync(join(copy, 'skills/musepool/library/templates/frosted-grid.states.html'), '<p style="color: #FFF; background: rgb(0, 0, 0)">x</p>');
+    // So does its cover.
+    writeFileSync(join(copy, 'skills/musepool/library/templates/frosted-grid.cover.html'), '<p style="color: #ABC">x</p>');
     const result = spawnSync('python3', [join(copy, 'skills/musepool/scripts/muse.py'), 'check'], { encoding: 'utf8' });
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stdout, /template frosted-grid：样张的状态示意 frosted-grid\.states\.html 写了字面色值 #FFF, rgb\(，颜色只用 var\(--color-\*\)/);
+    assert.match(result.stdout, /template frosted-grid：样张的封面写了字面色值 #ABC，颜色只用 var\(--color-\*\)/);
     assert.match(result.stdout, /template neo-swiss：baseline-8 的 token hover 和界面色角色重名，换一个名字/);
     assert.match(result.stdout, /template neo-swiss：web：token hover 同时来自 spacing 和界面色/);
     assert.match(result.stdout, /seed paper-ink-signal：default 中 状态色 warning 和 error 分不开（ΔE 0\.0，至少 10）/);
@@ -867,14 +946,25 @@ test('library colour seeds keep their state colours apart, and no other seed may
 });
 
 test('style.md marks the categorical colours that sit close to the error colour, the one case where the order may skip', () => {
-  // neo-swiss cobalt: its orange and crimson sit within 10 of the error red.
+  // neo-swiss cobalt: its crimson sits within 10 of the error red.
   const cobalt = cli('resolve', 'neo-swiss', '--scene', 'web', '--variant', 'cobalt', '--with', 'data');
   assert.match(cobalt, /颜色按顺序取用，不循环；只有下面写明的近出错色可以跳过；/);
-  assert.match(cobalt, /分类色第 2 色 #C9581A、第 5 色 #97182B 和出错色 `error`（#B13636）相近：页面同时出现出错状态时跳过它们，后面的颜色依次前移，并在交付说明里写明跳过了哪一色。/);
+  assert.match(cobalt, /分类色第 5 色 #97182B 和出错色 `error`（#B3261E）相近：页面同时出现出错状态时跳过它，后面的颜色依次前移，并在交付说明里写明跳过了哪一色。/);
+  // An error red between the orange and the crimson is close to both.
+  const both = mkdtempSync(join(tmpdir(), 'musepool-near-'));
+  try {
+    cpSync(plugin, both, { recursive: true });
+    const color = join(both, 'skills/musepool/library/seeds/color/paper-ink-signal.md');
+    writeFileSync(color, readFileSync(color, 'utf8').replace('    error: "#B3261E"', '    error: "#B13636"'));
+    const text = execFileSync('python3', [join(both, 'skills/musepool/scripts/muse.py'), 'resolve', 'neo-swiss', '--scene', 'web', '--variant', 'cobalt', '--with', 'data'], { encoding: 'utf8' });
+    assert.match(text, /分类色第 2 色 #C9581A、第 5 色 #97182B 和出错色 `error`（#B13636）相近：页面同时出现出错状态时跳过它们，后面的颜色依次前移/);
+  } finally {
+    rmSync(both, { recursive: true, force: true });
+  }
   // The data scene takes no interface colours, but the error colour is still worked out for the mark.
   const ma = cli('resolve', 'japanese-ma', '--scene', 'data');
   assert.doesNotMatch(ma, /--color-error/);
-  assert.match(ma, /分类色第 3 色 #B83A2E 和出错色 `error`（#B83A2E）相近：页面同时出现出错状态时跳过它，/);
+  assert.match(ma, /分类色第 3 色 #B83A2E 和出错色 `error`（#B5301F）相近：页面同时出现出错状态时跳过它，/);
   // Palettes with nothing near the error colour keep the plain rule, following the system or not,
   // and say so, so a maker can tell "worked out, none close" from "not worked out".
   for (const id of ['veiled-frame', 'frosted-grid']) {
@@ -885,26 +975,39 @@ test('style.md marks the categorical colours that sit close to the error colour,
   }
 });
 
+test('editorial-serif tells a cover from a contents page and an inner page, and keeps running text off the first two', () => {
+  const graphic = cli('resolve', 'editorial-serif', '--scene', 'graphic'), web = cli('resolve', 'editorial-serif', '--scene', 'web');
+  // The user rejected a poster that carried a book's inner page: a cover holds a title, one object and one line.
+  assert.match(graphic, /它是封面，不是内页：没有正文段落、首字下沉、脚注和图注/);
+  assert.match(web, /\*\*首屏是封面\*\*[\s\S]*?没有正文段落/);
+  assert.match(web, /\*\*应用界面\*\*[\s\S]*?首屏、照片、绕排几条不用/);
+  assert.match(cli('resolve', 'editorial-serif', '--scene', 'diagram'), /连线不从分区名上经过/);
+  // Buttons are solid, so what can be clicked is plain without reading the bracket convention.
+  assert.match(web, /主按钮是一块 `accent` 的实底/);
+});
+
 test('state colours and control borders hold on translucent selected and hovered rows; solid fills are left to the grammar', () => {
-  // neo-swiss lists the pairs, so a table can put a state label or a checkbox on a selected row.
-  const swiss = cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'light');
-  assert.match(swiss, /\| `error` \| `selected` \| 5\.\d\d:1 \| 任意字号 \|/);
+  // editorial-serif tints its rows and lists the pairs, so a table can put a state label or a checkbox on a selected row.
+  const serif = cli('resolve', 'editorial-serif', '--scene', 'web');
+  assert.match(serif, /\| `error` \| `selected` \| 4\.\d\d:1 \| 任意字号 \|/);
   // A focused checkbox on a selected row: the focus ring is checked on the row grounds too.
-  assert.match(swiss, /\| `focus` \| `selected` \| \d+\.\d\d:1 \| 控件边界与焦点，3:1 \|/);
+  assert.match(serif, /\| `focus` \| `selected` \| \d+\.\d\d:1 \| 控件边界与焦点，3:1 \|/);
+  // neo-swiss turns the row into a solid white surface; the same pairs are checked on it.
+  assert.match(cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'light'), /\| `error` \| `selected` \| 7\.\d\d:1 \| 任意字号 \|/);
   // light-field marks a selected row with the light colour, and declares that pair itself.
   const field = cli('resolve', 'light-field', '--scene', 'web', '--scheme', 'light');
   assert.match(field, /\| `accent` \| `selected` \| \d\.\d\d:1 \| 任意字号 \|/);
-  assert.match(swiss, /\| `field-border` \| `selected` \| 3\.\d\d:1 \| 控件边界与焦点，3:1 \|/);
-  // neo-brutalism fills a selected cell with the primary colour and a hovered one with the third; its grammar keeps states off both,
+  assert.match(serif, /\| `field-border` \| `selected` \| 3\.\d\d:1 \| 控件边界与焦点，3:1 \|/);
+  // neo-brutalism fills a selected row with the primary colour; its grammar keeps every word on a colour in ink,
   // so nothing requires those pairs, they fall short and are not listed, and the library still passes.
   // Its black control border does hold on the fill, so that pair is listed.
   const brutal = cli('resolve', 'neo-brutalism', '--scene', 'web');
-  assert.doesNotMatch(brutal, /\| `(info|success|warning|error)` \| `(selected|hover)` \|/);
-  assert.match(brutal, /\| `field-border` \| `selected` \| 13\.71:1 \| 控件边界与焦点，3:1 \|/);
-  assert.match(brutal, /\| `selected` \| [^|\n]*不放状态文字和状态色/);
-  assert.match(brutal, /--color-hover: #3EC5F0;\n\s*--color-selected: #FFD23F;/);
-  // japanese-ma's selected item is the paper itself: nothing requires the pairs, but they hold, so they are listed.
-  assert.match(cli('resolve', 'japanese-ma', '--scene', 'web'), /\| `error` \| `selected` \| 5\.\d\d:1 \| 任意字号 \|/);
+  assert.doesNotMatch(brutal, /\| `(info|success|warning|error)` \| `selected` \|/);
+  assert.match(brutal, /\| `field-border` \| `selected` \| 13\.\d\d:1 \| 控件边界与焦点，3:1 \|/);
+  assert.match(brutal, /\| `selected` \| [^|\n]*上面的字都是墨色/);
+  assert.match(brutal, /--color-hover: #EDEDED;\n\s*--color-selected: #FFD21F;/);
+  // japanese-ma writes a conflict in 朱 on a row already washed with 朱, so that pair has to hold.
+  assert.match(cli('resolve', 'japanese-ma', '--scene', 'web'), /\| `error` \| `selected` \| 4\.\d\d:1 \| 5\.\d\d:1 \| 任意字号 \|/);
   // A user's state colour tuned only against the paper gets a note, and resolve leaves the pair out.
   const dir = scratch({
     'amber.md': userSeed('amber', 'interface:\n  warning:\n    value: "#9A6700"\npairs: []'),
@@ -927,11 +1030,13 @@ test('state colours and control borders hold on translucent selected and hovered
   const copy = mkdtempSync(join(tmpdir(), 'musepool-rows-'));
   try {
     cpSync(plugin, copy, { recursive: true });
-    const color = join(copy, 'skills/musepool/library/seeds/color/paper-ink-signal.md');
-    writeFileSync(color, readFileSync(color, 'utf8').replace('    value: "#875900"', '    value: "#936300"'));
+    const color = join(copy, 'skills/musepool/library/seeds/color/ivory-burgundy.md');
+    const text = readFileSync(color, 'utf8');
+    assert.match(text, / {4}value: "#8A5F18"\n/);
+    writeFileSync(color, text.replace('    value: "#8A5F18"', '    value: "#8D6118"'));
     const result = spawnSync('python3', [join(copy, 'skills/musepool/scripts/muse.py'), 'check'], { encoding: 'utf8' });
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.match(result.stdout, /seed paper-ink-signal：default 中 warning\/selected（叠在 paper 上）对比 4\.42 低于 body 要求 4\.5/);
+    assert.match(result.stdout, /seed ivory-burgundy：default 中 warning\/selected（叠在 paper 上）对比 4\.38 低于 body 要求 4\.5/);
     assert.doesNotMatch(result.stdout, /提示：\n-/);
   } finally {
     rmSync(copy, { recursive: true, force: true });
@@ -942,23 +1047,23 @@ test('every style has four state colours told apart, each with a tint and a colo
   const metaOf = (text) => parse(/^---\n([\s\S]*?)\n---/.exec(text)[1]);
   // neo-swiss writes its own state colours; the tint and the text on the solid are derived from them.
   const swiss = metaOf(cli('resolve', 'neo-swiss', '--scene', 'web')).tokens;
-  assert.deepEqual([swiss.info, swiss.success, swiss.warning, swiss.error], ['#2763AB', '#0A7234', '#875900', '#A4424E']);
-  assert.equal(swiss['error-surface'], 'rgba(164, 66, 78, 0.1)');
-  assert.equal(swiss['on-error'], '#FFFFFF');
-  // A state may borrow the style's own colour: 朱 is the error colour, and its tint steps down until 朱 still reads on it.
+  assert.deepEqual([swiss.info, swiss.success, swiss.warning, swiss.error], ['#2458A6', '#0A6B32', '#7E5300', '#A0143C']);
+  assert.equal(swiss['error-surface'], 'rgba(160, 20, 60, 0.1)');
+  assert.equal(swiss['on-error'], '#EFEFEF');
+  // A state may borrow the style's own colour: 朱 is the error colour, and 朱 still reads on its own tint, on paper and on ink.
   const ma = cli('resolve', 'japanese-ma', '--scene', 'web');
-  assert.equal(metaOf(ma).tokens.error, '#B83A2E');
-  assert.equal(metaOf(ma).tokens['error-surface'], 'rgba(184, 58, 46, 0.07)');
-  assert.match(ma, /\| `error` \| `error-surface` \| 4\.\d\d:1 \| 任意字号 \|/);
-  assert.match(ma, /\| `ink` \| `error-surface` \| \d+\.\d\d:1 \| 任意字号 \|/);
-  assert.match(ma, /\| `on-error` \| `error` \| \d+\.\d\d:1 \| 任意字号 \|/);
+  assert.equal(metaOf(ma).tokens.error, '#B5301F');
+  assert.equal(metaOf(ma).tokens['error-surface'], 'rgba(181, 48, 31, 0.1)');
+  assert.match(ma, /\| `error` \| `error-surface` \| 4\.\d\d:1 \| 4\.\d\d:1 \| 任意字号 \|/);
+  assert.match(ma, /\| `ink` \| `error-surface` \| \d+\.\d\d:1 \| \d+\.\d\d:1 \| 任意字号 \|/);
+  assert.match(ma, /\| `on-error` \| `error` \| \d+\.\d\d:1 \| \d+\.\d\d:1 \| 任意字号 \|/);
   // The 藍 variant points info at its own accent and keeps 朱 for errors.
   const ai = metaOf(cli('resolve', 'japanese-ma', '--scene', 'web', '--variant', 'ai')).tokens;
-  assert.deepEqual([ai.info, ai.error], ['#2F4A7A', '#B83A2E']);
-  // On a dark paper the surface is lifted one step, so a dialog stands off the page.
+  assert.deepEqual([ai.info, ai.error], ['#2A4674', '#B5301F']);
+  // On a dark paper the surface sits one step up, so a dialog stands off the page.
   const dark = metaOf(cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'dark')).tokens;
   assert.equal(dark.surface, '#212121');
-  assert.equal(dark['on-error'], '#141414');
+  assert.equal(dark['on-error'], '#111111');
   // Other scenes leave the state colours out.
   assert.doesNotMatch(cli('resolve', 'neo-swiss', '--scene', 'graphic'), /--color-error/);
 });
@@ -1419,12 +1524,13 @@ test('scene overrides carry breakpoints, derived column width and text pairs int
   const web = cli('resolve', 'neo-swiss', '--scene', 'web', '--scheme', 'light');
   const meta = parse(/^---\n([\s\S]*?)\n---/.exec(web)[1]);
   assert.equal(meta.breakpoints.mobile['max-width'], '767px');
-  assert.equal(meta.breakpoints.mobile['size-display'], '64px');
-  assert.equal(meta.breakpoints.mobile.columns, 4);
-  assert.match(web, /@media \(max-width: 767px\) \{\n  :root \{\n    --columns: 4;/);
-  assert.match(web, /\| `ink` \| `accent` \| 4\.03:1 \| 仅大字 \|/);
-  assert.match(web, /\| `ink` \| `paper` \| 18\.88:1 \| 任意字号 \|/);
-  assert.match(web, /\| `paper` \| `ink` \| 18\.88:1 \| 任意字号 \|/);
+  assert.equal(meta.breakpoints.mobile['size-display'], '56px');
+  assert.match(web, /@media \(max-width: 767px\) \{\n  :root \{\n    --gutter: 8px;/);
+  assert.match(cli('resolve', 'japanese-ma', '--scene', 'web'), /@media \(max-width: 767px\) \{\n  :root \{\n    --margin: 24px;/);
+  assert.match(web, /\| `accent` \| `paper` \| 3\.92:1 \| 仅大字 \|/);
+  assert.match(web, /\| `on-accent` \| `accent` \| 4\.51:1 \| 任意字号 \|/);
+  assert.match(web, /\| `ink` \| `paper` \| 16\.42:1 \| 任意字号 \|/);
+  assert.match(web, /\| `paper` \| `ink` \| 16\.42:1 \| 任意字号 \|/);
   const graphic = cli('resolve', 'neo-swiss', '--scene', 'graphic');
   assert.match(graphic, /--column-width: 64\.67px;/);
   assert.match(graphic, /--canvas-width: 1080px;/);
@@ -1447,10 +1553,10 @@ test('fit takes a measured line width in em for mixed Chinese and Latin titles',
 });
 
 test('fit derives display size from character count and span', () => {
-  assert.match(cli('fit', 'neo-swiss', '--scene', 'graphic', '--chars', '5', '--span', '12'), /展示字号 190\.4px/);
+  assert.match(cli('fit', 'neo-swiss', '--scene', 'graphic', '--chars', '5', '--span', '12'), /展示字号 192\.7px/);
   // 流式表达式用容器宽度，不含滚动条；输出提醒在根容器上声明 container-type。
-  const mobile = cli('fit', 'neo-swiss', '--scene', 'web', '--chars', '5', '--span', '4', '--breakpoint', 'mobile');
-  assert.match(mobile, /calc\(\(100cqi - 48px\) \/ 5\)/);
+  const mobile = cli('fit', 'neo-swiss', '--scene', 'web', '--chars', '5', '--span', '12', '--breakpoint', 'mobile');
+  assert.match(mobile, /calc\(\(100cqi - 48px\) \/ 4\.94\)/);
   assert.match(mobile, /container-type: inline-size/);
   assert.doesNotMatch(mobile, /100vw/);
   // 内边距可以左右不同；靠接缝一侧和靠视口一侧常常不一样。
@@ -1466,16 +1572,16 @@ test('fit derives display size from character count and span', () => {
   assert.match(cli('fit', 'japanese-ma', '--scene', 'graphic', '--chars', '3', '--vertical', '--padding', '40,0'), /内边距上 40px、下 0px/);
   // 断点版面的流式字号在断点上沿最大，输出这个值，避免窄一档的标题比宽一档还大。
   const tablet = cli('fit', 'neo-brutalism', '--scene', 'web', '--chars', '4', '--span', '12', '--breakpoint', 'tablet');
-  assert.match(tablet, /断点上沿 1100px 时为 258\.8px/);
+  assert.match(tablet, /断点上沿 1100px 时为 267\.0px/);
   assert.match(tablet, /min\(/);
   assert.equal(run('fit', 'neo-swiss', '--scene', 'graphic', '--chars', '5', '--span', '13').status, 2);
   // 默认字距取 tracking-display-cjk，缺省时取 tracking-display；--tracking 显式覆盖。
   assert.match(cli('fit', 'neo-brutalism', '--scene', 'graphic', '--chars', '4', '--span', '12', '--padding', '32'), /字距 -0\.04em.*\n.*可用宽度 920px，展示字号 237\.1px/);
   assert.match(cli('fit', 'neo-brutalism', '--scene', 'graphic', '--chars', '4', '--span', '12', '--padding', '32', '--tracking', '0'), /展示字号 230\.0px/);
-  assert.match(cli('fit', 'neo-swiss', '--scene', 'graphic', '--chars', '5', '--span', '12'), /字距 0em/);
-  assert.match(cli('fit', 'japanese-ma', '--scene', 'graphic', '--chars', '3', '--vertical'), /可用长度 1248px，排满时展示字号 385\.2px/);
-  assert.match(cli('fit', 'japanese-ma', '--scene', 'graphic', '--chars', '3', '--vertical', '--tracking', '0.12'), /可用长度 1248px，排满时展示字号 385\.2px/);
-  assert.match(cli('fit', 'japanese-ma', '--scene', 'web', '--chars', '3', '--span', '6', '--tracking', '0.12'), /\/ 3\.24\)/);
+  assert.match(cli('fit', 'neo-swiss', '--scene', 'graphic', '--chars', '5', '--span', '12'), /字距 -0\.015em/);
+  assert.match(cli('fit', 'japanese-ma', '--scene', 'graphic', '--chars', '3', '--vertical'), /可用长度 1328px，排满时展示字号 431\.2px/);
+  assert.match(cli('fit', 'japanese-ma', '--scene', 'graphic', '--chars', '3', '--vertical', '--tracking', '0.12'), /可用长度 1328px，排满时展示字号 409\.9px/);
+  assert.match(cli('fit', 'japanese-ma', '--scene', 'web', '--chars', '3', '--span', '1', '--tracking', '0.12'), /\/ 3\.24\)/);
 });
 
 test('fit subtracts board borders apart from padding and sizes vertical titles by column length', () => {
@@ -1494,18 +1600,18 @@ test('fit subtracts board borders apart from padding and sizes vertical titles b
   }
   // 竖排直接给出整列占可用长度一半和三分之二时的字号；同一列里的小字副标题长度先扣掉。
   const vertical = cli('fit', 'japanese-ma', '--scene', 'graphic', '--chars', '3', '--vertical');
-  assert.match(vertical, /一半（624px）：展示字号 192\.6px/);
-  assert.match(vertical, /三分之二（832px）：展示字号 256\.8px/);
+  assert.match(vertical, /一半（664px）：展示字号 215\.6px/);
+  assert.match(vertical, /三分之二（885\.333px）：展示字号 287\.4px/);
   const mixed = cli('fit', 'japanese-ma', '--scene', 'graphic', '--chars', '3', '--vertical', '--sub-length', '200');
   assert.match(mixed, /同一列里其余文字 200px/);
-  assert.match(mixed, /一半（624px）：展示字号 130\.9px/);
-  assert.match(mixed, /三分之二（832px）：展示字号 195\.1px/);
-  assert.equal(run('fit', 'japanese-ma', '--scene', 'graphic', '--chars', '3', '--span', '6', '--sub-length', '100').status, 2);
+  assert.match(mixed, /一半（664px）：展示字号 150\.6px/);
+  assert.match(mixed, /三分之二（885\.333px）：展示字号 222\.5px/);
+  assert.equal(run('fit', 'japanese-ma', '--scene', 'graphic', '--chars', '3', '--span', '1', '--sub-length', '100').status, 2);
   assert.equal(run('fit', 'japanese-ma', '--scene', 'graphic', '--chars', '3', '--vertical', '--sub-length', '-5').status, 2);
   // 其余文字比某一档还长时，那一档放不下，不打印负字号。
   const crowded = cli('fit', 'japanese-ma', '--scene', 'graphic', '--chars', '3', '--vertical', '--sub-length', '700');
-  assert.match(crowded, /一半（624px）：放不下，同一列里其余文字已经超过这个长度/);
-  assert.match(crowded, /三分之二（832px）：展示字号 40\.7px/);
+  assert.match(crowded, /一半（664px）：放不下，同一列里其余文字已经超过这个长度/);
+  assert.match(crowded, /三分之二（885\.333px）：展示字号 60\.2px/);
   assert.doesNotMatch(crowded, /展示字号 -/);
 });
 
@@ -1563,7 +1669,7 @@ test('every library template resolves for each declared scene and ranks by curat
   assert.deepEqual(new Set(ids), new Set(['neo-swiss', 'japanese-ma', 'editorial-serif', 'neo-brutalism', 'mono-print', 'broadsheet', 'frosted-grid', 'veiled-frame', 'light-field', 'tactile-chassis', 'datasheet-ledger']));
   for (const id of ids) {
     const meta = frontmatter(join(library, `templates/${id}.md`));
-    assert.ok(existsSync(join(library, `templates/${id}.png`)), `${id} specimen`);
+    assert.ok(existsSync(join(library, `templates/${id}.webp`)), `${id} specimen`);
     for (const scene of meta.scenes) assert.match(cli('resolve', id, '--scene', scene), /## 文字配对/, `${id} ${scene}`);
     for (const variant of meta.variants.options) cli('resolve', id, '--scene', meta.scenes[0], '--variant', variant);
   }
@@ -1710,10 +1816,15 @@ test('user templates may bring their own seeds and are held to the same checks',
 
 test('typography seeds only accept registered open fonts with CJK coverage', () => {
   const source = readFileSync(join(library, 'seeds/typography/grotesk-cjk.md'), 'utf8');
+  // A replacement that no longer finds its line would leave a valid seed and pass for the wrong reason.
+  const swap = (from, to) => {
+    assert.ok(source.includes(from), from);
+    return source.replace(from, to);
+  };
   const dir = scratch({
-    'commercial.md': source.replace('value: Inter\n    role: 西文展示字与标题', 'value: Helvetica Neue\n    role: 西文展示字与标题'),
-    'latin.md': source.replace('value: Noto Sans SC', 'value: IBM Plex Sans'),
-    'weight.md': source.replace('weight-display:\n    value: 600', 'weight-display:\n    value: 300'),
+    'commercial.md': swap('font-display:\n    value: Inter', 'font-display:\n    value: Helvetica Neue'),
+    'latin.md': swap('value: Noto Sans SC', 'value: IBM Plex Sans'),
+    'weight.md': swap('weight-display:\n    value: 500', 'weight-display:\n    value: 300'),
   });
   try {
     assert.match(run('check', join(dir, 'commercial.md')).stdout, /只能使用开源字体/);
@@ -1735,19 +1846,21 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
     const out = join(dir, 'neo-swiss.html');
     cli('specimen', 'neo-swiss', '--out', out);
     const html = readFileSync(out, 'utf8');
-    assert.match(html, /--color-paper: #FFFFFF;/);
+    assert.match(html, /--color-paper: #EFEFEF;/);
     assert.match(html, /fonts\.googleapis\.com\/css2\?family=Inter/);
     const spec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(html)[1]);
     assert.equal(spec.id, 'neo-swiss');
     assert.ok(spec.pairs.every((pair) => pair.pass));
     assert.ok(spec.rules.length >= 4);
     // The specimen shows the interface colours too: the four state colours with their contrast, then the other roles.
-    assert.match(html, /--color-error: #A4424E;/);
-    assert.match(html, /--color-error-surface: rgba\(164, 66, 78, 0\.1\);/);
+    assert.match(html, /--color-error: #A0143C;/);
+    assert.match(html, /--color-error-surface: rgba\(160, 20, 60, 0\.1\);/);
     assert.deepEqual(spec.states.map((state) => state.name), ['info', 'success', 'warning', 'error']);
     assert.ok(spec.statePairs.length === 8 && spec.statePairs.every((pair) => pair.pass));
     assert.ok(spec.interface.some((role) => role.name === 'field-border'));
     assert.ok(!spec.colors.some((color) => color.name === 'error'));
+    // A style with a cover opens its specimen with it, in place of the shared page header.
+    assert.match(spec.coverHtml, /<path/);
     // A style with a components page draws it in place of the old states sketch.
     assert.match(spec.componentsHtml, /data-component="按钮"/);
     assert.equal(spec.statesHtml, '');
@@ -1758,8 +1871,9 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
     const zeroSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(zeroHtml)[1]);
     assert.equal(zeroSpec.baseline, true);
     assert.equal(zeroSpec.statesHtml, '');
+    assert.equal(zeroSpec.coverHtml, '');
     assert.match(zeroSpec.componentsHtml, /data-component="操作结果"/);
-    assert.match(zeroHtml, /--color-paper: #FFFFFF;/);
+    assert.match(zeroHtml, /--color-paper: #EFEFEF;/);
     // The data palette follows: all three ramps from the seed, each colour with its contrast against the paper.
     assert.deepEqual(spec.data.map((d) => d.kind), ['categorical', 'sequential', 'diverging']);
     assert.deepEqual(spec.data[0].colors.map((c) => c.value), ['#2A6BC4', '#C9581A', '#13906A', '#70318A', '#97182B', '#375D61']);
@@ -1774,6 +1888,7 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
       const plainSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(plain, 'utf8'))[1]);
       assert.equal(plainSpec.statesHtml, '');
       assert.equal(plainSpec.componentsHtml, '');
+      assert.equal(plainSpec.coverHtml, '');
       assert.equal(plainSpec.statePairs.length, 8);
       assert.deepEqual(plainSpec.data, []);
       // A style without a components page draws its own states beside the template.
@@ -1788,6 +1903,11 @@ test('specimen HTML embeds tokens, fonts and contrast results', () => {
       const drawnSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(plain, 'utf8'))[1]);
       assert.match(drawnSpec.componentsHtml, /data-component="按钮"/);
       assert.equal(drawnSpec.statesHtml, '');
+      // The same goes for a cover beside a user's own style.
+      writeFileSync(join(user, 'style.cover.html'), '<div class="cx"></div>');
+      cli('specimen', join(user, 'style.md'), '--out', plain);
+      const coveredSpec = JSON.parse(/<script type="application\/json" id="spec">([\s\S]*?)<\/script>/.exec(readFileSync(plain, 'utf8'))[1]);
+      assert.match(coveredSpec.coverHtml, /class="cx"/);
       assert.equal(drawnSpec.baseline, false);
     } finally {
       rmSync(user, { recursive: true, force: true });
@@ -1867,7 +1987,7 @@ test('generated client indexes list musekit and keep portable metadata clean', (
   }
   const portable = JSON.parse(readFileSync(join(plugin, 'plugin.json'), 'utf8'));
   assert.equal(portable.name, 'musekit');
-  assert.equal(portable.version, '2.1.2');
+  assert.equal(portable.version, '3.0.0');
   for (const field of ['interface', 'platform', 'category']) assert.ok(!(field in portable));
   // Codex reads its display fields only from here once the block exists.
   const { displayName, shortDescription } = portable.extensions['com.openai'].interface;
@@ -1882,7 +2002,47 @@ test('no Musekit source is ignored by Git and shared references are bundled', ()
     { cwd: root, encoding: 'utf8' },
   ).split('\0').filter((path) => path && !/(^|\/)(\.DS_Store$|__pycache__\/)/.test(path));
   assert.deepEqual(ignored, []);
-  for (const shared of ['references/style.md', 'references/critique.md']) {
+  for (const shared of ['references/style.md', 'references/critique.md', 'references/quantity.md', 'references/carrier.md']) {
     assert.ok(existsSync(join(plugin, shared)));
   }
+});
+
+test('how much text a piece holds is chosen by how its carrier is looked at, in every medium', () => {
+  const rule = readFileSync(join(plugin, 'references/carrier.md'), 'utf8');
+  for (const carrier of ['海报', '首屏', '幻灯片', '后台', '文章页']) assert.match(rule, new RegExp(`^\\| [^|]*${carrier}`, 'm'), carrier);
+  for (const file of [
+    'references/style.md', 'references/critique.md', 'skills/graphic-design/references/structures.md',
+    'skills/web-design/references/structures.md', 'skills/slides-design/references/structures.md',
+  ]) assert.match(readFileSync(join(plugin, file), 'utf8'), /\]\((?:\.\.\/)*(?:references\/)?carrier\.md[#)]/, file);
+});
+
+test('how a quantity is drawn is chosen by its size and the room it has, in every medium', () => {
+  const rule = readFileSync(join(plugin, 'references/quantity.md'), 'utf8');
+  for (const file of [
+    'references/style.md', 'references/critique.md', 'skills/musepool/references/schema.md',
+    ...['data-figure', 'graphic-design', 'slides-design', 'web-design'].map((skill) => `skills/${skill}/references/structures.md`),
+  ]) assert.match(readFileSync(join(plugin, file), 'utf8'), /\]\((?:\.\.\/)*(?:references\/)?quantity\.md[#)]/, file);
+
+  // The worked examples add up, and each lands in the tier its row names.
+  const rows = rule.slice(rule.indexOf('## 算几个例子')).split('\n').filter((line) => /^\| .+ \|$/.test(line)).slice(2);
+  let sums = 0;
+  for (const row of rows) {
+    const [content, , how] = row.split('|').slice(1).map((cell) => cell.trim());
+    const count = Math.max(...(content.match(/\d+(?!\d|%)/g) ?? [0]).map(Number));
+    const tier = how.match(/^(小|中|大)/)?.[1];
+    if (tier) assert.equal(tier, count <= 12 ? '小' : count <= 60 ? '中' : '大', content);
+    const sum = how.match(/((?:\d+ × \d+(?: \+ )?)+) = (\d+)/);
+    if (!sum) continue;
+    sums += 1;
+    const [n, mark, gap] = [count, ...sum[1].split(' + ').slice(0, 2).map((part) => Number(part.split(' × ')[1]))];
+    const width = n * mark + (n - 1) * gap + (n > 10 ? Math.floor((n - 1) / 5) * gap : 0);
+    assert.equal(Number(sum[2]), width, content);
+    assert.equal(sum[1].split(' + ').reduce((all, part) => all + part.split(' × ').reduce((x, y) => x * y, 1), 0), width, content);
+  }
+  assert.equal(sums, 2);
+
+  // Japanese Ma once said to fill three panels with 612 正 strokes: its forms now carry the tier they serve.
+  const slides = cli('resolve', 'japanese-ma', '--scene', 'slides');
+  assert.match(slides, /十二以内一件一道短墨线，竖着排成一行：[^\n]*再多就连成一条墨/);
+  assert.doesNotMatch(slides, /写满「正」字|一画一件/);
 });

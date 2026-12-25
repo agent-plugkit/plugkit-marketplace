@@ -2,56 +2,54 @@
 id: frosted-glass
 category: depth
 nature: value
-name: 浮在网格上的磨砂玻璃
+name: 看得清底下的雾面玻璃
 status: draft
 scenes: [graphic, web, slides, diagram, data]
 affinity: [frosted-grid]
 conflicts: [hard-shadow]
+tools: [assets/frosted-grid.js]
 tokens:
   elevation-raised:
-    value: "0 1px 2px rgba(24, 24, 18, 0.03), 0 18px 48px -18px rgba(24, 24, 18, 0.2), 0 2px 64px rgba(24, 24, 18, 0.035)"
-    role: 顶层玻璃面板（Float）
-  shadow-low:
-    value: "0 1px 2px rgba(24, 24, 18, 0.06)"
-    role: 紧凑控件、分段指示器
-  shadow-chrome:
-    value: "0 1px 2px rgba(24, 24, 18, 0.04), 0 8px 20px -8px rgba(24, 24, 18, 0.12)"
-    role: 导航条与右上角的工具方块
+    value: "0 24px 48px -8px rgba(23, 28, 32, 0.18), 0 2px 6px rgba(23, 28, 32, 0.07)"
+    role: 浮着的玻璃：导航、结果条、面板
   elevation-overlay:
-    value: "0 4px 10px rgba(24, 24, 18, 0.05), 0 28px 56px -20px rgba(24, 24, 18, 0.24)"
-    role: 覆盖层、弹窗与可交互卡片的悬停
+    value: "0 32px 64px -8px rgba(23, 28, 32, 0.26), 0 2px 8px rgba(23, 28, 32, 0.09)"
+    role: 弹层
+  shadow-low:
+    value: "0 1px 3px rgba(23, 28, 32, 0.2)"
+    role: 分段里浮起来的当前项
   highlight:
-    value: "inset 0 1px 0 rgba(255, 255, 255, 0.66)"
-    role: 所有玻璃与输入井的顶边高光
-  well-shadow:
-    value: "inset 0 1px 1px rgba(24, 24, 18, 0.035)"
-    role: 输入井顶边的一道内凹：井是凹下去的，玻璃是浮起来的
+    value: "inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.95), inset -1px -1px 1px rgba(255, 255, 255, 0.5)"
+    role: 玻璃边上的光：左上最亮，右下回一点
   glass-filter:
-    value: "blur(16px) saturate(1.2)"
-    role: 唯一的模糊值
+    value: "blur(13px) saturate(1.5) brightness(1.05)"
+    role: CSS 玻璃的模糊
+  glass-blur:
+    value: 7px
+    role: 画布玻璃里那张照片虚化多少
 variants:
   dark:
-    elevation-raised: "0 1px 2px rgba(0, 0, 0, 0.2), 0 16px 36px -16px rgba(0, 0, 0, 0.55)"
-    shadow-chrome: "0 1px 2px rgba(0, 0, 0, 0.24), 0 8px 20px -8px rgba(0, 0, 0, 0.42)"
-    elevation-overlay: "0 4px 10px rgba(0, 0, 0, 0.3), 0 28px 56px -20px rgba(0, 0, 0, 0.62)"
-    highlight: "inset 0 1px 0 rgba(255, 255, 255, 0.06)"
-    shadow-low: "0 1px 2px rgba(0, 0, 0, 0.28)"
-    well-shadow: "inset 0 1px 1px rgba(0, 0, 0, 0.22)"
+    elevation-raised: "0 24px 48px -8px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4)"
+    elevation-overlay: "0 32px 64px -8px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.45)"
+    shadow-low: "0 1px 3px rgba(0, 0, 0, 0.5)"
+    highlight: "inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.34), inset -1px -1px 1px rgba(255, 255, 255, 0.12)"
+    glass-filter: "blur(13px) saturate(1.4) brightness(0.9)"
 ---
 
-# 浮在网格上的磨砂玻璃
+# 看得清底下的雾面玻璃
 
 ## 要点
 
-- 深度只有三层：网格底面与像素场、磨砂玻璃、玻璃之上的覆盖层。
-- 玻璃背后要真有东西：只压着方格的玻璃是一块平灰板，和不透明面分不出来。每一屏至少一块玻璃压着方块团的一角，磨砂才读得出来。
-- 玻璃 = `glass` 半透明底 + `glass-filter` + 0.5px `glass-border` + `elevation-raised` + `highlight`；经过玻璃背后的方格和方块团被虚化成纹理，这是风格的签名。网页指针设备（`@media (hover: hover)`）下，玻璃可叠加极轻的跟随指针径向镜面高光（`glass-specular` 配合 `--mx / --my`）；可交互玻璃悬停时边界加深到 `glass-border-hover`、阴影抬升到 `elevation-overlay`。
-- 玻璃里不再套玻璃：嵌套分组退化为 hairline 行或更亮的井（`well`），不再模糊。输入框和命令行块是凹下去的井：`field` 底加 `well-shadow`。
-- 弹层也是玻璃，但更厚：`glass-overlay` 加同一个 `glass-filter`、`radius-overlay`、`elevation-overlay` 和顶边高光。菜单、下拉和气泡不带遮罩（落在文字密集区时确保足够不透明度或回退实底，避免底字穿透干扰阅读）；对话框和抽屉背后压 `overlay`。
-- 阴影是暖中性色、始终向下偏移的柔和阴影；不用硬阴影、彩色阴影或发光。
-- 不支持模糊或用户要求减少透明度时，玻璃退为 `surface` 不透明面，层级不变。
-- **Backdrop Root 铁律**：网页入场或滚动驱动动画（如 `animation-timeline: view()`）只动 `opacity` 与 `transform`、不动 `filter`、填充用 `backwards`，并且**必须直接挂在 `.glass` 元素自身**（终态为 `opacity: 1; transform: none`）；绝不可在包裹 `.glass` 的父容器上设置 `opacity < 1`、`transform`、`filter`、`will-change: transform`、`mask`、`clip-path`、`mix-blend-mode` 或 `contain: paint`，否则会建立独立 Backdrop Root，直接截断子级玻璃的 `backdrop-filter` 模糊，使底面网格和字形穿透面板。
+- 玻璃底下要看得清是什么：玻璃外是方块，玻璃里是同一张照片，只虚化 `glass-blur`，约是东西宽的 0.5%–1%，轮廓、眼睛、把手都认得出。虚成一团色晕就等于没有玻璃。
+- 圆头里要有这件东西的一段外轮廓，或者最认得出的那一处（鸟的头和翅、花心、伞面的一条棱）。整个落在身子里，只看见一片颜色，摆位就错了，挪圆头或换一边。
+- 四样东西让它像玻璃：边上一圈折光，把底下的东西往里弯；左上迎光的边亮、右下回一点光；表面有细颗粒；落在下面一片软影。
+- **字底下单独盖白**：在放字的那一片盖一块软边的 `surface`，浓度 70%–95%，边软 3–11 格，往东西那边化开。字底下还看得见花茎、尾巴、色块的边，就再盖浓一档。盖白不跟着玻璃的形状走，也不把整块玻璃盖白。字要压在盖白的地方，对比度按 `surface` 算。
+- 只有两层：底面（方格、方块）和玻璃。玻璃上不再叠玻璃，玻璃里用细线和凹下去的 `well` 分组。
+- 大块的异形玻璃用 `assets/frosted-grid.js` 画在画布上。应用界面里的小玻璃用 CSS：`glass` 的面加 `glass-filter`，放字的那一片再垫八成的 `surface`，底下的颜色才不会在字后面成一摊；1px 的 `glass-edge`、`highlight`、阴影；轮廓不是长条时用模块的 `outline()` 算出路径，`clip-path: path()` 裁。
+- 裁出来的玻璃，阴影另画一层，挖掉玻璃里面那一块；不挖的话，阴影会被玻璃自己糊进去，整块发灰。
 
 ## 适用与边界
 
-深色变体的阴影更深、顶边高光更弱，style.md 的深色值里已经写好，随 `dark` 变体一起切换。海报是静态位图，磨砂要在导出前由浏览器渲染出来。
+没有 WebGL 时模块自动改用二维画布，少了折光，其余一样。没有脚本、或者用户要求减少透明度时，玻璃退成 `surface` 的实底，照片原样放在旁边。
+
+`backdrop-filter` 会被带 `opacity`、`filter`、`transform`、`mask` 的父级截断，入场动画只加在玻璃自己身上。

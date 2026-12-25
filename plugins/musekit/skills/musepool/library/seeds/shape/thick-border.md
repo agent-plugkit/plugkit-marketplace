@@ -2,37 +2,50 @@
 id: thick-border
 category: shape
 nature: value
-name: 粗边框
+name: 粗黑边
 status: draft
 scenes: [graphic, web, slides]
 affinity: [neo-brutalism]
 conflicts: []
 tokens:
   rule-width:
-    value: 3px
-    role: 板、按钮、输入框的边框；相接的板共用一条
+    value: 4px
+    role: 板与板之间的线、键和弹层的边
+  rule-fine:
+    value: 2px
+    role: 同一组里行与行之间的线，小方块和小格子的边
   rule-state:
     value: 4px
-    role: 焦点框与出错字段，比边框更粗
+    role: 焦点框的粗细
+  rule-current:
+    value: 8px
+    role: 导航里当前那一格底下的黑条
   focus-offset:
-    value: 4px
-    role: 焦点框与元素边框之间的间隙
+    value: 3px
+    role: 焦点框离控件边多远
+  box-size:
+    value: 26px
+    role: 复选框、单选框的边长
+  unit-size:
+    value: 14px
+    role: 一人一个的小方块；中间隔 5px
+  bar-height:
+    value: 18px
+    role: 数量条的高，连黑边
   control-height:
-    value: 44px
-    role: 按钮、输入框、筛选格的高度：3px 边框里放 18px 的字，40 会挤
+    value: 48px
   row-height:
-    value: 44px
-    role: 表格行高：相邻两条行线之间的距离，含一条 `rule-width` 的线；行和列共用这条线
+    value: 50px
 ---
 
-# 粗边框
+# 粗黑边
 
 ## 要点
 
-- 所有板、按钮、输入框、图片都有 `rule-width` 黑色实线边框；边框是风格的骨架。相接的两块板只画一条线，不叠成双线；网页上出血到视口边缘的那一侧不画边框。
-- 全部直角，不用胶囊形按钮：拼板墙的板要直接相接，圆角会在接缝处留下缺口。
-- 焦点框用 `rule-state` 黑线，与元素边框隔开 `focus-offset`，保证在色块上也清楚可见；出错字段的边框同样加粗到 `rule-state`。
+- 全部直角。线只有两种粗细：`rule-width` 分开不同的事，`rule-fine` 分开同一件事里的几行。粗细一混，就看不出哪几行是一组。
+- 相接的两格只画一条线，不叠成双线；出血到画布边的那一侧不画。
+- 焦点框是 `focus` 色，离控件 `focus-offset`；相接的格子里外扩会被邻居盖住，改成往里收。
 
 ## 适用与边界
 
-边框围起来的是内容单元，不要给每一行文字都加框。表格的行线和列线是同一条 `rule-width`，不是每格各画一圈框。
+线围的是一件事，不给每一行字、每个词都加框。表格不画竖线：列靠对齐，行靠细线。

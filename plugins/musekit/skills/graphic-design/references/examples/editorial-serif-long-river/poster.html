@@ -2,15 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>长河 春季号发布会 海报</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<title>水边的人 · 《长河》2027 春季号发布会</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=Noto+Serif+SC:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/zqfs@3.0.0/dist/ZhuqueFangsong-Regular/result.css">
 <style>
-/* style.md（editorial-serif · graphic · burgundy）的 :root，原样接入 */
 :root {
   --color-paper: #FBF8F3;
   --color-ink: #1B1916;
@@ -23,26 +18,27 @@
   --font-voice: "Zhuque Fangsong (technical preview)", "Noto Serif SC", "STFangsong", "FangSong", "Source Han Serif SC", "Songti SC", "SimSun", serif;
   --font-mono: "IBM Plex Mono", "Noto Serif SC", "Menlo", "Consolas", "Source Han Serif SC", "Songti SC", "SimSun", monospace;
   --weight-display: 600;
+  --weight-figure: 300;
   --weight-text: 400;
   --weight-strong: 600;
-  --size-display: 136px;
+  --size-display: 240px;
   --size-headline: 56px;
-  --size-title: 30px;
-  --size-body: 22px;
-  --size-meta: 15px;
+  --size-title: 46px;
+  --size-body: 38px;
+  --size-meta: 26px;
   --leading-display: 1.0;
-  --leading-display-cjk: 1.15;
-  --leading-headline: 1.12;
+  --leading-display-cjk: 1.04;
+  --leading-headline: 1.2;
   --leading-title: 1.3;
-  --leading-body: 1.7;
+  --leading-body: 1.4;
   --tracking-display: -0.015em;
-  --tracking-meta: 0.06em;
+  --tracking-meta: 0;
   --canvas-width: 1080px;
   --canvas-height: 1440px;
   --columns: 12;
   --gutter: 16px;
   --margin: 64px;
-  --axis-tolerance: 0.02;
+  --title-fill: 0.9;
   --space-unit: 8px;
   --space-1: 4px;
   --space-2: 8px;
@@ -59,12 +55,13 @@
   --control-border: 1px;
   --rule-state: 2px;
   --rule-table: 2px;
-  --rule-mark: 16px;
+  --rule-leader: 2px;
   --rule-gap: 4px;
-  --control-height: 40px;
-  --row-height: 44px;
+  --box-size: 16px;
+  --control-height: 44px;
+  --row-height: 40px;
   --drop-cap-lines: 3;
-  --rule-short: 48px;
+  --ribbon-width: 12px;
   --radius-container: 0;
   --radius-overlay: 0;
   --radius-badge: 0;
@@ -72,151 +69,23 @@
   --elevation-overlay: none;
   --column-width: 64.67px;
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: var(--color-paper); }
-body { width: var(--canvas-width); height: var(--canvas-height); overflow: hidden; }
-
-.poster {
-  position: relative;
-  width: var(--canvas-width);
-  height: var(--canvas-height);
-  padding: var(--margin);
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-cjk);
-  font-weight: var(--weight-text);
-  font-synthesis: none;
-  display: flex;
-  flex-direction: column;
-}
-
-.nowrap { white-space: nowrap; }
-
-/* 书眉：两端对齐，等宽小字，下方一条版心宽细线 */
-.folio {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: baseline;
-  height: var(--space-6);           /* 书眉细线落在 y = 112 */
-  border-bottom: var(--rule-width) solid var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: var(--size-body);
-  line-height: var(--leading-title);
-  letter-spacing: var(--tracking-meta);
-  color: var(--color-ink-muted);
-}
-.folio .masthead { color: var(--color-accent); }
-.folio > :last-child { text-align: right; }
-
-/* 标题组：沿画布中轴 */
-.title-group {
-  margin-top: var(--space-10);   /* 天头 */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.kicker {
-  font-family: var(--font-cjk);
-  font-size: var(--size-body);
-  line-height: var(--leading-title);
-  letter-spacing: 0.4em;          /* 栏目名：正文字体加约 0.4em 字距 */
-  padding-left: 0.4em;            /* 抵掉末字后的字距，字组仍在中轴上 */
-  color: var(--color-ink-muted);
-}
-.title {
-  margin-top: var(--space-3);
-  font-family: var(--font-cjk);
-  font-size: var(--size-display);
-  font-weight: var(--weight-display);
-  line-height: var(--leading-display-cjk);
-  white-space: nowrap;
-}
-.rule-short {
-  width: var(--rule-short);
-  height: 0;
-  border-top: var(--rule-width) solid var(--color-ink);
-}
-.title + .rule-short { margin-top: var(--space-6); }
-.deck {
-  margin-top: var(--space-5);
-  font-size: var(--size-title);
-  line-height: var(--leading-body);
-  color: var(--color-ink-muted);
-}
-.deck > span { display: block; white-space: nowrap; position: relative; }
-/* 导语用另一种声音：仿宋淡墨，比同级宋体大 1px；第一行是活动名，用宋体墨色 */
-.deck .say { font-family: var(--font-voice); font-size: calc(var(--size-title) + 1px); }
-.deck .event { color: var(--color-ink); }
-/* 示例小标移出文字流，句子本身居中 */
-.tag {
-  position: absolute;
-  left: 100%;
-  top: 0;
-  margin-left: var(--space-2);
-  font-family: var(--font-mono);
-  font-size: var(--size-meta);
-  line-height: calc(var(--size-title) * var(--leading-body));   /* 与句子同一行框，垂直居中对齐 */
-  letter-spacing: var(--tracking-meta);
-}
-.deck + .rule-short { margin-top: var(--space-5); }
-.byline {
-  margin-top: var(--space-5);
-  font-size: var(--size-body);
-  line-height: var(--leading-title);
-  letter-spacing: var(--tracking-meta);
-  color: var(--color-ink-muted);
-}
-
-/* 页脚：上方版心宽细线，版权行居中 */
-.footer {
-  margin-top: auto;
-  height: 112px;                    /* 非 token：= 版权行 39 + 示例声明 29 + 上内距 24 + 间距 16 ≈ 108，取 8 的倍数 112，细线落在 y = 1264 */
-  padding-top: var(--space-4);
-  border-top: var(--rule-width) solid var(--color-ink);
-  text-align: center;
-  font-family: var(--font-mono);
-}
-.imprint {
-  font-size: var(--size-title);
-  line-height: var(--leading-title);
-  color: var(--color-ink);
-  white-space: nowrap;
-}
-.disclosure {
-  margin-top: var(--space-3);
-  font-size: var(--size-body);
-  line-height: var(--leading-title);
-  letter-spacing: var(--tracking-meta);
-  color: var(--color-ink-muted);
-}
+body { position: relative; width: var(--canvas-width); height: var(--canvas-height); overflow: hidden; background: var(--color-paper); color: var(--color-ink); font: var(--weight-text) var(--size-body)/48px var(--font-text), var(--font-cjk); font-variant-numeric: lining-nums; font-synthesis: none; -webkit-font-smoothing: antialiased; }
+.row { position: absolute; left: var(--margin); right: var(--margin); display: flex; justify-content: space-between; }
+.cover { position: absolute; left: var(--margin); right: var(--margin); top: 126px; }
+/* 500px 由 fit 推导：两个字占满 952px 的版心；字身左边有空，往外提 20px，墨迹才和其他字对齐 */
+h1 { margin-left: -20px; font: var(--weight-display) 500px/484px var(--font-display), var(--font-cjk); letter-spacing: -.02em; white-space: nowrap; }
+h1 span { display: block; }
+.art { position: absolute; inset: 0; overflow: hidden; }
+.boat { position: absolute; left: 359px; top: 774px; width: 900px; -webkit-mask-image: linear-gradient(#000 80%, transparent 91%); mask-image: linear-gradient(#000 80%, transparent 91%); }
+.say { position: absolute; left: var(--margin); top: 1164px; font: 400 var(--size-title)/64px "Source Serif 4", var(--font-voice); }
 </style>
 </head>
 <body>
-<main class="poster" aria-label="《长河》文学季刊 春季号发布会海报（虚构示例）">
-  <header class="folio">
-    <span class="masthead nowrap">《长河》文学季刊</span>
-    <span class="nowrap">The Long River Quarterly</span>
-    <span class="nowrap">2027 春季号</span>
-  </header>
-
-  <section class="title-group">
-    <p class="kicker" data-mk="axis">本期主题</p>
-    <h1 class="title" data-mk="axis">水边的人</h1>
-    <div class="rule-short" aria-hidden="true"></div>
-    <p class="deck" data-mk="axis">
-      <span class="event">春季号发布会</span>
-      <span class="say">在河的这一岸，我们读给彼此听。<span class="tag">示例</span></span>
-    </p>
-    <div class="rule-short" aria-hidden="true"></div>
-    <p class="byline" data-mk="axis">长河编辑部 主办</p>
-  </section>
-
-  <footer class="footer">
-    <p class="imprint" data-mk="axis"><span class="nowrap">2027.04.18 19:00</span> · <span class="nowrap">旧城图书馆报告厅</span></p>
-    <p class="disclosure">虚构示例：刊物与活动均为虚构，导语为示例文字</p>
-  </footer>
-</main>
+<div class="row" style="top:42px"><span style="margin-left:-17px">《长河》文学季刊</span><span>2027 春季号</span></div>
+<div class="cover" data-mk="cover"><h1 data-mk="title"><span>水边</span><span>的人</span></h1></div>
+<div class="art"><img class="boat" src="boat.webp" alt="一位穿酒红毛衣的老船夫背对着我们，站在小木船上，两手撑着一根长篙"></div>
+<p class="say">河每天都在走，<br>只是走得比人慢。</p>
+<div class="row" style="bottom:48px"><span>春季号发布会</span><span>2027.04.18 19:00</span><span>旧城图书馆报告厅</span></div>
 </body>
 </html>

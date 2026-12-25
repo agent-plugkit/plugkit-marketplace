@@ -1,205 +1,244 @@
 <!--
-  日式留白的组件样张：间隔分档，停顿分组，线在最后。
-  - 记号只有一种：一枚 mark-size 的墨色实心小方块（device），标当前项、选中和主操作；朱不标界面状态。
-  - 按钮是一个词：主按钮墨色加墨记号，次按钮墨色加一条细下划线，危险同次按钮用 error；没有框和底。淡墨只给不可点的字。
-  - 表格行与行贴近（row-height），不画行线；组与组之间 space-pause 的停顿，组名挂在左侧外栏；不分组时五行一拍（space-beat）；表头下一条细线是唯一的线。
-  - 控件唯一的边界（输入框底线、复选格、单选圈）用 field-border，和纸有 3:1；表头下的线用 rule。
-  - 状态写成词，靠墨的浓淡：常态淡墨、要处理墨、出了问题 error；不加点、不做标签。
-  - 提醒退到页面焦点（右侧三分线上的数）下面；对话框不居中，落在右侧三分线一带，只有顶边一条线。
-  - 控件、表格、数字用 font-label（细黑）；页面名、弹层标题、面板的数用宋体 300（font-display、weight-display）。
+  日式留白的组件样张：一张折起来的纸，墨写字，朱只落在人动手的地方。
+  - 选中是一枚印泥：没选是空印格，选中时一枚 mark-size 的朱泥按下来盖住格子，边缘毛、有露白，几枚轮换着用，歪斜各不相同。
+    复选是方印泥，单选是圆印泥，开关是印泥按在右格。轮廓由 assets/orihon.js 的 stamp 算出，用 mask 上色，换变体跟着变。
+  - 当前项加傍点（text-emphasis: sesame），导航、分段、标签页都一样；出错的字也加傍点并用 error。
+  - 主按钮是一块边缘微斜的朱，一屏一个；次按钮是带下划线的词；禁用的主按钮退回空印格。
+  - 并列的几天、几类各占一个折面，一明一暗，中间一条折痕；行与行贴近，不画行线；组名竖排在左侧。
+  - 数量是墨：十二以内一件一道短线，再多连成一条，淡的还空着；旁边总写着数字。
+  - 提醒和弹层是搁在页面上的纸条、纸页：surface 底、elevation 的影子。
   - 样张按 880px 一块缩小着画，里面的字号和间距是示意；作品的字号、间距取 style.md 的 token 和阶梯。
 -->
 <style>
 [data-component], [data-component] *, [data-component] *::before, [data-component] *::after { box-sizing: border-box; }
-[data-component] { font-family: var(--font-label), var(--font-cjk); font-size: 15px; line-height: 1.6; color: var(--color-ink); background: var(--color-paper); padding: 24px 0; font-variant-numeric: tabular-nums; font-synthesis: none; }
+[data-component] { --p1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M11.3 4.2Q10 4.5 8.5 6Q6.9 7.5 6.6 11.3Q6.3 15 7.4 16.3Q8.4 17.5 8.3 18.8Q8.2 20 6.8 21.3Q5.4 22.5 5.1 23.8Q4.7 25 6.3 32.5Q7.8 40 6.5 45Q5.3 50 4.5 51.3Q3.8 52.5 4.4 54.4Q5 56.3 6.3 56.5Q7.5 56.7 7.8 57.1Q8.2 57.5 7.1 58.8Q6 60 5.9 62.5Q5.8 65 4.9 70Q3.9 75 4.3 81.3Q4.7 87.5 4 90Q3.3 92.5 5.4 93.9Q7.5 95.3 8.8 95.5Q10 95.6 13.8 95.2Q17.5 94.8 27.5 95.3Q37.5 95.8 40 95.2Q42.5 94.5 45 95.2Q47.5 95.8 51.3 96Q55 96.2 57.5 95.9Q60 95.6 63.8 96.7Q67.5 97.8 73.8 96.2Q80 94.6 85 94.7Q90 94.9 91.9 93.7Q93.9 92.5 93.9 90Q93.9 87.5 94.8 83.8Q95.7 80 95.3 77.3Q95 74.6 92.5 76.6Q90 78.5 87.5 78Q85 77.5 84 76.3Q83 75 83.6 73.8Q84.2 72.5 83.3 71.3Q82.5 70 81.8 72.5Q81.1 75 80.6 75.1Q80 75.2 79.2 72.6Q78.4 70 78.9 68.8Q79.4 67.5 79.2 66.3Q79 65 79.5 64.1Q80 63.1 83.8 60.5Q87.5 57.9 88.8 57.7Q90.1 57.5 91 60Q91.8 62.5 91.4 63.8Q91.1 65 91.8 65.5Q92.5 66.1 92.8 65.5Q93.1 65 93.5 56.3Q93.8 47.5 94.3 45Q94.8 42.5 94.6 37.5Q94.4 32.5 94.9 28.8Q95.3 25 93.8 18.8Q92.2 12.5 92.8 10Q93.3 7.5 92.9 7.1Q92.5 6.6 90 6.1Q87.5 5.6 83.8 5.8Q80 5.9 76.3 5.3Q72.5 4.6 68.1 4.8Q63.7 5 65.2 6.3Q66.8 7.5 65.5 8.8Q64.1 10 64.7 12.5Q65.3 15 65 16.3Q64.7 17.5 64 18.8Q63.3 20 61.6 20.1Q60 20.2 57.5 18.8Q55 17.5 54.6 16.3Q54.1 15 54.6 13.1Q55 11.2 57.3 9.3Q59.6 7.5 58.6 6.4Q57.5 5.4 47.5 4.3Q37.5 3.1 31.3 4.4Q25 5.7 21.3 5.7Q17.5 5.8 16.3 5Q15 4.3 13.8 4.1Q12.5 4 11.3 4.2ZM82.5 28.8Q82.4 27.5 83.7 27Q85 26.6 87 27Q89.1 27.5 89.9 28.8Q90.6 30 90.3 30.8Q90 31.7 88.8 31.2Q87.5 30.8 86.3 31Q85 31.3 83.8 30.7Q82.5 30.2 82.5 28.8ZM28.7 30.4Q27.5 30 28.7 29.6Q30 29.2 31.1 29.6Q32.3 30 31.1 30.4Q30 30.8 28.7 30.4ZM33 30.2Q33.4 30 34.2 29.9Q35 29.9 35.7 31.2Q36.4 32.5 36.5 33.8Q36.6 35 35.8 35.5Q35 36 33.5 35.5Q32 35 32.3 32.7Q32.5 30.4 33 30.2ZM55.9 40.5Q56.7 40 58.4 39.9Q60 39.7 62.5 40.2Q65 40.7 65.7 41.6Q66.3 42.5 65.7 44.8Q65 47.2 63.8 49.3Q62.5 51.4 60 52.6Q57.5 53.8 55 53.2Q52.5 52.6 50.9 51.3Q49.3 50 52.2 45.5Q55 40.9 55.9 40.5Z'/%3E%3C/svg%3E"); --p2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M10 5.3Q7.5 4.7 6.2 6.1Q4.8 7.5 5.9 12.5Q6.9 17.5 7.2 22.5Q7.4 27.5 5.4 32.5Q3.5 37.5 4.9 46.3Q6.4 55 5.7 61.3Q5 67.5 5.5 73.8Q6 80 5.3 82.5Q4.6 85 5.1 88.8Q5.6 92.5 6.5 93.6Q7.5 94.8 12.5 95Q17.5 95.2 21.3 95.8Q25 96.4 27.5 96.1Q30 95.8 33.8 96.2Q37.5 96.5 52.5 95.1Q67.5 93.6 71.3 94.3Q75 95 78.8 94.9Q82.5 94.9 83.8 94.6Q85 94.3 86 93.4Q87.1 92.5 88.5 90.3Q90 88.2 92.5 87.9Q95 87.6 95.2 81.3Q95.4 75 95.8 72.5Q96.3 70 95.4 66.3Q94.6 62.5 94.6 58.8Q94.7 55 93.6 52.5Q92.5 50 92.8 46.3Q93 42.5 92.6 40Q92.2 37.5 93.7 33.8Q95.3 30 95.2 27.5Q95.1 25 95.5 21.3Q96 17.5 95.5 15Q95 12.5 95.3 10Q95.5 7.5 94 5.3Q92.5 3.1 88.8 3.1Q85 3.1 81.3 3.9Q77.5 4.8 75 4Q72.5 3.2 67.5 3.5Q62.5 3.8 61.3 3.5Q60 3.2 46.3 3.2Q32.5 3.1 22.5 4.6Q12.5 6 10 5.3ZM58.3 13.8Q58.7 12.5 59.4 11.9Q60 11.3 62.5 11.9Q65 12.5 65.4 13.7Q65.7 15 65.4 15.6Q65 16.2 63.8 16.5Q62.5 16.8 61.3 16.6Q60 16.5 58.9 15.7Q57.8 15 58.3 13.8ZM42.7 30Q42.4 27.5 43.7 26.4Q45 25.3 47.5 25.5Q50 25.6 50.5 26.5Q51 27.5 50.9 28.8Q50.7 30 47.9 32.7Q45 35.3 44 33.9Q43 32.5 42.7 30ZM72.3 28.8Q72.8 27.5 73.9 26.8Q75 26.1 76.3 26Q77.5 25.9 78.9 26.7Q80.3 27.5 78.9 30.6Q77.5 33.6 76.3 35Q75 36.3 73.8 35.9Q72.5 35.4 72.2 32.7Q71.8 30 72.3 28.8ZM69.1 42.5Q70 40 71.3 38.9Q72.5 37.8 76.3 39Q80 40.1 80.4 42.6Q80.8 45 80.4 46Q80 46.9 77.5 48.2Q75 49.4 73.8 49.5Q72.5 49.5 71.3 48.7Q70 47.9 69.1 46.4Q68.3 45 69.1 42.5ZM87 70.6Q89 70 90.7 70.4Q92.5 70.8 93.4 71.6Q94.3 72.5 94.5 73.8Q94.8 75 93.6 77.3Q92.5 79.5 91.3 80.1Q90 80.7 88.8 80.6Q87.5 80.4 87.6 79Q87.8 77.5 86.4 76.3Q85 75.1 84.7 73.8Q84.3 72.5 84.7 71.8Q85 71.2 87 70.6ZM26.4 73.8Q27.4 72.5 28.7 71.8Q30 71.1 31.6 71.8Q33.3 72.5 33.5 73.8Q33.6 75 32.8 78.8Q31.9 82.5 31 82.8Q30 83.2 27.5 82.3Q25 81.4 24.7 80.7Q24.4 80 24.9 77.5Q25.3 75 26.4 73.8ZM17.8 86.3Q17.3 85 18.7 84.4Q20 83.8 21.3 83.9Q22.5 83.9 23 84.5Q23.6 85 23.5 86.3Q23.4 87.5 21.7 88Q20 88.4 19.1 88Q18.2 87.5 17.8 86.3ZM45.1 86.3Q46 85 47.6 85Q49.1 85 49.5 86.3Q49.8 87.5 48.7 89.1Q47.5 90.7 45.8 89.1Q44.1 87.5 45.1 86.3Z'/%3E%3C/svg%3E"); --p3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M45 3.9Q37.5 4.2 35 5.6Q32.5 7 30 7.1Q27.5 7.2 22.5 6.3Q17.5 5.3 13.8 6Q10 6.7 8.8 7.3Q7.5 7.9 7 8.9Q6.5 10 6.4 12.5Q6.3 15 6.6 16.3Q6.9 17.5 6.4 22.5Q5.8 27.5 3.6 32.5Q1.4 37.5 2.9 45Q4.3 52.5 4.7 53Q5 53.5 7.1 54.2Q9.2 55 9.5 56.3Q9.9 57.5 8.7 59.4Q7.5 61.2 6.2 61.9Q4.9 62.5 4.2 65Q3.5 67.5 4.6 72.5Q5.8 77.5 5.7 80Q5.5 82.5 4.8 85Q4.1 87.5 4.6 88.6Q5 89.6 6.3 90.4Q7.5 91.3 10 91.9Q12.5 92.5 13.8 93.9Q15 95.2 18.8 94.9Q22.5 94.6 23.7 93.6Q25 92.5 24.8 90Q24.5 87.5 25.3 86.3Q26.2 85 29.6 85Q33.1 85 34.1 86.5Q35 88.1 38.2 85.3Q41.5 82.5 41.9 81.3Q42.4 80 41.8 78.8Q41.1 77.5 41 76.3Q40.9 75 41.7 73.2Q42.5 71.5 43.8 71.5Q45 71.6 46.3 69.1Q47.5 66.6 49.7 64.5Q51.9 62.5 52.2 61.8Q52.5 61.1 56.3 60.8Q60 60.6 61.3 59.5Q62.5 58.4 63.8 58.6Q65 58.8 65.5 59.4Q66 60 65.5 61.8Q65 63.5 63.8 65.4Q62.5 67.3 58.8 67.8Q55 68.2 54.2 69.1Q53.4 70 53.5 73.8Q53.6 77.5 53.2 78.8Q52.8 80 51.4 80.8Q50 81.7 47.3 82.1Q44.6 82.5 43.6 84.4Q42.5 86.3 40.7 88.2Q39 90 38.5 91.3Q38 92.5 40.3 92.5Q42.5 92.4 45 93Q47.5 93.6 51.3 93.2Q55 92.8 58.8 93.8Q62.5 94.8 71.3 95.3Q80 95.7 83.8 96.5Q87.5 97.2 90 96.4Q92.5 95.6 94.1 94.1Q95.8 92.5 95.8 91.3Q95.9 90 95.5 89.2Q95 88.3 93.8 89Q92.5 89.6 91.3 89.4Q90 89.2 88.8 88.5Q87.5 87.8 86.2 87.6Q84.9 87.5 84.7 86.3Q84.4 85 85.3 85Q86.2 85 86.9 85.8Q87.5 86.5 88.8 85.9Q90 85.3 91.5 85.1Q93.1 85 94 83.8Q94.9 82.5 94.9 78.8Q94.8 75 94.1 71.3Q93.4 67.5 93.3 63.8Q93.1 60 93.6 55Q94.2 50 95.2 45Q96.3 40 95.4 32.5Q94.5 25 95.7 18.8Q96.8 12.5 96.4 11.3Q96 10 94.2 8.1Q92.5 6.3 90 5.4Q87.5 4.5 83.8 4.6Q80 4.7 77.5 5.3Q75 5.9 70 5.9Q65 6 58.8 4.8Q52.5 3.6 45 3.9ZM28.7 28.8Q29.6 27.5 29.9 27.5Q30.2 27.5 30.7 28.8Q31.2 30 30.6 31.5Q30 32.9 29.4 32.7Q28.9 32.5 28.4 31.3Q27.9 30 28.7 28.8ZM13 40.2Q13.5 40 14.6 40Q15.7 40 17.5 41.3Q19.3 42.5 18.4 45.2Q17.5 47.9 16.3 48.2Q15 48.5 13.8 47.8Q12.5 47.1 12 44.8Q11.5 42.5 12 41.4Q12.5 40.3 13 40.2ZM43.4 56.3Q44.4 55 44.8 55Q45.2 55 45.7 56.3Q46.1 57.5 45.6 58.8Q45 60.1 43.7 58.8Q42.5 57.5 43.4 56.3ZM63.1 67.5Q63.6 67.5 64.3 67.4Q65 67.3 65 70Q65 72.8 63.8 72.1Q62.5 71.4 62.1 70.7Q61.6 70 62.1 68.8Q62.5 67.6 63.1 67.5ZM11.9 77.5Q12.7 75 13.9 74.4Q15 73.8 16 74.4Q17 75 18 76.3Q19 77.5 19.4 78.8Q19.8 80 17.4 81.4Q15 82.8 13.8 82.6Q12.5 82.4 11.8 81.2Q11.1 80 11.9 77.5Z'/%3E%3C/svg%3E"); --p4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M36.3 4.8Q35 4.6 33.8 6.1Q32.7 7.5 31.3 8Q30 8.4 28.8 8.5Q27.5 8.5 23.8 9.9Q20 11.2 18.8 10.3Q17.5 9.3 15 9.7Q12.5 10 10.8 11.2Q9.1 12.5 8.7 13.8Q8.4 15 8.7 16.3Q9.1 17.5 8.1 20Q7.1 22.5 6.7 26.3Q6.4 30 5.9 31.3Q5.4 32.5 3.6 35Q1.7 37.5 4.1 43.8Q6.5 50 6.9 52.5Q7.4 55 6.7 57.5Q6 60 5.2 61.3Q4.4 62.5 4.3 68.8Q4.2 75 3.7 77.5Q3.2 80 3.6 82.5Q4 85 3.5 88.8Q3.1 92.5 5.3 94.2Q7.5 95.9 12.5 95.5Q17.5 95.1 20 94.1Q22.5 93.2 26.3 92.8Q30 92.3 33.8 93.1Q37.5 93.8 40 93.3Q42.5 92.8 46.3 94.4Q50 96 51.3 96Q52.5 96.1 55 95.5Q57.5 94.9 59.5 93.7Q61.5 92.5 63.3 92.4Q65 92.4 72.5 95.2Q80 98.1 82.5 96.3Q85 94.4 86.3 94.4Q87.5 94.3 89.2 93.4Q90.9 92.5 91.7 92Q92.5 91.5 93.5 89.5Q94.4 87.5 95.3 83.8Q96.1 80 96 78.8Q96 77.5 94.2 73.8Q92.5 70 92.1 67.5Q91.7 65 92.1 62.9Q92.5 60.8 93.5 59.1Q94.5 57.5 94.8 55Q95 52.5 94.8 51.3Q94.5 50 93.5 49.2Q92.5 48.4 90 48.4Q87.5 48.5 86.3 47.9Q85 47.4 84.4 46.2Q83.7 45 84.8 43.8Q85.8 42.5 90.7 41.3Q95.6 40 95.1 35Q94.6 30 95.9 27.5Q97.1 25 96 21.3Q94.9 17.5 94.7 15Q94.5 12.5 95.2 10Q95.9 7.5 95.5 6.9Q95 6.2 92.5 7.9Q90 9.6 86.3 6.7Q82.5 3.8 81.3 3.5Q80 3.2 77.5 4.3Q75 5.4 73.8 5.4Q72.5 5.4 71.3 4.6Q70 3.8 67.5 3.9Q65 4.1 61.3 6.1Q57.5 8 56.8 7.8Q56.1 7.5 56.1 6.3Q56.2 5 53.1 3.9Q50 2.8 43.8 3.9Q37.5 4.9 36.3 4.8ZM42.9 26.3Q43.5 25 44.2 24.7Q45 24.4 46.3 24.6Q47.5 24.9 48.8 25.7Q50 26.4 50.3 28.2Q50.6 30 49.1 31.1Q47.5 32.3 45 32.4Q42.5 32.6 42.4 30Q42.2 27.5 42.9 26.3ZM13.6 31.5Q12.3 30 12.4 29.4Q12.5 28.9 13.8 28.3Q15 27.8 16.3 28.9Q17.6 30 16.3 31.5Q15 33 13.6 31.5ZM28.5 40.3Q29.4 40 31 40.5Q32.5 41 34.7 43Q36.9 45 36.2 52.5Q35.6 60 34.1 60.5Q32.5 60.9 30 59.9Q27.5 58.8 26.3 60.1Q25 61.4 23.8 61.4Q22.5 61.4 21 60.7Q19.5 60 19.9 58.8Q20.3 57.5 22.2 55Q24 52.5 25.8 52.5Q27.5 52.5 28.8 53Q30 53.4 31.3 53Q32.6 52.5 32.9 51.3Q33.1 50 32.7 48.8Q32.2 47.5 29.4 46.3Q26.6 45 26.4 43.8Q26.2 42.5 26.9 41.5Q27.5 40.5 28.5 40.3Z'/%3E%3C/svg%3E"); --o1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M45 6.7Q42.5 7.3 41.3 7.6Q40 7.8 37.5 9.3Q35 10.7 30 14.5Q25 18.3 22.3 21.7Q19.7 25 17.1 27.5Q14.4 30 11.7 33.8Q9 37.5 8.3 43.8Q7.5 50 8.7 57.5Q9.9 65 11.2 69.6Q12.5 74.1 15 76.2Q17.5 78.4 20 79.4Q22.5 80.4 26.3 84.4Q30 88.4 32.5 89.9Q35 91.3 38.8 92.6Q42.5 93.9 47.5 93.3Q52.5 92.6 60.6 90.1Q68.6 87.5 76 82.5Q83.4 77.5 84.2 76.3Q84.9 75 84.6 73.8Q84.3 72.5 84.7 71.8Q85 71.2 86.5 70.6Q88 70 89 66.3Q90 62.5 89.9 61.3Q89.8 60 90.4 58.8Q91 57.5 90.4 53.8Q89.7 50 89.9 46.3Q90 42.5 89.2 40Q88.4 37.5 88.3 33.8Q88.1 30 86.4 27.5Q84.7 25 76.1 17.2Q67.5 9.5 65 9.3Q62.5 9.2 58.8 7.7Q55 6.1 53.8 6Q52.5 5.8 50 5.9Q47.5 6 45 6.7ZM58.3 13.8Q58.7 12.5 59.4 11.9Q60 11.3 61.3 11.3Q62.5 11.3 63.8 11.9Q65 12.5 65.4 13.7Q65.7 15 65.4 15.6Q65 16.2 63.8 16.5Q62.5 16.8 61.3 16.6Q60 16.5 58.9 15.7Q57.8 15 58.3 13.8ZM42.7 30Q42.4 27.5 43.7 26.4Q45 25.3 47.5 25.5Q50 25.6 50.5 26.5Q51 27.5 50.9 28.8Q50.7 30 47.9 32.7Q45 35.3 44 33.9Q43 32.5 42.7 30ZM72.3 28.8Q72.8 27.5 73.9 26.8Q75 26.1 76.3 26Q77.5 25.9 78.9 26.7Q80.4 27.5 78.9 30.6Q77.5 33.6 76.3 35Q75 36.3 73.8 35.9Q72.5 35.4 72.2 32.7Q71.8 30 72.3 28.8ZM69.1 42.5Q70 40 71.3 38.9Q72.5 37.8 76.3 39Q80 40.1 80.4 42.6Q80.8 45 80.4 46Q80 46.9 77.5 48.2Q75 49.4 73.8 49.5Q72.5 49.5 71.3 48.7Q70 47.9 69.1 46.4Q68.3 45 69.1 42.5ZM26.4 73.8Q27.4 72.5 28.7 71.8Q30 71.1 31.6 71.8Q33.3 72.5 33.5 73.8Q33.6 75 32.8 78.8Q31.9 82.5 31 82.8Q30 83.2 28.8 82.6Q27.5 82.1 26.3 82.1Q25 82.1 23.9 81Q22.9 80 23.9 78.8Q25 77.7 25.2 76.3Q25.3 75 26.4 73.8ZM45.1 86.3Q46 85 47.6 85Q49.1 85 49.5 86.3Q49.8 87.5 48.7 89.1Q47.5 90.7 45.8 89.1Q44.1 87.5 45.1 86.3Z'/%3E%3C/svg%3E"); --o2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M50 6.3Q47.5 6.8 37.5 11.6Q27.5 16.4 26.3 17.5Q25 18.5 21.3 20Q17.5 21.5 16.3 23.3Q15 25 14.7 26.3Q14.3 27.5 11.2 31.3Q8 35 7.3 36.3Q6.7 37.5 6.5 41.3Q6.2 45 6.9 48.8Q7.7 52.5 8.8 55Q9.9 57.5 9.4 58.8Q8.8 60 9 61.3Q9.3 62.5 9.5 63.8Q9.8 65 11.3 67.5Q12.8 70 16.8 75Q20.8 80 22.9 81.9Q25 83.9 26.3 84.3Q27.5 84.8 30.3 84.9Q33.1 85 34.1 86.4Q35 87.8 37.5 86.1Q40 84.4 40.7 83.4Q41.5 82.5 41.9 81.3Q42.4 80 41.8 78.8Q41.1 77.5 41.4 75Q41.8 72.5 42.1 72Q42.5 71.5 43.8 71.5Q45 71.6 46.3 69.1Q47.5 66.6 49.7 64.5Q51.9 62.5 52.2 61.8Q52.5 61.1 56.3 60.8Q60 60.6 61.3 59.5Q62.5 58.4 63.8 58.6Q65 58.8 65.5 59.4Q66 60 65.5 61.8Q65 63.5 63.8 65.4Q62.5 67.3 58.8 67.8Q55 68.2 54.2 69.1Q53.4 70 53.5 73.8Q53.6 77.5 53.2 78.8Q52.8 80 51.4 80.8Q50 81.7 47.3 82.1Q44.6 82.5 43.6 84.4Q42.5 86.3 41.7 86.9Q40.9 87.5 44.2 88.9Q47.5 90.4 51.3 89.9Q55 89.5 58.8 89.8Q62.5 90.1 65 88.4Q67.5 86.8 70 86.3Q72.5 85.7 74.6 82.9Q76.6 80 79.6 77.8Q82.5 75.6 84.7 72.8Q86.9 70 88.1 65Q89.3 60 89.4 57.5Q89.5 55 91.4 48.8Q93.4 42.5 93.3 41.3Q93.2 40 92.2 37.5Q91.2 35 88.9 31.3Q86.6 27.5 83.9 23.8Q81.1 20 79.6 18.8Q78.2 17.5 75.8 16.3Q73.4 15 71.7 13.4Q70 11.9 62.5 9.1Q55 6.2 53.8 6Q52.5 5.8 50 6.3ZM28.7 28.8Q29.6 27.5 29.9 27.5Q30.2 27.5 30.7 28.8Q31.2 30 30.6 31.5Q30 32.9 29.4 32.7Q28.9 32.5 28.4 31.3Q27.9 30 28.7 28.8ZM13 40.2Q13.5 40 14.6 40Q15.7 40 17.5 41.3Q19.3 42.5 18.4 45.2Q17.5 47.9 16.3 48.2Q15 48.5 13.8 47.8Q12.5 47.1 12 46.1Q11.5 45 11.5 43.8Q11.5 42.5 12 41.4Q12.5 40.3 13 40.2ZM43.4 56.3Q44.4 55 44.8 55Q45.2 55 45.7 56.3Q46.1 57.5 45.6 58.8Q45 60.1 43.7 58.8Q42.5 57.5 43.4 56.3ZM63.1 67.5Q63.6 67.5 64.3 67.4Q65 67.3 65 70Q65 72.8 63.8 72.1Q62.5 71.4 62.1 70.7Q61.6 70 62.1 68.8Q62.5 67.6 63.1 67.5Z'/%3E%3C/svg%3E");
+  --lit: transparent; --dim: linear-gradient(90deg, var(--color-crease) 0 1px, var(--color-fold) 1px, color-mix(in srgb, var(--color-fold) 62%, var(--color-paper)) 30%, color-mix(in srgb, var(--color-fold) 78%, var(--color-paper)));
+  font-family: var(--font-label), var(--font-cjk); font-size: 15px; line-height: 1.6; color: var(--color-ink); background: var(--color-paper); padding: 24px 0; font-variant-numeric: tabular-nums; font-synthesis: none; }
 p, h4 { margin: 0; padding: 0; font-weight: inherit; }
 button, input, select { font: inherit; color: inherit; }
 .muted { color: var(--color-ink-muted); }
-.song { font-family: var(--font-display), var(--font-cjk); font-weight: var(--weight-display); letter-spacing: .12em; }
+.song { font-family: var(--font-display), var(--font-cjk); font-weight: var(--weight-display); }
 .row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
-.row + .row { margin-top: 24px; }
-.lnk { text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 4px; }
-.mark::before { content: ""; display: inline-block; width: var(--mark-size); height: var(--mark-size); background: var(--color-ink); margin-right: 9px; vertical-align: 2px; }
+.row + .row { margin-top: 26px; }
+/* 样本下面的状态名 */
+.sp { display: inline-grid; justify-items: start; gap: 10px; } .sp small { font-size: 13px; line-height: 18px; color: var(--color-ink-muted); }
+.lnk { text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 5px; }
+/* 傍点：当前项和要改的字 */
+.now, [data-state="selected"] > .word, .seg > [data-state="selected"], .nav > [data-state="selected"] { color: var(--color-ink); text-emphasis: filled sesame var(--color-accent); text-emphasis-position: over right; }
+.bad { color: var(--color-error); text-emphasis: filled sesame var(--color-error); text-emphasis-position: over right; }
 
-/* 按钮：一个词。主按钮墨色加墨记号；次按钮墨色加细下划线，危险同次按钮用 error；悬停加下划线或加粗下划线，焦点墨色描边 */
-.btn { min-height: var(--control-height); padding: 0 4px; border: 0; background: none; letter-spacing: .06em; cursor: pointer; }
-.btn.primary::before { content: ""; display: inline-block; width: var(--mark-size); height: var(--mark-size); background: var(--color-ink); margin-right: 8px; vertical-align: 2px; }
-.btn.secondary, .btn.danger { text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 6px; }
+/* 墨线：十二以内一件一道，淡的还空着；再多就连成一条墨 */
+.count { display: inline-flex; gap: 3px; height: 14px; vertical-align: -2px; }
+.count i { width: 3px; background: var(--color-ink); }
+.count .v, .ink { background: color-mix(in srgb, var(--color-field-border) 58%, var(--color-paper)); }
+.ink { display: block; height: 4px; }
+.ink i { display: block; height: 100%; background: var(--color-ink); }
+
+/* 按钮：主按钮是一块边缘微斜的朱；次按钮是带下划线的词；禁用的主按钮退回空格 */
+.btn { min-height: var(--control-height); padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 6px; cursor: pointer; }
+.btn.primary { position: relative; isolation: isolate; min-width: 112px; padding: 0 24px; color: var(--color-on-accent); font-weight: 500; text-decoration: none; }
+.btn.primary::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-accent); clip-path: polygon(0 2px, 34% .6px, 71% 1.8px, calc(100% - 1px) 0, 100% 46%, calc(100% - 1.6px) 100%, 58% calc(100% - 1.4px), 22% 100%, 1.4px calc(100% - 1px)); }
+.btn.primary[data-state="hover"]::before { filter: brightness(.9); transform: rotate(-1.2deg); }
+.btn[data-state="hover"] { text-decoration-thickness: var(--rule-state); }
+.btn.primary[data-state="hover"] { text-decoration: none; }
+.btn[data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: 4px; }
 .btn.danger { color: var(--color-error); }
-.btn[data-state="hover"] { text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 6px; }
-.btn.secondary[data-state="hover"], .btn.danger[data-state="hover"] { text-decoration-thickness: var(--rule-state); }
-.btn[data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
-.btn[data-state="disabled"], .btn:disabled { color: var(--color-disabled); cursor: default; }
-.btn.primary:disabled::before { background: var(--color-disabled); }
+.btn:disabled { color: var(--color-disabled); cursor: default; }
+.btn.primary:disabled { border: var(--rule-width) dashed var(--color-field-border); color: var(--color-ink-muted); font-weight: 400; }
+.btn.primary:disabled::before { content: none; }
 
-/* 输入框：一条底线，标签在左 */
-.field { display: inline-grid; grid-template-columns: 88px 220px; column-gap: 16px; align-items: baseline; }
-.field .lbl { color: var(--color-ink-muted); font-size: 14px; }
-.field .input { display: block; width: 100%; min-height: 34px; padding: 4px 0; border: 0; border-bottom: var(--rule-width) solid var(--color-field-border); background: none; border-radius: 0; appearance: none; }
-.field .input::placeholder { color: var(--color-disabled); }
-.field select.input { padding-right: 20px; background: linear-gradient(transparent, transparent); }
-.field select.input + .msg, .field .msg, .field .hint { grid-column: 2; font-size: 13px; margin-top: 4px; }
+/* 输入框：一条底线，标签在左；聚焦时这一栏变成一张亮纸条，底线加粗 */
+.field { display: grid; grid-template-columns: 172px 248px; column-gap: 16px; align-items: baseline; }
+.field .lbl { color: var(--color-ink-muted); font-size: 14px; } .field .lbl i { font-style: normal; text-emphasis: none; }
+.field .input { display: block; width: 100%; height: 38px; padding: 0 8px; border: 0; border-bottom: var(--rule-width) solid var(--color-field-border); background: none; border-radius: 0; appearance: none; }
+.field .input::placeholder { color: var(--color-ink-muted); opacity: 1; }
+.field .msg, .field .hint { grid-column: 2; margin-top: 6px; padding-left: 8px; font-size: 13px; }
 .field .msg { color: var(--color-error); }
-.field .hint { color: var(--color-info); }
+.field .hint { color: var(--color-ink-muted); }
+.field[data-state="error"] .lbl { color: var(--color-ink); text-emphasis: filled sesame var(--color-error); text-emphasis-position: over right; }
 .field .drop { position: relative; }
-.field .drop::after { content: "▾"; position: absolute; right: 0; top: 6px; color: var(--color-ink-muted); pointer-events: none; }
-.field[data-state="focus"] .input { border-bottom: var(--rule-state) solid var(--color-ink); outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
+.field .drop::after { content: ""; position: absolute; right: 10px; top: 13px; width: 7px; height: 7px; border: solid var(--color-ink); border-width: 0 var(--rule-width) var(--rule-width) 0; transform: rotate(45deg); pointer-events: none; }
+.field[data-state="focus"] .input { background: var(--color-surface); border-bottom: var(--rule-state) solid var(--color-ink); outline: var(--rule-state) solid var(--color-focus); outline-offset: 3px; }
 .field[data-state="error"] .input { border-bottom: var(--rule-state) solid var(--color-error); }
-.field[data-state="disabled"] .lbl, .field[data-state="disabled"] .input { color: var(--color-disabled); }
-.field[data-state="disabled"] .input { border-bottom-style: dotted; border-bottom-color: var(--color-disabled); }
+.field[data-state="disabled"] .input { color: var(--color-ink-muted); opacity: 1; }
+.field[data-state="disabled"] .input { border-bottom-style: dotted; }
 
-/* 选择控件：方格选中整格填墨（墨记号），单选墨点，开关是「开 关」两个词 */
-.choice { display: inline-flex; gap: 10px; align-items: center; }
-.box { display: inline-block; width: 12px; height: 12px; border: var(--rule-width) solid var(--color-field-border); position: relative; flex: none; }
+/* 样本一行一个，右边写状态名 */
+.fields { display: grid; grid-template-columns: 436px 1fr; column-gap: 40px; row-gap: 18px; align-items: start; } .fields > small { font-size: 13px; line-height: 38px; color: var(--color-ink-muted); }
+
+/* 选择控件：空印格；选中是一枚印泥按下来，盖住格子 */
+.box { position: relative; display: inline-block; flex: none; width: var(--box-size); height: var(--box-size); border: var(--rule-width) solid var(--color-field-border); }
 .box.round { border-radius: 50%; }
-.choice[data-state="selected"] .box:not(.round), [data-state="selected"] > .ck .box { background: var(--color-ink); border-color: var(--color-ink); }
-.choice[data-state="selected"] .box.round::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--color-ink); }
-.choice[data-state="focus"] .box { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
-.choice[data-state="disabled"] { color: var(--color-disabled); }
-.choice[data-state="disabled"] .box { border-style: dotted; border-color: var(--color-disabled); }
-.switch { display: inline-flex; gap: 16px; margin-left: 14px; color: var(--color-ink-muted); }
-.switch .on { color: var(--color-ink); }
-.switch .on::before { content: ""; display: inline-block; width: var(--mark-size); height: var(--mark-size); background: var(--color-ink); margin-right: 8px; vertical-align: 2px; }
+.box::after { content: none; position: absolute; left: 50%; top: 50%; width: var(--mark-size); height: var(--mark-size); margin: calc(var(--mark-size) / -2) 0 0 calc(var(--mark-size) / -2); background: var(--color-accent); -webkit-mask: var(--m, var(--p1)) center / 100% 100% no-repeat; mask: var(--m, var(--p1)) center / 100% 100% no-repeat; transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--a, -4deg)); }
+.box.round::after { --m: var(--o1); }
+[data-state="selected"] > .box, [data-state="selected"] > .ck .box { border-color: transparent; }
+[data-state="selected"] > .box::after, [data-state="selected"] > .ck .box::after { content: ""; }
+.k2 { --m: var(--p2); --a: 5deg; --dx: 1px; } .k3 { --m: var(--p3); --a: -2deg; --dy: 1px; } .k4 { --m: var(--p4); --a: 7deg; --dx: -1px; }
+.choice { display: inline-flex; gap: 14px; align-items: center; min-height: 32px; }
+.choice[data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: 4px; }
+.choice[data-state="disabled"] { color: var(--color-ink-muted); }
+.choice[data-state="disabled"] .box { border-style: dotted; }
+.switch { position: relative; width: 52px; height: 26px; border: var(--rule-width) solid var(--color-field-border); background: linear-gradient(90deg, transparent 50%, var(--color-fold) 50%); }
+.switch::after { content: ""; position: absolute; top: 5px; left: 6px; width: 14px; height: 14px; border: var(--rule-width) solid var(--color-field-border); border-radius: 50%; }
+[data-state="selected"] > .switch::after { top: 0; left: 26px; width: var(--mark-size); height: var(--mark-size); border: 0; border-radius: 0; background: var(--color-accent); -webkit-mask: var(--o2) center / 100% 100% no-repeat; mask: var(--o2) center / 100% 100% no-repeat; }
 
-/* 分段：记号在前；标签页：宋体，记号在下 */
-.seg { display: flex; gap: 24px; }
+/* 分段是一行词，当前加傍点；标签页是几个折面，当前那一面翻亮 */
+.seg { display: flex; gap: 30px; line-height: 38px; }
 .seg > span { color: var(--color-ink-muted); }
-.seg .n { font-size: 13px; margin-left: 6px; }
-.seg [data-state="selected"] { color: var(--color-ink); }
-.seg [data-state="selected"]::before { content: ""; display: inline-block; width: var(--mark-size); height: var(--mark-size); background: var(--color-ink); margin-right: 9px; vertical-align: 2px; }
-.seg [data-state="hover"] { color: var(--color-ink); }
-.tabs { display: flex; gap: 40px; font-family: var(--font-display), var(--font-cjk); font-size: 17px; letter-spacing: .1em; }
-.tabs > span { color: var(--color-ink-muted); padding-bottom: 16px; position: relative; }
-.tabs [data-state="selected"] { color: var(--color-ink); }
-.tabs [data-state="selected"]::after { content: ""; position: absolute; left: 50%; bottom: 0; width: var(--mark-size); height: var(--mark-size); margin-left: calc(var(--mark-size) / -2); background: var(--color-ink); }
-.tabs [data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
+.seg .n { display: inline-block; margin-left: 5px; font-size: 13px; text-emphasis: none; }
+.seg [data-state="hover"] { color: var(--color-ink); text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 6px; }
+.tabs { display: grid; grid-template-columns: repeat(4, 148px); }
+.tabs > span { position: relative; height: 68px; padding: 0 0 0 18px; font: var(--weight-display) 24px/68px var(--font-display); color: var(--color-ink-muted); }
+.tabs > span:nth-child(even) { background: var(--dim); }
+.tabs > span:nth-child(odd):not(:first-child) { box-shadow: inset var(--rule-width) 0 0 var(--color-crease); }
+.tabs > [data-state="selected"] { background: var(--color-surface); color: var(--color-ink); box-shadow: var(--elevation-raised); }
+.tabs > [data-state="focus"] { outline: var(--rule-state) solid var(--color-focus); outline-offset: -4px; }
 
-/* 导航：左上一行，当前项墨色加墨记号 */
-.nav { display: flex; gap: 24px; align-items: baseline; font-size: 14px; }
-.nav .brand { font-family: var(--font-display), var(--font-cjk); letter-spacing: .2em; margin-right: calc(var(--space-pause) - 24px); }
-.nav a { color: var(--color-ink-muted); text-decoration: none; }
-.nav [data-state="selected"] { color: var(--color-ink); }
-.nav [data-state="selected"]::before { content: ""; display: inline-block; width: var(--mark-size); height: var(--mark-size); background: var(--color-ink); margin-right: 9px; vertical-align: 2px; }
-.nav [data-state="hover"] { color: var(--color-ink); }
-.head { display: grid; grid-template-columns: 1fr 360px; margin-top: var(--space-pause); align-items: start; }
-.head .name { font-size: 34px; line-height: 1.3; }
-.head .scope { font-size: 13px; margin-top: 8px; }
-.head .num { font-family: var(--font-display), var(--font-cjk); font-weight: var(--weight-display); font-size: 64px; line-height: 1; }
-.head .what { font-size: 14px; margin-top: 10px; }
+/* 导航与页头 */
+.nav { display: flex; gap: 34px; align-items: baseline; line-height: 38px; }
+.nav .brand { margin-right: 24px; font-family: var(--font-display), var(--font-cjk); font-size: 17px; font-weight: 500; }
+.nav a { color: var(--color-ink-muted); }
+.nav a[data-state="hover"] { color: var(--color-ink); text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 6px; }
+.head { display: flex; gap: 40px; align-items: baseline; margin-top: 36px; }
+.head .name { font-size: 40px; line-height: 1.3; letter-spacing: .04em; }
+.head .scope { margin-left: auto; }
+.head .num { display: inline; font: var(--weight-display) 40px/1.3 var(--font-display); }
+.head .what { display: inline; margin-left: 10px; }
 
-/* 表格：组名在外栏，组间停顿，只有表头下一条线 */
-.tbl { display: grid; grid-template-columns: 136px 1fr; }
-.thead, .r { display: grid; grid-template-columns: 28px 96px repeat(4, 1fr) 76px; column-gap: 14px; align-items: center; }
-.thead { grid-column: 2; font-size: 13px; color: var(--color-ink-muted); padding-bottom: 8px; border-bottom: var(--rule-width) solid var(--color-rule); }
-.gname { grid-column: 1; padding-top: 4px; font-family: var(--font-display), var(--font-cjk); letter-spacing: .1em; line-height: 1.4; }
-.gname small { display: block; font-family: var(--font-label), var(--font-cjk); letter-spacing: 0; font-size: 13px; color: var(--color-ink-muted); }
-.rows { grid-column: 2; }
-.gname, .rows { margin-top: var(--space-pause); }
-.gname.first, .rows.first { margin-top: 12px; }
-.r { height: var(--row-height); }
-.r .nm { color: var(--color-ink); }
-.r .no { color: var(--color-disabled); }
-.r[data-state="hover"] .nm { text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 5px; }
+/* 表格：四天是四个折面；组名竖排在左；行与行贴近，不画行线 */
+.tbl { position: relative; display: grid; grid-template-columns: 56px 1fr; }
+.tbl .thead, .tbl .r { display: grid; grid-template-columns: 40px 104px repeat(4, 132px) 1fr; align-items: center; }
+.tbl .thead { grid-column: 2; align-items: start; height: 112px; color: var(--color-ink-muted); font-size: 13px; }
+.tbl .thead > span { height: 100%; padding-top: 16px; } .tbl .thead small { display: block; font-size: 13px; line-height: 20px; }
+.tbl .thead b { display: block; margin-bottom: 4px; color: var(--color-ink); font: var(--weight-display) 24px/32px var(--font-display); }
+.tbl .thead > span:nth-child(n+3):nth-child(-n+6), .tbl .r > span:nth-child(n+3):nth-child(-n+6) { padding-left: 14px; }
+.tbl .folds { position: absolute; z-index: 0; inset: 0 auto 0 200px; width: 528px; display: grid; grid-template-columns: repeat(4, 1fr); }
+.tbl .folds i:nth-child(even) { background: var(--dim); }
+.tbl .folds i:nth-child(3) { box-shadow: inset var(--rule-width) 0 0 var(--color-crease); }
+.tbl > :not(.folds) { position: relative; z-index: 1; }
+.gname { grid-column: 1; padding-top: 5px; font-family: var(--font-display), var(--font-cjk); font-size: 17px; line-height: 24px; }
+.gname span { writing-mode: vertical-rl; letter-spacing: .16em; }
+.gname small { display: block; padding-left: 4px; font: 400 13px/20px var(--font-label); color: var(--color-ink-muted); }
+.rows { grid-column: 2; padding-bottom: var(--space-pause); }
+.r { min-height: var(--row-height); }
+.r > span { line-height: calc(var(--row-height) - 1px); }
+.r .ck { display: flex; align-items: center; padding-left: 4px; }
+.r .no { color: var(--color-field-border); }
+.r[data-state="hover"] { background: var(--color-hover); }
+.r[data-state="selected"] { background: var(--color-selected); }
+.st { white-space: nowrap; }
+.tbl .st, .tbl .thead > span:last-child { padding-left: 14px; }
 .st.ok { color: var(--color-ink-muted); }
-.st.todo { color: var(--color-ink); }
 .st.err { color: var(--color-error); }
-.st .w { color: var(--color-warning); }
-.flat { margin-top: var(--space-interval); }
-.flat .cap { font-size: 13px; color: var(--color-ink-muted); margin: 0 0 8px 136px; }
-.flat .rows { margin-top: 12px; }
-.flat .r:nth-child(5n) { margin-bottom: var(--space-beat); }
-.pager { margin: 16px 0 0 136px; display: flex; gap: 28px; align-items: baseline; font-size: 14px; }
+.pager { display: flex; gap: 24px; align-items: center; justify-content: flex-end; }
+.flat { margin-top: 24px; }
+.flat .cap { margin: 0 0 10px 56px; color: var(--color-ink-muted); font-size: 13px; }
+.flat .r:nth-child(5) { margin-bottom: var(--space-beat); }
 
-/* 状态词 */
-.legend { display: flex; gap: 40px; align-items: baseline; }
-.legend .cnt { font-size: 13px; color: var(--color-ink-muted); margin-left: 6px; }
+/* 徽标：词；要人处理的前面一个空印格，等着盖 */
+.legend { display: flex; flex-wrap: wrap; gap: 34px; align-items: center; line-height: 32px; }
+.legend .cnt { margin-left: 6px; font-size: 13px; color: var(--color-ink-muted); }
+.wait { display: inline-block; width: 11px; height: 11px; margin-right: 9px; border: var(--rule-width) solid var(--color-ink); }
+.w { color: var(--color-warning); }
+.e { color: var(--color-error); }
 
-/* 提示：退到焦点下面 */
-.notes { margin-top: 16px; font-size: 14px; line-height: 1.9; }
-.notes .e { color: var(--color-error); margin-right: 12px; }
-.notes .w { color: var(--color-warning); margin-right: 12px; }
-.notes .lnk { margin-left: 8px; white-space: nowrap; }
-.inline { margin-top: 24px; font-size: 13px; color: var(--color-info); }
+/* 提示：搁在页面上的纸条，折成两面：窄的一面竖排状态词，宽的一面写话；行内说明就是一行淡墨 */
+.notes { display: grid; gap: 18px; width: 560px; }
+.slip { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; min-height: 72px; padding-right: 20px; background: linear-gradient(90deg, var(--color-fold) 0, color-mix(in srgb, var(--color-fold) 55%, var(--color-surface)) 55px, var(--color-crease) 55px 56px, var(--color-surface) 56px); box-shadow: var(--elevation-raised); } .slip > span:nth-child(2) { padding-left: 20px; }
+.slip b { justify-self: center; writing-mode: vertical-rl; font: 400 17px/24px var(--font-display); letter-spacing: .14em; color: var(--s); }
+.inline { margin-top: 22px; color: var(--color-ink-muted); font-size: 14px; }
 
-/* 弹层：对话框落在右侧三分线一带，只有顶边一条线；抽屉左边一条细线 */
-.stage { position: relative; width: 500px; height: 400px; overflow: hidden; background: var(--color-paper); border: var(--rule-width) dashed var(--color-rule); }
-.fake { position: absolute; left: 24px; top: 24px; right: 24px; font-size: 13px; color: var(--color-ink-muted); line-height: 2; }
-.fake b { display: block; font-family: var(--font-display), var(--font-cjk); font-weight: var(--weight-display); font-size: 22px; color: var(--color-ink); letter-spacing: .1em; }
+/* 弹层：盖上来的一张折纸，窄的一面竖排名字，宽的一面写内容 */
+.stage { position: relative; width: 424px; height: 384px; overflow: hidden; }
+.stage .fake { padding: 20px 24px; color: var(--color-ink-muted); }
+.stage .fake b { display: block; margin-bottom: 14px; color: var(--color-ink); font: var(--weight-display) 26px/36px var(--font-display); }
 .scrim { position: absolute; inset: 0; background: var(--color-overlay); }
-.sheet { position: absolute; right: 24px; top: 24px; width: 360px; padding: var(--space-pause); background: var(--color-surface); border-top: var(--rule-width) solid var(--color-ink); }
-.sheet h4, .drawer h4 { font-family: var(--font-display), var(--font-cjk); font-weight: var(--weight-display); font-size: 22px; letter-spacing: .1em; line-height: 1.3; }
-.sheet .sub, .drawer .sub { font-size: 13px; color: var(--color-ink-muted); margin-top: 6px; }
-.sheet .field { grid-template-columns: 76px 1fr; margin-top: 18px; width: 100%; }
-.sheet .acts { display: flex; gap: 24px; margin-top: 24px; }
-.close { position: absolute; right: 16px; top: 12px; border: 0; background: none; color: var(--color-ink); letter-spacing: .06em; text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 6px; cursor: pointer; }
-.drawer { position: absolute; right: 0; top: 0; bottom: 0; width: 300px; padding: var(--space-pause) 24px; background: var(--color-surface); border-left: var(--rule-width) solid var(--color-rule); }
-.drawer .body { margin-top: var(--space-pause); font-size: 14px; line-height: 1.8; }
+.sheet, .drawer { position: absolute; display: grid; grid-template-columns: 64px 1fr; background: linear-gradient(90deg, var(--color-fold) 0, color-mix(in srgb, var(--color-fold) 55%, var(--color-surface)) 63px, var(--color-crease) 63px 64px, var(--color-surface) 64px); box-shadow: var(--elevation-overlay); }
+.sheet { left: 24px; right: 24px; top: 26px; min-height: 332px; }
+.drawer { right: 0; top: 0; bottom: 0; width: 328px; }
+.sheet h4, .drawer h4 { justify-self: start; width: 28px; margin-left: 18px; padding-top: 26px; writing-mode: vertical-rl; font: var(--weight-display) 21px/28px var(--font-display); letter-spacing: .1em; }
+.in { padding: 24px 24px 22px; }
+.in .sub { margin-bottom: 18px; padding-right: 44px; color: var(--color-ink-muted); font-size: 13px; }
+.in .field { grid-template-columns: 1fr; margin-top: 10px; }
+.in .field .msg { grid-column: 1; }
+.in .body { line-height: 1.9; }
+.acts { display: flex; gap: 26px; align-items: center; margin-top: 22px; }
+.close { position: absolute; right: 18px; top: 20px; padding: 0; border: 0; background: none; color: var(--color-ink-muted); font-size: 13px; text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 5px; cursor: pointer; }
 
-/* 面板：几组数，靠停顿分开 */
-.panels { display: flex; gap: 96px; align-items: flex-start; }
-.fig .k { font-size: 13px; color: var(--color-ink-muted); }
-.fig .big { font-family: var(--font-display), var(--font-cjk); font-weight: var(--weight-display); font-size: 48px; line-height: 1.1; margin-top: 6px; }
-.fig .big small { font-size: 20px; color: var(--color-ink-muted); margin-left: 6px; }
-.fig .say { font-size: 13px; color: var(--color-ink-muted); margin-top: 6px; }
+/* 面板：并排的折面，一面一个数 */
+.panels { display: grid; grid-template-columns: repeat(3, 1fr); }
+.fig { min-height: 208px; padding: 22px 24px; }
+.fig:nth-child(even) { background: var(--dim); }
+.fig .k { color: var(--color-ink-muted); }
+.fig .big { margin: 14px 0 10px; font: var(--weight-display) 56px/1.15 var(--font-display); }
+.fig .big small { margin-left: 6px; font-size: 20px; color: var(--color-ink-muted); }
+.fig .big .pre { margin: 0 12px 0 0; font: 400 15px/1 var(--font-label); }
+.fig .count { gap: 6px; height: 26px; }
+.fig .count i { width: 4px; }
+.fig .say { margin-top: 12px; }
 
-/* 加载与空状态 */
-.loading { width: 380px; font-size: 13px; color: var(--color-ink-muted); }
-.loading .thead { grid-template-columns: repeat(4, 1fr); margin-top: 10px; }
-.loading .r { grid-template-columns: repeat(4, 1fr); }
-.loading .r i { display: block; height: 8px; background: var(--color-hover); }
-.empty { padding-top: 8px; }
-.empty .h { font-family: var(--font-display), var(--font-cjk); font-weight: var(--weight-display); font-size: 22px; letter-spacing: .1em; }
-.empty .f { font-size: 13px; color: var(--color-ink-muted); margin: 6px 0 4px; }
-.empty .btn { padding-left: 0; }
+/* 加载：一条淡痕，墨一遍一遍写过去；空状态：一个空印格和一句话 */
+.loading .ink { width: 176px; margin-bottom: 16px; }
+.loading .ink i { width: 33%; }
+.loading .bars { display: grid; gap: 14px; width: 344px; margin-top: 20px; }
+.loading .bars i { height: 1px; background: linear-gradient(90deg, var(--color-crease) 0 72px, transparent 72px 104px, var(--color-crease) 104px 176px, transparent 176px 208px, var(--color-crease) 208px 280px, transparent 280px); }
+.empty .box { width: 44px; height: 44px; border-style: dashed; }
+.empty .h { margin-top: 18px; font: var(--weight-display) 22px/34px var(--font-display); }
+.empty .f { margin-bottom: 8px; color: var(--color-ink-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .loading .ink i { animation: write 2.4s cubic-bezier(.4, 0, .3, 1) infinite; }
+}
+@keyframes write { 0% { width: 0 } 75%, 100% { width: 100% } }
 
-/* 操作结果：批量条下一行 */
-.bulk { display: flex; gap: 24px; align-items: center; }
-.bulk .who { color: var(--color-ink-muted); flex: 1; }
-.res { font-size: 14px; margin-top: 4px; }
-.res .t { color: var(--color-ink-muted); margin-right: 14px; }
-.res .ok2 { color: var(--color-success); margin-right: 10px; }
-.res .e { color: var(--color-error); margin-right: 2px; }
-.res .plain { margin-right: 10px; }
-.res .lnk { margin-left: 8px; }
+/* 操作结果：一行带时间的话；选了几个人就有几枚印泥 */
+.bulk { display: flex; gap: 22px; align-items: center; margin-bottom: 18px; }
+.bulk .who { display: flex; gap: 18px; color: var(--color-ink); }
+.bulk .who span { display: inline-flex; gap: 11px; align-items: center; }
+.bulk .btn.secondary { margin-left: auto; }
+.res { line-height: 32px; }
+.res .t { margin-right: 14px; color: var(--color-ink-muted); }
+.ok2 { margin-right: 10px; color: var(--color-success); font-weight: 500; }
+.res .e { font-weight: 500; }
+.plain { margin-right: 10px; font-weight: 500; }
 </style>
 
 <div data-component="按钮">
-  <div class="row" style="align-items: center">
-    <button class="btn primary" type="button">批量确认</button>
-    <button class="btn primary" type="button" data-state="hover">批量确认</button>
-    <button class="btn primary" type="button" data-state="focus">批量确认</button>
-    <button class="btn primary" type="button" data-state="disabled" disabled>批量确认</button>
+  <div class="row" style="gap: 40px">
+    <span class="sp"><button class="btn primary" type="button">批量确认</button><small>默认</small></span>
+    <span class="sp"><button class="btn primary" type="button" data-state="hover">批量确认</button><small>悬停</small></span>
+    <span class="sp"><button class="btn primary" type="button" data-state="focus">批量确认</button><small>焦点</small></span>
+    <span class="sp"><button class="btn primary" type="button" data-state="disabled" disabled>批量确认</button><small>禁用</small></span>
   </div>
-  <div class="row" style="align-items: center">
-    <button class="btn secondary" type="button">发通知</button>
-    <button class="btn secondary" type="button" data-state="hover">发通知</button>
-    <button class="btn secondary" type="button" data-state="disabled" disabled>发通知</button>
-    <button class="btn danger" type="button">移出排班</button>
+  <div class="row" style="gap: 40px">
+    <span class="sp"><button class="btn secondary" type="button">发通知</button><small>默认</small></span>
+    <span class="sp"><button class="btn secondary" type="button" data-state="hover">发通知</button><small>悬停</small></span>
+    <span class="sp"><button class="btn secondary" type="button" data-state="disabled" disabled>发通知</button><small>禁用</small></span>
+    <span class="sp"><button class="btn danger" type="button">移出排班</button><small>危险</small></span>
   </div>
 </div>
 
 <div data-component="输入框">
-  <div class="row" style="flex-direction: column; gap: 18px">
-    <label class="field"><span class="lbl">搜索志愿者</span><input class="input" placeholder="输入姓名"></label>
-    <label class="field" data-state="focus"><span class="lbl">搜索志愿者</span><input class="input" value="吕逗"></label>
-    <label class="field" data-state="error"><span class="lbl">05.04 岗位</span><span class="drop"><select class="input"><option>物资搬运</option></select></span><span class="msg">吕逗号报名时说 05.04 来不了</span></label>
-    <label class="field"><span class="lbl">到场日期</span><input class="input" value="2027-05-03"><span class="hint">最晚 05.05</span></label>
-    <label class="field" data-state="disabled"><span class="lbl">05.02 岗位（已结束）</span><select class="input" disabled><option>入口引导</option></select></label>
+  <div class="fields">
+    <label class="field"><span class="lbl">搜索志愿者</span><input class="input" placeholder="输入姓名"></label><small>默认</small>
+    <label class="field" data-state="focus"><span class="lbl">搜索志愿者</span><input class="input" value="吕逗"></label><small>聚焦</small>
+    <label class="field" data-state="error"><span class="lbl"><i>05.04</i> 岗位</span><span class="drop"><select class="input"><option>物资搬运</option></select></span><span class="msg">吕逗号报名时说 05.04 来不了</span></label><small>出错</small>
+    <label class="field"><span class="lbl">到场日期</span><input class="input" value="2027-05-03"><span class="hint">最晚 05.05</span></label><small>带范围</small>
+    <label class="field" data-state="disabled"><span class="lbl">05.02 岗位（已结束）</span><select class="input" disabled><option>入口引导</option></select></label><small>禁用</small>
   </div>
 </div>
 
 <div data-component="选择控件">
-  <div class="row">
-    <span class="choice"><span class="box"></span>只看冲突</span>
-    <span class="choice" data-state="selected"><span class="box"></span>宋书签</span>
-    <span class="choice" data-state="focus"><span class="box"></span>程墨点</span>
-    <span class="choice" data-state="disabled"><span class="box"></span>周书脊</span>
+  <div class="row" style="gap: 48px">
+    <span class="sp"><span class="choice"><span class="box"></span>只看冲突</span><small>没选</small></span>
+    <span class="sp"><span class="choice" data-state="selected"><span class="box"></span>宋书签</span><small>选中</small></span>
+    <span class="sp"><span class="choice" data-state="focus"><span class="box"></span>程墨点</span><small>焦点</small></span>
+    <span class="sp"><span class="choice" data-state="disabled"><span class="box"></span>周书脊</span><small>禁用</small></span>
   </div>
-  <div class="row">
-    <span class="choice" data-state="selected"><span class="box round"></span>按日期</span>
-    <span class="choice"><span class="box round"></span>按岗位</span>
-    <span class="choice" data-state="selected">发通知前先预览<span class="switch"><span class="on">开</span><span>关</span></span></span>
-    <span class="choice">只看我负责的岗位<span class="switch"><span>开</span><span class="on">关</span></span></span>
+  <div class="row" style="gap: 48px">
+    <span class="sp"><span class="choice" data-state="selected"><span class="box round"></span>按日期</span><small>单选，选中</small></span>
+    <span class="sp"><span class="choice"><span class="box round"></span>按岗位</span><small>没选</small></span>
+    <span class="sp"><span class="choice" data-state="selected"><span class="switch"></span>发通知前先预览</span><small>打开</small></span>
+    <span class="sp"><span class="choice"><span class="switch"></span>只看我负责的岗位</span><small>关着</small></span>
   </div>
 </div>
 
@@ -214,36 +253,36 @@ button, input, select { font: inherit; color: inherit; }
 
 <div data-component="导航">
   <nav class="nav"><span class="brand">河岸图书节 2027</span><a data-state="selected">志愿者排班</a><a data-state="hover">岗位名额</a><a>通知记录</a></nav>
-  <div class="head"><div><p class="song name">志愿者排班</p><p class="muted scope">05.02—05.05 · 十二人</p></div><div><p class="num">5</p><p class="muted what">人待处理</p></div></div>
+  <div class="head"><p class="song name">志愿者排班</p><div><p class="num">5</p><p class="what">人待处理</p></div><p class="muted scope">05.02—05.05，十二人</p></div>
 </div>
 
 <div data-component="表格行">
   <div class="tbl">
-    <div></div>
-    <div class="thead"><span></span><span>姓名</span><span>05.02</span><span>05.03</span><span>05.04</span><span>05.05</span><span>状态</span></div>
-    <p class="gname first">待处理<small>3 人</small></p>
-    <div class="rows first">
-      <div class="r" data-state="hover"><span class="ck"><span class="box"></span></span><span class="nm">程墨点</span><span>入口引导</span><span class="no">—</span><span class="no">—</span><span class="no">—</span><span class="st todo">待确认</span></div>
-      <div class="r" data-state="selected"><span class="ck"><span class="box"></span></span><span class="nm">周书脊</span><span class="no">—</span><span>入口引导</span><span class="no">—</span><span class="no">—</span><span class="st todo">待确认</span></div>
-      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">吕逗号</span><span class="no">—</span><span>物资搬运</span><span>物资搬运</span><span class="no">—</span><span class="st err">冲突</span></div>
-    </div>
-    <p class="gname">已确认<small>2 人</small></p>
+    <div class="folds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="thead"><span></span><span>姓名</span><span><b>05.02</b><span class="count" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="v"></i></span><small>5 / 6 人</small></span><span><b>05.03</b><span class="count" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="v"></i><i class="v"></i></span><small>4 / 6 人</small></span><span><b>05.04</b><span class="count" aria-hidden="true"><i></i><i></i><i></i><i class="v"></i><i class="v"></i><i class="v"></i></span><small>3 / 6 人</small></span><span><b>05.05</b><span class="count" aria-hidden="true"><i></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i></span><small>1 / 6 人</small></span><span>状态</span></div>
+    <p class="gname"><span>待处理</span><small>3</small></p>
     <div class="rows">
-      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">宋书签</span><span>入口引导</span><span>入口引导</span><span class="no">—</span><span class="no">—</span><span class="st ok">已确认</span></div>
-      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">林页码</span><span>签售协助</span><span>签售协助</span><span>签售协助</span><span class="no">—</span><span class="st ok">已确认</span></div>
+      <div class="r" data-state="hover"><span class="ck"><span class="box"></span></span><span class="nm">程墨点</span><span class="">入口引导</span><span class="no">—</span><span class="no">—</span><span class="no">—</span><span class="st todo">待确认</span></div>
+      <div class="r" data-state="selected"><span class="ck"><span class="box"></span></span><span class="nm">周书脊</span><span class="no">—</span><span class="">入口引导</span><span class="no">—</span><span class="no">—</span><span class="st todo">待确认</span></div>
+      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">吕逗号</span><span class="no">—</span><span class="">物资搬运</span><span class="bad">物资搬运</span><span class="no">—</span><span class="st err"><span class="bad">冲突</span></span></div>
+    </div>
+    <p class="gname"><span>已确认</span><small>2</small></p>
+    <div class="rows">
+      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">宋书签</span><span class="">入口引导</span><span class="">入口引导</span><span class="no">—</span><span class="no">—</span><span class="st ok">已确认</span></div>
+      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">林页码</span><span class="">签售协助</span><span class="">签售协助</span><span class="">签售协助</span><span class="no">—</span><span class="st ok">已确认</span></div>
     </div>
   </div>
   <p class="pager"><span class="muted">第 1 页，共 3 页</span><button class="btn secondary" type="button" disabled>上一页</button><button class="btn secondary" type="button">下一页</button></p>
   <div class="flat">
-    <p class="cap">不分组时（按姓名排序）：五行一拍</p>
-    <div class="tbl"><div></div><div class="rows">
-      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">唐封底</span><span class="no">—</span><span>签售协助</span><span class="no">—</span><span class="no">—</span><span class="st todo">待确认</span></div>
-      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">吴扉页</span><span>入口引导</span><span class="no">—</span><span class="no">—</span><span>入口引导</span><span class="st ok">已确认</span></div>
-      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">程墨点</span><span>入口引导</span><span class="no">—</span><span class="no">—</span><span class="no">—</span><span class="st todo">待确认</span></div>
-      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">宋书签</span><span>入口引导</span><span>入口引导</span><span class="no">—</span><span class="no">—</span><span class="st ok">已确认</span></div>
-      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">林页码</span><span>签售协助</span><span>签售协助</span><span>签售协助</span><span class="no">—</span><span class="st ok">已确认</span></div>
-      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">吕逗号</span><span class="no">—</span><span>物资搬运</span><span>物资搬运</span><span class="no">—</span><span class="st err">冲突</span></div>
-      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">周书脊</span><span class="no">—</span><span>入口引导</span><span class="no">—</span><span class="no">—</span><span class="st todo">待确认</span></div>
+    <p class="cap">不分组时（按姓名排序）：五行一拍；几枚印泥轮换着用</p>
+    <div class="tbl"><div class="folds" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="rows">
+      <div class="r" data-state="selected"><span class="ck"><span class="box"></span></span><span class="nm">程墨点</span><span class="">入口引导</span><span class="no">—</span><span class="no">—</span><span class="no">—</span><span class="st todo">待确认</span></div>
+      <div class="r" data-state="selected"><span class="ck"><span class="box k2"></span></span><span class="nm">林页码</span><span class="">签售协助</span><span class="">签售协助</span><span class="">签售协助</span><span class="no">—</span><span class="st ok">已确认</span></div>
+      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">吕逗号</span><span class="no">—</span><span class="">物资搬运</span><span class="bad">物资搬运</span><span class="no">—</span><span class="st err"><span class="bad">冲突</span></span></div>
+      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">宋书签</span><span class="">入口引导</span><span class="">入口引导</span><span class="no">—</span><span class="no">—</span><span class="st ok">已确认</span></div>
+      <div class="r" data-state="selected"><span class="ck"><span class="box k3"></span></span><span class="nm">唐封底</span><span class="no">—</span><span class="no">—</span><span class="">签售协助</span><span class="no">—</span><span class="st todo">待确认</span></div>
+      <div class="r"><span class="ck"><span class="box"></span></span><span class="nm">吴扉页</span><span class="">入口引导</span><span class="no">—</span><span class="no">—</span><span class="">入口引导</span><span class="st ok">已确认</span></div>
+      <div class="r" data-state="selected"><span class="ck"><span class="box k4"></span></span><span class="nm">周书脊</span><span class="no">—</span><span class="">入口引导</span><span class="no">—</span><span class="no">—</span><span class="st todo">待确认</span></div>
     </div></div>
   </div>
 </div>
@@ -251,18 +290,19 @@ button, input, select { font: inherit; color: inherit; }
 <div data-component="徽标与状态标签">
   <div class="legend">
     <span class="st ok">已确认<span class="cnt">7</span></span>
-    <span class="st ok">借出</span>
-    <span class="st todo">待确认<span class="cnt">4</span></span>
-    <span class="st todo">逾期 <span class="w">3 天</span></span>
-    <span class="st err">冲突<span class="cnt">1</span></span>
-    <span class="muted">剩 1 个名额</span>
+    <span class="st todo"><i class="wait"></i>待确认<span class="cnt">4</span></span>
+    <span class="st"><span class="bad">冲突</span><span class="cnt">1</span></span>
+    <span class="st"><span class="count" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="v"></i></span> <span class="w">剩 1 个名额</span></span>
+    <span class="st"><span class="count" aria-hidden="true"><i></i><i></i><i></i><i></i></span> 已满</span>
   </div>
 </div>
 
 <div data-component="提示">
-  <div class="head" style="margin-top: 0"><div><p class="song name">志愿者排班</p><p class="muted scope">05.02—05.05 · 十二人</p></div>
-    <div><p class="num">5</p><p class="muted what">人待处理</p>
-      <div class="notes"><p><span class="e">冲突</span>吕逗号说 05.04 来不了，却排在这天。<span class="lnk">改排</span></p><p><span class="w">注意</span>05.02 签售协助只剩 1 个名额。<span class="lnk">去调整</span></p></div></div></div>
+  <div class="notes">
+    <p class="slip" style="--s: var(--color-error)"><b>冲突</b><span>吕逗号说 05.04 来不了，却排在这天。</span><span class="lnk">改排</span></p>
+    <p class="slip" style="--s: var(--color-warning)"><b>注意</b><span>05.02 签售协助只剩 1 个名额。</span><span class="lnk">去调整</span></p>
+    <p class="slip" style="--s: var(--color-info)"><b>说明</b><span>示例名单，刷新后恢复原样。</span><span></span></p>
+  </div>
   <p class="inline">批量确认只对待确认的志愿者起作用。</p>
 </div>
 
@@ -272,20 +312,24 @@ button, input, select { font: inherit; color: inherit; }
       <p class="fake"><b>志愿者排班</b>程墨点　周书脊　吕逗号　唐封底</p>
       <div class="scrim"></div>
       <div class="sheet" role="dialog" aria-label="调整排班">
+        <h4>调整排班 · 吕逗号</h4>
+        <div class="in">
+          <p class="sub">报名 05.03、05.04，物资搬运</p>
+          <label class="field" data-state="error"><span class="lbl"><i>05.04</i> 岗位</span><span class="drop"><select class="input"><option>物资搬运</option></select></span><span class="msg">吕逗号报名时说 05.04 来不了</span></label>
+          <label class="field"><span class="lbl">改到</span><span class="drop"><select class="input"><option>05.03 物资搬运</option></select></span></label>
+          <div class="acts"><button class="btn primary" type="button">保存</button><button class="btn secondary" type="button">取消</button></div>
+        </div>
         <button class="close" type="button">关闭</button>
-        <h4>调整排班 · 吕逗号</h4><p class="sub">报名 05.03、05.04 · 物资搬运</p>
-        <label class="field" data-state="error"><span class="lbl">05.04 岗位</span><span class="drop"><select class="input"><option>物资搬运</option></select></span><span class="msg">吕逗号报名时说 05.04 来不了</span></label>
-        <label class="field"><span class="lbl">改到</span><span class="drop"><select class="input"><option>05.03 物资搬运</option></select></span></label>
-        <div class="acts"><button class="btn primary" type="button">保存</button><button class="btn secondary" type="button">取消</button></div>
       </div>
     </div>
     <div class="stage">
       <p class="fake"><b>志愿者排班</b>程墨点　周书脊　吕逗号　唐封底</p>
+      <div class="scrim"></div>
       <div class="drawer" role="dialog" aria-label="志愿者详情">
-        <button class="close" type="button">关闭</button>
         <h4>志愿者详情 · 程墨点</h4>
-        <p class="sub">报名日期 05.02、05.03</p>
-        <p class="body">现在 05.02 入口引导，待确认<br><span class="muted">报名留言：「上午可以早到。」</span></p>
+        <div class="in"><p class="sub">报名日期 05.02、05.03</p>
+          <p class="body">现在 05.02 入口引导，待确认<br><span class="muted">报名留言：「上午可以早到。」</span></p></div>
+        <button class="close" type="button">关闭</button>
       </div>
     </div>
   </div>
@@ -293,25 +337,22 @@ button, input, select { font: inherit; color: inherit; }
 
 <div data-component="面板与卡片">
   <div class="panels">
-    <div class="fig"><p class="k">05.02 签售协助</p><p class="big"><span class="muted" style="font-size: 16px; margin-right: 8px">已排</span>5<small>/ 6</small></p><p class="say">还差一人</p></div>
-    <div class="fig"><p class="k">05.03 儿童阅读角</p><p class="big"><span class="muted" style="font-size: 16px; margin-right: 8px">已排</span>4<small>/ 4</small></p><p class="say">已满</p></div>
+    <div class="fig"><p class="k">05.02 签售协助</p><p class="big"><small class="pre">已排</small>5<small>/ 6</small></p><span class="count" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="v"></i></span><p class="say w">只剩 1 个名额</p></div>
+    <div class="fig"><p class="k">05.03 儿童阅读角</p><p class="big"><small class="pre">已排</small>4<small>/ 4</small></p><span class="count" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p class="say">已满</p></div>
+    <div class="fig" aria-hidden="true"></div>
   </div>
 </div>
 
 <div data-component="加载与空状态">
   <div class="row" style="gap: 96px">
-    <div class="loading" aria-busy="true"><span>正在载入名单</span>
-      <div class="thead"><span>姓名</span><span>05.02</span><span>05.03</span><span>状态</span></div>
-      <div class="r"><i></i><i></i><i></i><i></i></div><div class="r"><i></i><i></i><i></i><i></i></div><div class="r"><i></i><i></i><i></i><i></i></div></div>
-    <div class="empty"><p class="h">没有符合条件的志愿者</p><p class="f">筛选：冲突 · 05.05</p><button class="btn secondary" type="button">清除筛选</button></div>
+    <div class="loading" aria-busy="true"><span class="ink" aria-hidden="true"><i></i></span><p>正在载入名单</p><div class="bars" aria-hidden="true"><i></i><i></i><i></i></div></div>
+    <div class="empty"><span class="box"></span><p class="h">没有符合条件的志愿者</p><p class="f">筛选：冲突，05.05</p><button class="btn secondary" type="button">清除筛选</button></div>
   </div>
 </div>
 
 <div data-component="操作结果">
-  <div class="bulk"><span>已选 3 人</span><span class="who">程墨点、周书脊、唐封底</span><button class="btn primary" type="button">批量确认</button><button class="btn secondary" type="button">发通知</button></div>
+  <div class="bulk"><span class="muted">已选 3 人</span><span class="who"><span data-state="selected"><i class="box"></i>程墨点</span><span data-state="selected"><i class="box k2"></i>周书脊</span><span data-state="selected"><i class="box k3"></i>唐封底</span></span><button class="btn secondary" type="button">发通知</button><button class="btn primary" type="button">批量确认</button></div>
   <p class="res"><span class="t">14:32</span><span class="ok2">已保存</span>吕逗号的排班，状态变回待确认。<span class="lnk">撤销</span></p>
-  <div style="margin-top: 24px">
-    <p class="res"><span class="t">14:33</span><span class="e">没有保存：</span>05.03 儿童阅读角已满。唐封底的排班没有改。</p>
-    <p class="res"><span class="t">14:34</span><span class="plain">未发出</span>示例页面没有接通知服务，通知没有发给三人。</p>
-  </div>
+  <p class="res"><span class="t">14:33</span><span class="e">没有保存：</span>05.03 儿童阅读角已满。唐封底的排班没有改。</p>
+  <p class="res"><span class="t">14:34</span><span class="plain">未发出</span>示例页面没有接通知服务，通知没有发给三人。</p>
 </div>

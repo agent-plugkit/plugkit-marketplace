@@ -19,6 +19,7 @@ body {
   line-height: var(--leading-body, 1.5);
 }
 .page { padding: var(--margin, 64px); }
+.cover { margin: calc(var(--margin, 64px) * -1) calc(var(--margin, 64px) * -1) 0; }
 .grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); }
 .meta { font-family: var(--font-mono, var(--font-text)); font-size: var(--size-meta, 13px); letter-spacing: var(--tracking-meta, 0); color: var(--color-ink-muted, var(--color-ink)); }
 .rule { border-top: var(--rule-width) solid var(--color-ink); }
@@ -34,15 +35,19 @@ section > .head h2 { grid-column: 2 / span 11; font-family: var(--font-display);
 .swatch { grid-column: span 3; }
 .swatch .chip { height: 160px; border: var(--rule-width) solid var(--color-ink); border-radius: var(--radius-container); }
 .swatch p { margin-top: 8px; }
-.pairs { margin-top: 32px; grid-column: 1 / -1; }
-.pairs .row { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); padding: 8px 0; border-bottom: var(--rule-width) solid var(--color-ink); }
-.pairs .row > :first-child { grid-column: span 4; }
-.pairs .row > :nth-child(2) { grid-column: span 4; }
-.pairs .row > :nth-child(3) { grid-column: span 4; }
-.type .row { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); align-items: baseline; padding: 16px 0; border-bottom: var(--rule-width) solid var(--color-ink); }
+.states .chip { height: 32px; }
+.pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 24px var(--gutter, 24px); margin-top: 40px; }
+.pairs .ratio { display: flex; align-items: flex-end; height: 104px; padding: 12px 16px; font-family: var(--font-display); font-weight: var(--weight-strong, 600); font-size: max(24px, var(--size-title, 28px)); line-height: 1; font-variant-numeric: tabular-nums; border: var(--rule-width) solid var(--color-rule); border-radius: var(--radius-container); }
+.pairs .meta { margin-top: 8px; }
+.note { margin-top: 24px; }
+.type .row { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); align-items: baseline; }
+.type .row + .row { margin-top: 32px; }
 .type .row .meta { grid-column: span 2; }
-.type .row .sample { grid-column: span 10; font-family: var(--font-display); overflow-wrap: anywhere; }
-.fonts { margin-top: 24px; }
+.type .row .sample { grid-column: span 10; font-family: var(--font-text); overflow-wrap: break-word; text-wrap: pretty; }
+.type .row .sample.big { font-family: var(--font-display); font-weight: var(--weight-display); letter-spacing: var(--tracking-display-cjk, 0); }
+.type .row .sample.long { max-width: 38em; }
+.fonts { margin-top: 48px; }
+.own { margin-bottom: 64px; }
 .columns { position: relative; height: 320px; grid-template-columns: repeat(var(--columns, 12), 1fr); }
 .columns .col { background: color-mix(in srgb, var(--color-accent) 10%, transparent); border-left: var(--rule-width) solid var(--color-accent); border-right: var(--rule-width) solid var(--color-accent); }
 .columns .block { position: absolute; top: 48px; bottom: 48px; padding: 16px; font-size: 24px; font-weight: var(--weight-strong, 600); }
@@ -65,12 +70,14 @@ section > .head h2 { grid-column: 2 / span 11; font-family: var(--font-display);
 .data-kind { margin-top: 48px; padding-top: 8px; }
 .head + .data-kind { margin-top: 0; }
 .data-row { display: grid; column-gap: var(--gutter, 24px); margin-top: 16px; }
-.data-row .chip { height: 96px; border: var(--rule-width) solid var(--color-ink); border-radius: var(--radius-badge); }
+.data-row .chip { height: 24px; border: var(--rule-width) solid var(--color-ink); border-radius: var(--radius-badge); }
+.data-demo { display: block; width: 100%; height: 160px; margin-top: 16px; }
 .data-row p { margin-top: 8px; }
-.rules { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter, 24px); row-gap: 48px; }
-.rules article { grid-column: span 6; border-top: var(--rule-width) solid var(--color-ink); padding-top: 16px; }
+.rules { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: var(--gutter, 24px); }
+.rules article { margin-bottom: 48px; border-top: var(--rule-width) solid var(--color-ink); padding-top: 16px; }
 .rules h3 { font-size: var(--size-title, 28px); font-weight: var(--weight-strong, 600); line-height: 1.2; margin: 8px 0 16px; }
 .rules li { margin: 0 0 8px 1.2em; }
+.rules li.sub { margin-left: 2.4em; }
 </style>
 </head>
 <body>
@@ -84,6 +91,14 @@ const leading = {
   'size-headline': 'var(--leading-headline, 1.15)',
   'size-title': 'var(--leading-title, 1.25)',
 };
+// 字体一节照真的版面排：每个层级写它在作品里会写的话，不重复同一句。内容取自标准 Brief 的虚构活动。
+const samples = {
+  'size-display': '慢读 Slow Reading',
+  'size-headline': '河岸图书节 2027',
+  'size-title': '四天里只做一件事：坐下来，把一本书读完。',
+  'size-body': '北岸码头 3 号仓在 5 月 2 日到 5 日开放。书桌沿着江边排开，每张桌上有一盏灯，手边的书拿起来就能读。上午留给孩子，下午有作者对谈，晚上八点以后只开台灯，不再说话。',
+  'size-meta': '2027.05.02—05.05　北岸码头 3 号仓　河岸图书节组委会　虚构示例',
+};
 const page = document.getElementById('page');
 const el = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);
@@ -94,7 +109,7 @@ const el = (tag, attrs = {}, ...children) => {
   return node;
 };
 let sectionCount = 0;
-const section = (title, ...body) => el('section', {},
+const section = (name, title, ...body) => el('section', { 'data-section': name },
   el('div', { class: 'head grid rule', style: 'padding-top:16px' }, el('span', { class: 'meta index' }, String(++sectionCount).padStart(2, '0')), el('h2', {}, title)),
   ...body);
 const inline = (text) => {
@@ -107,7 +122,26 @@ const inline = (text) => {
   return span;
 };
 
-page.append(el('header', { class: 'grid' },
+// 封面：风格自己的脸，放进 shadow root；里面的 <style data-page> 移到整页上，给下面各节换皮肤。
+// 每一节带 data-section（color、interface、data、type、grid、space、components、rules），皮肤按它选、用 order 排先后。
+// 带 data-spec 的元素填上样张的字段（id、variant、status）。外框带 data-variant，封面用
+// :host([data-variant="dark"]) 换掉画死了明暗的图。没有封面时画通用页头。
+// <template data-section="rules"> 这样的片段放到那一节的标题下面，各进各的 shadow root，沿用封面的样式：
+// 风格想自己画示意时用它，例如规则一节的对错小图。
+if (spec.coverHtml) {
+  const host = el('div', { class: 'cover', 'data-variant': spec.variant || '' });
+  const root = host.attachShadow({ mode: 'open' });
+  root.innerHTML = spec.coverHtml;
+  root.querySelectorAll('style[data-page]').forEach((style) => document.head.append(style));
+  root.querySelectorAll('[data-spec]').forEach((node) => { node.textContent = spec[node.dataset.spec] || ''; });
+  page.append(host);
+  queueMicrotask(() => root.querySelectorAll('template[data-section]').forEach((part) => {
+    const own = el('div', { class: 'own' });
+    const shadow = own.attachShadow({ mode: 'open' });
+    shadow.append(...[...root.querySelectorAll('style')].map((style) => style.cloneNode(true)), part.content);
+    page.querySelector(`section[data-section="${part.dataset.section}"] > .head`)?.after(own);
+  }));
+} else page.append(el('header', { class: 'grid' },
   el('h1', {}, spec.name),
   el('p', { class: 'en' }, spec.name_en),
   el('div', { class: 'side meta' },
@@ -115,46 +149,74 @@ page.append(el('header', { class: 'grid' },
     el('p', {}, `variant / ${spec.variant || 'none'}`),
     el('p', {}, `status / ${spec.status}`))));
 
-page.append(section('色彩',
+// 配对：字色和底色就是那一对，数字是对比度。色块里只放大字，名字写在下面。
+const pairTiles = (pairs) => el('div', { class: 'pairs' }, pairs.map((p) => el('div', {},
+  el('div', { class: 'ratio', style: `background:var(--color-${p.bg});color:var(--color-${p.fg})` }, p.ratio.toFixed(1)),
+  el('p', { class: 'meta' }, `${p.fg} / ${p.bg}`, p.pass ? '' : ' · 未通过'))));
+const pairNote = (text) => el('p', { class: 'meta note' }, text);
+
+page.append(section('color', '色彩',
   el('div', { class: 'swatches' },
     spec.colors.map((c) => el('div', { class: 'swatch' },
       el('div', { class: 'chip', style: `background:${c.value}` }),
       el('p', { class: 'meta' }, `${c.name}  ${c.value}`),
-      el('p', {}, c.role))),
-    el('div', { class: 'pairs' }, spec.pairs.map((p) => el('div', { class: 'row' },
-      el('span', { style: `background:var(--color-${p.bg});color:var(--color-${p.fg});padding:4px 8px;font-size:${p.level === 'large' ? '24px' : 'var(--size-body)'}` }, `${p.fg} 在 ${p.bg} 上`),
-      el('span', { class: 'meta' }, `${p.ratio}:1  ${p.level}`),
-      el('span', { class: 'meta' }, p.pass ? '通过 WCAG AA' : '未通过')))))));
+      el('p', {}, inline(c.role))))),
+  pairTiles(spec.pairs), pairNote('数字是这一对颜色的对比度。正文不低于 4.5，24px 以上的大字不低于 3。')));
 
 // 界面色：状态色照色彩一节的写法列色样和配对；状态的样子由风格自己画（Template 旁的 .states.html），最后是其余界面色。
 const demo = el('div', { class: 'states-demo' });
 demo.innerHTML = spec.statesHtml;
-page.append(section('界面色',
-  el('div', { class: 'swatches' },
+page.append(section('interface', '界面色',
+  el('div', { class: 'swatches states' },
     spec.states.map((c) => el('div', { class: 'swatch' },
       el('div', { class: 'chip', style: `background:${c.value}` }),
       el('p', { class: 'meta' }, `${c.name}  ${c.value}`),
-      el('p', {}, inline(c.role)))),
-    el('div', { class: 'pairs' }, spec.statePairs.map((p) => el('div', { class: 'row' },
-      el('span', { style: `background:var(--color-${p.bg});color:var(--color-${p.fg});padding:4px 8px;font-size:var(--size-body)` }, `${p.fg} 在 ${p.bg} 上`),
-      el('span', { class: 'meta' }, `${p.ratio}:1  body`),
-      el('span', { class: 'meta' }, p.pass ? '通过 WCAG AA' : '未通过'))))),
+      el('p', {}, inline(c.role))))),
+  pairTiles(spec.statePairs),
   spec.statesHtml ? [el('p', { class: 'meta rule', style: 'margin-top:64px;padding-top:8px' }, '状态的样子 · 按本风格的文法'), demo] : [],
   el('div', { class: 'roles' }, spec.interface.map((r) => el('div', { class: 'role' },
     el('div', { class: 'chip', style: `background:${r.value}` }),
     el('p', { class: 'meta' }, `${r.name}  ${r.value}`),
     el('p', { class: 'meta' }, inline(r.role)))))));
 
-// 数据色板：三套色样各一行，写明每色对纸面的对比度；分类色要求每色至少 3:1，顺序色和发散色要求最后一色和两端至少 3:1。
+// 数据色板：每套先用在一张小图上（数值是示意），再列色样，写明每色对纸面的对比度；分类色要求每色至少 3:1，顺序色和发散色要求最后一色和两端至少 3:1。
 const dataKinds = {
   categorical: ['分类', '区分序列身份，按顺序取用'],
   sequential: ['顺序', '表示多少，第一色最接近纸面，越往后离纸面越远'],
   diverging: ['发散', '偏离基准的方向，中点对应基准值'],
 };
+// 分类：八组柱，一色一类；顺序：七天乘二十四小时的热力格；发散：基准线上下的差。
+const dataDemo = (kind, colors) => {
+  const W = 1312, H = 160, rects = [];
+  const rect = (x, y, w, h, i) => rects.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${colors[i].value}"/>`);
+  if (kind === 'categorical') {
+    const groups = 8, gap = 48, width = (W - gap * (groups - 1)) / groups / colors.length;
+    for (let g = 0; g < groups; g++) colors.forEach((_, i) => {
+      const h = H * (0.24 + 0.72 * Math.abs(Math.sin(g * 1.9 + i * 2.6 + 0.8)));
+      rect(g * (width * colors.length + gap) + i * width, H - h, width - 1, h, i);
+    });
+  } else if (kind === 'sequential') {
+    const w = W / 24, h = H / 7, hill = (x, at, wide) => Math.exp(-((x - at) ** 2) / wide);
+    for (let day = 0; day < 7; day++) for (let hour = 0; hour < 24; hour++) {
+      const v = day < 5 ? hill(hour, 8, 3.5) + hill(hour, 18, 6) * (0.8 + day * 0.05) + 0.34 * hill(hour, 13, 14) : 0.72 * hill(hour, 14, 22);
+      rect(hour * w, day * h, w - 2, h - 2, Math.min(colors.length - 1, Math.floor(v * colors.length)));
+    }
+  } else {
+    const count = 48, w = W / count, mid = (colors.length - 1) / 2;
+    for (let i = 0; i < count; i++) {
+      const v = 0.72 * Math.sin(i / 5.2) + 0.26 * Math.sin(i / 1.7 + 1), h = Math.max(2, Math.abs(v) * H / 2);
+      rect(i * w, v > 0 ? H / 2 - h : H / 2, w - 2, h, Math.round(mid + Math.max(-1, Math.min(1, v * 1.15)) * mid));
+    }
+  }
+  const box = document.createElement('template');
+  box.innerHTML = `<svg class="data-demo" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${rects.join('')}</svg>`;
+  return box.content.firstChild;
+};
 if (spec.data.length) {
-  page.append(section('数据色板', spec.data.map((d) => el('div', { class: 'data-kind rule' },
+  page.append(section('data', '数据色板', spec.data.map((d) => el('div', { class: 'data-kind rule' },
     el('p', { class: 'meta' }, `${dataKinds[d.kind][0]} ${d.kind} · ${dataKinds[d.kind][1]}`
       + (d.colors.some((c) => c.nearError) ? '；标「近出错色」的和出错色相近，和出错状态同页时跳过' : '')),
+    dataDemo(d.kind, d.colors),
     el('div', { class: 'data-row', style: `grid-template-columns:repeat(${d.colors.length}, 1fr)` }, d.colors.map((c, i) => el('div', {},
       el('div', { class: 'chip', style: `background:${c.value}` }),
       el('p', { class: 'meta' }, `${d.kind.slice(0, 3)}-${i + 1}  ${c.value}`),
@@ -162,26 +224,28 @@ if (spec.data.length) {
       ...(c.nearError ? [el('p', { class: 'meta' }, '近出错色')] : []))))))));
 }
 
-page.append(section('字体',
+page.append(section('type', '字体',
   el('div', { class: 'type' }, spec.type.map((t) => el('div', { class: 'row' },
     el('span', { class: 'meta' }, `${t.name}  ${t.value}`),
-    el('span', { class: 'sample', style: `font-size:${t.value};line-height:${leading[t.name] || 'var(--leading-body, 1.5)'};${t.name === 'size-display' || t.name === 'size-headline' ? 'font-weight:var(--weight-display);' : ''}` }, '城市设计周 Design Week 2027')))),
+    el('span', { class: `sample${/display|headline/.test(t.name) ? ' big' : /body|meta/.test(t.name) ? ' long' : ''}`, style: `font-size:${t.value};line-height:${leading[t.name] || 'var(--leading-body, 1.5)'}` }, samples[t.name] || '2027.05.02—05.05')))),
   el('div', { class: 'fonts meta' }, spec.fonts.map((f) => el('p', {}, `${f.family} · ${f.license}`)))));
 
 const columns = el('div', { class: 'grid columns' }, Array.from({ length: spec.columns }, () => el('div', { class: 'col' })));
 const span = (from, count) => `left:calc((100% - (var(--columns) - 1) * var(--gutter)) / var(--columns) * ${from} + var(--gutter) * ${from});width:calc((100% - (var(--columns) - 1) * var(--gutter)) / var(--columns) * ${count} + var(--gutter) * ${count - 1})`;
 // 样张页本身固定按 12 栏排；只有这一节按风格自己的栏数画，主体约占三分之二，隔一栏放辅助。
-const mainSpan = Math.round(spec.columns * 2 / 3);
+// 栏数少时（四栏）三分之二会把辅助栏挤没，至少给它留一栏
+const mainSpan = Math.max(1, Math.min(Math.round(spec.columns * 2 / 3), spec.columns - 2));
 const sideSpan = spec.columns - mainSpan - 1;
 columns.append(el('div', { class: 'block main', style: span(0, mainSpan) }, el('p', {}, `主体 ${mainSpan} 栏`)));
 columns.append(el('div', { class: 'block side', style: span(mainSpan + 1, sideSpan) }, el('p', {}, `辅助 ${sideSpan} 栏`)));
-page.append(section(`网格 · ${spec.columns} 栏`, columns));
+page.append(section('grid', `网格 · ${spec.columns} 栏`, columns));
 
-page.append(section('间距', el('div', { class: 'space' }, spec.space.map((s) => el('div', { class: 'row' },
+page.append(section('space', '间距', el('div', { class: 'space' }, spec.space.map((s) => el('div', { class: 'row' },
   el('span', { class: 'meta' }, `${s}px`), el('div', { class: 'bar' }, el('span', { style: `width:${s}px` })))))));
 
 // 组件：风格的组件样张放进 shadow root，和样张页的样式互不影响；CSS 变量照常继承。
 // 外框给每个区块一行：左边是编号、组件名和画出的状态，右边是固定 880px 宽的区块，换风格对照时尺寸一致。
+// 外框的 row、cap、no、name 是 part，页面皮肤用 .components::part(row) 改它们的样子。
 const stateNames = { hover: '悬停', focus: '焦点', selected: '选中', disabled: '禁用', error: '出错' };
 const frameCss = `*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 .cx-row{display:grid;grid-template-columns:200px 880px;column-gap:32px;padding:32px 0;border-top:var(--rule-width) solid var(--color-ink)}
@@ -194,8 +258,8 @@ const renderComponents = (markup) => {
   root.innerHTML = `<style>${frameCss}</style>${markup}`;
   [...root.children].filter((node) => node.hasAttribute('data-component')).forEach((block, i) => {
     const states = [...new Set([...block.querySelectorAll('[data-state]')].map((node) => node.dataset.state))];
-    const row = el('div', { class: 'cx-row' }, el('p', { class: 'cx-cap' },
-      String(i + 1).padStart(2, '0'), el('b', {}, block.dataset.component),
+    const row = el('div', { class: 'cx-row', part: 'row' }, el('p', { class: 'cx-cap', part: 'cap' },
+      el('span', { part: 'no' }, String(i + 1).padStart(2, '0')), el('b', { part: 'name' }, block.dataset.component),
       states.length ? `画出的状态：${states.map((s) => stateNames[s] || s).join('、')}` : ''));
     block.before(row);
     row.append(block);
@@ -204,11 +268,11 @@ const renderComponents = (markup) => {
 };
 
 if (spec.componentsHtml) {
-  page.append(section(spec.baseline ? '组件 · 零号：通用画法，只套本风格的 token' : '组件', renderComponents(spec.componentsHtml)));
+  page.append(section('components', spec.baseline ? '组件 · 零号：通用画法，只套本风格的 token' : '组件', renderComponents(spec.componentsHtml)));
 } else {
 // 还没有组件样张的风格画通用的形态。风格没有定义 rule-heavy 时不画粗线，免得样张展示风格里没有的东西。
 const hasHeavy = getComputedStyle(document.documentElement).getPropertyValue('--rule-heavy').trim() !== '';
-page.append(section('形态', el('div', { class: 'shape' },
+page.append(section('shape', '形态', el('div', { class: 'shape' },
   el('p', { class: 'meta rule', style: 'padding-top:8px' }, 'rule-width'),
   hasHeavy ? [el('div', { class: 'heavy' }), el('p', { class: 'meta', style: 'margin-top:8px' }, 'rule-heavy')] : [],
   el('div', { class: 'samples' },
@@ -219,9 +283,12 @@ page.append(section('形态', el('div', { class: 'shape' },
 }
 
 if (spec.rules.length) {
-  page.append(section('规则', el('div', { class: 'rules' }, spec.rules.map((r) => el('article', {},
+  // 两栏：每一篇接在当前较短的那一栏下面，长短不一也不留空洞
+  const columns = [el('div', {}), el('div', {})];
+  page.append(section('rules', '规则', el('div', { class: 'rules' }, columns)));
+  for (const r of spec.rules) columns[+(columns[1].offsetHeight < columns[0].offsetHeight)].append(el('article', {},
     el('p', { class: 'meta' }, r.category), el('h3', {}, r.name),
-    el('ul', {}, r.points.split('\n').filter((l) => l.startsWith('- ')).map((l) => el('li', {}, inline(l.slice(2))))))))));
+    el('ul', {}, r.points.split('\n').filter((l) => /^\s*- /.test(l)).map((l) => el('li', l.startsWith(' ') ? { class: 'sub' } : {}, inline(l.trim().slice(2)))))));
 }
 </script>
 </body>

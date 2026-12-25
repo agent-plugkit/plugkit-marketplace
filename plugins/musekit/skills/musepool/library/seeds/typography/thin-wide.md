@@ -9,51 +9,56 @@ affinity: [light-field]
 conflicts: []
 tokens:
   font-display:
-    value: Jost
-    role: 西文大写小标、年份和大数字：细的几何无衬线
+    value: Montserrat
+    role: 日期、时刻、年份和大数字：宽的几何无衬线，细到像一根线
   font-text:
-    value: Jost
-    role: 西文正文、数字和日期
+    value: Montserrat
+    role: 西文正文、数字、品牌名
   font-cjk:
     value: Noto Sans SC
     role: 中文标题和全部中文正文
   weight-display:
-    value: 200
-    role: 年份和大数字
+    value: 100
+    role: 80px 以上的数字
   weight-display-cjk:
+    value: 100
+    role: 80px 以上的中文标题：笔画和发丝线一样细
+  weight-headline:
     value: 200
-    role: 中文标题：细到笔画像光里的线
+    role: 20–80px 的标题、日期、数字
   weight-text:
     value: 300
     role: 正文、说明和控件
   weight-strong:
     value: 400
-    role: 需要稍重一点的地方：表头之外的短标签、状态文字、按钮；不用更粗的字重
+    role: 当前项、按钮、状态文字；不用更粗的字重
   size-display:
-    value: 84px
-    role: 首屏或海报的主标题，参照值；标题短时可以更大，但只占画面一小块
+    value: 176px
+    role: 首屏的主标题：两三个字；字多就按宽度缩小，不换行堆成一块
   size-headline:
-    value: 40px
+    value: 44px
     role: 章节标题
   size-title:
-    value: 21px
-    role: 小标题、卡片标题
+    value: 22px
+    role: 条目、卡片、弹层的标题
   size-figure:
-    value: 64px
-    role: 大数字和日期：西文细字
+    value: 84px
+    role: 当主角的一个日期或数字
+  size-date:
+    value: 44px
+    role: 并列的日期、时刻
   size-body:
     value: 16px
-    role: 官网正文和内容文字（日程条目、卡片说明）
   size-ui:
-    value: 14px
-    role: 应用界面的表格、控件和正文；官网只给按钮、选项和回执
+    value: 15px
+    role: 表格、控件
   size-meta:
-    value: 12px
-    role: 大写小标、表头、说明和图注
+    value: 14px
+    role: 表头、说明、图注；再小细字就发虚
   leading-display:
-    value: 1.18
+    value: 1.16
   leading-headline:
-    value: 1.3
+    value: 1.45
   leading-title:
     value: 1.4
   leading-body:
@@ -61,29 +66,32 @@ tokens:
   leading-meta:
     value: 1.6
   tracking-display-cjk:
-    value: 0.2em
-    role: 中文标题的字距：拉开，字与字之间透光
+    value: 0.14em
+    role: 中文大标题的字距
+  tracking-headline:
+    value: 0.12em
+    role: 章节标题、小标题
   tracking-display:
-    value: 0.06em
-    role: 年份和大数字
-  tracking-caps:
-    value: 0.22em
-    role: 西文大写小标
-  tracking-body:
     value: 0.02em
+    role: 数字
+  tracking-caps:
+    value: 0.3em
+    role: 西文大写的品牌名
+  tracking-body:
+    value: 0.04em
 ---
 
 # 细宽字
 
 ## 要点
 
-- 字细、宽、疏。中文标题用 `font-cjk` 的 `weight-display-cjk`，字距 `tracking-display-cjk`；年份和大数字用 `font-display` 的 `weight-display`。正文 `weight-text`，最重只到 `weight-strong`，不用 500 以上的字重：这个风格里没有粗字。
-- 标题只占画面一小块：海报和首屏的主标题宽不超过画面的约一半（竖屏放不下时不超过约六成，字号按视口宽封顶），四周留大片照片，用字号和字距撑出分量，不靠加粗、不横跨画面。
-- 西文小标全大写，`font-display` 配 `tracking-caps`、`size-meta`，和中文名并排或在它下面一行，读作同一件事的另一种语言，不是装饰词。
-- 层级靠字号和字距：标题、章节标题、小标题三档拉开，说明退到 `size-meta` 和 `ink-muted`；同一屏的内容字（标题、导语、正文、说明）不超过四个字号，导航、按钮这类界面字不算在内。应用界面的表格和控件用 `size-ui`。
-- 数字用 `font-text` 的 tabular numbers；大数字（日期、计数）用 `size-figure` 的细字，配一行 `size-meta` 的短标签。
-- 细字重在小字号上会发虚：12px 以下不用 300 以下的字重，照片上的字不小于 `size-meta`。
+- 字细、宽、疏，和发丝线是一种粗细：越大越细，80px 以上用 100，20–80px 用 200，正文 300，最重只到 400。分量来自大小和周围的空，不来自笔画。
+- **标题挑最短的那一个说法**：两三个字，海报上约画面宽的一半，官网首屏约三成。活动全名、副题退成下面一行小字。大字只有一处。
+- 数字当主角：日期、时刻、计数用 `font-display`，比旁边的中文大一到两档；同一页里当主角的数只有一个是 `size-figure`，其余 `size-date`。对齐的数用 tabular numbers。
+- 中文大字的字距拉开，字与字之间透得过光；正文不拉。
+- 西文只在本来就有西文的地方出现（品牌名、专名）。不给每个标题配一句英文小标。
+- 细字靠大小和对比撑：14px 以下不用；14–16px 不用 200 以下的字重；照片上的字不小于 18px，一行说明也不用 200 以下。
 
 ## 适用与边界
 
-细字依赖清楚的背景：照片上的字都要落在安静处（见颜色 Seed 的 `photo-quiet`）。网页字体加载失败时回退到系统细体，标题的宽度和换行会变，所以标题行宽留出余量，不卡在一行的边上。
+细字要有安静的底：影子里或者照亮的墙上都行，不压在光的边上，也不压在树影上。字体加载失败会退回系统细体，标题行宽留余量，不卡在一行的边上。

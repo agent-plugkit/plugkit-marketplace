@@ -430,6 +430,28 @@ test("a solid arrow head is filled, points along its line and stays solid in the
   expect(packed.stderr).toContain("arrowHead 只支持 open 或 solid");
 });
 
+test("arrowSize scales the head, and a solid head still lands its tip on the end point", async ({ page }) => {
+  await open(page, variant("arrow-size", "diagram", (text) =>
+    text.replace('"name": "editor-regression",', '"name": "editor-regression", "arrowHead": "solid", "arrowSize": 12,')));
+  const head = await page.evaluate(() => {
+    const b = window.museDiagram.getGeometry().edges.e1.points.at(-1),
+      marker = document.querySelector("#mk-arrow-e1"),
+      line = document.querySelector('[data-diagram-edge="e1"]'),
+      end = line.getPointAtLength(line.getTotalLength());
+    return { w: marker.markerWidth.baseVal.value, h: marker.markerHeight.baseVal.value, short: Math.hypot(b.x - end.x, b.y - end.y) };
+  });
+  expect(head.w).toBe(12);
+  expect(head.h).toBe(12);
+  expect(head.short).toBeCloseTo(12, 1);
+  const invalid = join(work, "arrow-size-invalid.html");
+  writeFileSync(invalid, readFileSync("tests/fixtures/diagram.html", "utf8").replace('"name": "editor-regression",', '"name": "editor-regression", "arrowSize": 0,'));
+  const packed = spawnSync("python3", [
+    "plugins/musekit/skills/diagram-design/scripts/prepare_diagram.py", invalid, "--output", invalid,
+  ], { encoding: "utf8" });
+  expect(packed.status).not.toBe(0);
+  expect(packed.stderr).toContain("arrowSize 必须是正数");
+});
+
 test("a height limit lets the canvas grow up to it and reports where it overflows", async ({ page }) => {
   const limit = (name, value) => variant(name, "diagram", (text) =>
     text.replace('"name": "editor-regression",', `"name": "editor-regression", "maxHeight": ${value},`));

@@ -17,39 +17,67 @@ test.beforeAll(() => {
 });
 test.afterAll(() => rmSync(work, { recursive: true, force: true }));
 
-test("halftone plates render from file:// and the registration offset moves the whole plate", async ({ page }) => {
+test("two plates render from file:// and the overlap multiplies into a third colour", async ({ page }) => {
   await page.goto(pathToFileURL(join(work, "index.html")).href);
   const result = await page.evaluate(() => {
     const H = window.MusekitHalftone;
-    // A silhouette drawn on an offscreen canvas becomes the ink field.
+    const size = { width: 120, height: 80, dpr: 2 };
+    const box = (x0, x1) => (x) => (x >= x0 && x < x1 ? 1 : 0);
+    const print = (id, color, items) => H.print(document.getElementById(id), items, { ...size, color });
+    const block = (x0, x1) => H.plate({ ...size, cell: 12, angle: 45, field: () => 1, mask: box(x0, x1) });
+    print("a", "#09806F", [{ plate: block(0, 70) }]);
+    // The same plate twice, the second one moved: one ink never darkens itself.
+    print("b", "#FF7A66", [{ plate: block(50, 90) }, { plate: block(50, 90), x: 10, y: 0 }]);
+    const pixel = (id, x) => [...document.getElementById(id).getContext("2d").getImageData(x * 2, 80, 1, 1).data];
+    for (const id of ["a", "b"]) document.getElementById(id).style.cssText += ";position:absolute;left:0;top:0;mix-blend-mode:multiply";
+    const { width, height, style } = document.getElementById("a");
+    return { size: [width, height, style.width, style.height], teal: pixel("a", 20), bare: pixel("a", 100), coral: pixel("b", 65), moved: pixel("b", 95) };
+  });
+  expect(result.size).toEqual([240, 160, "120px", "80px"]);
+  expect(result.teal).toEqual([9, 128, 111, 255]);
+  expect(result.bare[3]).toBe(0);
+  expect(result.coral).toEqual([255, 122, 102, 255]);
+  expect(result.moved).toEqual([255, 122, 102, 255]);
+  const shot = await page.screenshot({ clip: { x: 0, y: 0, width: 120, height: 80 } });
+  const third = await page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = data;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const g = canvas.getContext("2d");
+    g.drawImage(image, 0, 0);
+    return [...g.getImageData(60 * (image.width / 120), 40, 1, 1).data].slice(0, 3);
+  }, `data:image/png;base64,${shot.toString("base64")}`);
+  // #09806F × #FF7A66 on white paper.
+  [9, 61, 44].forEach((value, i) => expect(Math.abs(third[i] - value)).toBeLessThanOrEqual(2));
+});
+
+test("pixels reads a cut-out with its alpha, and split and plate keep the ground bare", async ({ page }) => {
+  await page.goto(pathToFileURL(join(work, "index.html")).href);
+  const inked = await page.evaluate(() => {
+    const H = window.MusekitHalftone;
     const shape = document.createElement("canvas");
     shape.width = 120;
     shape.height = 80;
     const g = shape.getContext("2d");
-    g.fillStyle = "#000";
+    g.fillStyle = "#777";
     g.fillRect(30, 20, 60, 40);
-    const field = H.fieldFromImage(shape, { width: 120, height: 80 });
-    const dots = H.dots({ width: 120, height: 80, cell: 6, angle: 45, field, seed: 3 });
-    const box = (id, offset) => {
-      const canvas = document.getElementById(id);
-      H.draw(canvas, dots, { width: 120, height: 80, dpr: 2, color: "#1a1a1a", offset });
-      const { data, width, height } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
-      let minX = width, minY = height;
-      for (let y = 0; y < height; y++)
-        for (let x = 0; x < width; x++)
-          if (data[(y * width + x) * 4 + 3] > 128) {
-            minX = Math.min(minX, x);
-            minY = Math.min(minY, y);
-          }
-      return { minX, minY, width, height, css: canvas.style.width };
-    };
-    return { count: dots.length, plain: box("a", [0, 0]), shifted: box("b", [4, 3]) };
+    const size = { width: 120, height: 80 };
+    const { body, mask } = H.split(H.pixels(shape), { ...size, cell: 8 });
+    const { alpha } = H.plate({ ...size, cell: 8, angle: 45, field: body, mask });
+    let inside = 0, outside = 0;
+    alpha.forEach((a, i) => {
+      const x = i % 120, y = Math.floor(i / 120);
+      if (x >= 30 && x < 90 && y >= 20 && y < 60) inside += a / 255 / 2400;
+      else outside = Math.max(outside, a);
+    });
+    return { inside, outside };
   });
-  expect(result.count).toBeGreaterThan(40);
-  expect(result.plain).toMatchObject({ width: 240, height: 160, css: "120px" });
-  expect(result.plain.minX).toBeGreaterThan(40);
-  expect(result.shifted.minX - result.plain.minX).toBe(8);
-  expect(result.shifted.minY - result.plain.minY).toBe(6);
+  expect(inked.inside).toBeGreaterThan(0.45);
+  expect(inked.inside).toBeLessThan(0.98);
+  expect(inked.outside).toBe(0);
 });
 
 test("watch renders once fonts are ready, redraws when the container resizes and stops on request", async ({ page }) => {
