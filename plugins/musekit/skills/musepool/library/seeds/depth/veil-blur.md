@@ -2,35 +2,48 @@
 id: veil-blur
 category: depth
 nature: value
-name: 透出照片色的纱
+name: 一块真的纱
 status: draft
 scenes: [graphic, web, slides, diagram, data]
 affinity: [veiled-frame]
 conflicts: [hard-shadow, frosted-glass]
+tools: [assets/veil.js, assets/veil-drawn.webp, assets/veil-side.webp, assets/veil-wide.webp, assets/veil-page.webp]
 tokens:
   veil-filter:
-    value: "blur(40px) saturate(2) brightness(1.1)"
-    role: 纱唯一的滤镜：重模糊加饱和，纱才透出照片的色相，不是一块中性的灰
-  haze-filter:
-    value: "blur(72px) saturate(1.3)"
-    role: 影像场：同一张照片化开成一片光，看不出物体，只剩光和色
+    value: "blur(22px) saturate(1.35) brightness(1.06)"
+    role: 叠在纱上的小块（输入框、弹层、吸顶条）用的模糊；大块的纱由工具画
+  elevation-raised:
+    value: "0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 22px -14px rgba(18, 26, 30, 0.42)"
+    role: 叠上去的一小块纱：下缘一道亮边，一点软影
+  elevation-overlay:
+    value: "0 1px 0 rgba(255, 255, 255, 0.95), 0 40px 90px -30px rgba(18, 26, 30, 0.55)"
+    role: 弹窗、抽屉、操作结果
+  opening:
+    value: "inset 0 2px 7px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.85)"
+    role: 掀开的一小块：上缘是纱投下的影，下缘是翻起来的一道亮边
+  glow-dot:
+    value: "0 0 10px 1px currentColor"
+    role: 状态光点的光晕，取光点自己的颜色
 variants:
   dusk:
-    veil-filter: "blur(40px) saturate(2) brightness(0.8)"
-    haze-filter: "blur(72px) saturate(1.4) brightness(0.7)"
+    veil-filter: "blur(22px) saturate(1.3) brightness(0.92)"
+    elevation-raised: "0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 24px -14px rgba(0, 0, 0, 0.7)"
+    elevation-overlay: "0 1px 0 rgba(255, 255, 255, 0.18), 0 40px 90px -26px rgba(0, 0, 0, 0.8)"
+    opening: "inset 0 1px 3px rgba(0, 0, 0, 0.25), 0 0 18px -2px rgba(241, 243, 243, 0.4)"
 ---
 
-# 透出照片色的纱
+# 一块真的纱
 
 ## 要点
 
-- 层次只有三层：**照片**（清楚的画框，或化开成光的影像场）→ **纱**（画框里的纱、贴边的竖纱、抽屉、表格面板，以及临时浮起的弹窗和操作结果）→ **控件纱**（纱上或影像场上的按钮、输入框、复选框、状态标签）。
-- 贴边的纱和照片在同一平面：不投影，边是一条干净的直线，最多在朝向页面的那一侧有一条 `veil-edge` 发丝亮边；表格面板贴边，有亮边和一道柔影。弹窗和操作结果浮起，用 `elevation-overlay`。控件纱抬起一点：一圈 `veil-edge`、顶边一道内侧高光、下面一道柔影（形态 Seed 的 `elevation-raised`）。
-- 纱用 `veil-filter`：重模糊加饱和，纱透出照片的色相（绿叶上是灰绿，蓝调照片上是冷灰蓝，晚霞上是米粉色），近单色照片上纱就是灰的，这是对的。不要把纱写成带色的 token。
-- 影像场用 `haze-filter` 把页面的同一张照片化开（放大、取光和色最好的一块），再压 `haze-wash`；它是应用界面和长页面的底，让纱在任何位置下面都有照片。
-- 纱里不再套纱或卡片；控件纱里不再套控件纱（输入框里不放按钮纱，状态标签不叠在按钮上）。
-- 不支持 `backdrop-filter` 或用户要求减少透明度时，纱退为不透明的 `paper`（dusk 是深色 `paper`），控件纱退为 `paper` 加 `veil-edge` 改成 `field-border` 的边，位置和文字不变。
+- 纱是一块布，不是一块磨砂玻璃：有褶，有厚薄，有一条弯的边。褶上亮、褶间暗，边上一道细亮线，外面一点影子。四边直的半透明矩形不是这个风格。
+- 大块的纱用 `assets/veil.js` 画：给一张照片、一张纱、一个字，它把三样叠好。插件带四张纱：`veil-drawn.webp` 从左上拉开，斜着露出右下（竖画面）；`veil-side.webp` 从右边垂下来（竖画面）；`veil-wide.webp` 从左边垂下来，右下角翘起（横画面）；`veil-page.webp` 铺满左边一大片，右缘有波纹（应用界面、演示的内容页）。都能左右翻、放大、挪出画面。
+- 纱底下三样东西都要看得见：照片化开的明暗和颜色、大字的影子、褶。只剩一片白，就等于没有照片；看得清每根枝条，就等于没有纱。
+- 层次只有三层：**照片** → **纱** → **叠在纱上的小块**（输入框、分段、弹层）。小块不再叠小块。往下一层是**掀开**：在纱上开个口，看见底下的暗处，用 `opening` 的内影。
+- 没有褶可看的小块（输入框、弹层）就是平的，`veil` 或 `veil-strong` 加 `veil-filter`、`veil-edge` 的边，不给它们画褶。
 
 ## 适用与边界
 
-海报是静态位图，纱要在导出前由浏览器渲染出来；导出后放大检查纱的边缘是否干净。模糊对大面积纱在低端手机上耗电：一屏只有一块画框大小的大纱，控件纱面积小，可以并排；影像场是一张预先模糊好的图也可以（导出一张低分辨率的模糊图当背景），不必实时滤镜。
+工具在没有 WebGL 时自动改用二维画布，少了折光和飘动。没有脚本时，页面用同一张照片加一层斜切的 `paper` 垫着，字照样读得到。要求减少透明度时，叠上去的小块退成 `surface` 的实底。
+
+`dusk` 用同样四张纱，工具看见 `paper` 比 `ink` 暗就画成暗纱。

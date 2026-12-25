@@ -1,0 +1,109 @@
+<!--
+  新瑞士国际主义的样张封面和页面皮肤。颜色只用 var(--color-*)，换变体和深浅时跟着变。
+  <style data-page> 作用在样张页上，其余在 shadow root 里。图形的路径由 assets/construct.js 算出。
+-->
+<style data-page>
+.page { display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; --step: calc((100% + var(--gutter)) / 12); }
+.cover { order: -2; }
+[data-section="components"] { order: -1; }
+section { padding: 176px 0 0; }
+section > .head { margin-bottom: 64px; }
+section > .head.rule { border: 0; padding: 0 !important; }
+section > .head .index { display: none; }
+section > .head h2 { grid-column: 1 / -1; font-size: var(--size-headline); font-weight: var(--weight-display); letter-spacing: var(--tracking-display-cjk); margin-left: -.03em; }
+.meta { letter-spacing: 0; }
+.components::part(row) { grid-template-columns: 198.67px 880px; column-gap: var(--gutter); padding: 0 0 88px; border: 0; }
+.components::part(no) { display: none; }
+.components::part(name) { margin: 0 0 4px; font-size: var(--size-body); font-weight: var(--weight-strong); line-height: 24px; }
+/* 色样连成一整排，像一排关着的门；颜色名落在各自的铰链线上 */
+.swatches { grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); column-gap: 0; }
+[data-section="color"] .swatches { --n: 9; }
+[data-section="interface"] .swatches { --n: 4; }
+.swatch { grid-column: span 1; }
+.swatch .chip { height: 280px; border: 0; box-shadow: inset var(--rule-width) 0 0 var(--color-ink); }
+.swatch p, .role p { padding-right: 20px; }
+.swatch p.meta { margin-top: 14px; color: var(--color-ink); }
+.swatch p:last-child { margin-top: 4px; font-size: var(--size-meta); line-height: 20px; color: var(--color-ink-muted); }
+.states .chip { height: 24px; }
+.pairs { margin-top: 64px; grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: 0; }
+.pairs .ratio { height: 128px; padding: 14px 16px; border: 0; box-shadow: inset var(--rule-width) 0 0 var(--color-ink); letter-spacing: var(--tracking-title); }
+.note { margin-top: 24px; }
+.roles { row-gap: 40px; margin-top: 88px; }
+.role .chip, .data-row .chip { border: 0; box-shadow: inset var(--rule-width) 0 0 var(--color-ink); }
+.data-kind { border: 0; margin-top: 64px; }
+.data-row { column-gap: 0; }
+.data-row .chip { height: 24px; box-shadow: none; }
+.type .row { align-items: start; }
+.type .row + .row { margin-top: 40px; }
+.type .row .sample.big { margin: -.12em 0 0 -.03em; }
+.own { margin-bottom: 88px; }
+.space { display: flex; align-items: flex-end; gap: var(--gutter); }
+.space .row { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 14px; padding: 0; }
+.space .row .bar { height: 160px; }
+.space .bar span { background: var(--color-figure); }
+.columns .col { background: none; border: 0; border-left: var(--rule-width) solid var(--color-ink); margin-right: calc(var(--gutter) * -1); }
+.columns .block { padding: 16px 20px; font-size: var(--size-title); font-weight: var(--weight-strong); }
+.columns .block.main { background: var(--color-figure); color: var(--color-on-figure); }
+.rules article { margin-bottom: 88px; border-top: var(--rule-group) solid var(--color-ink); }
+.rules li { margin: 0 32px 10px 0; list-style: none; }
+.rules li.sub { margin-left: 20px; }
+.page::after { content: ""; height: 128px; }
+</style>
+<style>
+:host { display: block; color: var(--color-ink); font: var(--weight-text) var(--size-body)/1.6 var(--font-text); font-optical-sizing: auto; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+svg { display: block; overflow: visible; }
+.on { fill: var(--color-accent); } .off { fill: var(--color-figure); } .seam { fill: var(--color-seam); }
+text { fill: var(--color-on-figure); font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.lit { fill: var(--color-on-accent); }
+.ink { fill: var(--color-ink); } .neutral { fill: var(--color-opening); stroke: var(--color-ink); }
+.k1 { fill: var(--color-info); } .k2 { fill: var(--color-success); } .k3 { fill: var(--color-warning); } .k4 { fill: var(--color-error); }
+text.cap { fill: var(--color-ink-muted); font-size: 14px; font-weight: 400; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); padding: 0 var(--margin); }
+h1 { grid-column: 1 / 8; padding-top: 88px; font-size: var(--size-display); line-height: var(--leading-display); letter-spacing: var(--tracking-display); font-weight: var(--weight-display); white-space: nowrap; }
+h1 span { display: block; margin-left: -.05em; }
+h1 .zh { font-size: .92em; line-height: 1.09; letter-spacing: var(--tracking-display-cjk); margin-left: -.03em; }
+.side { grid-column: 9 / 13; display: grid; align-content: start; row-gap: 48px; padding-top: 94px; }
+.lead { font-size: var(--size-title); line-height: var(--leading-title); letter-spacing: var(--tracking-title); }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gutter); color: var(--color-ink-muted); }
+.facts p { grid-column: span 2; }
+.fit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 8px; padding-top: 14px; border-top: var(--rule-group) solid var(--color-ink); }
+.fit dt { font-weight: var(--weight-strong); } .fit dd { grid-column: span 3; }
+.no svg { opacity: .55; } .no b { color: var(--color-error); }
+.six { padding-top: 144px; }
+.six.pairs-six { padding: 0; }
+.six > * { grid-column: span 2; }
+.six h2 { font-size: var(--size-title); line-height: 1.3; letter-spacing: var(--tracking-title); font-weight: var(--weight-strong); }
+.six h2 + p { margin-top: 16px; padding-right: 12px; font-size: var(--size-meta); line-height: 20px; color: var(--color-ink-muted); }
+.six svg { width: 100%; }
+figcaption { margin-top: 24px; font-size: var(--size-meta); line-height: 20px; color: var(--color-ink-muted); }
+figcaption b { display: block; font-size: var(--size-body); line-height: 24px; font-weight: var(--weight-strong); color: var(--color-ink); }
+.top { height: 424px; clip-path: inset(0 0 -48px 0); }
+</style>
+<svg class="top" width="1440" height="424" viewBox="0 0 1440 424" aria-hidden="true"><path class="on" d="M175.33 -56L1440 -56L1440 424L175.33 424Z"/><path class="off" d="M64 -56L173.83 -56L173.83 424L64 424ZM175.33 -56L276.55 -81.1L276.55 449.1L175.33 424ZM286.67 -56L377.76 -87.17L377.76 455.17L286.67 424ZM398 -56L478.97 -91.53L478.97 459.53L398 424ZM509.33 -56L580.18 -94.89L580.18 462.89L509.33 424ZM620.67 -56L681.39 -97.54L681.39 465.54L620.67 424ZM732 -56L782.61 -99.64L782.61 467.64L732 424ZM843.33 -56L883.82 -101.26L883.82 469.26L843.33 424ZM954.67 -56L985.03 -102.48L985.03 470.48L954.67 424ZM1066 -56L1086.24 -103.33L1086.24 471.33L1066 424ZM1177.33 -56L1187.45 -103.83L1187.45 471.83L1177.33 424Z"/><path class="seam" d="M173.83 -56L175.33 -56L175.33 424L173.83 424Z"/><text x="76" y="30">1</text><text x="187.33" y="30">2</text><text x="298.67" y="30">3</text><text x="410" y="30">4</text><text x="521.33" y="30">5</text><text x="632.67" y="30">6</text><text x="744" y="30">7</text><text x="855.33" y="30">8</text><text class="lit" x="992.67" y="30">9</text><text class="lit" x="1104" y="30">10</text><text class="lit" x="1215.33" y="30">11</text><text class="lit" x="1326.67" y="30">12</text></svg>
+<div class="grid">
+  <h1><span class="zh">新瑞士国际主义</span><span>Neo-Swiss</span><span>International Style</span></h1>
+  <div class="side">
+    <p class="lead">图形从内容里的数算出来，<br>字挂在同一批栏线上。</p>
+    <div class="facts"><p><span data-spec="id"></span><br><span data-spec="variant"></span></p><p>状态<br><span data-spec="status"></span></p></div>
+    <dl class="fit"><dt>适合</dt><dd>开放日、展览、年报、预约和排班后台</dd><dt>不适合</dt><dd>要手作温度，或者全靠照片说话的内容</dd></dl>
+  </div>
+</div>
+<div class="grid six">
+  <div><h2>同一组数，<br>五种构成</h2><p>从 1/12 到 12/12。一件作品只选一种，按数的性质挑。</p></div>
+    <figure><svg viewBox="0 0 200 264" aria-hidden="true"><path class="on" d="M16.67 12L200 12L200 252L16.67 252Z"/><path class="off" d="M0 12L16.07 12L16.07 252L0 252ZM16.67 12L31.82 -0.55L31.82 264.55L16.67 252ZM33.33 12L46.97 -3.58L46.97 267.58L33.33 252ZM50 12L62.12 -5.77L62.12 269.77L50 252ZM66.67 12L77.27 -7.45L77.27 271.45L66.67 252ZM83.33 12L92.42 -8.77L92.42 272.77L83.33 252ZM100 12L107.58 -9.82L107.58 273.82L100 252ZM116.67 12L122.73 -10.63L122.73 274.63L116.67 252ZM133.33 12L137.88 -11.24L137.88 275.24L133.33 252ZM150 12L153.03 -11.67L153.03 275.67L150 252ZM166.67 12L168.18 -11.92L168.18 275.92L166.67 252Z"/><path class="seam" d="M16.07 12L16.67 12L16.67 252L16.07 252Z"/></svg><figcaption><b>开合</b>余量、进度、先后</figcaption></figure>
+    <figure><svg viewBox="0 0 200 264" aria-hidden="true"><path class="on" d="M100 64A100 100 0 1 1 100 264A100 100 0 1 1 100 64ZM100 70.13A93.88 93.88 0 1 0 100 257.88A93.88 93.88 0 1 0 100 70.13Z"/><path class="off" d="M100 180.13A16.13 16.13 0 0 1 91.94 177.96L95 172.66A10 10 0 0 0 100 174ZM100 187.75A23.75 23.75 0 0 1 79.43 175.88L84.74 172.81A17.63 17.63 0 0 0 100 181.63ZM100 195.38A31.38 31.38 0 0 1 68.63 164L74.75 164A25.25 25.25 0 0 0 100 189.25ZM100 203A39 39 0 0 1 66.23 144.5L71.53 147.56A32.88 32.88 0 0 0 100 196.88ZM100 210.63A46.63 46.63 0 0 1 76.69 123.62L79.75 128.93A40.5 40.5 0 0 0 100 204.5ZM100 218.25A54.25 54.25 0 0 1 100 109.75L100 115.88A48.13 48.13 0 0 0 100 212.13ZM100 225.88A61.88 61.88 0 1 1 130.94 110.41L127.87 115.72A55.75 55.75 0 1 0 100 219.75ZM100 233.5A69.5 69.5 0 1 1 160.19 129.25L154.88 132.31A63.38 63.38 0 1 0 100 227.38ZM100 241.13A77.13 77.13 0 1 1 177.13 164L171 164A71 71 0 1 0 100 235ZM100 248.75A84.75 84.75 0 1 1 173.4 206.37L168.09 203.31A78.63 78.63 0 1 0 100 242.63ZM100 256.38A92.38 92.38 0 1 1 146.19 244L143.12 238.69A86.25 86.25 0 1 0 100 250.25Z"/></svg><figcaption><b>弧</b>占比、周期、时长</figcaption></figure>
+    <figure><svg viewBox="0 0 200 264" aria-hidden="true"><path class="on" d="M183.33 0L200 0L200 264L183.33 264Z"/><path class="off" d="M0 242L16.67 242L16.67 264L0 264ZM16.67 220L33.33 220L33.33 264L16.67 264ZM33.33 198L50 198L50 264L33.33 264ZM50 176L66.67 176L66.67 264L50 264ZM66.67 154L83.33 154L83.33 264L66.67 264ZM83.33 132L100 132L100 264L83.33 264ZM100 110L116.67 110L116.67 264L100 264ZM116.67 88L133.33 88L133.33 264L116.67 264ZM133.33 66L150 66L150 264L133.33 264ZM150 44L166.67 44L166.67 264L150 264ZM166.67 22L183.33 22L183.33 264L166.67 264Z"/></svg><figcaption><b>阶</b>时间序列、累计</figcaption></figure>
+    <figure><svg viewBox="0 0 200 264" aria-hidden="true"><path class="on" d="M186.03 262.66L164.56 268.41L147.31 204.01L168.77 198.26Z"/><path class="off" d="M22.22 0L44.44 0L44.44 66.67L22.22 66.67ZM97.89 -1.74L119.36 4.01L102.11 68.41L80.64 62.66ZM173.71 -1.09L192.96 10.02L159.62 67.76L140.38 56.65ZM49.05 68.57L64.76 84.29L17.62 131.43L1.91 115.71ZM123.31 73.71L134.42 92.96L76.69 126.29L65.58 107.04ZM195.99 80.64L201.74 102.11L137.34 119.36L131.59 97.89ZM66.67 155.56L66.67 177.78L0 177.78L0 155.56ZM135.07 164.56L129.32 186.03L64.93 168.77L70.68 147.31ZM201.09 173.71L189.98 192.96L132.24 159.62L143.35 140.38ZM64.76 249.05L49.05 264.76L1.91 217.62L17.62 201.91ZM126.29 256.65L107.04 267.76L73.71 210.02L92.96 198.91Z"/></svg><figcaption><b>旋</b>几十到上百个连续的值</figcaption></figure>
+    <figure><svg viewBox="0 0 200 264" aria-hidden="true"><path class="off" d="M0 100A100 100 0 0 1 16.67 44.72V155.28A100 100 0 0 1 0 100Z"/><path class="off" d="M16.67 50.54A100 100 0 0 1 33.33 31.28V180.35A100 100 0 0 1 16.67 161.1Z"/><path class="off" d="M33.33 37.1A100 100 0 0 1 50 25.03V198.24A100 100 0 0 1 33.33 186.17Z"/><path class="off" d="M50 30.85A100 100 0 0 1 66.67 23.17V211.74A100 100 0 0 1 50 204.06Z"/><path class="off" d="M66.67 28.99A100 100 0 0 1 83.33 24.67V221.87A100 100 0 0 1 66.67 217.55Z"/><path class="off" d="M83.33 30.49A100 100 0 0 1 100 29.09V229.09A100 100 0 0 1 83.33 227.69Z"/><path class="off" d="M100 34.91A100 100 0 0 1 116.67 36.31V233.51A100 100 0 0 1 100 234.91Z"/><path class="off" d="M116.67 42.13A100 100 0 0 1 133.33 46.45V235.01A100 100 0 0 1 116.67 239.33Z"/><path class="off" d="M133.33 52.26A100 100 0 0 1 150 59.94V233.15A100 100 0 0 1 133.33 240.83Z"/><path class="off" d="M150 65.76A100 100 0 0 1 166.67 77.83V226.9A100 100 0 0 1 150 238.97Z"/><path class="off" d="M166.67 83.65A100 100 0 0 1 183.33 102.9V213.46A100 100 0 0 1 166.67 232.72Z"/><path class="on" d="M183.33 108.72A100 100 0 0 1 200 164V164A100 100 0 0 1 183.33 219.28Z"/></svg><figcaption><b>切</b>照片，或一两个大字</figcaption></figure>
+</div>
+<template data-section="rules">
+  <div class="grid six pairs-six">
+    <figure class="yes"><svg viewBox="0 0 198 132" aria-hidden="true"><path class="on" d="M0 6L198 6L198 94L0 94Z"/><path class="off" d="M0 6L33.66 0.63L33.66 99.37L0 94ZM39.6 6L67.32 -0.72L67.32 100.72L39.6 94ZM79.2 6L99 -1.82L99 101.82L79.2 94ZM118.8 6L130.68 -2.46L130.68 102.46L118.8 94ZM158.4 6L162.36 -2.76L162.36 102.76L158.4 94Z"/><text class="cap" x="0" y="124">15</text><text class="cap" x="39.6" y="124">30</text><text class="cap" x="79.2" y="124">50</text><text class="cap" x="118.8" y="124">70</text><text class="cap" x="158.4" y="124">90</text></svg><figcaption><b>对</b>开口宽就是那个数</figcaption></figure>
+    <figure class="no"><svg viewBox="0 0 198 132" aria-hidden="true"><circle class="on" cx="52" cy="60" r="44"/><path class="off" d="M84 110L140 14L196 110Z"/><rect class="off" x="20" y="84" width="60" height="24"/></svg><figcaption><b>错</b>摆几个几何形当装饰</figcaption></figure>
+    <figure class="yes"><svg viewBox="0 0 198 132" aria-hidden="true"><path class="on" d="M0 6L198 6L198 70L0 70Z"/><path class="off" d="M0 6L33.66 2.09L33.66 73.91L0 70ZM39.6 6L67.32 1.12L67.32 74.88L39.6 70ZM79.2 6L99 0.31L99 75.69L79.2 70ZM118.8 6L130.68 -0.15L130.68 76.15L118.8 70ZM158.4 6L162.36 -0.37L162.36 76.37L158.4 70Z"/><rect class="ink" x="0" y="92" width="62" height="8"/><rect class="ink" x="0" y="108" width="50" height="3"/><rect class="ink" x="0" y="116" width="58" height="3"/><rect class="ink" x="118.8" y="92" width="60" height="3"/><rect class="ink" x="118.8" y="100" width="44" height="3"/><rect class="ink" x="118.8" y="108" width="54" height="3"/></svg><figcaption><b>对</b>字从铰链线起，左边对齐</figcaption></figure>
+    <figure class="no"><svg viewBox="0 0 198 132" aria-hidden="true"><path class="on" d="M0 6L198 6L198 70L0 70Z"/><path class="off" d="M0 6L33.66 2.09L33.66 73.91L0 70ZM39.6 6L67.32 1.12L67.32 74.88L39.6 70ZM79.2 6L99 0.31L99 75.69L79.2 70ZM118.8 6L130.68 -0.15L130.68 76.15L118.8 70ZM158.4 6L162.36 -0.37L162.36 76.37L158.4 70Z"/><rect class="ink" x="68" y="92" width="62" height="8"/><rect class="ink" x="74" y="108" width="50" height="3"/><rect class="ink" x="70" y="116" width="58" height="3"/></svg><figcaption><b>错</b>居中，和图形对不上</figcaption></figure>
+    <figure class="yes"><svg viewBox="0 0 198 132" aria-hidden="true"><rect class="neutral" x="0.5" y="6.5" width="38.6" height="87"/><rect class="neutral" x="40.1" y="6.5" width="38.6" height="87"/><rect class="neutral" x="79.7" y="6.5" width="38.6" height="87"/><rect class="on" x="118.8" y="6" width="39.6" height="88"/><rect class="neutral" x="158.9" y="6.5" width="38.6" height="87"/><path class="off" d="M0 6L27.72 -0.72L27.72 100.72L0 94ZM39.6 6L67.32 -0.72L67.32 100.72L39.6 94ZM79.2 6L106.92 -0.72L106.92 100.72L79.2 94ZM118.8 6L146.52 -0.72L146.52 100.72L118.8 94ZM158.4 6L186.12 -0.72L186.12 100.72L158.4 94Z"/></svg><figcaption><b>对</b>强调色只给要看的那一扇</figcaption></figure>
+    <figure class="no"><svg viewBox="0 0 198 132" aria-hidden="true"><rect class="on" x="0" y="6" width="39.6" height="88"/><rect class="k1" x="39.6" y="6" width="39.6" height="88"/><rect class="k2" x="79.2" y="6" width="39.6" height="88"/><rect class="k3" x="118.8" y="6" width="39.6" height="88"/><rect class="k4" x="158.4" y="6" width="39.6" height="88"/><path class="off" d="M0 6L27.72 -0.72L27.72 100.72L0 94ZM39.6 6L67.32 -0.72L67.32 100.72L39.6 94ZM79.2 6L106.92 -0.72L106.92 100.72L79.2 94ZM118.8 6L146.52 -0.72L146.52 100.72L118.8 94ZM158.4 6L186.12 -0.72L186.12 100.72L158.4 94Z"/></svg><figcaption><b>错</b>每扇一个颜色</figcaption></figure>
+  </div>
+</template>

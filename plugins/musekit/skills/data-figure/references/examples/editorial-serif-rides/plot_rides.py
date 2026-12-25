@@ -7,10 +7,10 @@
 
 运行：python3 plot_rides.py [--style style.md] [--data rides.csv] [--out .] [--fonts <字体目录>]
 
-字体：--fonts 指向放着 style.md「字体」一节所列字体文件（Source Serif 4、Noto Serif SC、
-Zhuque Fangsong、IBM Plex Mono）的目录。没给或缺字体时取本机已有的开源衬线字体（Source Han Serif SC、
+字体：--fonts 指向放着 style.md「字体」一节所列字体文件（Source Serif 4（要有 Light）、
+Noto Serif SC、Zhuque Fangsong）的目录。没给或缺字体时取本机已有的开源衬线字体（Source Han Serif SC、
 Noto Serif），最后回退到 matplotlib 自带的 DejaVu Serif；字体栈里的 Georgia、Times New Roman 是商业字体，跳过。
-没有仿宋时，导语和图注整段改用中文衬线加淡墨；没有 IBM Plex Mono 时，数字跟正文字体。PNG 和 SVG 用同一款
+没有仿宋时，说明和图注整段改用中文衬线加淡墨。数字全部用西文衬线的等高数字，不用等宽字体。PNG 和 SVG 用同一款
 字体和字重，打印实际用到的字体文件，写进交付说明。
 """
 import argparse
@@ -41,17 +41,15 @@ MONTH_LABELS = [f"{m} 月" for m in range(1, 13)]  # 数字与汉字之间统一
 # 垂直版面（px，自上而下），间距取自 style.md 的 space-scale，量的是字面（墨迹）之间的空，不是行框。
 LAYOUT = {
     "top": 32,
-    "number_to_title": 16,
-    "title_to_rule": 16,
-    "rule_to_lede": 16,
-    "lede_gap": 12,       # 导语两行之间
-    "lede_to_facts": 12,
-    "facts_to_plot": 48,
+    "figure": 112,        # 大数的字号，图题的四倍；大数、图题和两行说明上下齐平
+    "figure_to_text": 24,
+    "head_to_plot": 56,
     "plot_height": 300,
-    "plot_to_rule": 48,   # 含月份刻度的高度
-    "rule_to_note": 16,
+    "plot_to_note": 56,   # 含月份刻度的高度
+    "note_gap": 12,
     "bottom": 32,
-    "plot_left": 56,      # 纵轴刻度在坐标区左侧
+    "left": 32,           # 大数、刻度和图注共用的左缘
+    "plot_left": 72,      # 坐标区的左缘，给纵轴刻度留位
     "plot_right": 72,     # 线尾的城市名在坐标区右侧
 }
 
@@ -108,19 +106,19 @@ def register_fonts(font_dir: Path | None) -> set[str]:
     return local
 
 
-def setup_fonts(tokens: dict) -> tuple[list[str], int, list[str], list[str]]:
-    """确定实际使用的字体，返回正文的 font.family 列表、半粗实际用的字重，以及仿宋和等宽数字的 family 列表。"""
+def setup_fonts(tokens: dict) -> tuple[list[str], int, list[str]]:
+    """确定实际使用的字体，返回正文的 font.family 列表、半粗实际用的字重和仿宋的 family 列表。"""
     names = {f.name for f in font_manager.fontManager.ttflist}
-    # style.md 的字体取不到时只用开源替代：Source Han Serif SC 与 Noto Serif SC 是同一设计
-    latin = next((n for n in (tokens["font-text"], "Source Han Serif SC", "Noto Serif") if n in names), "DejaVu Serif")
+    # style.md 的字体取不到时只用开源替代：Source Han Serif SC 与 Noto Serif SC 是同一设计，里面的西文就来自 Source Serif
+    latin = next((n for n in (tokens["font-text"], tokens["font-cjk"], "Source Han Serif SC", "Noto Serif") if n in names), "DejaVu Serif")
     cjk = next((n for n in (tokens["font-cjk"], "Source Han Serif SC") if n in names), None)
     if cjk is None:
         raise SystemExit(f"没有找到 {tokens['font-cjk']} 或开源的中文衬线字体：用 --fonts 指向字体目录")
     family = list(dict.fromkeys([latin, cjk, "DejaVu Serif"]))
     # 仿宋只给中文的另一种声音；缺字或没有时整段落回中文衬线，不在一句里混两种字形。
-    voice = [tokens["font-voice"], *family] if tokens["font-voice"] in names else family
-    mono = [tokens["font-mono"], *family] if tokens["font-mono"] in names else family
-    return family, css_weight(latin, int(tokens["weight-strong"])), voice, mono
+    # 仿宋里的「1」像字母 I，所以西文衬线排在仿宋前面，数字先取它。
+    voice = [latin, tokens["font-voice"], *family[1:]] if tokens["font-voice"] in names else family
+    return family, css_weight(latin, int(tokens["weight-strong"])), voice
 
 
 def read_rides(path: Path) -> dict[str, list[float]]:
@@ -142,13 +140,6 @@ def ink_extent(text: str, size: float, family: list[str], weight: int = 400) -> 
     return box.y0 / 0.75, box.y1 / 0.75
 
 
-def ink_center(text: str, size: float, family: list[str], weight: int = 400) -> float:
-    """字面左右的中线离锚点多远（px）。ha="center" 按步进宽度居中，行尾的全角句号会把字面往左带约 5 px，
-    所以居中的中文行用 ha="left"，锚点取「中线 − 这个值」。"""
-    box = TextPath((0, 0), text, size=pt(size), prop=font_manager.FontProperties(family=family, weight=weight)).get_extents()
-    return (box.x0 + box.x1) / 2 / 0.75
-
-
 def fmt(value: float) -> str:
     return f"{value:g}"
 
@@ -168,14 +159,15 @@ def main():
     rule = px(t["rule-width"])
 
     local = register_fonts(args.fonts)
-    family, strong, voice, mono = setup_fonts(t)
+    family, strong, voice = setup_fonts(t)
+    light = css_weight(family[0], int(t["weight-figure"]))
     plt.rcParams.update({
         "font.family": family,
         "font.size": pt(size_meta),
         "axes.unicode_minus": False,
     })
     for name, weight in ((family[0], int(t["weight-text"])), (family[0], strong), (family[1], int(t["weight-text"])),
-                         (voice[0], int(t["weight-text"])), (mono[0], int(t["weight-text"]))):
+                         (voice[1] if voice is not family else family[0], int(t["weight-text"])), (family[0], light)):
         path = Path(font_manager.findfont(font_manager.FontProperties(family=name, weight=weight), fallback_to_default=False))
         print("font:", name, weight, "->", path)
         if name in local and path.resolve().parent != args.fonts.resolve():
@@ -188,81 +180,57 @@ def main():
     ratio = hi / lo
     others = {c: max(v) / min(v) for c, v in rides.items() if c != FOCUS}
     assert all(r < 2 for r in others.values())  # 图题「起落最大」：另两城峰谷之比都不到 2 倍
-    # 导语第二行描述另两城的季节形状，月份由数据算出。
+    # 图注描述另两城的季节形状，月份由数据算出。
     linchuan, baisha = rides["临川"], rides["白沙"]
     lc_peak = linchuan.index(max(linchuan)) + 1
     bs_peaks = [m for m in range(2, 12) if baisha[m - 2] < baisha[m - 1] > baisha[m]]
     assert len(bs_peaks) == 2 and min(baisha[5:8]) < min(baisha[p - 1] for p in bs_peaks), bs_peaks
 
-    # ---- 文字（图题与导语由我创作，数字由数据算出） ----
+    # ---- 文字（图题与说明由我创作，数字由数据算出） ----
+    figure = f"{ratio:.1f}"
     title = f"{FOCUS}的骑行，随季节起落最大"
-    lede = [
-        f"{FOCUS} {hi_month} 月的骑行量约是 {lo_month} 月的 {ratio:.1f} 倍；",
-        f"临川 {lc_peak} 月最高；白沙盛夏略有回落，{bs_peaks[0]} 月与 {bs_peaks[1]} 月各有一个高点。",
-    ]
-    facts = "2025 年 1 至 12 月 · 每月共享单车骑行量 · 单位：万次"
-    note = ["每城每月一个值。", "虚构示例数据。"]  # 「示例」声明在图注下面另起一行
+    lede = f"{hi_month} 月的骑行量约是 {lo_month} 月的 {ratio:.1f} 倍。"
+    facts = "2025 年，每月共享单车骑行量，单位：万次"
+    note = [f"图 1\u3000临川 {lc_peak} 月最高；白沙盛夏略有回落，{bs_peaks[0]} 月和 {bs_peaks[1]} 月各有一个高点。",
+            "每城每月一个值，虚构示例数据。"]
 
     # ---- 版面（px） ----
-    # 每行文字按基线放：基线 = 字面顶 + 上沿，下一组从字面底 + 间距开始。
+    # 文字按基线放：大数的字面定出一组的上下缘，图题顶着上缘，说明的末行压着下缘。
     L = LAYOUT
     weight = int(t["weight-text"])
-    if voice is family:  # 没有仿宋、整段回退成宋体时，字号回到同级宋体
-        size_voice, size_note = size_body, size_meta
-    else:  # 正文级的仿宋比同级宋体大 1px；仿宋小字是 size-meta 加 1px、不小于 14px
-        size_voice, size_note = size_body + 1, max(size_meta + 1, 14)
-    number = "图\u30001"         # 画图库不能设字距：汉字和数字之间放一个全角空格（U+3000）
-    head = [  # (文字, 字号, 字体, 字重, 颜色, 这一行字面底到下一项的间距)
-        (number, size_meta, family, weight, muted, L["number_to_title"]),
-        (title, size_title, family, strong, ink, L["title_to_rule"]),
-        "rule",
-        *[(line, size_voice, voice, weight, muted, L["lede_gap"] if i < len(lede) - 1 else L["lede_to_facts"])
-          for i, line in enumerate(lede)],
-        (facts, size_meta, family, weight, muted, L["facts_to_plot"]),
-    ]
-    y, placed = L["top"], []
-    for item in head:
-        if item == "rule":
-            placed.append(("rule", y))
-            y += L["rule_to_lede"]
-            continue
-        text, size, fam, w, color, gap = item
-        below, above = ink_extent(text, size, fam, w)
-        placed.append((text, size, fam, w, color, y + above))  # 基线（自上而下的 px）
-        y += above - below + gap
-    plot_top = y
-    y += L["plot_height"]
-    plot_bottom = y
-    y += L["plot_to_rule"]
-    rule2_y = y
-    y += L["rule_to_note"]
-    note_bases = []
+    size_voice = size_meta + 2 if voice is not family else size_meta  # 仿宋笔画细，比同级的宋体大
+    below, above = ink_extent(figure, L["figure"], family, light)
+    head_top, base = L["top"], L["top"] + above
+    head_bottom = base - below
+    box = TextPath((0, 0), figure, size=pt(L["figure"]), prop=font_manager.FontProperties(family=family, weight=light)).get_extents()
+    text_x = L["left"] + (box.x1 - box.x0) / 0.75 + 8 + size_title + L["figure_to_text"]
+    title_base = head_top + ink_extent(title, size_title, family, strong)[1]
+    facts_base = head_bottom + ink_extent(facts, size_voice, voice, weight)[0]
+    lede_base = (title_base + facts_base) / 2 + 3
+    plot_top = head_bottom + L["head_to_plot"]
+    plot_bottom = plot_top + L["plot_height"]
+    y, note_bases = plot_bottom + L["plot_to_note"], []
     for i, line in enumerate(note):
-        below, above = ink_extent(line, size_note, voice, weight)
-        note_bases.append(y + above)
-        y += above - below + (L["lede_gap"] if i < len(note) - 1 else L["bottom"])
-    height_px = round(y)
+        low, high = ink_extent(line, size_voice, voice, weight)
+        note_bases.append(y + high)
+        y += high - low + (L["note_gap"] if i < len(note) - 1 else L["bottom"])
 
-    W, H = WIDTH_PX, height_px
+    W, H = WIDTH_PX, round(y)
     fig = plt.figure(figsize=(W / DPI, H / DPI), dpi=DPI, facecolor=paper)
 
     def fy(top_px: float) -> float:  # 像素（自上而下）→ figure 坐标（自下而上）
         return 1 - top_px / H
 
-    # 中轴标题组：按整张图的中线居中，不按坐标区。图号是加字距的淡墨小字，图题半粗，其余常规。
-    short = px(t["rule-short"]) / W
-    for ry in [p_[1] for p_ in placed if p_[0] == "rule"] + [rule2_y]:
-        fig.add_artist(Line2D([0.5 - short / 2, 0.5 + short / 2], [fy(ry)] * 2,
-                              color=ink, linewidth=pt(rule), solid_capstyle="butt"))
-    for p_ in placed:
-        if p_[0] == "rule":
-            continue
-        text, size, fam, w, color, base = p_
-        fig.text((W / 2 - ink_center(text, size, fam, w)) / W, fy(base), text, ha="left", va="baseline", color=color,
-                 fontsize=pt(size), family=fam, fontweight=w)
-    for line, base in zip(note, note_bases):
-        fig.text((W / 2 - ink_center(line, size_note, voice)) / W, fy(base), line, ha="left", va="baseline",
-                 color=muted, fontsize=pt(size_note), family=voice)
+    def put(x: float, base_px: float, text: str, size: float, fam: list[str], w: int, color: str):
+        fig.text(x / W, fy(base_px), text, ha="left", va="baseline", color=color, fontsize=pt(size), family=fam, fontweight=w)
+
+    put(L["left"] - box.x0 / 0.75, base, figure, L["figure"], family, light, ink)
+    put(text_x - L["figure_to_text"] - size_title, base, "倍", size_title, family, strong, ink)
+    put(text_x, title_base, title, size_title, family, strong, ink)
+    put(text_x, lede_base, lede, size_voice, voice, weight, ink)
+    put(text_x, facts_base, facts, size_voice, voice, weight, muted)
+    for line, line_base in zip(note, note_bases):
+        put(L["left"], line_base, line, size_voice, voice, weight, muted)
 
     # ---- 图区：齐左，退后的网格，强调一条线 ----
     ax = fig.add_axes((L["plot_left"] / W, fy(plot_bottom),
@@ -270,24 +238,26 @@ def main():
     ax.set_facecolor(paper)
     months = list(range(1, 13))
     ax.set_xlim(0.6, 12.15)  # 右端紧贴 12 月，线尾标注落在网格线之外
-    ax.set_ylim(0, 400)  # 从 0 起：「4.4 倍」在图上就是线高之比
+    ax.set_ylim(0, 400)  # 从 0 起：「4.4 倍」在图上就是两点高度之比
     ax.set_yticks(range(0, 401, 100))
     ax.set_xticks(months, MONTH_LABELS)
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
     ax.spines["bottom"].set_color(ink)
     ax.spines["bottom"].set_linewidth(pt(rule))
-    ax.yaxis.grid(True, color=muted, alpha=0.35, linewidth=pt(rule))
+    ax.yaxis.grid(True, color=muted, alpha=0.3, linewidth=pt(rule))
+    for line in ax.get_ygridlines():
+        line.set_clip_on(False)  # 最上面一条压在坐标区的边上，裁掉半条就比别的淡
     ax.set_axisbelow(True)
     ax.tick_params(axis="both", length=0, labelsize=pt(size_meta), labelcolor=muted, pad=pt(8))
-    for label in ax.get_yticklabels():  # 纵轴刻度是纯数字，用等宽；月份带中文，跟正文
-        label.set_family(mono)
-    # 单位已写在标题组的口径行里，轴上不再重复。
+    # 刻度个位对齐；最宽的那个数左端落在大数、图注共用的左缘上
+    widest = TextPath((0, 0), "400", size=pt(size_meta), prop=font_manager.FontProperties(family=family, weight=weight)).get_extents()
+    ax.tick_params(axis="y", pad=pt(L["plot_left"] - L["left"]) - widest.x1)
 
     styles = {
         "临川": dict(color=muted, linewidth=pt(t["rule-state"]), linestyle="-", marker="o", markersize=pt(5)),
-        "白沙": dict(color=muted, linewidth=pt(t["rule-state"]), linestyle=(0, (4, 2.5)), marker="o", markersize=pt(5)),
-        "北渡": dict(color=accent, linewidth=pt(3), linestyle="-", marker="o", markersize=pt(7)),
+        "白沙": dict(color=muted, linewidth=pt(t["rule-state"]), linestyle=(0, (0.1, 2.4)), dash_capstyle="round", marker="o", markersize=pt(5)),
+        "北渡": dict(color=accent, linewidth=pt(3), linestyle="-", marker="o", markersize=pt(8)),
     }
     for city in CITY_ORDER:
         s = styles[city]
@@ -299,11 +269,11 @@ def main():
                     color=ink if city == FOCUS else muted)  # 焦点靠墨色区分，不加粗：半粗只给标题
 
     # 只标结论需要的两个值：北渡的低谷与高峰。
-    # 数值放在点的下方：字面顶离点心 12 px，按基线放。
-    for month, value in ((lo_month, lo), (hi_month, hi)):
-        _, top = ink_extent(fmt(value), size_body, mono)
-        ax.annotate(fmt(value), (month, value), xytext=(0, -pt(12 + top)), textcoords="offset points",
-                    ha="center", va="baseline", fontsize=pt(size_body), color=ink, family=mono)
+    # 低谷写在点的下方，高峰写在上方：字面离点心 12 px，按基线放。
+    _, top = ink_extent(fmt(lo), size_body, family)
+    for month, value, dy in ((lo_month, lo, -(12 + top)), (hi_month, hi, 12)):
+        ax.annotate(fmt(value), (month, value), xytext=(0, pt(dy)), textcoords="offset points",
+                    ha="center", va="baseline", fontsize=pt(size_body), color=ink)
 
     args.out.mkdir(parents=True, exist_ok=True)
     stem = args.out / "rides-by-month"
@@ -318,7 +288,7 @@ def main():
 
     svg = Path(f"{stem}.svg")
     text = save_svg(svg, "path")
-    alt = f"<title>{title}</title><desc>{''.join(lede)}{facts}。{''.join(note)}</desc>"
+    alt = f"<title>{title}</title><desc>{lede}{facts}。{''.join(note)}</desc>"
     text = re.sub(r"(<svg[^>]*?)>", lambda m: f'{m[1]} role="img">{alt}', text, count=1)
     svg.write_text(text, encoding="utf-8")
 
@@ -331,8 +301,6 @@ def main():
     stacks = [(family, [])]
     if voice is not family:
         stacks.append((voice, [t["font-voice"], "STFangsong", "FangSong"]))
-    if mono is not family:
-        stacks.append((mono, [t["font-mono"]]))
     for used, extra in stacks:
         before = ", ".join(f"'{n}'" for n in used)
         after = ", ".join(f"'{n}'" for n in dict.fromkeys([*extra, *family[:2], *serif])) + ", serif"

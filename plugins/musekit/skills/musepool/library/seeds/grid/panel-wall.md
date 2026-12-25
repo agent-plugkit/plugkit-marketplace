@@ -2,11 +2,11 @@
 id: panel-wall
 category: grid
 nature: rule
-name: 拼板墙
+name: 两块大板
 status: draft
 scenes: [graphic, web, slides]
 affinity: [neo-brutalism]
-conflicts: [off-center-void, ma-interval, zero-radius-hairline]
+conflicts: [orihon-panels, ma-interval, zero-radius-hairline]
 tokens:
   canvas-width:
     value: 1440px
@@ -18,25 +18,24 @@ tokens:
     value: 12
   gutter:
     value: 24px
-    role: 栏间隙：只用来定栏线；板与板之间不留间隙，接缝落在栏间隙的中线上
   margin:
     value: 48px
+    role: 靠边的字离画布边多远；撑满的字四周也留这么宽
   panel-gap:
     value: 0px
-    role: 相邻两块板的间隙：板与板直接相接，共用一条 rule-width 的线
+    role: 相邻两块板的间隙：直接相接，共用一条 rule-width 的线
   dominant-ratio:
-    value: 2
-    role: 一面墙里最大的板与第二大的板的最小面积比
+    value: 1.1
+    role: 放大字的板至少是第二大的板的多少倍
   fill-ratio:
     value: 0.9
-    role: 标题墨迹宽度占所在板内宽的最小比例
+    role: 撑满的字，墨迹宽度占板内宽的最小比例
 checks:
   roles:
-    wall: 一面墙。整张海报算一面；网页的首屏和首屏以下的每一段各是一面；演示文稿每页一面
-    panel: 墙里的每块板，列表板和表单板也标
-    main: 每面墙的主板，同时标 panel；表单墙里是表单板
-    list: 列表板，同时标 panel；不参与面积比较
-    title: 顶满主板的标题，每面墙一个
+    wall: 封面那一面：海报、官网首屏、演示的封面和结尾页；内页和后台不标
+    panel: 这一面里的每块大板
+    main: 放大字的那块板，同时标 panel
+    title: 撑满那块板的字；分两行撑时，两行各标一次
   rules:
     - kind: seams
       group: wall
@@ -46,7 +45,6 @@ checks:
       group: wall
       item: panel
       main: main
-      exclude: list
       min: dominant-ratio
     - kind: fill
       text: title
@@ -54,17 +52,16 @@ checks:
       min: fill-ratio
 ---
 
-# 拼板墙
+# 两块大板
 
 ## 要点
 
-- 版面是一面用粗线分格的墙：板与板直接相接，间隙为 `panel-gap`，接缝只有一条 `rule-width` 的线，不是两条边框叠在一起。接缝可以由一侧板的边框画出，也可以让网格间隙等于 `rule-width`、从墨色墙底透出来。墙内的板一律直角，墙内不留任何空隙。
-- 板的大小悬殊：每面墙里最大的板（主板）面积至少是第二大的板的 `dominant-ratio` 倍；不要把同样大小的板排成一排。列表板不参与这项比较，列表墙里主板只和其他非列表的板比；表单墙里表单板就是主板，照常参与比较。
-- 标题顶满它所在的板：标题墨迹宽度至少是板内宽的 `fill-ratio`。字号用 `muse.py fit --span <主板跨的栏数> --padding <左,右> --border <左,右>` 推导，两个参数都从所跨栏位的外沿量起，按板的这一侧填：墙外框一侧（海报、演示）填板内边距和 `rule-width`；出血到视口边的一侧（网页）都填 0，文字正好落在 margin 线上；接缝一侧填「文字到接缝线近侧边缘的距离减去 `gutter` 的一半」和 `rule-width` 的一半。标题可以压过主板的一条接缝，越过的部分不超过四分之一个字宽，也不出画布或视口。
-- 接缝落在栏间隙的中线上：第 k 条接缝的中线在 `margin + k × (栏宽 + gutter) − gutter / 2`，栏宽 = (墙所在的宽度 − 2 × `margin` − 11 × `gutter`) / 12。CSS 里把墙写成 12 条轨道的 grid，`gap` 等于 `rule-width`、墙底用墨色，接缝就从间隙里透出来：中间 10 条轨道宽 `栏宽 + gutter − rule-width`；两端的轨道在网页（墙出血到视口两侧、左右不画边框）宽 `margin + 栏宽 + gutter / 2 − rule-width / 2`，在海报和演示（外框画在 `margin` 内、边框宽 `rule-width`）宽 `栏宽 + gutter / 2 − 1.5 × rule-width`。网页的栏宽用 `100cqw` 算，随视口变化。板内文字离接缝至少 24px；网页上靠视口边的板、演示里靠墙外框的板以 `margin` 作内边距；海报的墙外框画在 `margin` 内，板内边距取 32。板内文字不要求落在栏线上。
-- 密集内容（日程、类别、名单）放进一块列表板，板内再用同样的粗线分成格子，整块列表板算作一块板。
-- 一面墙有 3–6 块板；超过时拆成上下两面墙，中间用一条满宽条带或一段纸面隔开。
+- 封面（海报、官网首屏、演示的封面和结尾页）只有两块满宽的大板，上下相接，中间一条 `rule-width` 的黑线：一块放字，一块放东西和事实。放字的那块大一些，占四成半到六成高。两块板都出血到画布的边，外面不再套框。
+- 放字的板里只有字。放东西的板里，东西靠一侧，事实和按钮收在另一侧，齐左或齐右排成一组。
+- 内页、后台和表格是同一面墙拆成的格子：格与格共用一条线，不留缝，不各自带框。粗线（`rule-width`）分开不同的事，细线（`rule-fine`）分开同一件事里的几行。
+- 几天、几类并排时，正在看的那一格放大、涂主色，其余等大、留白：一眼看得出现在在哪。
+- 要人从好几件东西里挑时，排成一样大的格子，每格一件东西一个名字，底线对齐。
 
 ## 适用与边界
 
-拼板墙不是卡片网格：如果板之间留了缝、每块各自带阴影或圆角，读者看到的就是一排卡片。主板里只放标题、一句说明和主操作（或最关键的一条事实），标题可以带一行英文名或副标题，算标题的一部分；不要再嵌套小卡片。表单和数据表放在自己的板里，板内保持规整。
+它不是卡片网格：板之间一留缝、各自带厚度，就成了一排卡片。也不是拼色墙：四五块不同颜色的板拼在一起，谁都在抢。板里的正文离黑线至少 16px，靠画布边的一侧留 `margin`。

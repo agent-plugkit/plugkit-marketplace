@@ -2,66 +2,73 @@
 id: plate-grotesk
 category: typography
 nature: value
-name: 印刷展示体与工具字
+name: 油墨圆头字
 status: draft
 scenes: [graphic, web, slides, diagram, data]
 affinity: [mono-print]
 conflicts: []
 tokens:
   font-display:
+    value: WDXL Lubrifont SC
+    role: 大标题：窄，笔画圆头，转角鼓起来，像油墨在纸上洇开；只用在 48px 以上的字
+  font-number:
     value: Archivo
-    role: 展示字：一个随内容调整的骨架
+    role: 大数字、日期：窄体、粗
   font-text:
-    value: IBM Plex Sans
-    role: 正文
+    value: Archivo
+    role: 正文和界面里的西文、数字
   font-cjk:
     value: Noto Sans SC
-    role: 中文全部层级
-  font-mono:
-    value: IBM Plex Mono
-    role: 工具字：日期、事实、编号与图注
+    role: 大标题以外的中文
   weight-display:
+    value: 400
+    role: 滑油字只有一个字重，本身就粗
+  weight-number:
     value: 800
   weight-text:
-    value: 400
+    value: 500
+    role: 印在纸上的小字略粗一点才稳
   weight-strong:
-    value: 600
+    value: 700
+  width-number:
+    value: 66%
+    role: 大数字的 font-stretch
   size-display:
-    value: 136px
+    value: 340px
   size-headline:
     value: 56px
   size-title:
     value: 26px
   size-body:
-    value: 17px
+    value: 18px
   size-meta:
-    value: 12px
+    value: 16px
   leading-display:
-    value: 0.9
-  leading-display-cjk:
-    value: 1.05
+    value: 1.0
   leading-headline:
     value: 1.0
   leading-title:
-    value: 1.2
+    value: 1.3
   leading-body:
-    value: 1.5
+    value: 1.6
   tracking-display:
-    value: "-0.02em"
-  tracking-meta:
-    value: "0.08em"
-    role: 等宽工具字的字距，只用于西文、数字和符号；中文标签字距为 0
+    value: "0"
+    role: 滑油字自带字距，不再收
+  tracking-number:
+    value: "-0.01em"
 ---
 
-# 印刷展示体与工具字
+# 油墨圆头字
 
 ## 要点
 
-- 最多三种字体声音：一个展示骨架、一个正文、一个等宽工具字；展示字至少是事实小字的 5 倍；超过 10 倍时，事实小字排成整齐的块。
-- 标题可以压住、穿过或紧贴画面中的主要物体，但给定的文字必须完整、可读。
-- 信息栏里的日期、地点、编号、图注用等宽工具字，全大写西文、小字号、加字距；含中文的标签不用等宽字，改用正文字体；海报和网页上它用 `size-body`，因为 12–15px 的中文在缩略图和手机上读不清。画面里另有一个副印版大号日期时，它按展示字处理，不受这条约束。等宽字体只排西文、数字和符号；含中文或长破折号「—」的值改用正文字体，因为中文落进等宽字体不再等宽，「—」在等宽字体里只占一格，看起来像短横。
-- 中文不做机械倾斜；西文展示字后面必须接中文回退。
+- 三种字各做一件事：滑油字印大标题，窄而粗的数字写日期和数量，其余一律是正文字体。
+- 滑油字的字宽约 0.73em，比黑体窄四分之一，同样宽的地方能放大一号。竖排、压扁、倾斜都不用，它的样子已经够了。
+- 滑油字只写中文。数字和西文一律换成窄体的 `font-number`，夹在大标题里也换：它的「7」是一竖带个小帽，「2027」会读成「2021」。
+- 滑油字只用在 48px 以上。小字里「入」「处」「市」这类字的写法偏老，读者要停一下；站名、栏目名、按钮都用正文字体。唯一的例外是后台左上角的站名，30px，字数少、天天见。
+- 大数字是 `font-number`，`font-stretch` 取 `width-number`，字重 `weight-number`。Google Fonts 的地址要带 `wdth` 轴，窄体才生效。
+- 正文只有两档粗细：`weight-text` 和 `weight-strong`。没有浅色字，主次靠字号和粗细分。
 
 ## 适用与边界
 
-展示骨架可以按内容换成文学衬线（私密、叙事）或压缩字体（公共活动），但同一件作品只用一个。
+滑油字是 OFL 开源字体，简体常用字齐全。用到生僻的人名、地名先查有没有，缺一个字整行都会换字体，这时标题改用 Noto Sans SC 的 900。整行英文的标题用 Archivo 窄体。上下两行大字的行高取 1.02 以上，笔画之间要空出一个笔画的粗细。

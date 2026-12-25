@@ -447,8 +447,9 @@ async function audit({ facts, palette, canvas, scroll, margin, furniture }) {
 
   // A line's rect is its em box. A display glyph set at line-height 1, or pulled flush with a negative
   // margin, has an em box that pokes out while its ink stays inside; a line flagged on its em box is
-  // measured again on its ink. Where the ink cannot be measured reliably (vertical text, a transform,
-  // a font the canvas reads differently) the em box stands.
+  // measured again on its ink. A line stretched or squeezed along its own axes (scaleY to fill a board) is
+  // measured at its shown size. Where the ink cannot be measured reliably (vertical text, a rotated or skewed
+  // line, a font the canvas reads differently) the em box stands.
   const inkCtx = document.createElement("canvas").getContext("2d");
   // skip: characters left out at either end (whitespace; for the margin also punctuation, which may hang).
   // Returns undefined when the fragment has nothing but skipped characters.
@@ -459,7 +460,14 @@ async function audit({ facts, palette, canvas, scroll, margin, furniture }) {
     // may scale and move it but not rotate or skew it.
     const ctm = el instanceof SVGGraphicsElement && el.getScreenCTM();
     if (ctm && (Math.abs(ctm.b) > 1e-6 || Math.abs(ctm.c) > 1e-6 || ctm.a <= 0 || Math.abs(ctm.a - ctm.d) > 1e-6)) return null;
-    for (let e = el; e; e = e.parentElement) if (!(ctm && e instanceof SVGElement) && getComputedStyle(e).transform !== "none") return null;
+    let sx = 1, sy = 1;
+    for (let e = el; e; e = e.parentElement) {
+      const t = getComputedStyle(e).transform;
+      if ((ctm && e instanceof SVGElement) || t === "none") continue;
+      const m = new DOMMatrixReadOnly(t);
+      if (ctm || !m.is2D || Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6 || m.a <= 0 || m.d <= 0) return null;
+      sx *= m.a; sy *= m.d;
+    }
     // The characters on this fragment, not the whole node: a node may run over several lines.
     const rg = document.createRange();
     let first = -1, last = -1, x0 = 0, x1 = 0;
@@ -476,15 +484,16 @@ async function audit({ facts, palette, canvas, scroll, margin, furniture }) {
     let text = node.data.slice(first, last + 1).replace(/\s+/g, " ");
     if (cs.textTransform === "uppercase") text = text.toUpperCase();
     else if (cs.textTransform === "lowercase") text = text.toLowerCase();
-    inkCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${ctm ? fontPx(el) + "px" : cs.fontSize} ${cs.fontFamily}`;
-    inkCtx.letterSpacing = cs.letterSpacing === "normal" ? "0px" : ctm ? parseFloat(cs.letterSpacing) * ctm.a + "px" : cs.letterSpacing;
+    inkCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${ctm ? fontPx(el) : parseFloat(cs.fontSize) * sx}px ${cs.fontFamily}`;
+    inkCtx.letterSpacing = cs.letterSpacing === "normal" ? "0px" : parseFloat(cs.letterSpacing) * (ctm ? ctm.a : sx) + "px";
     const m = inkCtx.measureText(text);
     // The canvas must lay the text out as the page did: same advance and same em box height. Both widths
     // carry the letter spacing after every character, the last one included.
     if (Math.abs(m.width - (x1 - x0)) > 2 + 0.02 * (x1 - x0)) return null;
-    if (Math.abs(m.fontBoundingBoxAscent + m.fontBoundingBoxDescent - r.height) > 2) return null;
-    const baseline = r.top + m.fontBoundingBoxAscent;
-    return { left: x0 - m.actualBoundingBoxLeft, right: x0 + m.actualBoundingBoxRight, top: baseline - m.actualBoundingBoxAscent, bottom: baseline + m.actualBoundingBoxDescent };
+    const tall = sy / sx;
+    if (Math.abs((m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) * tall - r.height) > 2) return null;
+    const baseline = r.top + m.fontBoundingBoxAscent * tall;
+    return { left: x0 - m.actualBoundingBoxLeft, right: x0 + m.actualBoundingBoxRight, top: baseline - m.actualBoundingBoxAscent * tall, bottom: baseline + m.actualBoundingBoxDescent * tall };
   };
 
   const clipped = [], outside = [];
@@ -1089,8 +1098,9 @@ function measureRules({ rules, judgeFill, canvas }) {
         if (!canvas) { const r = rect(st); scrollTo(0, Math.max(0, r.top + scrollY - (vh - r.height) / 2)); }
         const r = rect(st);
         const under = new Set();
-        for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) {
-          const x = r.left + (r.width * (i + 0.5)) / 9, y = r.top + (r.height * (j + 0.5)) / 5;
+        // Fine enough that a thing reaching a twentieth of its size over a seam is seen to cross it.
+        for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) {
+          const x = r.left + (r.width * (i + 0.5)) / 24, y = r.top + (r.height * (j + 0.5)) / 24;
           if (x < 0 || y < 0 || x > vw || y > vh) continue;
           const stack = document.elementsFromPoint(x, y);
           if (!stack.length || !(stack[0] === st || st.contains(stack[0]))) continue; // the sticker is not on top here

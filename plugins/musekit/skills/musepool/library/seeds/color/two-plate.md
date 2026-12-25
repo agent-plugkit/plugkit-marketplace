@@ -2,88 +2,136 @@
 id: two-plate
 category: color
 nature: value
-name: 双色印版
+name: 两版透明墨
 status: draft
 scenes: [graphic, web, slides, diagram, data]
 affinity: [mono-print]
 conflicts: []
 tokens:
   paper:
-    value: "#FAFAFA"
-    role: 中性白纸面：纸不是印版，但它是构图的一部分
+    value: "#FAFAF7"
+    role: 纸：不是墨，露出来的纸占一半以上
   ink:
-    value: "#2148B8"
-    role: 主印版：承担 70%–85% 的印刷面积，包括正文
+    value: "#093D2C"
+    role: 第三色：字版和物版叠出来的颜色，数值就是两版相乘；小字、数字、线、主按钮都用它
+  plate:
+    value: "#09806F"
+    role: 字版：大标题、物件的细节、界面里打底的长条
   accent:
-    value: "#C65F38"
-    role: 副印版：每个画面只做一件事，例如大号日期、一处大字注释或一次叠印；只用于大字和大面积
+    value: "#FF7A66"
+    role: 物版：那一件东西、盖上去的记号、要处理的那一块；它浅，不当文字色，也不单独画细线
   on-accent:
-    value: "#FAFAFA"
-    role: 副印版色块上的反白大字
+    value: "#093D2C"
+    role: 物版实地上的字：就是第三色
 interface:
-  info:
+  rule:
     ref: ink
-    role: 信息说明：钴蓝和群青变体就是主印版，其余变体另加一种蓝
+    role: 分隔线：分组用实线，行与行之间用同色的点线
+  field-border:
+    ref: ink
+    role: 控件的边
+  hover:
+    ref: paper
+    role: 悬停不铺底色，靠行首的一条点和控件的错位说明
+  selected:
+    ref: paper
+    role: 选中不铺底色，靠点线变实线、方框填满说明
+  focus:
+    ref: ink
+    role: 焦点框
+  overlay:
+    ref: plate
+    role: 弹层背后的遮罩：一层字版的网点，不是半透明的平色
+  disabled:
+    ref: plate
+    role: 停用控件的字和点线框：没有浅字，换成字版的颜色，框换成点
+  info:
+    ref: plate
+    role: 说明
   success:
-    value: "#127946"
-    role: 完成的说明文字；完成章用副印版，按文法使用
+    ref: ink
+    role: 办成了：两版对上了，就是第三色
   warning:
-    value: "#876400"
-    role: 待注意的说明
+    value: "#8A5A00"
+    role: 快出问题、还没出
   error:
-    value: "#C13153"
-    role: 出错说明：规线加粗并换成这个颜色，下方一行文字；炭红变体就是副印版的红
+    value: "#B3261E"
+    role: 出错字段的边和旁边的说明；危险按钮上的字
+  info-surface:
+    ref: paper
+    role: 说明不垫底色
+  success-surface:
+    ref: paper
+    role: 办成了用第三色的实地，不用浅底
+  warning-surface:
+    ref: paper
+    role: 提醒不垫浅色，要垫就用物版的实地
+  error-surface:
+    ref: paper
+    role: 出错的提示是纸底加出错色的框
 variants:
-  cobalt-terracotta:
-    ink: "#2148B8"
-    accent: "#C65F38"
-  charcoal-red:
-    ink: "#30343A"
-    accent: "#C63031"
-    info: "#356BAD"
+  pine:
+    ink: "#093D2C"
+    plate: "#09806F"
+    accent: "#FF7A66"
+    on-accent: "#093D2C"
+  leaf:
+    ink: "#245617"
+    plate: "#2468E0"
+    accent: "#FFD21A"
+    on-accent: "#245617"
+  indigo:
+    ink: "#263D8C"
+    plate: "#2670C8"
+    accent: "#FF8CB2"
+    on-accent: "#263D8C"
+  wine:
+    ink: "#702E28"
+    plate: "#CF3A2A"
+    accent: "#8ACBF2"
+    on-accent: "#702E28"
+    info: "#306BB4"
     error:
-      ref: accent
-  oxblood-green:
-    ink: "#8F3434"
-    accent: "#008A4B"
-    info: "#366CAE"
-    success: "#1F613C"
-    error: "#C62C30"
-  ultramarine-orange:
-    ink: "#263E99"
-    accent: "#E55D2B"
+      ref: plate
 data:
-  categorical: ["#2148B8", "#788FD1", "#C65F38", "#1D2D63", "#5F362F", "#6B6380"]
-  sequential: ["#D9DFEE", "#AEBCE1", "#8398D4", "#516FC6", "#2148B8"]
-  diverging: ["#C65F38", "#E0AC98", "#DBD5D7", "#8EA1D8", "#2148B8"]
+  categorical: ["#09806F", "#093D2C", "#C84B15", "#36113E", "#873599", "#4483EB"]
+  sequential: ["#CAE2DC", "#8EC3BA", "#4CA295", "#09806F", "#093D2C"]
+  diverging: ["#09806F", "#82BDB3", "#E9E7E3", "#E1A286", "#C84B15"]
   variants:
-    charcoal-red:
-      categorical: ["#30343A", "#818386", "#C63031", "#1F3C9F", "#6F286B", "#7459B7"]
-      sequential: ["#DCDCDB", "#B3B5B5", "#8B8D8F", "#5C6064", "#30343A"]
-      diverging: ["#C63031", "#E19694", "#DDCFCB", "#959798", "#30343A"]
-    oxblood-green:
-      categorical: ["#8F3434", "#001C0F", "#008A4B", "#366CAE", "#28395C", "#9E828A"]
-      sequential: ["#EADCDA", "#D5B5B3", "#BF8D8C", "#A7605F", "#8F3434"]
-      diverging: ["#008A4B", "#7DC2A1", "#D3D8CE", "#C49796", "#8F3434"]
-    ultramarine-orange:
-      categorical: ["#263E99", "#7B89BF", "#E55D2B", "#242341", "#673020", "#925D56"]
-      sequential: ["#DADEE9", "#B0B8D6", "#8593C3", "#5567AE", "#263E99"]
-      diverging: ["#E55D2B", "#F0AC91", "#DFD4D4", "#909CC8", "#263E99"]
+    leaf:
+      categorical: ["#2468E0", "#245617", "#998700", "#381B10", "#B74898", "#3B2F9D"]
+      sequential: ["#CFDDF2", "#9AB8ED", "#6091E6", "#2468E0", "#245617"]
+      diverging: ["#2468E0", "#8FB1EC", "#E9E7E3", "#CAC07C", "#998700"]
+    indigo:
+      categorical: ["#2670C8", "#263D8C", "#A54769", "#440922", "#7C9128", "#135600"]
+      sequential: ["#D0DEEE", "#9BBCE2", "#6197D5", "#2670C8", "#263D8C"]
+      diverging: ["#2670C8", "#90B5E0", "#E9E7E3", "#D0A0B0", "#A54769"]
+    wine:
+      categorical: ["#CF3A2A", "#702E28", "#6B8BA2", "#2A2403", "#873599", "#280D80"]
+      sequential: ["#F1D4CE", "#E7A49B", "#DB7063", "#CF3A2A", "#702E28"]
+      diverging: ["#CF3A2A", "#E49A90", "#E9E7E3", "#B2C2CC", "#6B8BA2"]
 pairs:
   - [ink, paper, body]
+  - [ink, accent, body]
   - [paper, ink, body]
-  - [accent, paper, large]
-  - [on-accent, accent, large]
+  - [plate, paper, body]
+  - [paper, plate, body]
+  - [on-accent, accent, body]
 ---
 
-# 双色印版
+# 两版透明墨
 
 ## 要点
 
-- 只有两种油墨：主印版承担 70%–85% 的印刷面积（有墨的面积，不算露出的纸）和全部小字；副印版约占 15%–30%，以文字为主的网页段落墨量很少，不算这个比例，也可以不用副印版；在每个画面（海报一页、网页一段）只承担一个角色：大号日期、一处大字注释或一次叠印，以大面积网点、色块或大字出现。副印版放在纸上只能用于大字，小字一律用主印版。纸色露出来，是第三种「颜色」。
-- 浓淡靠网点密度变化，而不是添加第三种颜色；两版叠印处变深是自然结果，不算第三种墨。应用界面另有四种状态色，只表达信息、成功、待注意和出错，不进版面。数据图要 4 类以上时也是例外，按这个顺序补：先用两版的网点和叠印；不够时加一版这个变体状态色的色相；再不够才引入新色相。各变体怎么补见适用与边界。
-- 变体是四组经典的双色配方；也可以只用主印版做单色作品，此时副印版不出现。
+- 只有两种墨，都浅、都透明：字版印字，物版印东西。两版叠到一起，用正片叠底（`mix-blend-mode: multiply`）出第三色。第三色不是另调的，`ink` 的数值就是 `plate` 乘 `accent`；换墨时三个值一起换，保证叠出来的和写下来的是同一个颜色。
+- 小字、数字、线和主按钮都用第三色。它是画面里最深的颜色，不用再加黑。字版只给大字，物版不写字。
+- 没有浅色。要变浅，只能让点变小：不调浅、不用半透明、不加渐变色。图里、界面里凡是「淡一点」的地方都是网点。
+- 一处颜色只有一个来历：字版是本来就有的，物版是盖上去的，叠出来的是定下来的。界面里照这个意思用：能来的日子印字版，排了班盖物版，两版叠上就是排好了，还等人确认的盖网点，物版单独露出来就是没对上，还缺的空着、用点线框出来。
 
 ## 适用与边界
 
-不加渐变、彩虹色和全彩照片。选择这一方向时才引入印刷质感。数据图先用两版墨，每个变体有自己的数据色板。分类色的前两类都在主印版上，实色和 60% 网点（oxblood-green 的网点在绿色盲下与绿色撞色，改用两版叠印），所以两个序列的图仍是单色，副印版留给结论那一项；第三类才用副印版，这时不再另用副印版强调。应用界面的仪表盘要 4–6 类时，按要点里的顺序往后补：钴蓝陶土和群青橙只用两版叠印；牛血绿的两版在红绿两端，叠印和网点在色盲下并成一路，加一版 `info` 的蓝（实色、叠牛血、浅网点叠牛血）；炭红的叠印在红色盲下和炭墨并在一起，状态色相也补不够，另加群青、紫、堇紫三种专色。这些颜色只用在数据图上，版面仍是两版墨。超出 6 类就合并为「其他」或分面。顺序色是主印版的网点由浅到深，发散色两端是两版墨，中点是两版各 10% 网点的叠印。
+变体是四组墨，每组都按「叠出来看得见，又够深」挑过：第三色对纸 8:1 以上，对物版 4.5:1 以上。自己配墨时先算这两个数；两种墨都深，叠出来就近黑，看不出叠过。红蓝那组（wine）的字版就是出错色，状态多的后台不选它。
+
+状态不靠颜色一个人说：旁边总有一个词。物版对纸的对比只有 1.4–2.4，它单独露出来的地方要够大（16px 见方以上），并且写上字。
+
+数据图先用两版墨和第三色，再不够就让它们各出一种网点，这样有六种样子；多少、高低用点的大小画。确实要六种实色，或者热力图这样一格一个色阶时，才用数据色板：前三色来自两版墨，后三色和各档深浅是补的，只用在图里，不带回版面。

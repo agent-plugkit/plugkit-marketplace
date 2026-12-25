@@ -2,73 +2,73 @@
 id: raw-primary
 category: color
 nature: value
-name: 奶油底与原色撞色
+name: 白底与原色大板
 status: draft
 scenes: [graphic, web, slides, data]
 affinity: [neo-brutalism]
 conflicts: []
 tokens:
   paper:
-    value: "#FFF8E7"
-    role: 奶油色底
+    value: "#FFFFFF"
+    role: 底，纯白，不带奶油色
   ink:
     value: "#0A0A0A"
-    role: 文字、粗边框与硬阴影
+    role: 文字、粗边和厚度
   ink-muted:
-    value: "#3D3B36"
-    role: 次要文字
+    value: "#404040"
+    role: 次要文字：单位、口径、来源、不用人管的状态
   accent:
-    value: "#FFD23F"
-    role: 主色块：主操作、主板、标题底色，也是选中色
+    value: "#FFD21F"
+    role: 主色：放大字的那块板、主按钮、选中的那一项
   accent-2:
-    value: "#FF7AB6"
-    role: 第二色块：贴片、标签与分类
+    value: "#FF8CC6"
+    role: 第二色：放东西的那块板；界面里只给要人处理的事
   accent-3:
-    value: "#3EC5F0"
-    role: 第三色块：悬停色，也可以铺辅助的小板；可点的格子不放在这种板上，否则悬停看不出
+    value: "#7CD0FF"
+    role: 第三色：一份作品有好几页时，换着给放东西的那块板用；同一个版面里不和第二色一起铺大板
   on-accent:
     value: "#0A0A0A"
-    role: 色块上的文字
+    role: 三种色板上的文字
 interface:
   rule:
     ref: ink
-    role: 分隔线用纯黑实线，宽度归形态 Seed 管
+    role: 分隔线是纯黑实线，粗细归形态 Seed 管
   field-border:
     ref: ink
-    role: 控件边界用纯黑实线，宽度归形态 Seed 管
+    role: 控件边是纯黑实线，粗细归形态 Seed 管
   hover:
-    ref: accent-3
-    role: 可点的格子和表格行悬停时填第三色，和选中的主色分开；悬停的格子上只放墨色字，不放状态文字和状态色。粉色变体里两色去色后几乎一样亮，所以悬停行的行尾一律出一个「→」
+    value: "#EDEDED"
+    role: 悬停的格子和行垫一层灰，不用彩色：彩色只说「选中」和「要处理」
   selected:
     ref: accent
-    role: 单选格和表格选中行填主色，格内或行首复选框里一个「✓」；选中的格子上只放「✓」和墨色字，不放状态文字和状态色
+    role: 选中的格子和行整块涂主色，再加一个「✓」；上面的字都是墨色，状态只用词和小方块说
   focus:
-    ref: ink
-    role: 焦点框用 `rule-state` 黑线，只加框不填色
+    value: "#1F4FE0"
+    role: 焦点框是钴蓝粗线：黑边、黑厚度已经到处都是，黑框看不出来
   info:
     value: "#2069BE"
-    role: 信息标签：实底配 `on-info` 字，或浅底配这个颜色的字
+    role: 说明：一格实底里的「i」
   success:
     value: "#007935"
-    role: 完成标记：主色板上的「✓」徽标
+    role: 后端确认过的结果：一格实底里的「✓」
   warning:
-    value: "#945D00"
-    role: 待注意标签
+    value: "#AD5200"
+    role: 快出问题、还没出：一格实底里的「!」
   error:
-    value: "#C52B30"
-    role: 出错标签：实底配 `on-error` 字，贴在出错字段旁边；字段边框加粗到 `rule-state`
+    value: "#D0021B"
+    role: 出错字段的边和旁边的说明；危险按钮上的字
 variants:
   yellow:
-    accent: "#FFD23F"
+    accent: "#FFD21F"
   pink:
-    accent: "#FF7AB6"
-    accent-2: "#FFD23F"
+    accent: "#FF8CC6"
+    accent-2: "#FFD21F"
   lime:
-    accent: "#B8F25C"
+    accent: "#B6F03C"
 data:
   categorical: ["#1F4FE0", "#E8461E", "#0E8F4F", "#B0389E", "#6B11B0", "#296676"]
   sequential: ["#CFE0FF", "#94B4FF", "#5784FF", "#2456E8", "#0A2FA8"]
-  diverging: ["#1F4FE0", "#8FA4E4", "#E6E0D2", "#D898C2", "#B0389E"]
+  diverging: ["#1F4FE0", "#8FA4E4", "#E6E6E6", "#D898C2", "#B0389E"]
 pairs:
   - [ink, paper, body]
   - [ink-muted, paper, body]
@@ -76,16 +76,19 @@ pairs:
   - [ink, accent-2, body]
   - [ink, accent-3, body]
   - [paper, ink, body]
+  - [focus, paper, ui]
+  - [focus, accent-2, ui]
 ---
 
-# 奶油底与原色撞色
+# 白底与原色大板
 
 ## 要点
 
-- 色块是主角：鲜明的原色平涂在奶油色底上，每块都有黑色粗边框；文字永远是黑色，放在色块里。
-- 色块按角色分工：`accent` 给主操作、主板和选中，`accent-2` 给贴片和标签，`accent-3` 给悬停和辅助的小板；一页里三种以内。选中和悬停用两种色块分开，又各带一个符号（选中「✓」、悬停「→」），去色后也分得开。
-- 主色和色块永远不做文字色：黄、粉、青放在奶油底上几乎没有对比。状态色是为文字算过对比度的深色，可以做说明文字和图标。
+- 底是纯白，彩色只以整块的大板出现，平涂，四边是黑线。字永远是黑色。
+- 一个版面里彩色大板至多两块、两种颜色：放大字的那块用 `accent`，放东西的那块用 `accent-2`。其余都是白的。颜色一多，每块都在喊，读者反而不知道先看哪。
+- 界面里颜色有固定的意思：主色是「选中」和「按这里」，第二色是「要人处理」。没有这两个意思的地方是黑白的，所以一眼就能找到该看的地方。
+- 主色和第二色都不当文字色：黄、粉、青放在白底上几乎没有对比。状态色是为文字算过对比度的深色。
 
 ## 适用与边界
 
-适合活动、创意工具、年轻品牌和需要直接、有力、带点挑衅的场合。不适合需要安静和信任感的内容（医疗、金融说明）。数据图的序列不用黄、粉、青三个色块：它们在奶油底上不到 3:1，柱子、线和点都会发虚。改用数据色板里的深原色：蓝、橙红、绿、品红，仪表盘要更多类时再往后取紫和深青；柱和块照样加黑边框，最多 6 类，超出就合并为「其他」或分面。橙红与绿在色盲下只勉强分得开，每个序列还要配直接标注或图案。三个色块仍然可以做图表所在的板和标题底。
+适合活动、创意工具、年轻品牌和需要直接、有力的场合。不适合需要安静和信任感的内容（医疗、金融说明）。数据图里主色只做带黑边的填充，用来标结论说到的那一项；线、点和要分几类的序列用数据色板里的深原色，柱和块照样加黑边，最多 6 类，超出就合并为「其他」或分面。橙红与绿在色盲下只勉强分得开，每个序列还要直接写上名字。

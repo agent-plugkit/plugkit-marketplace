@@ -1146,6 +1146,38 @@ test("facts match whole words and numbers, run into the next block only where ma
   expect(lines["70"].count).toBe(0);
 });
 
+test("a line stretched to fill its board is read on its stretched ink, and a thing that only dips over a seam covers both boards", async () => {
+  write("stretch-style.md", `\`\`\`css
+:root {
+  --color-paper: #ffffff;
+  --color-ink: #111111;
+  --rule-width: 8px;
+}
+\`\`\`
+
+## 机检
+
+\`\`\`json musekit-checks
+${JSON.stringify({ rules: [{ kind: "covers", item: "thing", over: "panel", count: 2 }] })}
+\`\`\`
+`);
+  // At scaleY(.5) the em box of the 200px line is 100px and more tall and starts above the margin; its capitals do not.
+  // The second line is stretched too, and its ink really runs past the right margin. A turned line keeps its box.
+  write("stretch.html", `<!doctype html><meta charset="utf-8"><style>
+body{margin:0;width:800px;height:600px;position:relative;font-family:Arial,sans-serif;color:#111}
+section{position:absolute;left:0;width:800px;height:300px} p{position:absolute;margin:0;line-height:1;white-space:nowrap;transform-origin:0 0}
+</style><section data-mk="panel" style="top:0;background:#fd2"><p style="left:40px;top:30px;font-size:200px;transform:scaleY(.5)">HHH</p>
+<p id="over" style="left:560px;top:180px;font-size:100px;transform:scaleY(1.2)">HHH</p></section>
+<section data-mk="panel" style="top:300px;background:#f8c"></section>
+<div data-mk="thing" style="position:absolute;left:300px;top:285px;width:200px;height:200px;background:#23a"></div>`);
+  const report = await inspectPage(parseArgs([join(work, "stretch.html"), "--canvas", "800x600", "--margin", "40", "--style", join(work, "stretch-style.md"), "--out", join(work, "stretch-review")]));
+  const past = report.problems.filter((p) => p.startsWith("text past the margin"));
+  expect(past).toHaveLength(1);
+  expect(past[0]).toMatch(/"HHH" \(p#over\) \d+px past the right margin/);
+  // 15 of its 200px lie over the upper board.
+  expect(report.views[0].rules[0]).toMatchObject({ status: "pass", items: [{ covers: 2, ok: true }] });
+});
+
 test("a deck's text is kept inside the margin style.md gives, read on its ink; hanging punctuation and a folio may sit outside", async () => {
   test.setTimeout(60000);
   write("margin-style.md", "```css\n:root {\n  --color-paper: #ffffff;\n  --color-ink: #111111;\n  --size-meta: 14px;\n  --margin: 40px;\n}\n```\n");

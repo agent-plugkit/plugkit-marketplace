@@ -10,6 +10,8 @@ import { chromium } from "@playwright/test";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const skill = resolve(root, "plugins/musekit/skills/musepool");
 const templates = join(skill, "library/templates");
+// 靠模糊、软影和照片说话的风格，减色时开抖动
+const SOFT = new Set(["frosted-grid", "veiled-frame", "light-field", "tactile-chassis", "datasheet-ledger"]);
 const requested = process.argv.slice(2);
 const ids = requested.length
   ? requested
@@ -18,7 +20,8 @@ const ids = requested.length
 const work = mkdtempSync(join(tmpdir(), "musepool-specimen-"));
 const browser = await chromium.launch();
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  // 减弱动效：加载态停在固定的画面上，重渲不会因为动画相位产生漂移。
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
   for (const id of ids) {
     const html = join(work, `${id}.html`);
     execFileSync("python3", [join(skill, "scripts/muse.py"), "specimen", id, "--out", html], { stdio: "inherit" });
@@ -62,7 +65,21 @@ from PIL import Image
 p = sys.argv[1]
 orig = os.path.getsize(p)
 im = Image.open(p)
-q = im.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+# 照片的渐变用 FASTOCTREE 会压出色带；MAXCOVERAGE 加 kmeans 留得住，色块也不偏色。
+# 长图上直接聚类要十几分钟：在隔行取样的小图上定色板，再把整张图套进去，NEAREST 取样保住色块的原色
+im = im.convert("RGB")
+small = im.resize((im.width // 4, im.height // 4), Image.NEAREST)
+if sys.argv[2] == "soft":
+    # 满页是模糊和软影：开抖动才没有一圈圈色带；用得最多的 40 种平色原样留进色板，底面和字不起噪点
+    flat = [c for _, c in sorted(small.getcolors(1 << 24), reverse=True)[:40]]
+    n = 256 - len(flat)
+    rest = small.quantize(colors=n, method=Image.Quantize.MAXCOVERAGE, kmeans=3, dither=Image.Dither.NONE).getpalette()[:3 * n]
+    palette = Image.new("P", (1, 1))
+    palette.putpalette([v for c in flat for v in c] + rest)
+    q = im.quantize(palette=palette, dither=Image.Dither.FLOYDSTEINBERG)
+else:
+    palette = small.quantize(colors=256, method=Image.Quantize.MAXCOVERAGE, kmeans=3, dither=Image.Dither.NONE)
+    q = im.quantize(palette=palette, dither=Image.Dither.NONE)
 tmp = p + ".opt.png"
 q.save(tmp, format="PNG", optimize=True)
 if os.path.getsize(tmp) < orig * 0.85:
@@ -70,6 +87,7 @@ if os.path.getsize(tmp) < orig * 0.85:
 else:
     os.remove(tmp)`,
           outPng,
+          SOFT.has(id) ? "soft" : "flat",
         ],
         { stdio: "ignore" },
       );

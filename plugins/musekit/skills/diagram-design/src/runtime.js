@@ -124,6 +124,11 @@ export class Diagram {
     if (![undefined, "open", "solid"].includes(this.config.arrowHead))
       throw Error("arrowHead 只支持 open 或 solid");
     if (
+      this.config.arrowSize !== undefined &&
+      !(Number.isFinite(this.config.arrowSize) && this.config.arrowSize > 0)
+    )
+      throw Error("arrowSize 必须是正数");
+    if (
       this.config.maxHeight !== undefined &&
       !(Number.isFinite(this.config.maxHeight) && this.config.maxHeight > 0)
     )
@@ -924,7 +929,8 @@ export class Diagram {
       const color = edge.color || "#334155",
         markerId = `mk-arrow-${edge.id}`,
         arrow = edge.arrow !== false,
-        solid = arrow && this.config.arrowHead === "solid";
+        solid = arrow && this.config.arrowHead === "solid",
+        head = this.config.arrowSize || 7;
       // A solid head is a filled triangle whose tip sits on the end point; the
       // drawn line stops at its base so the line's cap stays inside it.
       const marker = svg("marker", {
@@ -932,8 +938,8 @@ export class Diagram {
         viewBox: "0 0 10 10",
         refX: solid ? "0" : "10",
         refY: "5",
-        markerWidth: "7",
-        markerHeight: "7",
+        markerWidth: head,
+        markerHeight: head,
         orient: "auto-start-reverse",
         markerUnits: "userSpaceOnUse",
       });
@@ -952,7 +958,7 @@ export class Diagram {
       );
       defs.append(marker);
       const p = svg("path", {
-        d: G.pathData(solid ? G.trimEnd(result.points, 7) : result.points),
+        d: G.pathData(solid ? G.trimEnd(result.points, head) : result.points),
         fill: "none",
         stroke: color,
         "stroke-width": edge.width || 2,

@@ -2,177 +2,228 @@
 id: field-light
 category: color
 nature: value
-name: 光场色：墙、照片与一种光色
+name: 光场色：照亮的墙、影子里的墙、一种光
 status: draft
 scenes: [graphic, web, slides, diagram, data]
 affinity: [light-field]
 conflicts: []
 tokens:
   paper:
-    value: "#F0EAE1"
-    role: 墙色：压在墙面照片上的那层颜色，也是没有照片时的底色
+    value: "#C5CDD3"
+    role: 影子里的墙，平的一色：没有纹理和光的地方、吸顶条、导出时的底
+  sunlit:
+    value: "#FBFBF9"
+    role: 照亮的墙：光落在哪，哪里就是它
+  shade-near:
+    value: "#CBD3D8"
+    role: 光旁边的影子，被光映亮一点
+  shade:
+    value: "#B9C1C8"
+    role: 离光远的影子
+  beam:
+    value: "#FFFFFF"
+    role: 量着光画的发丝线
   ink:
-    value: "#2F2924"
-    role: 墙上的正文、标题和发丝线
+    value: "#1D2327"
+    role: 墙上的字，光里、影子里都是它
   ink-muted:
-    value: "#62584D"
-    role: 墙上的次要说明、表头和计数的短标签
+    value: "#343C43"
+    role: 墙上的次要说明、表头、短标签
   accent:
-    value: "#7C5726"
-    role: 照片里那道光的颜色，落在墙上：一个词、年份或数字、选中项、焦点；暖光时兼作待注意
+    value: "#2A5270"
+    role: 光的颜色压深一档：选中的勾、单选的点、焦点；不铺色块
   action:
-    value: "#2F2924"
-    role: 墙上主操作的实底；浅色是墨，深色是光色
+    value: "#1D2327"
+    role: 墙上主操作的实底；深色外观里是光的颜色
   on-action:
-    value: "#F7F2EA"
-    role: 主操作实底上的文字
+    value: "#F8F8F6"
+    role: 主操作实底上的字
   on-photo:
     value: "#FFFFFF"
-    role: 照片上的字：标题、导语、事实和导航
+    role: 照片暗处的字
   glow:
-    value: "#F7E8CB"
-    role: 照片上那道光的颜色：照片上一个词或年份，以及照片上主操作的实底
+    value: "#FFF8EA"
+    role: 照片里那道光的颜色：照片上的主操作、短横
   on-glow:
-    value: "#2F2924"
-    role: 照片上主操作实底上的文字
+    value: "#1D2327"
+    role: 照片上主操作实底上的字
   photo-quiet:
-    value: "#706C66"
-    role: 照片上放字的安静处允许的最亮色调，只用来校验对比度
-  wall-edge:
-    value: "#DFDAD2"
-    role: 墙面照片压过之后离墙色最远的色调（浅色最暗、深色最亮），只用来校验对比度
+    value: "#6E7276"
+    role: 照片上放字的暗处最亮能到哪，用来校验对比度
+  photo-ambient:
+    value: "#FFFFFF"
+    role: 没照到的照片乘这个颜色；白天不变，入夜压暗。给 `assets/light.js` 用
+  photo-sun:
+    value: "#FFFDF6"
+    role: 打在照片上的光。给 `assets/light.js` 用
+  rest:
+    value: "#7C868E"
+    role: 图里没说到的那几根柱、那几条线
+  rule:
+    value: "rgba(29, 35, 39, 0.16)"
+    role: 分行、分组的细线，图里的网格线
 interface:
   surface:
-    value: "#F7F2EA"
-    role: 弹层、提醒条和回执的底：比墙亮一级的实色
+    value: "#F4F6F6"
+    role: 弹层、菜单、操作结果的实底：一块照亮的墙
   selected:
-    value: "rgba(255, 252, 246, 0.82)"
-    role: 选中行：墙上提亮一层，再加一条光色竖线
+    value: "rgba(251, 251, 249, 0.9)"
+    role: 选中的行、当前的分段：照亮的一块
   hover:
-    value: "rgba(255, 255, 255, 0.45)"
-    role: 悬停行：墙上轻轻提亮
+    value: "rgba(255, 255, 255, 0.4)"
+    role: 悬停：亮一点，还没照到
   overlay:
-    value: "rgba(60, 48, 36, 0.32)"
-    role: 弹层背后的遮罩：带一点墙的暖色，不压成黑
+    value: "rgba(150, 160, 168, 0.72)"
+    role: 弹层背后：整面墙暗一档
   focus:
     ref: accent
-    role: 焦点：2px 光色描边，离控件 3px
+    role: 焦点描边
   info:
-    value: "#2F5F86"
-    role: 信息说明与提示条：圆点或「i」加文字；冷光时就是光色
-  success:
-    value: "#3B6A35"
-    role: 完成：圆点加文字，回执前的短横
-  warning:
     ref: accent
-    role: 待注意：圆点加文字；暖光时就是光色，冷光时是琥珀
+    role: 信息说明；冷光时和光色是同一个
+  success:
+    value: "#18552A"
+    role: 完成
+  warning:
+    value: "#6C3F07"
+    role: 待注意：快满了、还没确认
   error:
-    value: "#A3321F"
-    role: 出错：字段底线换成 `rule-state` 宽的这个颜色，下方写说明
+    value: "#8B1119"
+    role: 出错：字段的底线、来不了的人
 variants:
-  warm:
-    accent: "#7C5726"
   cool:
-    paper: "#E8EAEA"
-    ink: "#262A2E"
-    ink-muted: "#565E66"
-    accent: "#3D5F7E"
-    action: "#262A2E"
-    on-action: "#F3F5F5"
-    glow: "#DCE7F0"
-    on-glow: "#262A2E"
-    wall-edge: "#D8DBDC"
-    surface: "#F3F5F5"
-    selected: "rgba(250, 253, 255, 0.82)"
-    overlay: "rgba(36, 44, 52, 0.32)"
-    info:
+    accent: "#2A5270"
+  warm:
+    paper: "#CDC9C3"
+    sunlit: "#FFFAF0"
+    shade-near: "#D3CFC9"
+    shade: "#C2BEB8"
+    beam: "#FFFDF7"
+    ink: "#25221E"
+    ink-muted: "#3F3A34"
+    accent: "#6F420D"
+    action: "#25221E"
+    on-action: "#FBF7EF"
+    glow: "#FFF1D8"
+    on-glow: "#25221E"
+    photo-sun: "#FFF3DC"
+    rest: "#8B857C"
+    rule: "rgba(37, 34, 30, 0.16)"
+    surface: "#F8F5EF"
+    selected: "rgba(255, 250, 240, 0.9)"
+    overlay: "rgba(164, 158, 150, 0.72)"
+    info: "#1B4587"
+    success: "#195417"
+    warning:
       ref: accent
-    warning: "#845404"
-    error: "#A62A2A"
+    error: "#930F2C"
   dark:
-    paper: "#100E0C"
-    ink: "#EEE6DA"
-    ink-muted: "#A69A8A"
-    accent: "#E2B87C"
-    action: "#EDCB98"
-    on-action: "#1A140E"
-    on-photo: "#F3ECE2"
-    glow: "#E8BF84"
-    on-glow: "#1A140E"
-    photo-quiet: "#625E58"
-    wall-edge: "#201E1C"
-    surface: "#1C1915"
-    selected: "rgba(255, 236, 210, 0.11)"
-    hover: "rgba(255, 240, 220, 0.07)"
-    overlay: "rgba(0, 0, 0, 0.55)"
-    info: "#8DB8E0"
-    success: "#93C487"
-    error: "#F08A7A"
-  cool+dark:
-    paper: "#0C0E10"
-    ink: "#E3E7EB"
-    ink-muted: "#96A0AA"
-    accent: "#9DBBD9"
-    action: "#B4CCE4"
-    on-action: "#0C0E10"
-    on-photo: "#E8ECF0"
-    glow: "#A9C4E6"
-    on-glow: "#0C0E10"
-    wall-edge: "#1C1F22"
-    surface: "#171A1D"
-    selected: "rgba(220, 235, 255, 0.11)"
-    hover: "rgba(220, 235, 255, 0.07)"
+    paper: "#20242A"
+    sunlit: "#4B5765"
+    shade-near: "#353B43"
+    shade: "#171A1E"
+    beam: "#DBE6F2"
+    ink: "#EDF1F4"
+    ink-muted: "#D8E1E8"
+    accent: "#B4D0EC"
+    action: "#DBE6F2"
+    on-action: "#0C1014"
+    on-photo: "#EDF1F4"
+    glow: "#DBE6F2"
+    on-glow: "#0C1014"
+    photo-quiet: "#5C6166"
+    photo-ambient: "#3A424D"
+    photo-sun: "#C4D3E4"
+    rest: "#6E7A87"
+    rule: "rgba(237, 241, 244, 0.16)"
+    surface: "#39424D"
+    selected: "rgba(75, 87, 101, 0.9)"
+    hover: "rgba(226, 236, 244, 0.08)"
+    overlay: "rgba(8, 10, 13, 0.72)"
     info:
       ref: accent
-    warning: "#E8B85E"
+    success: "#7FE3B4"
+    warning: "#F3CF5E"
+    error: "#FFBDB8"
+  warm+dark:
+    paper: "#241E19"
+    sunlit: "#7B4D20"
+    shade-near: "#3B312A"
+    shade: "#17130F"
+    beam: "#FFE0B0"
+    ink: "#F6EDE1"
+    ink-muted: "#E8DCCB"
+    accent: "#FFCB78"
+    action: "#F3D2A0"
+    on-action: "#1A120A"
+    on-photo: "#F6EDE1"
+    glow: "#FFD9A0"
+    on-glow: "#1A120A"
+    photo-ambient: "#463A2E"
+    photo-sun: "#FFC27A"
+    rest: "#8A7866"
+    rule: "rgba(246, 237, 225, 0.16)"
+    surface: "#4A3828"
+    selected: "rgba(123, 77, 32, 0.9)"
+    hover: "rgba(255, 236, 210, 0.08)"
+    overlay: "rgba(12, 9, 6, 0.72)"
+    info: "#A6D6F8"
+    success: "#A9E89A"
+    warning:
+      ref: accent
+    error: "#FFBDC1"
 data:
-  categorical: ["#7C5726", "#385D86", "#449053", "#907DA2", "#003B3C", "#5E1500"]
-  sequential: ["#E3D3B8", "#CBB087", "#AE8D5C", "#8A6A3E", "#5C4528"]
-  diverging: ["#2F5F86", "#91ABBF", "#E3DDD3", "#C2A272", "#7C5726"]
+  categorical: ["#2A5270", "#637123", "#8A2D38", "#8C56A6", "#412F07", "#45145A"]
+  sequential: ["#B4C2CD", "#90A5B5", "#6B879C", "#486A83", "#2A5270"]
+  diverging: ["#2A5270", "#7D97AA", "#C9D0D5", "#B08A5E", "#7A4C12"]
   variants:
-    cool:
-      categorical: ["#3D5F7E", "#6A3F00", "#577821", "#9D6F76", "#442279", "#003B3C"]
-      sequential: ["#D2DAE0", "#A7B8C6", "#7A93A8", "#55728C", "#334E66"]
-      diverging: ["#3D5F7E", "#8EA5B8", "#DEE1E2", "#BFA37A", "#7E5E22"]
+    warm:
+      categorical: ["#6F420D", "#3672B3", "#4A781B", "#553487", "#A2527A", "#043943"]
+      sequential: ["#CDBB9E", "#B49C76", "#9A7D50", "#83602E", "#6F420D"]
+      diverging: ["#24517A", "#7F9BB2", "#D2CEC8", "#AF8C5C", "#6F420D"]
     dark:
-      categorical: ["#E2B87C", "#4381D2", "#7A8750", "#B08FAE", "#BED6FC", "#00BDFD"]
-      sequential: ["#2E251B", "#54432D", "#806641", "#B08D5C", "#E5C08A"]
-      diverging: ["#9DBBD9", "#5D7A96", "#2A2622", "#9A7A4E", "#E2B87C"]
-    cool+dark:
-      categorical: ["#9DBBD9", "#AD9A60", "#C55863", "#767EA4", "#FFC6A5", "#00F3E7"]
-      sequential: ["#1E2631", "#33445A", "#4F6884", "#7593B4", "#A9C4E6"]
-      diverging: ["#9DBBD9", "#5D7A96", "#24272B", "#9A7A4E", "#E2B87C"]
+      categorical: ["#B4D0EC", "#D0BF49", "#5D9039", "#FB8DA7", "#7D91D6", "#B25388"]
+      sequential: ["#33404F", "#48607A", "#6482A2", "#88A8C8", "#B4D0EC"]
+      diverging: ["#B4D0EC", "#6A8AA8", "#30363E", "#A5835A", "#F0CC84"]
+    warm+dark:
+      categorical: ["#FFCB78", "#3A8EDA", "#BD64A5", "#41BFA0", "#CACCF7", "#AD8732"]
+      sequential: ["#4A3828", "#6B5136", "#927048", "#C09A66", "#FFCB78"]
+      diverging: ["#BCD9F4", "#6A8AA8", "#38302A", "#A5835A", "#FFCB78"]
 pairs:
   - [ink, paper, body]
   - [ink-muted, paper, body]
-  - [accent, paper, body]
-  - [ink, wall-edge, body]
-  - [ink-muted, wall-edge, body]
-  - [accent, wall-edge, body]
-  - [success, wall-edge, body]
-  - [warning, wall-edge, body]
-  - [error, wall-edge, body]
-  - [info, wall-edge, body]
+  - [ink, sunlit, body]
+  - [ink-muted, sunlit, body]
+  - [ink, shade, body]
+  - [ink-muted, shade, body]
+  - [accent, sunlit, body]
+  - [accent, shade, body]
   - [accent, selected, body]
+  - [info, sunlit, body]
+  - [success, sunlit, body]
+  - [success, shade, body]
+  - [warning, sunlit, body]
+  - [warning, shade, body]
+  - [error, sunlit, body]
+  - [error, shade, body]
   - [on-action, action, body]
   - [on-photo, photo-quiet, body]
-  - [glow, photo-quiet, large]
   - [on-glow, glow, body]
 ---
 
-# 光场色：墙、照片与一种光色
+# 光场色：照亮的墙、影子里的墙、一种光
 
 ## 要点
 
-- 颜色分两处用：照片上和墙上。照片上的字只用 `on-photo` 和 `glow`；墙上的字用 `ink`、`ink-muted` 和 `accent`。两处的字不混用：浅色外观里照片上是白字，墙上是深墨。
-- 光色只有一种，取自照片里那道光：照片上用 `glow`，墙上用 `accent`（同一种光，墙上压深一档才读得清）。只给一个词、年份或数字、选中项、焦点和主操作；不铺色块，不做渐变。`warm` 用于晨光、灯光这类暖光，`cool` 用于阴天、北窗、月光这类冷光；照片往往在取风格之后才生成，所以写 Brief 时先定下空间和它的光，按光选变体，再把这种光写进生图提示词。同一页、同一组作品只用一个变体。
-- 深浅是同一个空间的两个时刻：浅色是晨光里的墙，深色是黄昏或夜里的墙，光色跟着变暖变亮。网页不传 `--scheme` 时跟随系统。
-- 照片上放字的地方要安静：每行字底下最亮的约 5% 像素不亮于 `photo-quiet`，`on-photo` 对它有 4.5:1，`glow` 只够大字。检查脚本按「机检」把字设成透明再截图量；亮了先换裁切、把字移到更暗处，再考虑在放字的一侧轻压暗，不铺满幅遮罩。
-- 墙是一张有光的墙面照片压上一层 `paper`（压多少见网格 Seed 的 `wall-veil`）。墙面照片压过之后离墙色最远的色调是 `wall-edge`，墙上的字和状态色对它都有 4.5:1；`check` 只保证配对，墙面照片要自己量：把墙面照片按 `wall-veil` 压上 `paper`（在 sRGB 里混合），算每个像素的相对亮度，浅色外观第 0.5 百分位不低于 `wall-edge` 的相对亮度，深色外观第 99.5 百分位不高于它。
-- 主操作在墙上用 `action` 实底：浅色外观是墨，深色外观是光色；在照片上用 `glow` 实底。一屏最多一个。
-- 应用界面另有四种状态色：暖光时光色本身就是待注意（`warning` 指向 `accent`），冷光时光色本身就是信息（`info` 指向 `accent`），待注意改用琥珀。所以表格行里要人处理的状态用不是光色的那一种（暖光用 `info`，冷光用 `warning`），不和选中、焦点同色。状态都配圆点或符号加文字，不只靠颜色。
-- 数据图另有数据色板，是例外，只用在数据图上：分类色的第一色就是光色，其余五色按可辨性取，用来区分序列，不进版面；顺序色从墙色走到光色最深处，发散色一端冷光、一端暖光，中点是墙色。
+- 整件作品只有一面墙和一束光：照亮的地方是 `sunlit`，影子是 `shade-near` 到 `shade`，离光越远越暗。**光和紧挨着它的影子至少差 1.4:1**，再近就只剩一块发白的地方，认不出哪里是光；差得不够时压深影子，不把光再调亮。颜色由光分出来，不另设品牌色、强调色和染色的底。
+- 字不跟着光换颜色：墙上永远是 `ink`、`ink-muted`，两种字在光里和影子里都有 4.5:1，光从字上走过去，字一直读得清。夜里和炉火的光有一头更亮，墙的纹理又会再亮一点，14px 上下的小字压在那一头时用 `ink`。照片暗处的字是 `on-photo`。
+- `accent` 是光的颜色压深一档，只给选中的勾、单选的点和焦点。主操作在墙上是 `action`，在照片上是 `glow`，一屏一个。
+- **光的冷暖由题材定，默认是中性的天光**（`cool`）：白天的光、月光。炉火、灯下、傍晚这些题材本身是暖的，才用 `warm`。不因为想要「温馨」就把墙染成米色。照片先定光再生成，变体跟着照片走，同一页、同一组作品只用一种。照片里的光和墙上的光也要像同一束：色相一样，夜里墙上那块也有明暗过渡，不能照片里是明亮的杏色、到墙上成了一块发闷的棕。
+- 深浅是同一处的两个时刻：白天和月夜，或者午后和炉火。网页不传 `--scheme` 时跟随系统。
+- 照片上每行字底下不亮于 `photo-quiet`（机检 `backdrop`）。亮了先挪字、换裁切，再在放字的一侧从画面边起压暗一点，到字块外侧消失；不铺满幅遮罩，不加底板。
+- 四种状态色每样都要有，和一个记号、一个词一起出现，光里、影子里都读得清。冷光时 `info` 就是光色，暖光时 `warning` 就是光色，要人处理的状态用另一种，免得和选中混在一起。
+- 数据色板只用在图里：分类色第一色是光色；说到的一段用光照亮时，其余用 `rest`，不必上分类色。
 
 ## 适用与边界
 
-`warm` 和 `cool` 是按光选的两种色温，`light` 和 `dark` 是同一个空间的两个时刻，两条轴可以任意组合。照片里有两种互相竞争的光色（暖灯加蓝色霓虹）时，换照片或把次要的光压暗，不在版面上同时用两种光色。没有照片时墙就是 `paper` 的平底，颜色规则照旧。
+照片里有两种互相争的光（暖灯加蓝霓虹）时换照片，或者把次要的压暗。没有照片时，墙、影子和光照样成立：应用界面、图解、数据图都没有照片。

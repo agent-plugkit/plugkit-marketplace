@@ -531,7 +531,7 @@ def state_grounds(colors) -> list[tuple[int, int, int]]:
 
 
 # 表格的选中行、悬停行要能放状态色和控件边线。只算半透明的选中底、悬停底（推导值就是）；
-# 风格自己用实色块表示选中、悬停时（例如新粗野的主色格），不要求这两组配对，由文法写明状态不放在色块上。
+# 风格自己用实色块表示选中、悬停时（例如新粗野选中行的主色），不要求这两组配对，由文法写明状态不放在色块上。
 INTERACTION_GROUNDS = ("hover", "selected")
 
 
@@ -1391,7 +1391,7 @@ def cmd_resolve(args, lib: Library):
     # 跟随系统时，每组配对在浅色和深色下各列一个对比度；半透明的颜色叠在底上算，取各种底里最低的一个。
     schemes = {"浅色对比": values, "深色对比": dark_values} if auto else {"对比": values}
     # 选中底、悬停底上的状态色和控件边线过线才列出：半透明的底 check 已经要求过线（用户 Seed 不够时只提示）；
-    # 实色底（新粗野的主色格、日式间的纸面）不要求，过线时照样列出，代理才知道能不能这样用。
+    # 实色底（新粗野选中行的主色、日式间的纸面）不要求，过线时照样列出，代理才知道能不能这样用。
     def holds(fg, bg, level):
         return all(ratio >= LEVELS[level] for scheme in schemes.values() for _, ratio in pair_ratios(scheme, fg, bg))
     pairs = [pair for pair in color_pairs(color, values) if not interaction_pair(*pair[:2])]
@@ -1399,7 +1399,7 @@ def cmd_resolve(args, lib: Library):
 
     def pair_rows(chosen, usage):
         rows = [f"| `{fg}` | `{bg}` | " + " | ".join(f"{min(r for _, r in pair_ratios(scheme, fg, bg)):.2f}:1"
-                                                     for scheme in schemes.values()) + f" | {usage(level)} |"
+                                                     for scheme in schemes.values()) + f" | {usage(fg, bg, level)} |"
                 for fg, bg, level in chosen]
         def layered(end):
             return any(parse_color(scheme[pair[end]])[3] < 1 for scheme in schemes.values() for pair in chosen)
@@ -1407,7 +1407,7 @@ def cmd_resolve(args, lib: Library):
             ["半透明的背景叠在 `paper` 上，`surface` 与 `paper` 不同时也叠在 `surface` 上，取较低的一个"] if layered(1) else [])
         return rows, ("表里的对比已经把半透明的颜色叠在底上算过：" + "；".join(ways) + "。") if ways else ""
 
-    rows, note = pair_rows([pair for pair in pairs if pair[2] != "ui"], lambda level: "任意字号" if level == "body" else "仅大字")
+    rows, note = pair_rows([pair for pair in pairs if pair[2] != "ui"], lambda fg, bg, level: "任意字号" if level == "body" else "仅大字")
     out += ["", "## 文字配对", "", "文字只能按下表放在对应背景上。大字指不小于 24px，或不小于 18.7px 的粗体。" + note, ""]
     out += [f"| 文字 | 背景 | {' | '.join(schemes)} | 可用字号 |", "| --- | --- | " + "--- | " * len(schemes) + "--- |", *rows]
     out += ["", "未列出的组合不要使用。" + ("`disabled` 不在表里：它写停用控件的文字、输入框的占位字，这些不要求对比度；要读的正文、说明和数字不用它。"
@@ -1415,9 +1415,14 @@ def cmd_resolve(args, lib: Library):
                                     if "disabled" in values else ""), ""]
     ui = [pair for pair in pairs if pair[2] == "ui"]
     if ui:
-        rows, note = pair_rows(ui, lambda level: "控件边界与焦点，3:1")
+        # 两端都是基础色的画图形；有一端是界面色的画控件，没取界面组的海报、slides 里没有。
+        def control(fg, bg):
+            return fg in INTERFACE_ROLES or bg in INTERFACE_ROLES
+        rows, note = pair_rows(ui, lambda fg, bg, level: "控件边界与焦点，3:1" if control(fg, bg) else "图形与底色，3:1")
+        kinds = {control(fg, bg) for fg, bg, _ in ui}
+        subject = "控件的边界、焦点描边和图形" if len(kinds) == 2 else "控件的边界和焦点描边" if True in kinds else "图形"
         loose = [f"`{name}`" for name in ("rule", "disabled") if name in values]
-        out += ["## 非文字配对", "", "控件的边界和焦点描边只按下表放在对应背景上。" + note
+        out += ["## 非文字配对", "", f"{subject}只按下表放在对应背景上。" + note
                 + (f"{'、'.join(loose)} 不要求对比度，不能用来画控件边界。" if loose else ""), ""]
         out += [f"| 颜色 | 背景 | {' | '.join(schemes)} | 用途 |", "| --- | --- | " + "--- | " * len(schemes) + "--- |", *rows, ""]
     if data:
@@ -1740,6 +1745,13 @@ def states_markup(template) -> str:
     return path.read_text(encoding="utf-8") if path and path.exists() else ""
 
 
+def cover_markup(template) -> str:
+    """样张的封面：和 Template 文件同名、后缀 .cover.html 的 HTML 片段，风格自己的脸。没有时为空，样张画通用页头。"""
+    path = template.get("_path")
+    cover = path.with_name(f"{path.stem}.cover.html") if path else None
+    return cover.read_text(encoding="utf-8") if cover and cover.exists() else ""
+
+
 def components_markup(template, baseline: bool = False) -> str:
     """样张的组件一节：风格自己的组件样张；baseline 时换成基准片段（零号）。都没有时为空，样张照旧画通用的形态。"""
     if baseline:
@@ -1777,6 +1789,8 @@ def specimen_html(lib: Library, template, variant: str | None, scheme: str | Non
         # 组件样张：有了它，组件一节替代通用的「形态」，状态示意并进组件里；baseline 时画基准片段。
         "componentsHtml": (components := components_markup(template, baseline)),
         "baseline": baseline,
+        # 封面和页面皮肤；零号用来对照通用画法，不套封面。
+        "coverHtml": "" if baseline else cover_markup(template),
         # 还没有组件样张的风格（过渡期）：和 Template 同名的 .states.html 画状态示意，没有就只列色样和配对。
         "statesHtml": "" if components else states_markup(template),
         "interface": [{"name": n, "value": full[n], "role": full_roles.get(n, "")}
@@ -2392,7 +2406,10 @@ def check_template(lib: Library, template, errors: list[str], notes: list[str]):
     if template.get("status") == "verified" and template.get("source", "library") == "library":
         if not (TEMPLATES / f"{template['id']}.png").exists():
             errors.append(f"{where}：verified 的 template 必须附样张 {template['id']}.png")
-    # 状态示意的颜色只能取 CSS 变量，色值改了样张才跟着变。
+    # 封面和状态示意的颜色只能取 CSS 变量，色值改了样张才跟着变。
+    literal = literal_colors(cover_markup(template))
+    if literal:
+        errors.append(f"{where}：样张的封面写了字面色值 {', '.join(literal)}，颜色只用 var(--color-*)")
     literal = literal_colors(states_markup(template))
     if literal:
         errors.append(f"{where}：样张的状态示意 {states_path(template).name} 写了字面色值 {', '.join(literal)}，颜色只用 var(--color-*)")

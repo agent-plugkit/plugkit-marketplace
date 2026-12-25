@@ -3,40 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>开放建筑 2027 · 东岸片区 12 座建筑免费开放（虚构示例）</title>
+<title>开放建筑 2027 · 10.16—17</title>
+<meta name="description" content="东岸片区十二座建筑，10 月 16、17 日免费开放，导览需预约。虚构示例活动。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Tokens：逐字取自 style.md（neo-swiss · web · signal-red · light） */
+/* 从 style.md 原样粘贴的 token（信号红，跟随系统深浅） */
 :root {
-  --color-paper: #FFFFFF;
+  color-scheme: light dark;
+  --color-paper: #EFEFEF;
   --color-ink: #111111;
   --color-ink-muted: #5A5A5A;
-  --color-accent: #E1251B;
+  --color-accent: #E8210F;
   --color-on-accent: #FFFFFF;
+  --color-figure: #111111;
+  --color-on-figure: #FFFFFF;
+  --color-opening: #FFFFFF;
+  --color-seam: #5A5A5A;
   --font-display: "Inter", "Noto Sans SC", "Helvetica Neue", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-text: "Inter", "Noto Sans SC", "Helvetica Neue", "Arial", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-cjk: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-mono: "IBM Plex Mono", "Noto Sans SC", "Menlo", "Consolas", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", monospace;
-  --weight-display: 600;
+  --weight-display: 500;
   --weight-text: 400;
-  --weight-strong: 600;
-  --size-display: 176px;
+  --weight-strong: 500;
+  --size-display: 112px;
   --size-headline: 56px;
   --size-title: 28px;
   --size-body: 17px;
-  --size-meta: 13px;
-  --leading-display: 0.92;
+  --size-meta: 14px;
+  --leading-display: 1;
   --leading-display-cjk: 1.08;
-  --leading-headline: 1.08;
-  --leading-title: 1.2;
-  --leading-body: 1.55;
-  --tracking-display: -0.035em;
-  --tracking-display-cjk: 0em;
-  --tracking-meta: 0.04em;
+  --leading-headline: 1.1;
+  --leading-title: 1.4;
+  --leading-body: 1.6;
+  --tracking-display: -0.045em;
+  --tracking-display-cjk: -0.015em;
+  --tracking-headline: -0.03em;
+  --tracking-title: -0.01em;
   --canvas-width: 1440px;
   --canvas-height: 900px;
   --columns: 12;
@@ -56,12 +60,12 @@
   --radius-control: 0;
   --rule-width: 1px;
   --rule-group: 2px;
-  --rule-current: 6px;
-  --rule-state: 2px;
-  --control-height: 44px;
-  --row-height: 44px;
-  --index-format: 01;
-  --meta-label-width: 4em;
+  --rule-hover: 4px;
+  --rule-current: 8px;
+  --rule-state: 3px;
+  --control-height: 56px;
+  --row-height: 56px;
+  --index-format: 1;
   --ratio-adjacent: 2;
   --ratio-display: 5;
   --radius-container: 0;
@@ -70,629 +74,530 @@
   --control-border: 1px;
   --elevation-raised: none;
   --elevation-overlay: none;
+  --color-surface: #FFFFFF;
+  --color-field: #FFFFFF;
+  --color-overlay: rgba(17, 17, 17, 0.5);
+  --color-rule: rgba(17, 17, 17, 0.16);
+  --color-field-border: #111111;
+  --color-hover: #FFFFFF;
+  --color-selected: #FFFFFF;
+  --color-focus: #111111;
+  --color-disabled: rgba(17, 17, 17, 0.4);
+  --color-info: #2458A6;
+  --color-info-surface: rgba(36, 88, 166, 0.1);
+  --color-on-info: #EFEFEF;
+  --color-success: #0A6B32;
+  --color-success-surface: rgba(10, 107, 50, 0.1);
+  --color-on-success: #EFEFEF;
+  --color-warning: #7E5300;
+  --color-warning-surface: rgba(126, 83, 0, 0.1);
+  --color-on-warning: #EFEFEF;
+  --color-error: #A0143C;
+  --color-error-surface: rgba(160, 20, 60, 0.1);
+  --color-on-error: #EFEFEF;
   --column-width: 87.33px;
-  --surface: #FFFFFF;
-  --field: #FFFFFF;
-  --overlay: rgba(17, 17, 17, 0.5);
-  --rule: rgba(17, 17, 17, 0.16);
-  --field-border: rgba(17, 17, 17, 0.5);
-  --hover: rgba(17, 17, 17, 0.04);
-  --selected: rgba(17, 17, 17, 0.08);
-  --focus: #111111;
-  --disabled: rgba(17, 17, 17, 0.4);
-  --info: #2763AB;
-  --info-surface: rgba(39, 99, 171, 0.1);
-  --on-info: #FFFFFF;
-  --success: #0A7234;
-  --success-surface: rgba(10, 114, 52, 0.1);
-  --on-success: #FFFFFF;
-  --warning: #875900;
-  --warning-surface: rgba(135, 89, 0, 0.1);
-  --on-warning: #FFFFFF;
-  --error: #A4424E;
-  --error-surface: rgba(164, 66, 78, 0.1);
-  --on-error: #FFFFFF;
 }
+/* 深色：跟随系统 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #111111;
+    --color-ink: #EFEFEF;
+    --color-ink-muted: #A0A0A0;
+    --color-figure: #D9D9D9;
+    --color-on-figure: #111111;
+    --color-opening: #212121;
+    --color-seam: #808080;
+    --color-surface: #212121;
+    --color-field: #212121;
+    --color-overlay: rgba(0, 0, 0, 0.6);
+    --color-rule: rgba(239, 239, 239, 0.16);
+    --color-field-border: #EFEFEF;
+    --color-hover: #212121;
+    --color-selected: #212121;
+    --color-focus: #EFEFEF;
+    --color-disabled: rgba(239, 239, 239, 0.4);
+    --color-info: #8DBFFF;
+    --color-info-surface: rgba(141, 191, 255, 0.16);
+    --color-on-info: #111111;
+    --color-success: #7ED497;
+    --color-success-surface: rgba(126, 212, 151, 0.16);
+    --color-on-success: #111111;
+    --color-warning: #EDB252;
+    --color-warning-surface: rgba(237, 178, 82, 0.16);
+    --color-on-warning: #111111;
+    --color-error: #FF7F92;
+    --color-error-surface: rgba(255, 127, 146, 0.16);
+    --color-on-error: #111111;
+  }
+}
+/* tablet */
+@media (max-width: 1100px) {
+  :root {
+    --margin: 48px;
+    --size-display: 96px;
+    --size-headline: 48px;
+    --size-title: 24px;
+  }
+}
+/* mobile */
 @media (max-width: 767px) {
   :root {
-    --columns: 4;
-    --gutter: 16px;
+    --gutter: 8px;
     --margin: 24px;
-    --size-display: 64px;
+    --size-display: 56px;
     --size-headline: 36px;
     --size-title: 22px;
-    --ratio-adjacent: 1.6;
+    --size-body: 16px;
+    --ratio-adjacent: 1.5;
     --ratio-display: 3;
   }
 }
+/* 这一页自己的量：step 是一栏加一个栏距，铰链线都从它算；字从铰链往右缩 20px */
+:root { --step: calc((100cqi - 2 * var(--margin) + var(--gutter)) / 12); --ease: cubic-bezier(.2, .7, .1, 1); }
 
-/* ---------- 本作品的派生值（交付说明里列出） ---------- */
-:root {
-  --nav-h: 88px;          /* 导航一行：上沿线 + 40px 当前编号 */
-  --index-current: 40px;  /* 组件：当前导航项的编号约 40px */
-  --title-ink-inset: 0.045em; /* 「开」的墨迹离字身左缘约 0.045em，左移压到左轴 */
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--color-paper);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--color-paper);color:var(--color-ink);font:var(--weight-text) var(--size-body)/1.6 var(--font-text);font-optical-sizing:auto;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.page{container-type:inline-size}
+.wrap{padding-inline:var(--margin)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter)}
+a{color:inherit}
+h1,h2,h3{font-weight:var(--weight-strong);text-wrap:balance}
+p{text-wrap:pretty}
+.muted{color:var(--color-ink-muted)}
+.big{font-size:var(--size-headline);line-height:1.1;letter-spacing:-.03em;font-weight:var(--weight-strong)}
+.lead{font-size:var(--size-title);line-height:1.4;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--color-ink);outline-offset:3px}
+.doors,table,.pick,.seg{font-variant-numeric:tabular-nums}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* 页头：导航落在和门一样的铰链线上 */
+.top{height:72px;align-items:center}
+.top a{text-decoration:none}
+.top nav{display:contents}
+.brand{grid-column:1/5;font-weight:var(--weight-strong)}
+.top nav a{padding-block:12px;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 12px)/0 1.5px no-repeat;transition:background-size .35s var(--ease)}
+.top nav a:hover{background-size:2.05em 1.5px}
+.top nav a:nth-child(1){grid-column:8}.top nav a:nth-child(2){grid-column:9}.top nav a:nth-child(3){grid-column:10}
+.host{grid-column:11/13;color:var(--color-ink-muted);text-align:right;white-space:nowrap}
+
+/* 十二扇门：一栏一扇，从左轴起，最后一扇的光出血到右缘。开口宽 = 余位比例 */
+.doors{display:flex;margin-left:var(--margin);height:clamp(176px,calc(100vh - 486px),440px);list-style:none;position:relative;z-index:1;clip-path:inset(0 0 -120px -40px)}
+.doors li{flex:0 0 var(--step);position:relative}
+.doors li:last-child{flex:1 0 auto}
+.door{position:absolute;inset:0;background:var(--color-accent);color:var(--color-on-accent);text-decoration:none}
+.shut{background:var(--color-seam)}
+.shut:hover,.shut:focus-visible{background:var(--color-accent)}
+.leaf{--far:calc(var(--step)*6);position:absolute;inset:0 auto 0 0;width:calc(var(--step) - 1.5px);background:var(--color-figure);transform-origin:0 50%;transform:perspective(var(--far)) rotateY(calc(var(--a)*-1deg));transition:transform .9s var(--ease)}
+.opening .leaf{animation:open 1.2s var(--ease) calc(var(--i)*50ms + 150ms) backwards}
+@keyframes open{from{transform:perspective(var(--far)) rotateY(0)}}
+/* 门牌号写在门扇上；门扇写不下时移到口子里，移过去的几个离铰链一样远 */
+.n{position:absolute;left:12px;top:14px;color:var(--color-on-figure);font-weight:var(--weight-strong);line-height:1.2}
+.lit .n{left:36px;color:var(--color-on-accent)}
+.seats{position:absolute;right:12px;top:14px;font-weight:var(--weight-strong);line-height:1.2;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.in{position:absolute;right:12px;bottom:20px;writing-mode:vertical-rl;font-size:var(--size-title);font-weight:var(--weight-strong);line-height:1.1;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;white-space:nowrap}
+.door:hover .leaf,.door:focus-visible .leaf{transform:perspective(var(--far)) rotateY(-84deg)}
+.door:hover .in,.door:focus-visible .in,.door:hover .seats,.door:focus-visible .seats{opacity:1;visibility:visible;transition-delay:.12s}
+.door:hover .n,.door:focus-visible .n{left:22px;color:var(--color-on-accent)}
+.door.lit:is(:hover,:focus-visible) .n{left:36px}
+.door:focus-visible{outline-offset:-8px;outline-color:var(--color-on-accent)}
+
+/* 最长的一行「Open Buildings」宽 6.06 个字高：窗口窄到七栏放不下时，字号跟着栏宽走，不压右栏 */
+.hero{padding-top:64px;padding-bottom:24px}
+.hero h1{grid-column:1/8;font-size:min(var(--size-display),calc((var(--step)*7 - 40px)/6.06));line-height:1;letter-spacing:-.045em;white-space:nowrap}
+.hero h1 span{display:block}
+.hero .zh{font-size:.92em;line-height:1.09;letter-spacing:-.015em;margin-left:-.043em}
+.hero .en{margin-left:-.05em}
+.hero .d{letter-spacing:-.035em;margin-left:-.025em}
+.hero .d i{font-style:normal;margin:0 .035em 0 .02em}
+.hero .d b{font-weight:inherit;margin-inline:.03em}
+.side{grid-column:8/13;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding-block:0 14px}
+.side .lead{margin-top:-1px}
+.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:var(--gutter);color:var(--color-ink-muted)}
+.facts p:nth-child(odd){grid-column:span 2;white-space:nowrap}.facts p:nth-child(even){grid-column:span 3}
+.acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:var(--gutter)}
+.acts>:first-child{grid-column:span 2}.acts>:last-child{grid-column:span 3}
+/* 看哪天：直接挂在纸上的三项，比主按钮轻一级；下面的小字说明它换的是余位 */
+.view{display:grid;grid-template-columns:subgrid}
+.view button{position:relative;display:grid;align-content:center;height:56px;padding:0 0 0 20px;font:inherit;line-height:24px;text-align:left;white-space:nowrap;color:var(--color-ink-muted);background:none;border:0;cursor:pointer;transition:color .2s}
+.view small{font-size:var(--size-meta);line-height:20px;font-weight:var(--weight-text);color:var(--color-ink-muted)}
+.view button::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--color-ink);transition:width .3s var(--ease),background-color .2s}
+.view button:hover{color:var(--color-ink)}
+.view button:hover::before{width:4px}
+.view [aria-pressed=true]{color:var(--color-ink);font-weight:var(--weight-strong)}
+.view [aria-pressed=true]::before{width:8px!important;background:var(--color-accent)}
+
+/* 控件：能操作的面是白的，左缘挂在一条铰链上；状态就是铰链的宽度 1 · 2 · 4 · 8 */
+.btn{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap;width:100%;height:56px;padding:0 20px;font:var(--weight-strong) var(--size-body)/1 inherit;font-family:inherit;color:var(--color-on-accent);background:var(--color-accent);border:0;text-decoration:none;cursor:pointer;overflow:hidden;isolation:isolate;transition:color .2s}
+.btn::before{content:"";position:absolute;inset:0;background:var(--color-ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .42s var(--ease);z-index:-1}
+.btn:hover{color:var(--color-paper)}
+.btn:hover::before{transform:none}
+.btn .arr{transition:transform .42s var(--ease)}
+.btn:hover .arr{transform:translateX(4px)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--color-surface);border:0;height:56px}
+.seg label{position:relative;display:flex;align-items:center;padding:0 12px 0 20px;font:inherit;color:var(--color-ink-muted);background:none;border:0;cursor:pointer;transition:color .2s}
+.seg label::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--color-rule);transition:width .3s var(--ease),background-color .2s}
+.seg :first-child::before{background:var(--color-ink)}
+.seg label:hover{color:var(--color-ink)}
+.seg label:hover::before{width:4px;background:var(--color-ink)}
+.seg label:has(:checked){color:var(--color-ink);font-weight:var(--weight-strong)}
+.seg label:has(:checked)::before{width:8px;background:var(--color-accent)}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.seg label:has(:focus-visible){outline:3px solid var(--color-ink);outline-offset:3px;z-index:1}
+
+/* 余位表：六场正好落在第 7—12 栏 */
+section{padding-top:176px}
+.sechead{align-items:end;margin-bottom:64px}
+.sechead h2{grid-column:1/8}
+.sechead p{grid-column:8/13}
+table{display:block;width:100%}
+thead,tbody{display:block}
+thead{position:sticky;top:0;z-index:2;background:var(--color-paper)}
+tr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter)}
+th,td{text-align:left;font-weight:400}
+tbody tr{height:92px;align-items:center;position:relative}
+tbody tr::before,tbody tr::after{content:"";position:absolute;top:0;height:1px;background:var(--color-rule)}
+tbody tr::before{left:0;width:calc(var(--step)*6 - var(--gutter))}
+tbody tr::after{left:calc(var(--step)*6);right:0;background:linear-gradient(90deg,var(--color-rule) calc(var(--step)*3 - var(--gutter)),transparent 0 calc(var(--step)*3),var(--color-rule) 0)}
+thead th{border-top:2px solid var(--color-ink);padding:14px 0 6px;font-weight:var(--weight-strong);line-height:1.4}
+thead tr+tr th{border:0;padding:0 0 14px;font-weight:400;color:var(--color-ink-muted)}
+.h1{grid-column:1/6}.h2{grid-column:6}.h3{grid-column:7/10}.h4{grid-column:10/13}
+.no,.yr{color:var(--color-ink-muted)}
+.name{grid-column:2/6;font-size:var(--size-title);line-height:1.2;letter-spacing:-.01em;font-weight:var(--weight-strong)}
+.slot{display:flex;align-items:flex-end;gap:10px;height:64px;text-decoration:none;outline-offset:6px}
+/* 小门：口子外缘一圈墨线，白口子才看得见；约满的关着，整扇退成一档灰 */
+.mini{--w:48px;position:relative;display:block;width:var(--w);height:64px;flex:none;background:var(--color-opening);box-shadow:inset 0 0 0 1px var(--color-ink),inset 2px 0 0 var(--color-figure);transition:background-color .2s,box-shadow .2s}
+.mini i{position:absolute;inset:0;background:var(--color-figure);transform-origin:0 50%;transform:perspective(calc(var(--w)*6)) rotateY(calc(var(--a,0)*-1deg));transition:transform .5s var(--ease)}
+.slot b{font-weight:400;line-height:1}
+.full .mini,.pick:has(:disabled) .mini{background:none;box-shadow:none}
+.full .mini i,.pick:has(:disabled) .mini i{background:var(--color-rule);transform:none}
+a.slot:hover .mini,.slot[aria-current=true] .mini,.pick:has(:checked) .mini,.pick:not(:has(:disabled)):hover .mini{background:var(--color-accent);box-shadow:inset 2px 0 0 var(--color-figure)}
+a.slot:hover .mini i,.slot[aria-current=true] .mini i,.pick:has(:checked) .mini i{transform:perspective(calc(var(--w)*6)) rotateY(-82deg)}
+.slot[aria-current=true] b{font-weight:var(--weight-strong)}
+.full{color:var(--color-ink-muted)}
+tr:target .name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px;text-decoration-color:var(--color-accent)}
+
+/* 预约：左 7 栏表单，右 5 栏是一张跟着填的票 */
+.book{align-items:start}
+form{grid-column:1/8}
+.f{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:var(--gutter);padding:24px 0;border-top:1px solid var(--color-rule)}
+.f:first-child{border-top:2px solid var(--color-ink)}
+.f>.k{grid-column:1/3;padding-top:14px;font-weight:var(--weight-strong);line-height:1.6}
+.f>.k small{display:block;font-size:var(--size-meta);font-weight:400;color:var(--color-ink-muted)}
+.f>.v{grid-column:3/8}
+.in-t,select{width:100%;height:56px;padding:0 20px;font:inherit;color:inherit;background:var(--color-surface);border:0;border-radius:0;box-shadow:inset 2px 0 0 var(--color-ink);appearance:none;transition:box-shadow .25s var(--ease)}
+.in-t:hover,select:hover{box-shadow:inset 4px 0 0 var(--color-ink)}
+.in-t:focus,select:focus{outline:3px solid var(--color-ink);outline-offset:3px;box-shadow:inset 8px 0 0 var(--color-accent)}
+.sel{position:relative;display:block}
+.sel::after{content:"";position:absolute;right:22px;top:21px;width:9px;height:9px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
+.days{display:grid;gap:28px;padding-top:12px}
+.day{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:var(--gutter);align-items:start;border:0}
+.day>span:first-child{grid-column:span 2;line-height:1.3}
+.day>span small{display:block;font-size:var(--size-meta);color:var(--color-ink-muted)}
+.pick{position:relative;display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:end;cursor:pointer}
+.pick .tm{grid-column:1/3;line-height:1.3}
+.pick b{font-weight:400;line-height:1}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:inherit}
+.pick:has(:disabled){cursor:default;color:var(--color-ink-muted)}
+.pick:has(:focus-visible){outline:3px solid var(--color-ink);outline-offset:6px}
+.pick:has(:checked) :is(.tm,b){font-weight:var(--weight-strong)}
+.err{display:none;margin-top:10px;color:var(--color-error);font-size:var(--size-body);line-height:1.5}
+.f[data-bad] .err{display:block}
+.f[data-bad] .in-t,.f[data-bad] select{box-shadow:inset 8px 0 0 var(--color-error)}
+.send{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:var(--gutter);padding-top:24px;border-top:1px solid var(--color-rule);align-items:center}
+.send .btn{grid-column:3/6}
+.send .note{grid-column:6/8;font-size:var(--size-meta);line-height:1.45;color:var(--color-ink-muted)}
+.result{grid-column:3/8;padding-left:28px;line-height:28px;box-shadow:inset 8px 0 0 var(--color-success)}
+.result:not(:empty){margin-top:24px}.result:empty{display:none}
+.ticket{grid-column:8/13;position:sticky;top:32px;background:var(--color-surface)}
+.fig{position:relative;height:392px;background:var(--color-accent);z-index:1;clip-path:inset(0 0 -96px 0)}
+.fig::after{content:"";position:absolute;inset:0 auto 0 0;width:8px;background:var(--color-figure)}
+/* 门牌号在门后：门开多少，号就露多少，不跟着门扇变形 */
+.fig .num{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 32px 20px;color:var(--color-on-accent);font-size:320px;font-weight:var(--weight-strong);line-height:.76;letter-spacing:-.06em}
+.fig .leaf{--far:calc(var(--step)*30);width:100%;transform:perspective(var(--far)) rotateY(calc(var(--a,0)*-1deg))}
+.fig .come{position:absolute;right:20px;top:16px;color:var(--color-on-accent);font-size:var(--size-title);font-weight:var(--weight-strong);line-height:1.2;opacity:0;transition:opacity .4s .5s}
+.done .come{opacity:1}
+.tk{position:relative;padding:72px 20px 24px;min-height:264px;display:grid;gap:20px;align-content:space-between}
+.tk .nm{font-size:var(--size-headline);line-height:1.08;letter-spacing:-.03em;font-weight:var(--weight-strong);margin-left:-.03em}
+.tk dl{display:grid;grid-template-columns:calc(var(--step)*2) calc(var(--step)*2) 1fr}
+.tk dt{font-size:var(--size-meta);color:var(--color-ink-muted)}
+
+/* 到访 */
+.about h2{grid-column:1/8}
+.about .txt{grid-column:8/13;display:grid;gap:1em}
+.about dl{grid-column:1/13;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--gutter);margin-top:72px}
+.about dl div{border-top:2px solid var(--color-ink);padding-top:14px}
+.about dt{font-weight:var(--weight-strong)}
+.about dd{color:var(--color-ink-muted);padding-right:16px}
+
+/* 页脚：门依次关上，和页顶相对 */
+footer{margin-top:200px;overflow:clip}
+.closing{height:280px;margin-top:88px;clip-path:inset(-120px 0 0 -40px)}
+.closing li{background:var(--color-accent)}
+.closing li.shut{background:var(--color-seam)}
+.closing .leaf{transition:none}
+.closing li:last-child .leaf{width:100%}
+.end{align-items:end}
+.end .big{grid-column:1/8}
+.end p:last-child{grid-column:8/13;color:var(--color-ink-muted)}
+
+/* 两栏放不下日期那一行时，改成三栏加两栏 */
+@media (max-width:1380px){.facts p:nth-child(odd){grid-column:span 3}.facts p:nth-child(even){grid-column:span 2}}
+@media (max-width:1100px){
+  .doors{height:clamp(260px,34vh,380px)}
+  .hero h1{grid-column:1/13;font-size:var(--size-display)}
+  .side{grid-column:1/13;margin-top:40px;gap:32px}
+  .sechead h2,.sechead p,.about h2,.about .txt{grid-column:1/13}
+  .sechead p,.about .txt{margin-top:20px;max-width:34em}
+  .name{grid-column:2/6}
+  .yr,.h2{display:none}
+  .h1{grid-column:1/7}
+  .name{grid-column:2/7}
+  form{grid-column:1/13}
+  /* 票收成一条，放在表单上方并吸顶：填到哪一项都看得见门在开 */
+  .ticket{grid-column:1/13;order:-1;top:0;z-index:3;margin-bottom:40px;display:grid;grid-template-columns:calc(var(--step)*3) 1fr;box-shadow:0 1px 0 var(--color-rule)}
+  .fig{height:168px;clip-path:none;overflow:hidden}.fig .num{font-size:168px;padding:0 16px 16px}.fig .come{right:16px;top:12px;font-size:var(--size-body)}
+  .tk{min-height:0;padding:20px 24px;gap:12px}
+  .lit-m .n{left:36px;color:var(--color-on-accent)}
+  .about dl{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px}
+  section{padding-top:128px}
 }
-@media (max-width: 767px) { :root { --nav-h: 56px; } }
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-padding-top: calc(var(--nav-h) + var(--space-4)); background: var(--color-paper); }
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-text);
-  font-weight: var(--weight-text);
-  font-size: var(--size-body);
-  line-height: var(--leading-body);
-  font-variant-numeric: tabular-nums;
-  line-break: strict;
-  overflow-wrap: anywhere;
+@media (max-width:1100px) and (min-width:768px){.slot{flex-direction:column;align-items:flex-start;height:auto;gap:10px}tbody tr{height:120px}td .mini{--w:calc(var(--step) - var(--gutter));height:56px}td .slot,.slot{width:100%}thead tr+tr th{font-size:var(--size-meta)}.tk .nm{font-size:44px}}
+@media (max-width:767px){
+  :root{--size-display:min(14.2cqi,96px)}
+  .top{height:60px}
+  .brand{white-space:nowrap}
+  .host{display:none}
+  .top nav a:nth-child(1){grid-column:7/9}.top nav a:nth-child(2){grid-column:9/11}.top nav a:nth-child(3){grid-column:11/13;justify-self:start}
+  .doors{height:clamp(144px,min(28vh,calc(100vh - 510px)),272px);clip-path:inset(0 0 -60px -24px)}
+  .leaf{width:calc(var(--step) - 1px)}
+  .door:hover .leaf{transform:perspective(var(--far)) rotateY(calc(var(--a)*-1deg))}
+  .door .in,.door .seats{display:none}
+  .n{left:6px;top:10px;font-size:12px}
+  /* 手机一栏只有 28px：移进口子的号改成齐右，离下一条铰链一样远 */
+  .lit-s .n{left:auto!important;right:calc(100% - var(--step) + 4px);color:var(--color-on-accent)}
+  .hero{padding-top:40px;padding-bottom:0}
+  .side{margin-top:24px;gap:24px}
+  .acts{order:1}.facts{order:2}
+  .facts p{grid-column:1/-1!important}.facts p:nth-child(even){order:1}
+  .acts{row-gap:12px}.acts>*{grid-column:1/-1!important}.view{grid-template-columns:repeat(3,1fr)}
+  .sechead{margin-bottom:40px}
+  section{padding-top:112px}
+  thead{padding-bottom:10px}
+  /* 两天之间多空一档：中间插一条 8px 的空栏 */
+  thead tr,tbody tr{grid-template-columns:repeat(3,minmax(0,1fr)) 8px repeat(3,minmax(0,1fr))}
+  .h1,.h2{display:none}.h3{grid-column:1/4}.h4{grid-column:5/8}
+  thead tr+tr th{grid-column:auto!important;font-size:12px;padding:0}thead tr+tr th:nth-child(4){grid-column:5!important}
+  tbody tr{height:auto;padding:14px 0 18px;row-gap:14px}
+  td.c3{grid-column:5}
+  tbody tr::before{width:100%}tbody tr::after{display:none}
+  .no{grid-column:1;grid-row:1}
+  .name{grid-column:2/-1;grid-row:1;font-size:var(--size-title)}
+  .slot{flex-direction:column;align-items:flex-start;height:auto;gap:9px}
+  td .mini{--w:40px;height:54px}
+  .sechead br{display:none}
+  .sechead h2 br,.about h2 br{display:inline}
+  .f,.send{grid-template-columns:1fr;row-gap:10px;padding:20px 0}
+  .f>.k,.f>.v,.send .btn,.send .note,.send .result{grid-column:1}
+  .f>.k{padding-top:0}.f>.k small{display:inline;margin-left:8px}
+  .day{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}
+  .days{gap:24px;padding-top:4px}.day>span:first-child{grid-column:1/-1}.day>span small{display:inline;margin-left:8px}
+  .ticket{grid-template-columns:calc(var(--step)*4) 1fr;margin-bottom:32px}
+  .fig{height:112px}.fig .num{font-size:88px;padding:0 10px 12px}.fig .come{right:auto;left:18px;top:12px;font-size:var(--size-meta)}
+  .tk{padding:14px 0 14px 16px;gap:8px;align-content:center}.tk .nm{font-size:var(--size-title);margin-left:0}.tk dt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tk dl{display:flex;gap:12px;font-size:15px}
+  .about dl{margin-top:48px;grid-template-columns:1fr;row-gap:28px}
+  footer{margin-top:120px}.closing{height:180px;margin-top:72px;clip-path:inset(-60px 0 0 -20px)}
+  .end .big,.end p:last-child{grid-column:1/13}.end p:last-child{margin-top:20px}
 }
-main { container-type: inline-size; --cw: calc((100cqi - 2 * var(--margin) - (var(--columns) - 1) * var(--gutter)) / var(--columns)); }
-a { color: inherit; }
-button, input, select { font: inherit; color: inherit; }
-.mono { font-family: var(--font-mono); letter-spacing: var(--tracking-meta); }
-.muted { color: var(--color-ink-muted); }
-.nw { white-space: nowrap; }
-.tag { font-size: var(--size-meta); color: var(--color-ink-muted); white-space: nowrap; }
-[hidden] { display: none !important; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-/* 12 栏网格：每条边落在栏线上 */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  column-gap: var(--gutter);
-  padding-inline: var(--margin);
-}
-
-/* ---------- 导航：编号格子落在栏线上 ---------- */
-.top {
-  position: sticky; top: 0; z-index: 10;
-  background: var(--color-paper);
-  border-bottom: var(--rule-width) solid transparent;
-  transition: border-color 160ms ease-out;
-}
-.top.scrolled { border-bottom-color: var(--color-ink); }
-.top .grid { height: var(--nav-h); align-items: start; }
-.brand, .nav a, .top-meta {
-  border-top: var(--rule-width) solid var(--color-ink);
-  padding-top: var(--space-3);
-  height: 100%;
-}
-.brand { grid-column: 1 / 4; display: flex; flex-direction: column; text-decoration: none; }
-.brand b { font-weight: var(--weight-strong); }
-.nav { grid-column: 4 / 10; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gutter); }
-.nav a {
-  display: flex; align-items: baseline; gap: var(--space-3);
-  color: var(--color-ink); text-decoration: none;
-  transition: border-color 160ms ease-out;
-}
-.nav a .n { font-size: var(--size-meta); }
-.nav a:hover .t { text-decoration: underline; text-underline-offset: 4px; }
-.nav a[aria-current="true"] {
-  border-top: var(--rule-current) solid var(--color-accent);
-  padding-top: calc(var(--space-3) - var(--rule-current) + var(--rule-width));
-}
-.nav a[aria-current="true"] .n {
-  font-size: var(--index-current); line-height: 1; color: var(--color-accent); letter-spacing: 0;
-}
-.nav a[aria-current="true"] .t { font-weight: var(--weight-strong); }
-.top-meta { grid-column: 10 / 13; display: grid; grid-template-columns: 4.5em 1fr; font-size: var(--size-meta); line-height: 1.7; align-content: start; }
-.top-meta dt { color: var(--color-ink-muted); }
-.menu-btn { display: none; }
-
-a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
-  outline: var(--rule-state) solid var(--focus); outline-offset: 3px;
-}
-
-/* ---------- 01 首屏 ---------- */
-.hero { padding-top: var(--space-8); row-gap: var(--space-5); }
-.hero h1 {
-  grid-column: 1 / 9;
-  font-family: var(--font-cjk);
-  font-weight: var(--weight-display);
-  /* muse.py fit neo-swiss --scene web --chars 4 --span 8 */
-  font-size: calc(((min(100cqi, 1440px) - 128px - 11 * 24px) / 12 * 8 + 7 * 24px) / 4);
-  line-height: var(--leading-display-cjk);
-  letter-spacing: var(--tracking-display-cjk);
-  white-space: nowrap;
-  margin-left: calc(-1 * var(--title-ink-inset));
-}
-.hero .en {
-  grid-column: 1 / 9; grid-row: 2;
-  font-family: var(--font-display); font-weight: var(--weight-strong);
-  font-size: var(--size-title); line-height: var(--leading-title);
-}
-.hero { grid-template-rows: auto auto 1fr; }
-.hero aside { grid-column: 9 / 13; grid-row: 1 / 4; align-self: start; padding-top: var(--space-4); display: flex; flex-direction: column; }
-.lead { max-width: 24em; margin-bottom: var(--space-5); }
-.facts { border-bottom: var(--rule-width) solid var(--color-ink); margin-bottom: var(--space-5); }
-.facts div {
-  display: grid; grid-template-columns: var(--meta-label-width) 1fr; gap: var(--space-3);
-  border-top: var(--rule-width) solid var(--color-ink); padding: var(--space-2) 0 var(--space-3);
-}
-.facts .times i { font-style: normal; }
-@media (min-width: 768px) and (max-width: 1100px) {
-  /* 平板的右栏只有 4 栏宽，三个时间各占一行，不让间隔点落到行首或行尾 */
-  .facts .times span { display: block; }
-  .facts .times i { display: none; }
-}
-.facts dt { font-size: var(--size-meta); color: var(--color-ink-muted); padding-top: 3px; }
-
-/* 按钮：直角、左对齐、右端箭头 */
-.btn {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
-  min-height: var(--control-height); padding: 0 var(--space-3);
-  font-weight: var(--weight-strong); text-decoration: none; cursor: pointer;
-  border: var(--control-border) solid var(--color-ink); background: transparent; color: var(--color-ink);
-  transition: background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
-}
-.btn:hover { background: var(--hover); }
-.btn.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-.btn.primary:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
-
-/* ---------- 章节头：细线 + 两位编号 + 章节名 ---------- */
-.chapter { margin-top: var(--space-9); }
-.chapter-head { align-items: start; }
-.chapter-head > * { border-top: var(--rule-width) solid var(--color-ink); padding-top: var(--space-3); }
-.chapter-head .n { grid-column: 1 / 2; font-size: var(--size-title); line-height: var(--leading-title); letter-spacing: 0; }
-.chapter-head h2 { grid-column: 2 / 9; font-size: var(--size-title); line-height: var(--leading-title); font-weight: var(--weight-strong); }
-.chapter-head p { grid-column: 9 / 13; font-size: var(--size-meta); color: var(--color-ink-muted); padding-top: calc(var(--space-3) + 10px); }
-
-/* ---------- 02 强调色面：第 1–6 栏，出血到左边 ---------- */
-.field-row { margin-top: var(--space-5); align-items: end; }
-.accent-field {
-  grid-column: 1 / 7;
-  margin-left: calc(-1 * var(--margin));
-  padding: var(--space-5) var(--space-4) var(--space-5) var(--margin);
-  background: var(--color-accent); color: var(--color-on-accent);
-  min-height: 360px;
-  display: flex; flex-direction: column; justify-content: space-between;
-}
-.accent-field .cap { font-size: var(--size-title); line-height: var(--leading-title); font-weight: var(--weight-strong); }
-.accent-field .num {
-  white-space: nowrap;
-  font-family: var(--font-display); font-weight: var(--weight-display);
-  font-size: var(--size-display); line-height: var(--leading-display); letter-spacing: var(--tracking-display);
-  margin-left: -0.04em;
-}
-.accent-field .num small { font-family: var(--font-cjk); font-size: var(--size-title); letter-spacing: 0; font-weight: var(--weight-strong); margin-left: var(--space-3); }
-.howto { grid-column: 8 / 13; }
-.howto p + p { margin-top: var(--space-3); }
-.legend { grid-column: 1 / 13; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); padding-top: var(--space-3); }
-.legend span { white-space: nowrap; }
-.sym-low { color: var(--warning); }
-.full { color: var(--color-ink-muted); }
-.txt { font-family: var(--font-text); letter-spacing: 0; }
-
-/* 场次表：没有框和竖线；行间淡线，日期组上沿组线 */
-.table-wrap { margin-top: var(--space-6); }
-table.slots { grid-column: 1 / 13; width: 100%; border-collapse: collapse; table-layout: fixed; }
-.slots col.c-n, .slots col.c-year, .slots col.c-s { width: calc(var(--cw) + var(--gutter)); }
-.slots col.c-name { width: calc(4 * (var(--cw) + var(--gutter))); }
-.slots col.c-last { width: var(--cw); }
-.slots th:last-child, .slots td.s:nth-last-child(3) { padding-right: 0; }
-.slots th, .slots td { text-align: left; font-weight: var(--weight-text); padding: 0 var(--gutter) 0 0; height: var(--row-height); vertical-align: middle; }
-.slots thead .day th { border-top: var(--rule-group) solid var(--color-ink); font-weight: var(--weight-strong); padding-top: var(--space-2); vertical-align: top; height: auto; padding-bottom: var(--space-2); }
-.slots thead .day th.blank { border-top: var(--rule-width) solid var(--color-ink); }
-.slots thead .time th { font-family: var(--font-mono); font-size: var(--size-meta); color: var(--color-ink-muted); letter-spacing: var(--tracking-meta); height: 32px; }
-.slots tbody tr { border-top: var(--rule-width) solid var(--rule); }
-.slots tbody tr:hover { background: var(--hover); }
-.slots tbody tr:last-child { border-bottom: var(--rule-width) solid var(--color-ink); }
-.slots .rn { font-family: var(--font-mono); font-size: var(--size-meta); color: var(--color-ink-muted); letter-spacing: var(--tracking-meta); }
-.slots .yr { font-family: var(--font-mono); letter-spacing: var(--tracking-meta); color: var(--color-ink-muted); }
-.slots td.s { font-family: var(--font-mono); letter-spacing: var(--tracking-meta); }
-.slots sup { font-size: var(--size-meta); margin-left: var(--space-1); }
-.notes { grid-column: 1 / 9; margin-top: var(--space-4); }
-.notes li { list-style: none; display: grid; grid-template-columns: 3em 1fr; border-top: var(--rule-width) solid var(--rule); padding: var(--space-2) 0; }
-.notes li:first-child { border-top-color: var(--color-ink); }
-.table-tag { grid-column: 9 / 13; margin-top: var(--space-4); justify-self: start; white-space: normal; }
-.m-only { display: none; }
-
-/* ---------- 03 预约表单：细线分行的三栏表 ---------- */
-.book { margin-top: var(--space-6); }
-.frow { grid-column: 1 / 13; display: grid; grid-template-columns: subgrid; border-top: var(--rule-width) solid var(--rule); padding: var(--space-4) 0; }
-.frow:first-child { border-top-color: var(--color-ink); }
-.frow > .lab { grid-column: 1 / 4; font-weight: var(--weight-strong); padding-top: 10px; }
-.frow > .ctl { grid-column: 4 / 10; }
-.frow > .note { grid-column: 10 / 13; font-size: var(--size-meta); color: var(--color-ink-muted); padding-top: 12px; }
-.frow > .note .err { display: none; color: var(--error); font-size: var(--size-body); }
-.frow.invalid > .note .hint { display: none; }
-.frow.invalid > .note .err { display: block; }
-.input, .select {
-  width: 100%; height: var(--control-height);
-  border: 0; border-bottom: var(--rule-width) solid var(--color-ink);
-  background: var(--field); border-radius: var(--radius-control);
-  padding: 0; outline: none;
-}
-.select { appearance: none; background: var(--field) no-repeat; padding-right: var(--space-6); cursor: pointer; }
-.sel-wrap { position: relative; }
-.sel-wrap::after { content: "↓"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); pointer-events: none; }
-.input:focus, .select:focus { border-bottom: var(--rule-state) solid var(--color-ink); outline: none; }
-.input:focus-visible, .select:focus-visible { outline: none; }
-.frow.invalid .input, .frow.invalid .select { border-bottom: var(--rule-state) solid var(--error); }
-/* 出错的字段被聚焦时，底线仍是 error，外面再加离字段 3px 的墨色描边，看得出焦点在哪 */
-.frow.invalid .input:focus, .frow.invalid .select:focus { outline: var(--rule-state) solid var(--focus); outline-offset: 3px; }
-
-/* 场次：两天 × 三场，单选 */
-.slotpick { border: 0; }
-.slotpick .day { display: grid; grid-template-columns: 7.5em repeat(3, minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; min-height: var(--control-height); }
-.slotpick .day + .day { border-top: var(--rule-width) solid var(--rule); }
-.slotpick .d { font-weight: var(--weight-strong); }
-.choice { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; min-height: var(--control-height); white-space: nowrap; }
-.choice input { appearance: none; width: 16px; height: 16px; border: var(--control-border) solid var(--color-ink); border-radius: 50%; display: grid; place-items: center; margin: 0; flex: none; cursor: pointer; }
-.choice input::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--color-ink); transform: scale(0); transition: transform 120ms ease-out; }
-.choice input:checked::after { transform: scale(1); }
-.choice input:checked + span { font-weight: var(--weight-strong); }
-.choice input:focus { outline: var(--rule-state) solid var(--focus); outline-offset: 3px; }
-.choice:hover span { text-decoration: underline; text-underline-offset: 4px; }
-.choice .left { font-size: var(--size-meta); color: var(--color-ink-muted); font-weight: var(--weight-text); }
-.choice .left b { font-family: var(--font-mono); font-size: var(--size-body); font-weight: var(--weight-text); color: var(--color-ink); }
-.frow.invalid .slotpick { box-shadow: inset 0 calc(-1 * var(--rule-state)) 0 var(--error); }
-
-.submit-row > .ctl { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
-.submit-row .btn { min-width: 16em; }
-
-/* 完成：原位替换表单，回显所填 */
-.done { margin-top: var(--space-6); }
-#done:focus { outline: none; } /* 完成区由上沿的组线标出；焦点移到这里只为读屏，不画浏览器默认框 */
-.done .say { grid-column: 1 / 13; display: grid; grid-template-columns: subgrid; border-top: var(--rule-group) solid var(--color-ink); padding-top: var(--space-4); }
-.done .say .sym { grid-column: 1 / 4; color: var(--info); font-weight: var(--weight-strong); }
-.done .say p { grid-column: 4 / 10; }
-.done dl { grid-column: 4 / 10; margin-top: var(--space-4); }
-.done dl div { display: grid; grid-template-columns: 6em 1fr; border-top: var(--rule-width) solid var(--rule); padding: var(--space-2) 0; }
-.done dt { color: var(--color-ink-muted); }
-.done .again { grid-column: 4 / 10; margin-top: var(--space-5); justify-self: start; min-width: 16em; }
-
-/* ---------- 页脚 ---------- */
-.foot { margin-top: var(--space-9); padding-bottom: var(--space-7); font-size: var(--size-meta); }
-.foot > * { border-top: var(--rule-width) solid var(--color-ink); padding-top: var(--space-3); }
-.foot .b { grid-column: 1 / 4; font-size: var(--size-body); font-weight: var(--weight-strong); }
-.foot dl { grid-column: 4 / 10; display: grid; grid-template-columns: 4.5em 1fr; }
-.foot dt { color: var(--color-ink-muted); }
-.foot .fic { grid-column: 10 / 13; color: var(--color-ink-muted); }
-
-/* ---------- 平板 768–1100：栏位不变，右栏 4 栏 ---------- */
-@media (max-width: 1100px) {
-  .nav { grid-column: 4 / 13; }
-  .nav a { gap: var(--space-2); }
-  .top-meta { display: none; }
-  .howto { grid-column: 7 / 13; }
-  .frow > .ctl { grid-column: 4 / 13; }
-  .frow > .note { grid-column: 4 / 13; padding-top: var(--space-2); }
-  .slots th, .slots td { padding-right: var(--space-2); }
-  /* 768 宽时最后一栏只有约 31px，放不下等宽的「15:30」：建筑名一栏让出一个 gutter 给最后一栏 */
-  .slots col.c-name { width: calc(4 * (var(--cw) + var(--gutter)) - var(--gutter)); }
-  .slots col.c-last { width: calc(var(--cw) + var(--gutter)); }
-  .facts div { grid-template-columns: 1fr; gap: 0; }
-  .chapter-head .n { grid-column: 1 / 3; }
-  .chapter-head h2 { grid-column: 3 / 9; }
-  .accent-field .num small { display: block; margin: var(--space-2) 0 0; }
-}
-
-/* ---------- 手机：4 栏 ---------- */
-@media (max-width: 767px) {
-  .top .grid { height: var(--nav-h); align-items: stretch; }
-  .brand { grid-column: 1 / 3; padding-top: var(--space-2); flex-direction: row; align-items: baseline; gap: var(--space-2); }
-  .brand .tag { display: none; }
-  .top-meta { display: none; }
-  .menu-btn {
-    display: flex; grid-column: 3 / 5; justify-content: space-between; align-items: baseline;
-    border: 0; border-top: var(--rule-current) solid var(--color-accent); background: transparent;
-    padding-top: calc(var(--space-2) - var(--rule-current) + var(--rule-width)); cursor: pointer; font-weight: var(--weight-strong);
-  }
-  .menu-btn .n { font-weight: var(--weight-text); } /* 17px 的编号不够大字，留在墨里；当前位置由上沿的红线表示 */
-  .top.open .menu-btn { border-top: var(--rule-width) solid var(--color-ink); padding-top: var(--space-2); }
-  .top.open .menu-btn .arrow { transform: rotate(180deg); }
-  .nav { display: none; }
-  .top.open .nav {
-    display: block; position: absolute; left: 0; right: 0; top: var(--nav-h);
-    background: var(--surface); padding: 0 var(--margin) var(--space-4); border-bottom: var(--rule-width) solid var(--color-ink);
-  }
-  .top.open .nav a { height: auto; min-height: var(--control-height); padding: var(--space-3) 0; border-top: var(--rule-width) solid var(--rule); }
-  .top.open .nav a:first-child { border-top-color: var(--color-ink); }
-  .top.open .nav a { padding-inline: var(--space-2); }
-  .top.open .nav a:focus-visible { outline-offset: -2px; } /* 描边收进项内，不压到下一项的上沿线；项内左右留 8px，描边不压字 */
-  .top.open .nav a[aria-current="true"] { border-top: var(--rule-current) solid var(--color-accent); padding-top: calc(var(--space-3) - var(--rule-current) + var(--rule-width)); }
-  .top.open .nav a[aria-current="true"] .n { font-size: var(--size-title); color: var(--color-ink); }
-
-  .hero { padding-top: var(--space-6); padding-bottom: var(--space-7); row-gap: var(--space-3); }
-  .hero h1 { grid-column: 1 / 5; font-size: min(calc((100cqi - 48px) / 4), 104px); }
-  .hero .en { grid-column: 1 / 5; }
-  .hero { grid-template-rows: none; }
-  .hero aside { grid-column: 1 / 5; grid-row: auto; padding-top: var(--space-3); }
-  /* 手机首屏先给主按钮：375 × 667 也看得到 */
-  .hero aside .btn { order: 1; margin-bottom: var(--space-5); }
-  .hero aside .facts { order: 2; }
-  .lead { margin-bottom: var(--space-4); }
-  .facts { margin-bottom: var(--space-4); }
-
-  .chapter { margin-top: var(--space-8); }
-  .chapter-head .n { grid-column: 1 / 2; }
-  .chapter-head h2 { grid-column: 2 / 5; }
-  .chapter-head p { grid-column: 1 / 5; border-top: 0; padding-top: var(--space-2); }
-
-  .accent-field { grid-column: 1 / 5; margin-right: calc(-1 * var(--margin)); padding: var(--space-4) var(--margin); min-height: 240px; }
-  .accent-field .num { font-size: min(calc((100cqi - 48px) / 4), 104px); } /* 和手机标题同一字号，不比它大 */
-  .howto { grid-column: 1 / 5; margin-top: var(--space-5); }
-
-  table.slots, .slots thead, .slots tbody, .slots tr, .slots th, .slots td { display: block; }
-  .slots colgroup, .slots thead { display: none; }
-  table.slots { grid-column: 1 / 5; }
-  .slots tbody tr { display: grid; grid-template-columns: 2.5em 1fr auto; padding: var(--space-3) 0; column-gap: var(--space-2); }
-  .slots tbody tr:hover { background: transparent; }
-  .slots td, .slots th { height: auto; padding: 0; }
-  /* 时间只在第一天上方写一次，第二天的数字落在同一列下 */
-  .slots td.mday + td.mday .tm { display: none; }
-  .slots td.rn { grid-column: 1; }
-  .slots td.nm { grid-column: 2; font-weight: var(--weight-strong); }
-  .slots td.yr { grid-column: 3; text-align: right; }
-  .slots td.s { display: none; }
-  .slots td.mday { display: grid; grid-column: 2 / 4; grid-template-columns: 3.5em repeat(3, minmax(0, 1fr)); font-family: var(--font-mono); letter-spacing: var(--tracking-meta); margin-top: var(--space-2); }
-  .slots td.mday .dl { color: var(--color-ink-muted); font-size: var(--size-meta); align-self: end; }
-  .slots td.mday > span:not(.dl) { display: flex; flex-direction: column; position: relative; }
-  .slots td.mday .tm { font-size: var(--size-meta); color: var(--color-ink-muted); }
-  .m-only { display: grid; }
-  .notes { grid-column: 1 / 5; }
-  .legend { grid-column: 1 / 5; }
-  .table-tag { grid-column: 1 / 5; }
-
-  .frow { grid-column: 1 / 5; padding: var(--space-3) 0; row-gap: var(--space-2); }
-  .frow > .lab, .frow > .ctl, .frow > .note { grid-column: 1 / 5; padding-top: 0; }
-  .slotpick .day { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-3); padding: var(--space-2) 0; }
-  .slotpick .d { grid-column: 1 / 4; }
-  .choice { flex-wrap: wrap; column-gap: var(--space-2); row-gap: 0; white-space: normal; align-content: center; }
-  .choice .left { white-space: nowrap; flex-basis: 100%; padding-left: var(--space-4); } /* 名额一律换到第二行，和时间对齐 */
-  .submit-row .btn { width: 100%; min-width: 0; }
-  .done .say, .done dl, .done .again { grid-column: 1 / 5; }
-  .done .say .sym, .done .say p { grid-column: 1 / 5; }
-  .done .again { width: 100%; }
-
-  .foot .b, .foot dl, .foot .fic { grid-column: 1 / 5; }
-  .foot dl, .foot .fic { border-top: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
-}
+@media (max-width:340px){.lit-s .n{right:calc(100% - var(--step) + 2px);letter-spacing:-.04em}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header class="top" id="top">
-  <div class="grid">
-    <a class="brand" href="#overview"><b>开放建筑</b><span class="tag">2027.10.16—10.17</span></a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span><span class="n mono">01</span> <span class="cur">概览</span></span><span class="arrow" aria-hidden="true">↓</span><span class="sr">目录</span></button>
-    <nav class="nav" id="nav" aria-label="页内目录">
-      <a href="#overview" aria-current="true"><span class="n mono">01</span><span class="t">概览</span></a>
-      <a href="#buildings"><span class="n mono">02</span><span class="t">建筑与场次</span></a>
-      <a href="#booking"><span class="n mono">03</span><span class="t">预约导览</span></a>
-    </nav>
-    <dl class="top-meta">
-      <dt>地点</dt><dd>东岸片区</dd>
-      <dt>主办</dt><dd>东岸城市档案馆</dd>
-    </dl>
-  </div>
+<div class="page">
+<header class="top grid wrap">
+  <a class="brand" href="#top" id="top">开放建筑 2027</a>
+  <nav aria-label="页内"><a href="#list">建筑</a><a href="#book">预约</a><a href="#about">到访</a></nav>
+  <span class="host">东岸城市档案馆</span>
 </header>
-
 <main>
-  <section id="overview" aria-labelledby="t-overview">
-    <div class="grid hero">
-      <h1 id="t-overview">开放建筑</h1>
-      <p class="en">Open Buildings 2027</p>
-      <aside>
-        <p class="lead">东岸片区 12 座建筑在两天里免费开放。每座每天三场导览，每场限 20&nbsp;人，需要预约。</p>
-        <dl class="facts">
-          <div><dt>日期</dt><dd><span class="nw">2027.10.16—10.17</span><br>周六、周日</dd></div>
-          <div><dt>导览</dt><dd class="mono times"><span>10:00</span><i> · </i><span>13:30</span><i> · </i><span>15:30</span></dd></div>
-          <div><dt>费用</dt><dd class="nw">免费，需预约导览</dd></div>
-        </dl>
-        <a class="btn primary" href="#booking">预约导览<span aria-hidden="true">→</span></a>
-      </aside>
+<div class="opening">
+  <ol class="doors" aria-label="十二座建筑和余下的名额">
+    <li style="--i:0"><a class="door" href="#b1" style="--a:27.9;--r:0.042" aria-label="1 码头仓库，两天还剩 5 个名额"><span class="in" aria-hidden="true">码头仓库</span><span class="leaf" aria-hidden="true"></span><span class="n" aria-hidden="true">1</span><span class="seats" aria-hidden="true">余 5</span></a></li>
+    <li style="--i:1"><a class="door" href="#b2" style="--a:31.6;--r:0.067" aria-label="2 电报大楼，两天还剩 8 个名额"><span class="in" aria-hidden="true">电报大楼</span><span class="leaf" aria-hidden="true"></span><span class="n" aria-hidden="true">2</span><span class="seats" aria-hidden="true">余 8</span></a></li>
+    <li style="--i:2"><a class="door" href="#b3" style="--a:40.8;--r:0.150" aria-label="3 第一水厂滤池，两天还剩 18 个名额"><span class="in" aria-hidden="true">第一水厂滤池</span><span class="leaf" aria-hidden="true"></span><span class="n" aria-hidden="true">3</span><span class="seats" aria-hidden="true">余 18</span></a></li>
+    <li style="--i:3"><a class="door" href="#b4" style="--a:46.5;--r:0.217" aria-label="4 纺织厂锯齿厂房，两天还剩 26 个名额"><span class="in" aria-hidden="true">纺织厂锯齿厂房</span><span class="leaf" aria-hidden="true"></span><span class="n" aria-hidden="true">4</span><span class="seats" aria-hidden="true">余 26</span></a></li>
+    <li style="--i:4"><a class="door" href="#b5" style="--a:52;--r:0.292" aria-label="5 工人新村 3 号楼，两天还剩 35 个名额"><span class="in" aria-hidden="true">工人新村 3 号楼</span><span class="leaf" aria-hidden="true"></span><span class="n" aria-hidden="true">5</span><span class="seats" aria-hidden="true">余 35</span></a></li>
+    <li style="--i:5"><a class="door" href="#b6" style="--a:57.5;--r:0.375" aria-label="6 东岸邮局，两天还剩 45 个名额"><span class="in" aria-hidden="true">东岸邮局</span><span class="leaf" aria-hidden="true"></span><span class="n" aria-hidden="true">6</span><span class="seats" aria-hidden="true">余 45</span></a></li>
+    <li style="--i:6"><a class="door lit-s" href="#b7" style="--a:63;--r:0.467" aria-label="7 粮仓筒仓，两天还剩 56 个名额"><span class="in" aria-hidden="true">粮仓筒仓</span><span class="leaf" aria-hidden="true"></span><span class="n" aria-hidden="true">7</span><span class="seats" aria-hidden="true">余 56</span></a></li>
+    <li style="--i:7"><a class="door lit-m lit-s" href="#b8" style="--a:69;--r:0.575" aria-label="8 港务大楼，两天还剩 69 个名额"><span class="in" aria-hidden="true">港务大楼</span><span class="leaf" aria-hidden="true"></span><span class="n" aria-hidden="true">8</span><span class="seats" aria-hidden="true">余 69</span></a></li>
+    <li style="--i:8"><a class="door lit-m lit-s" href="#b9" style="--a:74.2;--r:0.675" aria-label="9 少年宫，两天还剩 81 个名额"><span class="in" aria-hidden="true">少年宫</span><span class="leaf" aria-hidden="true"></span><span class="n" aria-hidden="true">9</span><span class="seats" aria-hidden="true">余 81</span></a></li>
+    <li style="--i:9"><a class="door lit lit-m lit-s" href="#b10" style="--a:79.2;--r:0.775" aria-label="10 轮渡站，两天还剩 93 个名额"><span class="in" aria-hidden="true">轮渡站</span><span class="leaf" aria-hidden="true"></span><span class="n" aria-hidden="true">10</span><span class="seats" aria-hidden="true">余 93</span></a></li>
+    <li style="--i:10"><a class="door lit lit-m lit-s" href="#b11" style="--a:84;--r:0.875" aria-label="11 东岸图书馆，两天还剩 105 个名额"><span class="in" aria-hidden="true">东岸图书馆</span><span class="leaf" aria-hidden="true"></span><span class="n" aria-hidden="true">11</span><span class="seats" aria-hidden="true">余 105</span></a></li>
+    <li style="--i:11"><a class="door lit lit-m lit-s" href="#b12" style="--a:88.8;--r:0.975" aria-label="12 城市档案馆新馆，两天还剩 117 个名额"><span class="in" aria-hidden="true">城市档案馆新馆</span><span class="leaf" aria-hidden="true"></span><span class="n" aria-hidden="true">12</span><span class="seats" aria-hidden="true">余 117</span></a></li>
+  </ol>
+  <div class="hero grid wrap">
+    <h1><span class="zh">开放建筑</span><span class="en" lang="en">Open Buildings</span><span class="d">10<i>.</i>16<b>—</b>17</span></h1>
+    <div class="side">
+      <p class="lead">东岸片区十二座建筑，两天全部开门。<br>每扇门是一座，开得越大，余位越多。</p>
+      <div class="facts"><p>2027 年 10 月 16、17 日</p><p>免费，导览需预约</p><p>10:00　13:30　15:30</p><p>每场限 20 人</p></div>
+      <div class="acts"><a class="btn" href="#book">预约导览<svg class="arr" width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M0 7h18M12.5 1l6 6-6 6"/></svg></a><div class="view" role="group" aria-label="看哪天的余位"><button type="button" aria-pressed="true">两天<small>余 658</small></button><button type="button" aria-pressed="false">周六<small>余 321</small></button><button type="button" aria-pressed="false">周日<small>余 337</small></button></div></div>
     </div>
-  </section>
+  </div>
+</div>
 
-  <section id="buildings" class="chapter" aria-labelledby="t-buildings">
-    <div class="grid chapter-head">
-      <span class="n mono">02</span>
-      <h2 id="t-buildings">建筑与场次</h2>
-      <p>每座每天三场，每场限 20 人</p>
-    </div>
-    <div class="grid field-row">
-      <div class="accent-field">
-        <p class="cap">两天里一共</p>
-        <p class="num">72<small>场导览</small></p>
-      </div>
-      <div class="howto">
-        <p>12 座建筑 × 2 天 × 3 场。下表的数字是每一场还剩几个名额；名额约满的那一场写「满」，在预约表里选它会提示换一场。</p>
-      </div>
-    </div>
-    <div class="grid table-wrap">
-      <table class="slots" id="slots">
-        <caption class="sr">12 座建筑在两天六场导览中各自剩余的名额（示例数据）</caption>
-        <colgroup><col class="c-n"><col class="c-name"><col class="c-year"><col class="c-s"><col class="c-s"><col class="c-s"><col class="c-s"><col class="c-s"><col class="c-last"></colgroup>
-        <thead>
-          <tr class="day"><th class="blank" scope="col"><span class="sr">编号</span></th><th class="blank" scope="col">建筑</th><th class="blank" scope="col">建成</th><th colspan="3" scope="colgroup">10.16 周六</th><th colspan="3" scope="colgroup">10.17 周日</th></tr>
-          <tr class="time"><th></th><th></th><th></th><th scope="col">10:00</th><th scope="col">13:30</th><th scope="col">15:30</th><th scope="col">10:00</th><th scope="col">13:30</th><th scope="col">15:30</th></tr>
-        </thead>
-        <tbody id="slot-rows"></tbody>
-      </table>
-      <p class="legend" aria-label="图例"><span>数字：剩余名额</span><span><span class="sym-low">○</span> 不足 5 个</span><span><span class="full">满</span> 已约满</span></p>
-      <ol class="notes" aria-label="脚注">
-        <li id="fn1"><span>※1</span><span>码头仓库二层楼板正在加固，导览只走一层。</span></li>
-        <li id="fn2"><span>※2</span><span>水厂滤池要下到池底，穿平底鞋。</span></li>
-      </ol>
-      <span class="tag table-tag">示例：建筑名、建成年份、剩余名额和脚注</span>
-    </div>
-  </section>
+<section id="list" class="wrap">
+  <div class="grid sechead"><h2 class="big">十二座建筑，<br>七十二场导览</h2><p>数字是余下的名额，关着的灰门是约满。点一扇门，预约那一场。<br><span class="muted">建筑名、年份和名额均为示例。</span></p></div>
+  <table role="table">
+    <caption class="vh">每座建筑六场导览的余下名额</caption>
+    <thead role="rowgroup">
+      <tr role="row"><th role="columnheader" class="h1" scope="col">建筑</th><th role="columnheader" class="h2" scope="col">建成</th><th role="columnheader" class="h3" scope="colgroup">10.16 周六</th><th role="columnheader" class="h4" scope="colgroup">10.17 周日</th></tr>
+      <tr role="row"><th role="columnheader" scope="col" style="grid-column:7">10:00</th><th role="columnheader" scope="col">13:30</th><th role="columnheader" scope="col">15:30</th><th role="columnheader" scope="col">10:00</th><th role="columnheader" scope="col">13:30</th><th role="columnheader" scope="col">15:30</th></tr>
+    </thead>
+    <tbody role="rowgroup">
+      <tr role="row" id="b1">
+        <td role="cell" class="no">1</td><th role="rowheader" scope="row" class="name">码头仓库</th><td role="cell" class="yr">1931</td>
+        <td role="cell" class="c0"><span class="slot full"><span class="mini" style="--a:0" aria-hidden="true"><i></i></span><b>满</b></span></td><td role="cell" class="c1"><span class="slot full"><span class="mini" style="--a:0" aria-hidden="true"><i></i></span><b>满</b></span></td><td role="cell" class="c2"><span class="slot full"><span class="mini" style="--a:0" aria-hidden="true"><i></i></span><b>满</b></span></td><td role="cell" class="c3"><a class="slot" href="#book" data-b="0" data-s="3" aria-label="码头仓库，10.17 周日 10:00，余 2 个，预约这一场"><span class="mini" style="--a:35.7" aria-hidden="true"><i></i></span><b>2</b></a></td><td role="cell" class="c4"><span class="slot full"><span class="mini" style="--a:0" aria-hidden="true"><i></i></span><b>满</b></span></td><td role="cell" class="c5"><a class="slot" href="#book" data-b="0" data-s="5" aria-label="码头仓库，10.17 周日 15:30，余 3 个，预约这一场"><span class="mini" style="--a:40.8" aria-hidden="true"><i></i></span><b>3</b></a></td>
+      </tr>
+      <tr role="row" id="b2">
+        <td role="cell" class="no">2</td><th role="rowheader" scope="row" class="name">电报大楼</th><td role="cell" class="yr">1928</td>
+        <td role="cell" class="c0"><span class="slot full"><span class="mini" style="--a:0" aria-hidden="true"><i></i></span><b>满</b></span></td><td role="cell" class="c1"><a class="slot" href="#book" data-b="1" data-s="1" aria-label="电报大楼，10.16 周六 13:30，余 1 个，预约这一场"><span class="mini" style="--a:29.2" aria-hidden="true"><i></i></span><b>1</b></a></td><td role="cell" class="c2"><span class="slot full"><span class="mini" style="--a:0" aria-hidden="true"><i></i></span><b>满</b></span></td><td role="cell" class="c3"><a class="slot" href="#book" data-b="1" data-s="3" aria-label="电报大楼，10.17 周日 10:00，余 4 个，预约这一场"><span class="mini" style="--a:45.1" aria-hidden="true"><i></i></span><b>4</b></a></td><td role="cell" class="c4"><a class="slot" href="#book" data-b="1" data-s="4" aria-label="电报大楼，10.17 周日 13:30，余 3 个，预约这一场"><span class="mini" style="--a:40.8" aria-hidden="true"><i></i></span><b>3</b></a></td><td role="cell" class="c5"><span class="slot full"><span class="mini" style="--a:0" aria-hidden="true"><i></i></span><b>满</b></span></td>
+      </tr>
+      <tr role="row" id="b3">
+        <td role="cell" class="no">3</td><th role="rowheader" scope="row" class="name">第一水厂滤池</th><td role="cell" class="yr">1936</td>
+        <td role="cell" class="c0"><span class="slot full"><span class="mini" style="--a:0" aria-hidden="true"><i></i></span><b>满</b></span></td><td role="cell" class="c1"><a class="slot" href="#book" data-b="2" data-s="1" aria-label="第一水厂滤池，10.16 周六 13:30，余 3 个，预约这一场"><span class="mini" style="--a:40.8" aria-hidden="true"><i></i></span><b>3</b></a></td><td role="cell" class="c2"><a class="slot" href="#book" data-b="2" data-s="2" aria-label="第一水厂滤池，10.16 周六 15:30，余 5 个，预约这一场"><span class="mini" style="--a:49" aria-hidden="true"><i></i></span><b>5</b></a></td><td role="cell" class="c3"><span class="slot full"><span class="mini" style="--a:0" aria-hidden="true"><i></i></span><b>满</b></span></td><td role="cell" class="c4"><a class="slot" href="#book" data-b="2" data-s="4" aria-label="第一水厂滤池，10.17 周日 13:30，余 4 个，预约这一场"><span class="mini" style="--a:45.1" aria-hidden="true"><i></i></span><b>4</b></a></td><td role="cell" class="c5"><a class="slot" href="#book" data-b="2" data-s="5" aria-label="第一水厂滤池，10.17 周日 15:30，余 6 个，预约这一场"><span class="mini" style="--a:52.6" aria-hidden="true"><i></i></span><b>6</b></a></td>
+      </tr>
+      <tr role="row" id="b4">
+        <td role="cell" class="no">4</td><th role="rowheader" scope="row" class="name">纺织厂锯齿厂房</th><td role="cell" class="yr">1952</td>
+        <td role="cell" class="c0"><a class="slot" href="#book" data-b="3" data-s="0" aria-label="纺织厂锯齿厂房，10.16 周六 10:00，余 4 个，预约这一场"><span class="mini" style="--a:45.1" aria-hidden="true"><i></i></span><b>4</b></a></td><td role="cell" class="c1"><span class="slot full"><span class="mini" style="--a:0" aria-hidden="true"><i></i></span><b>满</b></span></td><td role="cell" class="c2"><a class="slot" href="#book" data-b="3" data-s="2" aria-label="纺织厂锯齿厂房，10.16 周六 15:30，余 6 个，预约这一场"><span class="mini" style="--a:52.6" aria-hidden="true"><i></i></span><b>6</b></a></td><td role="cell" class="c3"><a class="slot" href="#book" data-b="3" data-s="3" aria-label="纺织厂锯齿厂房，10.17 周日 10:00，余 5 个，预约这一场"><span class="mini" style="--a:49" aria-hidden="true"><i></i></span><b>5</b></a></td><td role="cell" class="c4"><a class="slot" href="#book" data-b="3" data-s="4" aria-label="纺织厂锯齿厂房，10.17 周日 13:30，余 7 个，预约这一场"><span class="mini" style="--a:55.9" aria-hidden="true"><i></i></span><b>7</b></a></td><td role="cell" class="c5"><a class="slot" href="#book" data-b="3" data-s="5" aria-label="纺织厂锯齿厂房，10.17 周日 15:30，余 4 个，预约这一场"><span class="mini" style="--a:45.1" aria-hidden="true"><i></i></span><b>4</b></a></td>
+      </tr>
+      <tr role="row" id="b5">
+        <td role="cell" class="no">5</td><th role="rowheader" scope="row" class="name">工人新村 3 号楼</th><td role="cell" class="yr">1953</td>
+        <td role="cell" class="c0"><a class="slot" href="#book" data-b="4" data-s="0" aria-label="工人新村 3 号楼，10.16 周六 10:00，余 6 个，预约这一场"><span class="mini" style="--a:52.6" aria-hidden="true"><i></i></span><b>6</b></a></td><td role="cell" class="c1"><a class="slot" href="#book" data-b="4" data-s="1" aria-label="工人新村 3 号楼，10.16 周六 13:30，余 8 个，预约这一场"><span class="mini" style="--a:59.1" aria-hidden="true"><i></i></span><b>8</b></a></td><td role="cell" class="c2"><a class="slot" href="#book" data-b="4" data-s="2" aria-label="工人新村 3 号楼，10.16 周六 15:30，余 3 个，预约这一场"><span class="mini" style="--a:40.8" aria-hidden="true"><i></i></span><b>3</b></a></td><td role="cell" class="c3"><a class="slot" href="#book" data-b="4" data-s="3" aria-label="工人新村 3 号楼，10.17 周日 10:00，余 7 个，预约这一场"><span class="mini" style="--a:55.9" aria-hidden="true"><i></i></span><b>7</b></a></td><td role="cell" class="c4"><a class="slot" href="#book" data-b="4" data-s="4" aria-label="工人新村 3 号楼，10.17 周日 13:30，余 5 个，预约这一场"><span class="mini" style="--a:49" aria-hidden="true"><i></i></span><b>5</b></a></td><td role="cell" class="c5"><a class="slot" href="#book" data-b="4" data-s="5" aria-label="工人新村 3 号楼，10.17 周日 15:30，余 6 个，预约这一场"><span class="mini" style="--a:52.6" aria-hidden="true"><i></i></span><b>6</b></a></td>
+      </tr>
+      <tr role="row" id="b6">
+        <td role="cell" class="no">6</td><th role="rowheader" scope="row" class="name">东岸邮局</th><td role="cell" class="yr">1934</td>
+        <td role="cell" class="c0"><a class="slot" href="#book" data-b="5" data-s="0" aria-label="东岸邮局，10.16 周六 10:00，余 7 个，预约这一场"><span class="mini" style="--a:55.9" aria-hidden="true"><i></i></span><b>7</b></a></td><td role="cell" class="c1"><a class="slot" href="#book" data-b="5" data-s="1" aria-label="东岸邮局，10.16 周六 13:30，余 9 个，预约这一场"><span class="mini" style="--a:62" aria-hidden="true"><i></i></span><b>9</b></a></td><td role="cell" class="c2"><a class="slot" href="#book" data-b="5" data-s="2" aria-label="东岸邮局，10.16 周六 15:30，余 5 个，预约这一场"><span class="mini" style="--a:49" aria-hidden="true"><i></i></span><b>5</b></a></td><td role="cell" class="c3"><a class="slot" href="#book" data-b="5" data-s="3" aria-label="东岸邮局，10.17 周日 10:00，余 10 个，预约这一场"><span class="mini" style="--a:64.9" aria-hidden="true"><i></i></span><b>10</b></a></td><td role="cell" class="c4"><a class="slot" href="#book" data-b="5" data-s="4" aria-label="东岸邮局，10.17 周日 13:30，余 6 个，预约这一场"><span class="mini" style="--a:52.6" aria-hidden="true"><i></i></span><b>6</b></a></td><td role="cell" class="c5"><a class="slot" href="#book" data-b="5" data-s="5" aria-label="东岸邮局，10.17 周日 15:30，余 8 个，预约这一场"><span class="mini" style="--a:59.1" aria-hidden="true"><i></i></span><b>8</b></a></td>
+      </tr>
+      <tr role="row" id="b7">
+        <td role="cell" class="no">7</td><th role="rowheader" scope="row" class="name">粮仓筒仓</th><td role="cell" class="yr">1962</td>
+        <td role="cell" class="c0"><a class="slot" href="#book" data-b="6" data-s="0" aria-label="粮仓筒仓，10.16 周六 10:00，余 9 个，预约这一场"><span class="mini" style="--a:62" aria-hidden="true"><i></i></span><b>9</b></a></td><td role="cell" class="c1"><a class="slot" href="#book" data-b="6" data-s="1" aria-label="粮仓筒仓，10.16 周六 13:30，余 12 个，预约这一场"><span class="mini" style="--a:70.3" aria-hidden="true"><i></i></span><b>12</b></a></td><td role="cell" class="c2"><a class="slot" href="#book" data-b="6" data-s="2" aria-label="粮仓筒仓，10.16 周六 15:30，余 8 个，预约这一场"><span class="mini" style="--a:59.1" aria-hidden="true"><i></i></span><b>8</b></a></td><td role="cell" class="c3"><a class="slot" href="#book" data-b="6" data-s="3" aria-label="粮仓筒仓，10.17 周日 10:00，余 7 个，预约这一场"><span class="mini" style="--a:55.9" aria-hidden="true"><i></i></span><b>7</b></a></td><td role="cell" class="c4"><a class="slot" href="#book" data-b="6" data-s="4" aria-label="粮仓筒仓，10.17 周日 13:30，余 11 个，预约这一场"><span class="mini" style="--a:67.6" aria-hidden="true"><i></i></span><b>11</b></a></td><td role="cell" class="c5"><a class="slot" href="#book" data-b="6" data-s="5" aria-label="粮仓筒仓，10.17 周日 15:30，余 9 个，预约这一场"><span class="mini" style="--a:62" aria-hidden="true"><i></i></span><b>9</b></a></td>
+      </tr>
+      <tr role="row" id="b8">
+        <td role="cell" class="no">8</td><th role="rowheader" scope="row" class="name">港务大楼</th><td role="cell" class="yr">1979</td>
+        <td role="cell" class="c0"><a class="slot" href="#book" data-b="7" data-s="0" aria-label="港务大楼，10.16 周六 10:00，余 12 个，预约这一场"><span class="mini" style="--a:70.3" aria-hidden="true"><i></i></span><b>12</b></a></td><td role="cell" class="c1"><a class="slot" href="#book" data-b="7" data-s="1" aria-label="港务大楼，10.16 周六 13:30，余 10 个，预约这一场"><span class="mini" style="--a:64.9" aria-hidden="true"><i></i></span><b>10</b></a></td><td role="cell" class="c2"><a class="slot" href="#book" data-b="7" data-s="2" aria-label="港务大楼，10.16 周六 15:30，余 14 个，预约这一场"><span class="mini" style="--a:75.4" aria-hidden="true"><i></i></span><b>14</b></a></td><td role="cell" class="c3"><a class="slot" href="#book" data-b="7" data-s="3" aria-label="港务大楼，10.17 周日 10:00，余 9 个，预约这一场"><span class="mini" style="--a:62" aria-hidden="true"><i></i></span><b>9</b></a></td><td role="cell" class="c4"><a class="slot" href="#book" data-b="7" data-s="4" aria-label="港务大楼，10.17 周日 13:30，余 13 个，预约这一场"><span class="mini" style="--a:72.9" aria-hidden="true"><i></i></span><b>13</b></a></td><td role="cell" class="c5"><a class="slot" href="#book" data-b="7" data-s="5" aria-label="港务大楼，10.17 周日 15:30，余 11 个，预约这一场"><span class="mini" style="--a:67.6" aria-hidden="true"><i></i></span><b>11</b></a></td>
+      </tr>
+      <tr role="row" id="b9">
+        <td role="cell" class="no">9</td><th role="rowheader" scope="row" class="name">少年宫</th><td role="cell" class="yr">1958</td>
+        <td role="cell" class="c0"><a class="slot" href="#book" data-b="8" data-s="0" aria-label="少年宫，10.16 周六 10:00，余 13 个，预约这一场"><span class="mini" style="--a:72.9" aria-hidden="true"><i></i></span><b>13</b></a></td><td role="cell" class="c1"><a class="slot" href="#book" data-b="8" data-s="1" aria-label="少年宫，10.16 周六 13:30，余 15 个，预约这一场"><span class="mini" style="--a:77.9" aria-hidden="true"><i></i></span><b>15</b></a></td><td role="cell" class="c2"><a class="slot" href="#book" data-b="8" data-s="2" aria-label="少年宫，10.16 周六 15:30，余 11 个，预约这一场"><span class="mini" style="--a:67.6" aria-hidden="true"><i></i></span><b>11</b></a></td><td role="cell" class="c3"><a class="slot" href="#book" data-b="8" data-s="3" aria-label="少年宫，10.17 周日 10:00，余 16 个，预约这一场"><span class="mini" style="--a:80.4" aria-hidden="true"><i></i></span><b>16</b></a></td><td role="cell" class="c4"><a class="slot" href="#book" data-b="8" data-s="4" aria-label="少年宫，10.17 周日 13:30，余 12 个，预约这一场"><span class="mini" style="--a:70.3" aria-hidden="true"><i></i></span><b>12</b></a></td><td role="cell" class="c5"><a class="slot" href="#book" data-b="8" data-s="5" aria-label="少年宫，10.17 周日 15:30，余 14 个，预约这一场"><span class="mini" style="--a:75.4" aria-hidden="true"><i></i></span><b>14</b></a></td>
+      </tr>
+      <tr role="row" id="b10">
+        <td role="cell" class="no">10</td><th role="rowheader" scope="row" class="name">轮渡站</th><td role="cell" class="yr">1985</td>
+        <td role="cell" class="c0"><a class="slot" href="#book" data-b="9" data-s="0" aria-label="轮渡站，10.16 周六 10:00，余 16 个，预约这一场"><span class="mini" style="--a:80.4" aria-hidden="true"><i></i></span><b>16</b></a></td><td role="cell" class="c1"><a class="slot" href="#book" data-b="9" data-s="1" aria-label="轮渡站，10.16 周六 13:30，余 14 个，预约这一场"><span class="mini" style="--a:75.4" aria-hidden="true"><i></i></span><b>14</b></a></td><td role="cell" class="c2"><a class="slot" href="#book" data-b="9" data-s="2" aria-label="轮渡站，10.16 周六 15:30，余 17 个，预约这一场"><span class="mini" style="--a:82.8" aria-hidden="true"><i></i></span><b>17</b></a></td><td role="cell" class="c3"><a class="slot" href="#book" data-b="9" data-s="3" aria-label="轮渡站，10.17 周日 10:00，余 15 个，预约这一场"><span class="mini" style="--a:77.9" aria-hidden="true"><i></i></span><b>15</b></a></td><td role="cell" class="c4"><a class="slot" href="#book" data-b="9" data-s="4" aria-label="轮渡站，10.17 周日 13:30，余 18 个，预约这一场"><span class="mini" style="--a:85.2" aria-hidden="true"><i></i></span><b>18</b></a></td><td role="cell" class="c5"><a class="slot" href="#book" data-b="9" data-s="5" aria-label="轮渡站，10.17 周日 15:30，余 13 个，预约这一场"><span class="mini" style="--a:72.9" aria-hidden="true"><i></i></span><b>13</b></a></td>
+      </tr>
+      <tr role="row" id="b11">
+        <td role="cell" class="no">11</td><th role="rowheader" scope="row" class="name">东岸图书馆</th><td role="cell" class="yr">1990</td>
+        <td role="cell" class="c0"><a class="slot" href="#book" data-b="10" data-s="0" aria-label="东岸图书馆，10.16 周六 10:00，余 18 个，预约这一场"><span class="mini" style="--a:85.2" aria-hidden="true"><i></i></span><b>18</b></a></td><td role="cell" class="c1"><a class="slot" href="#book" data-b="10" data-s="1" aria-label="东岸图书馆，10.16 周六 13:30，余 17 个，预约这一场"><span class="mini" style="--a:82.8" aria-hidden="true"><i></i></span><b>17</b></a></td><td role="cell" class="c2"><a class="slot" href="#book" data-b="10" data-s="2" aria-label="东岸图书馆，10.16 周六 15:30，余 19 个，预约这一场"><span class="mini" style="--a:87.6" aria-hidden="true"><i></i></span><b>19</b></a></td><td role="cell" class="c3"><a class="slot" href="#book" data-b="10" data-s="3" aria-label="东岸图书馆，10.17 周日 10:00，余 16 个，预约这一场"><span class="mini" style="--a:80.4" aria-hidden="true"><i></i></span><b>16</b></a></td><td role="cell" class="c4"><a class="slot" href="#book" data-b="10" data-s="4" aria-label="东岸图书馆，10.17 周日 13:30，余 20 个，预约这一场"><span class="mini" style="--a:90" aria-hidden="true"><i></i></span><b>20</b></a></td><td role="cell" class="c5"><a class="slot" href="#book" data-b="10" data-s="5" aria-label="东岸图书馆，10.17 周日 15:30，余 15 个，预约这一场"><span class="mini" style="--a:77.9" aria-hidden="true"><i></i></span><b>15</b></a></td>
+      </tr>
+      <tr role="row" id="b12">
+        <td role="cell" class="no">12</td><th role="rowheader" scope="row" class="name">城市档案馆新馆</th><td role="cell" class="yr">2019</td>
+        <td role="cell" class="c0"><a class="slot" href="#book" data-b="11" data-s="0" aria-label="城市档案馆新馆，10.16 周六 10:00，余 20 个，预约这一场"><span class="mini" style="--a:90" aria-hidden="true"><i></i></span><b>20</b></a></td><td role="cell" class="c1"><a class="slot" href="#book" data-b="11" data-s="1" aria-label="城市档案馆新馆，10.16 周六 13:30，余 20 个，预约这一场"><span class="mini" style="--a:90" aria-hidden="true"><i></i></span><b>20</b></a></td><td role="cell" class="c2"><a class="slot" href="#book" data-b="11" data-s="2" aria-label="城市档案馆新馆，10.16 周六 15:30，余 19 个，预约这一场"><span class="mini" style="--a:87.6" aria-hidden="true"><i></i></span><b>19</b></a></td><td role="cell" class="c3"><a class="slot" href="#book" data-b="11" data-s="3" aria-label="城市档案馆新馆，10.17 周日 10:00，余 20 个，预约这一场"><span class="mini" style="--a:90" aria-hidden="true"><i></i></span><b>20</b></a></td><td role="cell" class="c4"><a class="slot" href="#book" data-b="11" data-s="4" aria-label="城市档案馆新馆，10.17 周日 13:30，余 20 个，预约这一场"><span class="mini" style="--a:90" aria-hidden="true"><i></i></span><b>20</b></a></td><td role="cell" class="c5"><a class="slot" href="#book" data-b="11" data-s="5" aria-label="城市档案馆新馆，10.17 周日 15:30，余 18 个，预约这一场"><span class="mini" style="--a:85.2" aria-hidden="true"><i></i></span><b>18</b></a></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
 
-  <section id="booking" class="chapter" aria-labelledby="t-booking">
-    <div class="grid chapter-head">
-      <span class="n mono">03</span>
-      <h2 id="t-booking">预约导览</h2>
-      <p>每次最多 4 人</p>
-    </div>
-    <form class="grid book" id="book" novalidate>
-      <div class="frow" data-field="building">
-        <label class="lab" for="building">建筑</label>
-        <div class="ctl sel-wrap"><select class="select" id="building" name="building" aria-describedby="n-building"><option value="">选一座建筑</option></select></div>
-        <p class="note" id="n-building"><span class="hint">12 座里选一座 · 建筑名为示例</span><span class="err"><span aria-hidden="true">▲ </span>还没有选建筑</span></p>
-      </div>
-      <div class="frow" data-field="slot">
-        <span class="lab" id="l-slot">场次</span>
-        <fieldset class="ctl slotpick" aria-labelledby="l-slot" aria-describedby="n-slot" id="slot-group"></fieldset>
-        <p class="note" id="n-slot"><span class="hint">选好建筑后，每场后面是剩余名额（示例）</span><span class="err"><span aria-hidden="true">▲ </span><span class="msg">还没有选场次</span></span></p>
-      </div>
-      <div class="frow" data-field="people">
-        <label class="lab" for="people">人数</label>
-        <div class="ctl sel-wrap"><select class="select" id="people" name="people" aria-describedby="n-people"><option value="1">1 人</option><option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option></select></div>
-        <p class="note" id="n-people"><span class="hint">每次最多 4 人</span><span class="err"><span aria-hidden="true">▲ </span><span class="msg"></span></span></p>
-      </div>
-      <div class="frow" data-field="name">
-        <label class="lab" for="name">称呼</label>
-        <div class="ctl"><input class="input" id="name" name="name" autocomplete="name" aria-describedby="n-name"></div>
-        <p class="note" id="n-name"><span class="hint">完成后在本页回显</span><span class="err"><span aria-hidden="true">▲ </span>写一个称呼</span></p>
-      </div>
-      <div class="frow" data-field="email">
-        <label class="lab" for="email">电子邮箱</label>
-        <div class="ctl"><input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="n-email"></div>
-        <p class="note" id="n-email"><span class="hint">只在本页回显，不会发送</span><span class="err"><span aria-hidden="true">▲ </span><span class="msg">写一个邮箱</span></span></p>
-      </div>
-      <div class="frow submit-row">
-        <span class="lab"></span>
-        <div class="ctl"><button class="btn primary" type="submit">提交预约<span aria-hidden="true">→</span></button><span class="tag">虚构示例活动，信息不会发送</span></div>
-      </div>
+<section id="book" class="wrap">
+  <div class="grid sechead"><h2 class="big">预约一场导览</h2><p>每次最多 4 人。先填了一场作例子，改成你要的。<br>每填好一项，票上的门就多开一点。</p></div>
+  <div class="grid book">
+    <form novalidate>
+      <div class="f"><label class="k" for="b">建筑</label><div class="v"><span class="sel"><select id="b" name="building"><option value="0">1　码头仓库</option><option value="1">2　电报大楼</option><option value="2">3　第一水厂滤池</option><option value="3">4　纺织厂锯齿厂房</option><option value="4">5　工人新村 3 号楼</option><option value="5">6　东岸邮局</option><option value="6">7　粮仓筒仓</option><option value="7">8　港务大楼</option><option value="8">9　少年宫</option><option value="9">10　轮渡站</option><option value="10">11　东岸图书馆</option><option value="11">12　城市档案馆新馆</option></select></span></div></div>
+      <div class="f" data-f="session"><span class="k" id="ks">场次</span><div class="v"><div class="days" role="radiogroup" aria-labelledby="ks"><div class="day"><span>10.16<small>周六</small></span><label class="pick c0"><input type="radio" name="session" value="0"><span class="tm">10:00</span><span class="mini" aria-hidden="true"><i></i></span><b></b></label><label class="pick c1"><input type="radio" name="session" value="1"><span class="tm">13:30</span><span class="mini" aria-hidden="true"><i></i></span><b></b></label><label class="pick c2"><input type="radio" name="session" value="2"><span class="tm">15:30</span><span class="mini" aria-hidden="true"><i></i></span><b></b></label></div><div class="day"><span>10.17<small>周日</small></span><label class="pick c3"><input type="radio" name="session" value="3"><span class="tm">10:00</span><span class="mini" aria-hidden="true"><i></i></span><b></b></label><label class="pick c4"><input type="radio" name="session" value="4"><span class="tm">13:30</span><span class="mini" aria-hidden="true"><i></i></span><b></b></label><label class="pick c5"><input type="radio" name="session" value="5"><span class="tm">15:30</span><span class="mini" aria-hidden="true"><i></i></span><b></b></label></div></div><p class="err" role="alert"></p></div></div>
+      <div class="f" data-f="people"><span class="k" id="kp">人数</span><div class="v"><div class="seg" role="radiogroup" aria-labelledby="kp"><label><input type="radio" name="people" value="1">1 人</label><label><input type="radio" name="people" value="2" checked>2 人</label><label><input type="radio" name="people" value="3">3 人</label><label><input type="radio" name="people" value="4">4 人</label></div><p class="err" role="alert"></p></div></div>
+      <div class="f" data-f="who"><label class="k" for="who">称呼</label><div class="v"><input class="in-t" id="who" name="who" autocomplete="name"><p class="err" role="alert"></p></div></div>
+      <div class="f" data-f="mail"><label class="k" for="mail">邮箱</label><div class="v"><input class="in-t" id="mail" name="mail" type="email" autocomplete="email" inputmode="email"><p class="err" role="alert"></p></div></div>
+      <div class="send"><button class="btn" type="submit">提交预约<svg class="arr" width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M0 7h18M12.5 1l6 6-6 6"/></svg></button><p class="note">示例页面，信息不会发送。</p><p class="result" role="status"></p></div>
     </form>
-    <div class="grid done" id="done" hidden tabindex="-1" aria-live="polite">
-      <div class="say"><span class="sym">◆ 没有发送</span><p>这是虚构示例活动，下面的预约只显示在本页，没有发送，也没有保存。</p></div>
-      <dl id="recap"></dl>
-      <button class="btn again" type="button" id="again">重新填写<span aria-hidden="true">→</span></button>
-    </div>
-  </section>
+    <aside class="ticket" aria-live="polite" aria-label="你的票">
+      <div class="fig" aria-hidden="true" data-inspect-ignore><span class="num">7</span><span class="come">请进</span><span class="leaf" style="--a:60"></span></div>
+      <div class="tk"><p class="nm" id="tname">粮仓筒仓</p><dl><div><dt>日期</dt><dd id="tdate">10.16 周六</dd></div><div><dt>时间</dt><dd id="ttime">13:30</dd></div><div><dt>人数</dt><dd id="tpeople">2 人</dd></div></dl></div>
+    </aside>
+  </div>
+</section>
+
+<section id="about" class="wrap about">
+  <div class="grid"><h2 class="big">平时关着的门，<br>这两天推得开</h2>
+    <div class="txt"><p>东岸的老仓库、水厂和厂房还在用，只是很少让人进去。开放建筑把其中十二座的门打开两天，由在里面工作过的人带路，讲它们当初为什么这样盖，现在怎样用。</p><p class="muted">这段介绍和下面四条是示例文字。</p></div>
+    <dl><div><dt>怎么预约</dt><dd>选一座建筑和一场导览，留称呼和邮箱。一次最多带 4 人。</dd></div><div><dt>约满了</dt><dd>有人取消，那扇门会重新打开一条缝。</dd></div><div><dt>一场多少人</dt><dd>每场限 20 人，由一位讲解员带队。</dd></div><div><dt>主办</dt><dd>东岸城市档案馆。虚构示例活动。</dd></div></dl>
+  </div>
+</section>
 </main>
-
-<footer class="grid foot">
-  <p class="b">开放建筑 2027</p>
-  <dl><dt>主办</dt><dd>东岸城市档案馆</dd></dl>
-  <p class="fic">虚构示例活动</p>
+<footer>
+  <div class="grid wrap end"><p class="big">10.17 之后，<br>门会依次关上</p><p>开放建筑 2027<br>东岸城市档案馆</p></div>
+  <ol class="doors closing" aria-hidden="true"><li style="--a:90"><span class="leaf"></span></li><li style="--a:85.7"><span class="leaf"></span></li><li style="--a:81.3"><span class="leaf"></span></li><li style="--a:76.8"><span class="leaf"></span></li><li style="--a:72.2"><span class="leaf"></span></li><li style="--a:67.4"><span class="leaf"></span></li><li style="--a:62.3"><span class="leaf"></span></li><li style="--a:56.8"><span class="leaf"></span></li><li style="--a:50.7"><span class="leaf"></span></li><li style="--a:43.6"><span class="leaf"></span></li><li style="--a:34.6"><span class="leaf"></span></li><li class="shut" style="--a:0"><span class="leaf"></span></li></ol>
 </footer>
-
+</div>
 <script>
-// 示例数据：建筑名、建成年份、六场的剩余名额（10.16 三场、10.17 三场）
-const B = [
-  ["码头仓库", 1931, [12, 4, 0, 18, 9, 3], 1],
-  ["电报大楼", 1928, [6, 11, 15, 2, 0, 7], 0],
-  ["第一水厂滤池", 1936, [0, 0, 5, 8, 13, 20], 2],
-  ["纺织厂锯齿厂房", 1952, [17, 20, 14, 9, 16, 19], 0],
-  ["工人新村 3 号楼", 1953, [3, 8, 12, 0, 4, 11], 0],
-  ["东岸邮局", 1934, [20, 16, 18, 14, 20, 17], 0],
-  ["粮仓筒仓", 1962, [9, 2, 7, 0, 0, 6], 0],
-  ["港务大楼", 1979, [15, 19, 20, 13, 18, 20], 0],
-  ["少年宫", 1958, [5, 10, 4, 12, 7, 15], 0],
-  ["轮渡站", 1985, [11, 14, 20, 16, 12, 18], 0],
-  ["东岸图书馆", 1990, [0, 6, 9, 3, 10, 14], 0],
-  ["城市档案馆新馆", 2019, [8, 12, 16, 5, 1, 9], 0],
-];
-const SLOTS = [["10.16 周六", "10:00"], ["10.16 周六", "13:30"], ["10.16 周六", "15:30"], ["10.17 周日", "10:00"], ["10.17 周日", "13:30"], ["10.17 周日", "15:30"]];
-const pad = n => String(n).padStart(2, "0");
-const cell = n => n === 0 ? '<span class="full txt">满</span>' : n < 5 ? `<span class="sym-low">○</span> ${n}` : String(n);
-const cellLabel = n => n === 0 ? "已约满" : `剩 ${n} 个`;
+(() => {
+  const { B, S } = {"B":[["码头仓库",1931,[0,0,0,2,0,3]],["电报大楼",1928,[0,1,0,4,3,0]],["第一水厂滤池",1936,[0,3,5,0,4,6]],["纺织厂锯齿厂房",1952,[4,0,6,5,7,4]],["工人新村 3 号楼",1953,[6,8,3,7,5,6]],["东岸邮局",1934,[7,9,5,10,6,8]],["粮仓筒仓",1962,[9,12,8,7,11,9]],["港务大楼",1979,[12,10,14,9,13,11]],["少年宫",1958,[13,15,11,16,12,14]],["轮渡站",1985,[16,14,17,15,18,13]],["东岸图书馆",1990,[18,17,19,16,20,15]],["城市档案馆新馆",2019,[20,20,19,20,20,18]]],"S":[["10.16","周六","10:00"],["10.16","周六","13:30"],["10.16","周六","15:30"],["10.17","周日","10:00"],["10.17","周日","13:30"],["10.17","周日","15:30"]]};
+  // 开口宽 = 占比：反解透视，和插件 construct.js 的 openAngle 是同一个公式，视距恒为门宽的 6 倍
+  const ang = (share) => {
+    if (share <= 0) return 0;
+    let low = Math.asin(1 / 6), high = Math.PI / 2;
+    for (let i = 0; i < 30; i++) { const a = (low + high) / 2; if (Math.cos(a) * 6 / (6 - Math.sin(a)) > 1 - share) low = a; else high = a; }
+    return low * 180 / Math.PI;
+  };
+  const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  const doors = $$('.opening .door'), seg = $$('.view button');
+  const show = (m) => doors.forEach((d, i) => {
+    const v = m === 0 ? B[i][2] : m === 1 ? B[i][2].slice(0, 3) : B[i][2].slice(3), r = sum(v) / (v.length * 20);
+    d.style.setProperty('--a', ang(r).toFixed(1)); d.style.setProperty('--r', r.toFixed(3));
+    d.classList.toggle('lit', r > .71); d.classList.toggle('lit-m', r > .55); d.classList.toggle('lit-s', r > .42); d.classList.toggle('shut', !r);
+    $('.seats', d).textContent = '余 ' + sum(v);
+  });
+  seg.forEach((b, i) => b.addEventListener('click', () => { seg.forEach((x) => x.setAttribute('aria-pressed', x === b)); show(i); }));
 
-// 表
-const rows = document.getElementById("slot-rows");
-rows.innerHTML = B.map(([name, year, left, fn], i) => {
-  const mday = d => `<td class="mday m-only"><span class="dl">${d === 0 ? "10.16" : "10.17"}</span>${[0, 1, 2].map(t => { const k = d * 3 + t; return `<span><span class="sr">${SLOTS[k][0]} ${SLOTS[k][1]}：${cellLabel(left[k])}</span><span class="tm" aria-hidden="true">${SLOTS[k][1]}</span><span aria-hidden="true">${cell(left[k])}</span></span>`; }).join("")}</td>`;
-  return `<tr><td class="rn">${pad(i + 1)}</td><th scope="row" class="nm">${name}${fn ? `<sup><a href="#fn${fn}" aria-label="脚注 ${fn}">※${fn}</a></sup>` : ""}</th><td class="yr">${year}</td>${left.map((n, k) => `<td class="s" aria-label="${SLOTS[k][0]} ${SLOTS[k][1]}：${cellLabel(n)}">${cell(n)}</td>`).join("")}${mday(0)}${mday(1)}</tr>`;
-}).join("");
-
-// 表单
-const form = document.getElementById("book");
-const sel = document.getElementById("building");
-sel.insertAdjacentHTML("beforeend", B.map(([name], i) => `<option value="${i}">${pad(i + 1)} ${name}</option>`).join(""));
-const group = document.getElementById("slot-group");
-const renderSlots = () => {
-  const b = sel.value === "" ? null : B[+sel.value];
-  const checked = form.querySelector("input[name=slot]:checked")?.value;
-  group.innerHTML = [0, 1].map(d => `<div class="day"><span class="d">${SLOTS[d * 3][0]}</span>${[0, 1, 2].map(t => {
-    const k = d * 3 + t, n = b ? b[2][k] : null;
-    return `<label class="choice"><input type="radio" name="slot" value="${k}"${checked == k ? " checked" : ""}><span><span class="sr">${SLOTS[k][0]} </span>${SLOTS[k][1]}</span>${n === null ? "" : `<span class="left">${n === 0 ? "满" : `剩 <b>${n}</b>`}</span>`}</label>`;
-  }).join("")}</div>`).join("");
-};
-renderSlots();
-sel.addEventListener("change", () => { renderSlots(); validate(false); });
-
-const rowOf = f => form.querySelector(`[data-field="${f}"]`);
-const setErr = (f, msg) => {
-  const r = rowOf(f); r.classList.toggle("invalid", !!msg);
-  if (msg) { const m = r.querySelector(".err .msg"); if (m) m.textContent = msg; }
-  r.querySelectorAll("input, select").forEach(el => el.setAttribute("aria-invalid", msg ? "true" : "false"));
-};
-let tried = false;
-function validate(focus) {
-  if (!tried) return true;
-  const errs = {};
-  const b = sel.value === "" ? null : B[+sel.value];
-  const slot = form.querySelector("input[name=slot]:checked");
-  const people = +document.getElementById("people").value;
-  if (!b) errs.building = true;
-  if (!slot) errs.slot = "还没有选场次";
-  else if (b) {
-    const left = b[2][+slot.value];
-    if (left === 0) errs.slot = "这一场已约满，换一场";
-    else if (people > left) errs.people = `这一场只剩 ${left} 个名额`;
-  }
-  if (!document.getElementById("name").value.trim()) errs.name = true;
-  const email = document.getElementById("email").value.trim();
-  if (!email) errs.email = "写一个邮箱";
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = "邮箱少了 @ 或域名";
-  ["building", "slot", "people", "name", "email"].forEach(f => setErr(f, errs[f] === true ? " " : errs[f] || ""));
-  const first = ["building", "slot", "people", "name", "email"].find(f => errs[f]);
-  if (first && focus) {
-    const el = first === "slot" ? (form.querySelector("input[name=slot]:checked") || form.querySelector("input[name=slot]")) : rowOf(first).querySelector("input, select");
-    el.focus();
-  }
-  return !first;
-}
-form.addEventListener("input", () => validate(false));
-form.addEventListener("change", () => validate(false));
-form.addEventListener("submit", e => {
-  e.preventDefault(); tried = true;
-  if (!validate(true)) return;
-  const b = B[+sel.value], k = +form.querySelector("input[name=slot]:checked").value;
-  const data = [["建筑", `${pad(+sel.value + 1)} ${b[0]}`], ["场次", `${SLOTS[k][0]} ${SLOTS[k][1]}`], ["人数", `${document.getElementById("people").value} 人`], ["称呼", document.getElementById("name").value.trim()], ["邮箱", document.getElementById("email").value.trim()]];
-  const recap = document.getElementById("recap");
-  recap.replaceChildren(...data.map(([k, v]) => { const d = document.createElement("div"); const t = document.createElement("dt"); t.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; dd.className = "nw"; d.append(t, dd); return d; }));
-  form.hidden = true; const done = document.getElementById("done"); done.hidden = false; done.focus();
-});
-document.getElementById("again").addEventListener("click", () => {
-  document.getElementById("done").hidden = true; form.hidden = false; sel.focus();
-});
-
-// 导航：当前章节压粗线、放大编号
-const top_ = document.getElementById("top");
-const links = [...document.querySelectorAll(".nav a")];
-const menuBtn = document.querySelector(".menu-btn");
-const setCurrent = id => links.forEach(a => {
-  const on = a.getAttribute("href") === "#" + id;
-  a.setAttribute("aria-current", on ? "true" : "false");
-  if (on) { menuBtn.querySelector(".n").textContent = a.querySelector(".n").textContent; menuBtn.querySelector(".cur").textContent = a.querySelector(".t").textContent; }
-});
-const secs = ["overview", "buildings", "booking"].map(id => document.getElementById(id));
-const spy = () => {
-  const y = Math.max(top_.offsetHeight + 120, innerHeight * 0.4);
-  let cur = secs[0].id;
-  secs.forEach(s => { if (s.getBoundingClientRect().top <= y) cur = s.id; });
-  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = secs[secs.length - 1].id;
-  setCurrent(cur);
-  top_.classList.toggle("scrolled", window.scrollY > 0);
-};
-addEventListener("scroll", spy, { passive: true }); addEventListener("resize", spy); spy();
-menuBtn.addEventListener("click", () => {
-  const open = !top_.classList.contains("open");
-  top_.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open));
-  if (open) links[0].focus();
-});
-links.forEach(a => a.addEventListener("click", () => { top_.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }));
-top_.addEventListener("focusout", e => { if (top_.classList.contains("open") && !top_.contains(e.relatedTarget)) { top_.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); } });
-addEventListener("keydown", e => { if (e.key === "Escape" && top_.classList.contains("open")) { top_.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); menuBtn.focus(); } });
+  const form = $('form'), st = { b: 6, s: 1, done: false };
+  const okMail = () => /^\S+@\S+\.\S+$/.test(form.mail.value);
+  // 票上的门：建筑、场次、人数、称呼、邮箱各占六分之一，提交是最后一份
+  const door = () => {
+    const seats = st.s == null ? 0 : B[st.b][2][st.s], n = +form.people.value;
+    const k = 1 + (st.s != null) + (seats >= n) + !!form.who.value.trim() + okMail();
+    $('.fig .leaf').style.setProperty('--a', ang(st.done ? 1 : k / 6).toFixed(1));
+    $('.ticket').classList.toggle('done', st.done);
+  };
+  const sync = () => {
+    const seats = B[st.b][2];
+    form.building.value = st.b;
+    $$('.pick', form).forEach((p, j) => { const v = seats[j]; $('.mini', p).style.setProperty('--a', ang(v / 20).toFixed(1)); $('b', p).textContent = v || '满'; const i = $('input', p); i.disabled = !v; i.checked = j === st.s; });
+    $$('a.slot').forEach((a) => a.toggleAttribute('aria-current', false));
+    if (st.s != null) { const a = $(`a.slot[data-b="${st.b}"][data-s="${st.s}"]`); if (a) a.setAttribute('aria-current', 'true'); }
+    $$('.fig .num').forEach((x) => { x.textContent = st.b + 1; }); door();
+    $('#tname').textContent = B[st.b][0];
+    $('#tdate').textContent = st.s == null ? '—' : S[st.s][0] + ' ' + S[st.s][1];
+    $('#ttime').textContent = st.s == null ? '—' : S[st.s][2];
+    $('#tpeople').textContent = form.people.value + ' 人';
+  };
+  $$('a.slot').forEach((a) => a.addEventListener('click', () => { st.b = +a.dataset.b; st.s = +a.dataset.s; bad('session'); sync(); }));
+  form.building.addEventListener('change', () => { st.b = +form.building.value; if (st.s != null && !B[st.b][2][st.s]) st.s = null; sync(); });
+  form.addEventListener('change', (e) => { if (e.target.name === 'session') { st.s = +e.target.value; bad('session'); } sync(); });
+  const bad = (f, msg) => { const el = $(`[data-f="${f}"]`); el.toggleAttribute('data-bad', !!msg); $('.err', el).textContent = msg || ''; };
+  const result = $('.result');
+  form.addEventListener('input', (e) => { const f = e.target.closest('[data-bad]'); if (f) bad(f.dataset.f); st.done = false; result.textContent = ''; door(); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const left = st.s == null ? 0 : B[st.b][2][st.s], n = +form.people.value;
+    bad('session', st.s == null && '还没有选场次。');
+    bad('people', left && n > left && `这一场只剩 ${left} 个名额。`);
+    bad('who', !form.who.value.trim() && '写一个称呼，讲解员点名用。');
+    bad('mail', !okMail() && '邮箱要写成 name@example.com 这样。');
+    // 单选组把焦点给已选中的那一项，方向键才从它开始走
+    const first = $('[data-bad]'); if (first) return ($('input:checked', first) || $('input:not(:disabled)', first)).focus();
+    st.done = true; door(); result.textContent = `都填对了：${B[st.b][0]}，${S[st.s].join(' ')}，${n} 人。示例页面没有后台，信息没有发送。`;
+  });
+  sync();
+})();
 </script>
 </body>
 </html>

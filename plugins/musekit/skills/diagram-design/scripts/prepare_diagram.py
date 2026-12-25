@@ -127,6 +127,8 @@ def validate(text):
             raise ValueError('layout 只支持 authored 或 tidy')
         if config.get('arrowHead', 'open') not in ('open', 'solid'):
             raise ValueError('arrowHead 只支持 open 或 solid')
+        if 'arrowSize' in config and (not finite(config['arrowSize']) or config['arrowSize'] <= 0):
+            raise ValueError('arrowSize 必须是正数')
         if 'maxHeight' in config and (not finite(config['maxHeight']) or config['maxHeight'] <= 0):
             raise ValueError('maxHeight 必须是正数')
         ids = set()

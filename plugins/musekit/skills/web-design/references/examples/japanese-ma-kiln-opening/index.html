@@ -4,41 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>窑开 · 北坡窑 2027 秋季柴烧开窑日</title>
-<meta name="description" content="窑开：北坡窑 2027 秋季柴烧开窑日，2027.10.23—10.24，青梅谷 · 北坡窑。虚构示例活动。">
+<meta name="description" content="北坡窑 2027 秋季柴烧开窑日，2027.10.23—10.24，青梅谷 · 北坡窑。虚构示例活动。">
+<meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400&family=Noto+Sans+SC:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root {
-  --color-paper: #F4F1EA;
-  --color-ink: #1E1D1A;
-  --color-ink-muted: #686660;
-  --color-accent: #B83A2E;
-  --color-on-accent: #F4F1EA;
+  color-scheme: light dark;
+  --color-paper: #F6F2EA;
+  --color-ink: #23201C;
+  --color-ink-muted: #655F55;
+  --color-accent: #B5301F;
+  --color-on-accent: #FFFBF4;
+  --color-fold: #EAE5DB;
+  --color-crease: #CDC6B9;
   --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
   --font-text: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
   --font-cjk: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
   --font-label: "Noto Sans SC", "Noto Serif SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", "Source Han Serif SC", "Songti SC", "SimSun", sans-serif;
   --weight-display: 300;
   --weight-text: 400;
-  --weight-strong: 600;
-  --size-display: 88px;
+  --weight-strong: 500;
+  --size-display: 200px;
   --size-headline: 40px;
   --size-title: 24px;
   --size-body: 17px;
   --size-meta: 13px;
-  --leading-display: 1.3;
-  --leading-display-cjk: 1.3;
-  --leading-headline: 1.45;
+  --leading-display: 1.12;
+  --leading-display-cjk: 1.12;
+  --leading-headline: 1.4;
   --leading-title: 1.6;
-  --leading-body: 1.95;
-  --tracking-display: 0.12em;
-  --tracking-meta: 0.2em;
+  --leading-body: 1.9;
+  --tracking-display: 0.04em;
+  --tracking-meta: 0.02em;
+  --tracking-vertical: 0.12em;
   --canvas-width: 1440px;
   --canvas-height: 900px;
-  --columns: 12;
-  --gutter: 24px;
-  --margin: 128px;
+  --columns: 4;
+  --gutter: 112px;
+  --margin: 56px;
   --space-unit: 8px;
   --space-1: 4px;
   --space-2: 8px;
@@ -46,607 +51,391 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 40px;
-  --space-7: 64px;
-  --space-8: 96px;
-  --space-9: 128px;
-  --space-10: 192px;
+  --space-7: 56px;
+  --space-8: 80px;
+  --space-9: 112px;
+  --space-10: 160px;
   --space-beat: 12px;
-  --space-pause: 40px;
-  --space-interval: 64px;
+  --space-pause: 24px;
+  --space-interval: 56px;
   --rule-width: 1px;
   --rule-state: 2px;
   --control-height: 40px;
-  --row-height: 32px;
-  --mark-size: 7px;
-  --seal-size: 40px;
+  --row-height: 34px;
+  --elevation-raised: 0 1px 1px rgba(70, 58, 40, 0.16), 0 10px 20px -13px rgba(70, 58, 40, 0.4);
+  --elevation-overlay: 0 1px 2px rgba(70, 58, 40, 0.18), 0 28px 56px -26px rgba(50, 40, 26, 0.55);
+  --box-size: 16px;
+  --mark-size: 24px;
+  --seal-size: 112px;
   --radius-control: 0;
   --radius-container: 0;
   --radius-overlay: 0;
   --radius-badge: 0;
   --control-border: 1px;
-  --elevation-raised: none;
-  --elevation-overlay: none;
-  --color-surface: #F4F1EA;
-  --color-field: #F4F1EA;
-  --color-overlay: rgba(244, 241, 234, 0.88);
-  --color-rule: rgba(30, 29, 26, 0.16);
-  --color-field-border: rgba(30, 29, 26, 0.5);
-  --color-hover: rgba(30, 29, 26, 0.04);
-  --color-selected: #F4F1EA;
-  --color-focus: #1E1D1A;
-  --color-disabled: rgba(30, 29, 26, 0.4);
+  --color-surface: #FFFDF8;
+  --color-field: #F6F2EA;
+  --color-overlay: rgba(45, 40, 33, 0.36);
+  --color-rule: #CDC6B9;
+  --color-field-border: #857D6E;
+  --color-hover: rgba(35, 32, 28, 0.045);
+  --color-selected: rgba(181, 48, 31, 0.08);
+  --color-focus: #23201C;
+  --color-disabled: rgba(35, 32, 28, 0.4);
   --color-info: #456793;
   --color-info-surface: rgba(69, 103, 147, 0.1);
-  --color-on-info: #F4F1EA;
-  --color-success: #3F7042;
-  --color-success-surface: rgba(63, 112, 66, 0.1);
-  --color-on-success: #F4F1EA;
-  --color-warning: #895B16;
-  --color-warning-surface: rgba(137, 91, 22, 0.1);
-  --color-on-warning: #F4F1EA;
-  --color-error: #B83A2E;
-  --color-error-surface: rgba(184, 58, 46, 0.07);
-  --color-on-error: #F4F1EA;
-  --column-width: 76.67px;
+  --color-on-info: #F6F2EA;
+  --color-success: #3B6B3E;
+  --color-success-surface: rgba(59, 107, 62, 0.1);
+  --color-on-success: #F6F2EA;
+  --color-warning: #80560D;
+  --color-warning-surface: rgba(128, 86, 13, 0.1);
+  --color-on-warning: #F6F2EA;
+  --color-error: #B5301F;
+  --color-error-surface: rgba(181, 48, 31, 0.1);
+  --color-on-error: #F6F2EA;
+  --column-width: 248px;
+}
+/* 深色：跟随系统 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #1F1C19;
+    --color-ink: #ECE6DA;
+    --color-ink-muted: #A9A193;
+    --color-accent: #C7402B;
+    --color-fold: #171512;
+    --color-crease: #4B453B;
+    --elevation-raised: 0 1px 1px rgba(0, 0, 0, 0.4), 0 10px 20px -13px rgba(0, 0, 0, 0.7);
+    --elevation-overlay: 0 1px 2px rgba(0, 0, 0, 0.45), 0 28px 56px -26px rgba(0, 0, 0, 0.8);
+    --color-surface: #2C2824;
+    --color-field: #1F1C19;
+    --color-overlay: rgba(8, 7, 6, 0.6);
+    --color-rule: #4B453B;
+    --color-field-border: #958D80;
+    --color-hover: rgba(236, 230, 218, 0.06);
+    --color-selected: rgba(199, 64, 43, 0.17);
+    --color-focus: #ECE6DA;
+    --color-disabled: rgba(236, 230, 218, 0.4);
+    --color-info: #94B4E0;
+    --color-info-surface: rgba(148, 180, 224, 0.16);
+    --color-on-info: #1F1C19;
+    --color-success: #8CC08E;
+    --color-success-surface: rgba(140, 192, 142, 0.16);
+    --color-on-success: #1F1C19;
+    --color-warning: #E2C473;
+    --color-warning-surface: rgba(226, 196, 115, 0.16);
+    --color-on-warning: #1F1C19;
+    --color-error: #F2836E;
+    --color-error-surface: rgba(242, 131, 110, 0.14);
+    --color-on-error: #1F1C19;
+  }
 }
 /* tablet */
 @media (max-width: 1100px) {
   :root {
-    --margin: 64px;
+    --margin: 40px;
+    --gutter: 80px;
+    --size-display: 144px;
+    --space-interval: 40px;
+    --seal-size: 96px;
   }
 }
 /* mobile */
 @media (max-width: 767px) {
   :root {
-    --columns: 4;
-    --gutter: 16px;
     --margin: 24px;
-    --size-display: 48px;
-    --size-headline: 28px;
-    --size-title: 20px;
+    --gutter: 16px;
+    --size-display: 112px;
+    --size-headline: 30px;
+    --size-title: 21px;
     --size-body: 16px;
+    --space-interval: 40px;
+    --seal-size: 84px;
   }
 }
 
+/* 本页的推导值：折面的明暗和折痕由 assets/orihon.js 的 folds 算出，写死在这里 */
 :root {
-  /* 本作品的推导值 */
-  --nav-h: 80px;           /* 导航一行：size-body × leading-body ≈ 33px，上下各约 24px，取 8 的倍数 */
-  --chapter-gap: 55svh;    /* 章节之间：半屏到四分之三屏之间取 55% */
-  /* 竖排标题：muse.py fit --scene web --chars 2 --vertical 给出 151.9–202.5px（按 900px 高首屏）。
-     取 184px，整列约占可用高度 644px 的六成；视口更矮时按 184 / 900 = 20.44svh 同比例封顶 */
-  --title-size: min(184px, 20.44svh);
-  --label-w: 80px;         /* 表单标签栏：约 72px，四个字的「电子邮箱」加字距放得下 */
+  --title: min(var(--size-display), 14.5vw, 23svh);
+  --folds: linear-gradient(90deg, rgba(92, 84, 72, 0) 0%, rgba(92, 84, 72, 0.009) 12.5%, rgba(92, 84, 72, 0.044) 23%, rgba(92, 84, 72, 0.121) 25%, rgba(92, 84, 72, 0.143) 25%, rgba(92, 84, 72, 0.083) 29%, rgba(92, 84, 72, 0.066) 45%, rgba(92, 84, 72, 0.094) 50%, rgba(92, 84, 72, 0) 50%, rgba(92, 84, 72, 0.009) 62.5%, rgba(92, 84, 72, 0.044) 73%, rgba(92, 84, 72, 0.121) 75%, rgba(92, 84, 72, 0.143) 75%, rgba(92, 84, 72, 0.083) 79%, rgba(92, 84, 72, 0.066) 95%, rgba(92, 84, 72, 0.094) 100%);
+  --creases: linear-gradient(90deg, transparent calc(25% - 1px), rgba(80, 70, 58, .24) 0 25%, rgba(255, 255, 255, .72) 0 calc(25% + 1px), transparent 0),
+    linear-gradient(90deg, transparent calc(50% - 1px), rgba(255, 255, 255, .72) 0 50%, rgba(80, 70, 58, .24) 0 calc(50% + 1px), transparent 0),
+    linear-gradient(90deg, transparent calc(75% - 1px), rgba(80, 70, 58, .24) 0 75%, rgba(255, 255, 255, .72) 0 calc(75% + 1px), transparent 0);
+  --three-creases: linear-gradient(90deg, transparent calc(33.333% - 1px), rgba(80, 70, 58, .24) 0 33.333%, rgba(255, 255, 255, .72) 0 calc(33.333% + 1px), transparent 0),
+    linear-gradient(90deg, transparent calc(66.667% - 1px), rgba(255, 255, 255, .72) 0 66.667%, rgba(80, 70, 58, .24) 0 calc(66.667% + 1px), transparent 0);
+  --three-folds: linear-gradient(90deg, rgba(92, 84, 72, 0) 0%, rgba(92, 84, 72, 0.009) 16.667%, rgba(92, 84, 72, 0.044) 30.667%, rgba(92, 84, 72, 0.121) 33.333%, rgba(92, 84, 72, 0.143) 33.333%, rgba(92, 84, 72, 0.083) 38.667%, rgba(92, 84, 72, 0.066) 60%, rgba(92, 84, 72, 0.094) 66.667%, rgba(92, 84, 72, 0) 66.667%, rgba(92, 84, 72, 0.009) 83.333%, rgba(92, 84, 72, 0.044) 97.333%, rgba(92, 84, 72, 0.121) 100%);
+  --one-crease: linear-gradient(90deg, transparent calc(50% - 1px), rgba(80, 70, 58, .24) 0 50%, rgba(255, 255, 255, .72) 0 calc(50% + 1px), transparent 0);
+  --one-fold: linear-gradient(90deg, rgba(92, 84, 72, 0) 0%, rgba(92, 84, 72, 0.009) 25%, rgba(92, 84, 72, 0.044) 46%, rgba(92, 84, 72, 0.121) 50%, rgba(92, 84, 72, 0.143) 50%, rgba(92, 84, 72, 0.083) 58%, rgba(92, 84, 72, 0.066) 90%, rgba(92, 84, 72, 0.094) 100%);
+  --shadow: 58, 50, 42;
+  --fibre: none;
+  --press: multiply;
 }
-@media (max-width: 767px) {
+@media (prefers-color-scheme: dark) {
   :root {
-    --chapter-gap: 50svh;  /* 窄屏章节间隔约为半屏 */
-    /* 窄屏：竖排的首屏标题整列约占首屏高度的三分之一。两字竖排的墨迹约为 2.05 × 字号，
-       所以字号取 100svh / 3 / 2.05 ≈ 16svh（812 高约 130px，墨迹约 266px） */
-    --title-size: 16svh;
-    --nav-h: 64px;         /* 16 × 1.95 ≈ 31px，上下各 16px */
+    --folds: linear-gradient(90deg, rgba(255, 240, 220, 0.085) 0%, rgba(255, 240, 220, 0.06) 5%, rgba(255, 240, 220, 0.05) 22%, rgba(255, 240, 220, 0.03) 25%, rgba(0, 0, 0, 0.208) 25%, rgba(0, 0, 0, 0.12) 29%, rgba(0, 0, 0, 0.096) 45%, rgba(0, 0, 0, 0.136) 50%, rgba(255, 240, 220, 0.085) 50%, rgba(255, 240, 220, 0.06) 55%, rgba(255, 240, 220, 0.05) 72%, rgba(255, 240, 220, 0.03) 75%, rgba(0, 0, 0, 0.208) 75%, rgba(0, 0, 0, 0.12) 79%, rgba(0, 0, 0, 0.096) 95%, rgba(0, 0, 0, 0.136) 100%);
+    --creases: linear-gradient(90deg, transparent calc(25% - 1px), rgba(0, 0, 0, .5) 0 25%, rgba(255, 255, 255, .1) 0 calc(25% + 1px), transparent 0),
+    linear-gradient(90deg, transparent calc(50% - 1px), rgba(255, 255, 255, .1) 0 50%, rgba(0, 0, 0, .5) 0 calc(50% + 1px), transparent 0),
+    linear-gradient(90deg, transparent calc(75% - 1px), rgba(0, 0, 0, .5) 0 75%, rgba(255, 255, 255, .1) 0 calc(75% + 1px), transparent 0);
+    --three-creases: linear-gradient(90deg, transparent calc(33.333% - 1px), rgba(0, 0, 0, .5) 0 33.333%, rgba(255, 255, 255, .1) 0 calc(33.333% + 1px), transparent 0),
+    linear-gradient(90deg, transparent calc(66.667% - 1px), rgba(255, 255, 255, .1) 0 66.667%, rgba(0, 0, 0, .5) 0 calc(66.667% + 1px), transparent 0);
+    --three-folds: linear-gradient(90deg, rgba(255, 240, 220, 0.085) 0%, rgba(255, 240, 220, 0.06) 6.667%, rgba(255, 240, 220, 0.05) 29.333%, rgba(255, 240, 220, 0.03) 33.333%, rgba(0, 0, 0, 0.208) 33.333%, rgba(0, 0, 0, 0.12) 38.667%, rgba(0, 0, 0, 0.096) 60%, rgba(0, 0, 0, 0.136) 66.667%, rgba(255, 240, 220, 0.085) 66.667%, rgba(255, 240, 220, 0.06) 73.333%, rgba(255, 240, 220, 0.05) 96%, rgba(255, 240, 220, 0.03) 100%);
+    --one-crease: linear-gradient(90deg, transparent calc(50% - 1px), rgba(0, 0, 0, .5) 0 50%, rgba(255, 255, 255, .1) 0 calc(50% + 1px), transparent 0);
+    --one-fold: linear-gradient(90deg, rgba(255, 240, 220, 0.085) 0%, rgba(255, 240, 220, 0.06) 10%, rgba(255, 240, 220, 0.05) 44%, rgba(255, 240, 220, 0.03) 50%, rgba(0, 0, 0, 0.208) 50%, rgba(0, 0, 0, 0.12) 58%, rgba(0, 0, 0, 0.096) 90%, rgba(0, 0, 0, 0.136) 100%);
+    --shadow: 0, 0, 0;
+    --fibre: invert(1);
+    --press: screen;
   }
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html {
-  background: var(--color-paper);
-  scroll-behavior: smooth;
-}
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-text);
-  font-weight: var(--weight-text);
-  font-size: var(--size-body);
-  line-height: var(--leading-body);
-  -webkit-font-smoothing: antialiased;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--color-paper); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { color: var(--color-ink); font: var(--weight-text) var(--size-body)/var(--leading-body) var(--font-text); -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
-img { display: block; max-width: 100%; height: auto; }
-.nowrap { white-space: nowrap; }
-.muted { color: var(--color-ink-muted); }
-.vertical { writing-mode: vertical-rl; white-space: nowrap; }
-.label { font-family: var(--font-label); letter-spacing: 0.06em; }   /* 控件文字：导航、按钮、表单 */
-.tag {
-  font-family: var(--font-label);
-  font-size: var(--size-meta);
-  color: var(--color-ink-muted);
-  letter-spacing: 0.06em;
-  font-weight: var(--weight-text);   /* 不继承导语的 300：细黑只加载 400 */
-  margin-left: var(--space-2);
-  white-space: nowrap;
-}
-:focus-visible { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
+img, svg { display: block; }
+h1, h2, legend, .name, .line { font-family: var(--font-display); font-weight: var(--weight-display); }
+:focus-visible { outline: var(--rule-state) solid var(--color-focus); outline-offset: 3px; }
+.ui { font-family: var(--font-label); font-size: 15px; line-height: 24px; }
+.num { font-variant-numeric: tabular-nums; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  column-gap: var(--gutter);
-  padding-inline: var(--margin);
-}
+/* 一张纸：折面在下，纤维盖在最上面；折四面，一面一栏，字离折痕一个外边距 */
+.paper { position: relative; isolation: isolate; background: var(--color-paper); }
+.paper::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: url(washi.webp) 640px 380px; filter: var(--fibre); mix-blend-mode: var(--press); }
+.four { background: var(--creases), var(--folds), var(--color-paper); }
+.cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cols > :is(div, label, h2, p) { min-width: 0; padding-inline: var(--margin); }
 
-/* 墨记号：界面里唯一的记号。主按钮、选中的场次前面各一枚 */
-.button.primary::before,
-.option input:checked + label::before {
-  content: "";
-  display: inline-block;
-  flex: none;
-  width: var(--mark-size);
-  height: var(--mark-size);
-  background: var(--color-ink);
-  margin-right: var(--space-2);
-  vertical-align: 0.12em;
-}
+/* 印：北坡窑，白文，落下时重一点再停住 */
+.seal { width: var(--seal-size); height: var(--seal-size); fill: var(--color-accent); transform: rotate(var(--lean, -1.4deg)); }
+@media (prefers-color-scheme: light) { .seal { mix-blend-mode: multiply; } }
 
-/* 导航：左上一行，不吸顶。站名宋体，栏目词淡墨；单页站点不标当前章节 */
-.nav {
-  height: var(--nav-h);
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  padding-inline: var(--margin);
-}
-.nav .brand {
-  font-family: var(--font-display);
-  letter-spacing: var(--tracking-meta);
-  text-decoration: none;
-  margin-right: calc(var(--space-pause) - var(--space-5));   /* 站名和栏目之间一顿 */
-}
-.nav .item { color: var(--color-ink-muted); text-decoration: none; }
-.nav .item:hover { color: var(--color-ink); }
+/* 主按钮：一块朱砂，四边各差一两像素；次按钮是一个词加一条线 */
+.go, .word { display: inline-block; border: 0; background: none; font-family: var(--font-label); font-size: 16px; line-height: 24px; color: inherit; cursor: pointer; }
+.go { padding: 14px 30px; font-weight: var(--weight-strong); color: var(--color-on-accent); text-decoration: none; background: var(--color-accent); clip-path: polygon(0 2px, 34% .6px, 71% 1.8px, calc(100% - 1px) 0, 100% 46%, calc(100% - 1.6px) 100%, 58% calc(100% - 1.4px), 22% 100%, 1.4px calc(100% - 1px)); }
+.go:hover { filter: brightness(.9); clip-path: polygon(1.2px 0, 40% 1.4px, 74% 0, 100% 2px, calc(100% - 1.4px) 60%, 100% calc(100% - 1px), 61% 100%, 27% calc(100% - 1.8px), 0 100%); }
+/* clip-path 会把描边一起裁掉，焦点画在外面一层 */
+.hold { display: inline-block; }
+.hold:has(:focus-visible) { outline: var(--rule-state) solid var(--color-focus); outline-offset: 3px; }
+.word { padding: 8px 0; text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 6px; }
+.word:hover { text-decoration-thickness: var(--rule-state); }
 
-/* 首屏：竖排标题在右侧三分线上，导语与关键信息退到左下 */
-.hero {
-  min-height: calc(100svh - var(--nav-h));
-  grid-template-rows: 1fr;
-  padding-top: var(--space-7);
-  padding-bottom: var(--space-8);
-}
-.hero .mast {
-  grid-column: 1 / span 10;
-  grid-row: 1;
-  align-self: start;
-  justify-self: end;           /* 标题列右缘落在第 10 栏右缘，墨迹中线在右侧三分线右边约 40px */
-  display: flex;
-  flex-direction: row-reverse; /* 竖排从右往左读：标题在右，副题在左 */
-  align-items: flex-start;
-  gap: var(--space-5);
-}
-.hero h1 {
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--title-size);
-  line-height: var(--leading-display);   /* 竖排时行高是列宽：取 1 时字形的上下伸部会伸出列外约 0.22em，窄屏会撑出横向滚动 */
-  letter-spacing: var(--tracking-display);
-}
-.hero .subtitle {
-  color: var(--color-ink-muted);   /* 竖排小字用淡墨（窄屏横排时改回墨色） */
-  margin-top: calc(var(--title-size) * 1.12);  /* 从标题第二个字的高度起 */
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--size-title);
-  line-height: 1;   /* 单列竖排的小字：行高只决定列宽 */
-  letter-spacing: var(--tracking-display);
-}
-.hero .info {
-  grid-column: 1 / span 5;
-  grid-row: 1;
-  align-self: end;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.hero .lead, .hero .date {
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--size-title);
-  line-height: var(--leading-title);
-}
-.hero .facts { margin-top: var(--space-pause); }
-.hero .actions { margin-top: var(--space-pause); }
+/* 首屏 */
+.hero { display: grid; overflow: clip; height: 100svh; min-height: 620px; max-height: 920px; }
+nav { position: absolute; inset: 20px var(--margin) auto; z-index: 4; display: flex; align-items: center; gap: 34px; }
+nav a { line-height: 40px; text-decoration: none; }
+nav .brand { margin-right: auto; font: var(--weight-strong) 17px/40px var(--font-display); }
+nav a:hover { text-decoration: underline; text-decoration-thickness: var(--rule-width); text-underline-offset: 6px; }
+.mast { grid-column: 4; display: flex; flex-direction: row-reverse; gap: calc(var(--title) * .12); padding-top: clamp(84px, 12.5svh, 116px); }
+h1 { writing-mode: vertical-rl; font-size: var(--title); line-height: 1; margin-right: calc(var(--title) * -.04); }
+/* 副题十四个字，字距放宽到和标题的墨迹一样长：(1.93 倍标题 − 14 个字) ÷ 13 */
+.sub { --s: clamp(16px, calc(var(--title) * .115), 23px); writing-mode: vertical-rl; margin-top: calc(var(--title) * .03); font-size: var(--s); line-height: 1.5; letter-spacing: calc((var(--title) * 1.93 - var(--s) * 14) / 13); white-space: nowrap; }
+.info { grid-column: 1; grid-row: 1; align-self: end; padding-bottom: var(--margin); white-space: nowrap; }
+.info .hold { margin-top: 28px; }
+.mast, .info { grid-row: 1; }
+.still { position: absolute; z-index: 4; left: 37.5%; top: 49%; width: clamp(180px, 27.5svh, 250px); transform: translateX(-50%); }
+.still img { position: relative; width: 100%; height: auto; }
+.still::before, .still::after { content: ""; position: absolute; border-radius: 50%; }
+.still::before { left: 31%; top: 24%; width: 116%; height: 90%; background: radial-gradient(closest-side, rgba(var(--shadow), .52), rgba(var(--shadow), .28) 55%, transparent); filter: blur(10px); transform: rotate(14deg); }
+.still::after { inset: 2% -1% 0 3%; z-index: -1; background: rgba(var(--shadow), .6); filter: blur(6px); }
+.hero .seal { position: absolute; z-index: 2; left: 75%; bottom: var(--margin); margin-left: calc(var(--seal-size) / -2); }
 
-/* 按钮是一个词，没有框和底。主按钮墨色加墨记号；次按钮墨色加一条细下划线 */
-.button {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--control-height);
-  padding-inline: var(--space-1);
-  margin-inline: calc(var(--space-1) * -1);   /* 点击区左右各留 4px，字仍和上下文齐左 */
-  font-family: var(--font-label);
-  font-size: var(--size-body);
-  letter-spacing: 0.06em;
-  color: var(--color-ink);
-  background: none;
-  border: 0;
-  text-decoration: none;
-  text-underline-offset: 6px;
-  text-decoration-thickness: var(--rule-width);
-  cursor: pointer;
-}
-.button.primary:hover { text-decoration-line: underline; }
-.button.secondary { text-decoration-line: underline; }
-.button.secondary:hover { text-decoration-thickness: var(--rule-state); }
+/* 一整段照片：不折，不铺纸纹；照片的底是浅的，字固定用墨 */
+.pic { position: relative; height: 80svh; min-height: 520px; max-height: 860px; overflow: hidden; background: #DDD5CA; color: #23201C; }
+.pic img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 62%; }
+.pic .line { position: absolute; left: calc(25% + var(--margin)); margin-left: -.55em; top: 15%; writing-mode: vertical-rl; font-size: clamp(26px, 4.3svh, 38px); line-height: 2.2; letter-spacing: var(--tracking-vertical); }
+.pic small { position: absolute; left: var(--margin); bottom: 32px; font: 400 var(--size-meta)/20px var(--font-label); color: #4A443B; }
+/* 深色下换成夜里拍的同一只碗，底色接近墨纸 */
+@media (prefers-color-scheme: dark) { .pic { background: #1F1C19; color: #ECE6DA; } .pic small { color: #C9C1B2; } .still img { filter: brightness(.82); } }
 
-/* 章节：停顿 → 一个焦点 → 一组信息；焦点左右交替：首屏右、照片左、场次右、报名左 */
-.chapter { margin-top: var(--chapter-gap); }  /* 用外边距留停顿：锚点落在章节内容上，而不是落在停顿的空白里 */
-.chapter-name {
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--size-headline);
-  line-height: 1;
-  letter-spacing: var(--tracking-display);
-  grid-row: 1 / span 3;
-  align-self: start;
-}
-.chapter .body { grid-column: 5 / span 6; }   /* 中间偏右：第 5–10 栏 */
-#sessions .chapter-name { grid-column: 12; justify-self: end; }
-#signup .chapter-name { grid-column: 2; }
-
-/* 静物：照片小而偏，占这一章的焦点，不出血、不占半屏；图注是一组小字，贴在照片右下 */
-.still { display: contents; }
-.still img { grid-column: 2 / span 4; }
-.still figcaption { grid-column: 6 / span 3; align-self: end; }
-
-/* 场次：两天是两组，组间一顿；组内行与行贴着，不画线 */
-.days { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-interval); }   /* 两天是两组：组间隔「间」，不让上一天的「报名此场」和下一天的时段读成一行 */
-.day h3 {
-  font-family: var(--font-display);
-  font-size: var(--size-title);
-  line-height: var(--leading-title);
-  font-weight: var(--weight-display);
-  letter-spacing: var(--tracking-display);
-  margin-bottom: var(--space-2);
-}
-.day ul { list-style: none; }
-.day li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  min-height: var(--control-height);
-}
-.notes { margin-top: var(--space-pause); }
-
-/* 报名表单：标签在左（窄处在上），标签、值、说明和场次的词齐在同一条竖线上；输入框只有一条底线，组间一顿 */
-form { display: grid; row-gap: var(--space-pause); }
-fieldset { border: 0; }
-legend, .field-label {
-  font-family: var(--font-label);
-  letter-spacing: 0.06em;
-  color: var(--color-ink-muted);
-}
-legend { float: left; width: var(--label-w); line-height: var(--control-height); }
-.options, fieldset .error { margin-left: calc(var(--label-w) + var(--space-4)); }
-/* 场次是一组词：选中的墨色、前面一枚墨记号（挂在竖线左边，选中前后字不挪），其余淡墨 */
-.options { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-5); }
-.option { position: relative; }
-.option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.option label {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: var(--control-height);
-  font-family: var(--font-label);
-  letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-muted);
-  cursor: pointer;
-}
-.option label:hover { color: var(--color-ink); }
-.option input:checked + label { color: var(--color-ink); }
-.option input:checked + label::before { position: absolute; left: calc((var(--mark-size) + var(--space-2)) * -1); top: calc(50% - var(--mark-size) / 2); margin: 0; }
-.option input:focus-visible + label { outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
-
-.text-field { display: grid; grid-template-columns: var(--label-w) minmax(0, 1fr); column-gap: var(--space-4); align-items: baseline; }
-.text-field > :not(.field-label) { grid-column: 2; }
-.text-field input {
-  display: block;
-  width: 100%;
-  font-family: var(--font-label);
-  font-size: var(--size-body);
-  letter-spacing: 0.06em;
-  color: var(--color-ink);
-  background: var(--color-field);
-  border: 0;
-  border-bottom: var(--rule-width) solid var(--color-field-border);
-  border-radius: var(--radius-control);
-  padding: var(--space-1) 0;
-  outline: none;
-}
-.text-field input[type="number"] { font-variant-numeric: tabular-nums; max-width: 160px; }
-/* 聚焦：底线换成 rule-state 墨色，外面隔 2px 一圈 rule-state 描边；出错时底线是 rule-state 的 error */
-.text-field input:focus-visible { border-bottom: var(--rule-state) solid var(--color-ink); outline: var(--rule-state) solid var(--color-focus); outline-offset: 2px; }
-.text-field input[aria-invalid="true"] { border-bottom: var(--rule-state) solid var(--color-error); }
-.error, .hint { margin-top: var(--space-2); font-family: var(--font-label); font-size: var(--size-meta); letter-spacing: 0.06em; }
-.error { color: var(--color-error); }
-.hint { color: var(--color-info); font-variant-numeric: tabular-nums; }
-
-.submit-row { display: flex; align-items: center; column-gap: var(--space-5); flex-wrap: wrap; }
-.submit-row .note { font-family: var(--font-label); font-size: var(--size-meta); color: var(--color-ink-muted); letter-spacing: 0.06em; }
-
-.done[hidden], form[hidden] { display: none; }
-/* 表单的结果替换表单：第一行墨色的状态词「未发出」，下面两句墨色复述，再下面一个次按钮 */
-.done { outline: none; animation: ink-in 600ms ease-out; }
-.done .status { font-family: var(--font-label); letter-spacing: 0.06em; }
-.done .recap { margin-top: var(--space-2); }
-.done .button { margin-top: var(--space-5); }
-@keyframes ink-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .done { animation: none; } }
-
-.footer {
-  padding-top: var(--space-10);
-  padding-bottom: var(--space-8);
-}
-.footer .inner {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  font-family: var(--font-label);
-  font-size: var(--size-meta);
-  color: var(--color-ink-muted);
-  letter-spacing: 0.06em;
+/* 四场就是四个折面，选哪一场，印就盖在哪一面 */
+fieldset { border: 0; min-width: 0; }
+.pick { position: relative; min-height: 600px; }
+.pick legend { position: absolute; left: var(--margin); top: 40px; z-index: 1; font-size: var(--size-title); line-height: 36px; }
+.pick #e-pick { position: absolute; left: calc(var(--margin) + var(--size-title) * 3 + 20px); top: 48px; z-index: 1; padding: 0; white-space: nowrap; }
+.pick label { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 600px; padding-block: 124px 52px; cursor: pointer; }
+.name i { font-style: normal; display: none; }
+br.m { display: none; }
+.pick .name { writing-mode: vertical-rl; align-self: flex-start; margin-left: -10px; font-size: 34px; line-height: 56px; letter-spacing: var(--tracking-vertical); }
+.pick .when { line-height: 30px; }
+.pick .when small { display: block; font-size: 15px; line-height: 26px; color: var(--color-ink-muted); }
+.spot { position: absolute; right: var(--margin); bottom: 136px; width: var(--seal-size); height: var(--seal-size); }
+.spot::before { content: ""; position: absolute; inset: 4%; border: var(--rule-width) dashed color-mix(in srgb, var(--color-field-border) 62%, transparent); }
+.spot .seal { --lean: -3deg; visibility: hidden; }
+label:nth-of-type(2) .seal { --lean: 2deg; } label:nth-of-type(3) .seal { --lean: -1deg; } label:nth-of-type(4) .seal { --lean: 3.4deg; }
+.pick label:hover .spot::before { border-color: var(--color-ink); }
+.pick input:checked ~ .spot::before { opacity: 0; }
+.pick input:checked ~ .spot .seal { visibility: visible; }
+.pick label:has(:focus-visible) { outline: var(--rule-state) solid var(--color-focus); outline-offset: -8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pick input:checked ~ .spot .seal { animation: press .16s cubic-bezier(.3, 0, .6, 1); }
+  @keyframes press { from { transform: rotate(var(--lean)) scale(1.15); } 70% { transform: rotate(var(--lean)) scale(.975); } }
 }
 
-/* 1100px 以下：外边距收窄；章节名缩到 size-title，占 1 栏，与正文隔 1 栏；正文约 7 栏 */
+/* 报名：不折的一张纸，字段占两面，最后一面空着 */
+.form { padding-block: 88px 104px; }
+.form h2 { font-size: var(--size-headline); line-height: 1.3; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.fields { grid-column: 2 / 4; }
+.chosen { min-height: 32px; margin-bottom: 32px; }
+.chosen .word { font-size: inherit; padding: 0; }
+.field { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: baseline; margin-bottom: 26px; }
+.field label { color: var(--color-ink-muted); }
+.field input { width: 100%; height: 44px; padding: 8px; font: 400 16px/28px var(--font-label); color: var(--color-ink); background: transparent; border: 0; border-bottom: var(--rule-width) solid var(--color-field-border); border-radius: 0; }
+.field input:focus { background: var(--color-surface); border-bottom: var(--rule-state) solid var(--color-ink); padding-bottom: 7px; }
+.field input[aria-invalid="true"] { border-bottom: var(--rule-state) solid var(--color-error); padding-bottom: 7px; }
+.msg { grid-column: 2; padding: 6px 8px 0; font-size: 14px; line-height: 22px; }
+.hint { color: var(--color-ink-muted); }
+.err { color: var(--color-error); }
+/* 出错的一项，名字上加傍点 */
+.field:has([aria-invalid="true"]) label, .pick:has(#e-pick:not(:empty)) legend { color: var(--color-ink); text-emphasis: filled sesame var(--color-error); text-emphasis-position: over right; }
+.msg:empty { display: none; }
+.send { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding: 14px 0 0 112px; }
+.send p { color: var(--color-ink-muted); }
+.done:focus { outline: 0; }
+.done .line { font-size: 30px; line-height: 1.5; }
+.done .line + p { margin: 16px 0 12px; }
+#recap { margin-bottom: 20px; white-space: pre-line; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+
+footer { padding-bottom: 56px; }
+footer p { line-height: 28px; }
+footer .r { grid-column: 2 / 4; }
+footer .muted { color: var(--color-ink-muted); }
+
+/* 平板：一面放不下标题和副题，首屏改折三面，中间一面只搁碗 */
+@media (max-width: 1100px) and (min-width: 768px) {
+  :root { --title: min(var(--size-display), 16vw, 23svh); }
+  .hero { background: var(--three-creases), var(--three-folds), var(--color-paper); }
+  .hero.cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mast { grid-column: 3; }
+  .still { left: 50%; top: 42%; width: min(23svh, 21vw); }
+  .hero .seal { left: 66.667%; }
+}
 @media (max-width: 1100px) {
-  .chapter-name { font-size: var(--size-title); }
-  .chapter .body { grid-column: 3 / span 7; }
-  #signup .chapter-name { grid-column: 1; }
-  #sessions .body { grid-column: 3 / span 7; }
-  #sessions .chapter-name { grid-column: 11; }
-  .still img { grid-column: 1 / span 5; }
-  .still figcaption { grid-column: 6 / span 4; }
+  .pic img { object-position: 78% 62%; }
+  .pick .name { margin-left: -8px; font-size: 28px; line-height: 44px; }
+  .spot { right: 16px; bottom: 128px; }
+  .pick .when { letter-spacing: -.01em; }
 }
 @media (max-width: 900px) {
-  .chapter .body { grid-column: 3 / span 10; }
-  #sessions .body { grid-column: 1 / span 10; }
-  #sessions .chapter-name { grid-column: 12; }
-  .hero .mast { grid-column: 1 / span 11; gap: var(--space-4); }   /* 标题右移一栏，副题贴近标题，与左下信息组之间留出一栏以上的空 */
-  .days { grid-template-columns: 1fr; row-gap: var(--space-pause); }
-  .hero .info { grid-column: 1 / span 8; }
-  .still img { grid-column: 1 / span 6; }
-  .still figcaption { grid-column: 7 / span 5; }
-  .options { grid-template-columns: 1fr; }   /* 标签栏之后两栏放不下一行最长的场次：改成一栏，不折行 */
+  br.m { display: inline; }
+  .pic img { object-position: 58% 62%; }
+  .pic .line { left: var(--margin); }
+  .fields { grid-column: 2 / 5; }
 }
-
-/* 窄屏 4 栏：两字标题与栏目名仍竖排 */
+/* 手机：首屏只留正中一条折痕，四场改成上下折 */
 @media (max-width: 767px) {
-  .nav { gap: var(--space-5); }
-  .nav .brand { margin-right: 0; }
-  .hero { padding-top: var(--space-5); padding-bottom: var(--space-pause); }
-  /* 长标题改为横排：副题在窄屏横排，接在竖排标题下方，右对齐 */
-  .hero .mast { grid-column: 1 / -1; justify-self: stretch; flex-direction: column; align-items: flex-end; gap: var(--space-4); }
-  .hero .subtitle { align-self: flex-start; }   /* 一律齐左：副题不跟着竖排标题靠右 */
-  .hero .subtitle { color: var(--color-ink); writing-mode: horizontal-tb; margin-top: 0; line-height: var(--leading-title); letter-spacing: 0; }
-  .hero { grid-template-rows: auto 1fr; }
-  .hero .info { grid-column: 1 / -1; grid-row: 2; }
-  /* 窄屏首屏：导语 → 日期、地点、主办 → 主操作；英文名排到主操作之后 */
-  .hero h1 { margin-right: calc(var(--title-size) * -0.1); }   /* 行高 1.3 的列框比墨迹宽，右移让墨迹右缘贴近外边距；多移会出屏 */
-  .hero .info { margin-top: var(--space-5); }
-  .hero .facts { display: contents; }          /* 事实各行直接参与排序 */
-  .hero .lead { order: 1; }
-  .hero .date, .hero .facts > p { order: 2; }
-  .hero .date { margin-top: var(--space-5); }
-  .hero .actions { order: 3; margin-top: var(--space-4); }
-  #signup .chapter-name { grid-column: 1; justify-self: start; }  /* 竖排章节名与正文之间留出接近一栏的空 */
-  .chapter .body { grid-column: 2 / span 3; }
-  #sessions .body { grid-column: 1 / span 3; }
-  #sessions .chapter-name { grid-column: 4; }
-  .still img { grid-column: 1 / span 3; }
-  .still figcaption { grid-column: 1 / span 4; margin-top: var(--space-4); }
-  .days { grid-template-columns: 1fr; row-gap: var(--space-pause); }
-  .options { grid-template-columns: 1fr; }
-  /* 窄处标签改到上方，仍和值齐左 */
-  legend { float: none; width: auto; line-height: inherit; margin-bottom: var(--space-1); }
-  .options, fieldset .error { margin-left: 0; }
-  .text-field { grid-template-columns: minmax(0, 1fr); }
-  .text-field > *, .text-field > :not(.field-label) { grid-column: 1; }
+  :root { --title: clamp(94px, 14.5svh, var(--size-display)); }
+  .hero { min-height: 620px; max-height: 860px; background: var(--one-crease), var(--one-fold), var(--color-paper); }
+  .hero.cols { grid-template-columns: 1fr 1fr; }
+  nav { top: 10px; gap: 24px; }
+  .mast { grid-column: 2; padding-top: 78px; justify-content: flex-start; }
+  .sub { --s: clamp(13px, 1.95svh, 16px); }
+  .info { grid-column: 1 / 3; padding-bottom: 28px; line-height: 28px; }
+  .info .hold { margin-top: 18px; }
+  .go { padding-inline: 24px; }
+  .still { left: 50%; top: 43%; width: clamp(120px, 19svh, 164px); }
+  /* 折痕下端被按钮占了，印改盖在右下角，像落款 */
+  .hero .seal { --seal-size: 72px; left: auto; right: var(--margin); bottom: 28px; }
+  .pic { height: 66svh; min-height: 420px; }
+  .pic img { object-position: 66% 60%; }
+  .pic .line { left: var(--margin); margin-left: -.5em; top: 9%; font-size: 23px; line-height: 2; }
+  .pic small { bottom: 18px; }
+  .pick.four { display: block; min-height: 0; padding-top: 88px; background: var(--color-paper); }
+  .pick legend { top: 32px; }
+  .pick #e-pick { top: 40px; }
+  .pick label { min-height: 112px; padding-block: 24px 22px; justify-content: flex-start; gap: 4px; box-shadow: inset 0 1px rgba(var(--shadow), .24), inset 0 2px rgba(255, 255, 255, .5); }
+  .pick label:nth-of-type(odd) { background: linear-gradient(rgba(var(--shadow), .15), rgba(var(--shadow), .07) 30%, rgba(var(--shadow), .1)); }
+  .pick .name { writing-mode: horizontal-tb; margin-left: 0; font-size: 22px; line-height: 34px; letter-spacing: .02em; }
+  .pick .name br { display: none; } .pick .name i { display: inline; }
+  .pick .when small { display: inline; margin-left: 12px; }
+  .spot { right: var(--margin); top: 14px; bottom: auto; }
+  .form { display: block; padding-block: 56px 64px; }
+  .form h2 { margin-bottom: 20px; }
+  .field { display: block; margin-bottom: 20px; }
+  .field label { display: block; }
+  .send { padding-left: 0; }
+  footer.cols { display: block; padding-bottom: 40px; } footer .r { margin-top: 8px; }
 }
-/* 窄屏且高度不足约 800px：导语、日期和主操作仍留在首屏，组间距各收一级 */
-@media (max-width: 767px) and (max-height: 799px) {
-  .hero { padding-top: var(--space-4); }
-  .hero .mast { gap: var(--space-2); }
-  .hero .info { margin-top: var(--space-4); }
-  .hero .date { margin-top: var(--space-4); }
-  .hero .actions { margin-top: var(--space-4); }
-}
+@media (max-width: 374px) { .hero .seal { --seal-size: 60px; } .hero .info { font-size: 15px; } }
+.nb { white-space: nowrap; }
+@media (max-width: 767px) and (prefers-color-scheme: dark) { .pick label { box-shadow: inset 0 1px rgba(0, 0, 0, .5), inset 0 2px rgba(255, 255, 255, .07); } }
 </style>
 </head>
 <body>
-<nav class="nav label" aria-label="页内导航">
-  <a class="brand" href="#top">窑开</a>
-  <a class="item" href="#sessions">场次</a>
-  <a class="item" href="#signup">报名</a>
-</nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="seal" viewBox="0 0 100 100"><path fill-rule="evenodd" d="M50.8 3.7L37.9 4.9L34.1 4.9L33.3 5.1L31.1 4.7L30.3 5.1L29.5 4.6L28.8 4.8L28.7 6.1L29.2 9.8L29.5 10.3L31.1 10.4L32.6 10L34.1 9.9L40.2 10.7L41.7 10.6L43.2 10.2L47 10.1L47.7 10.4L48.1 15.9L47.5 18.9L47.8 23.5L47 23.9L44.7 24L42.4 23.5L42.3 21.2L42.4 15.9L41.7 15.5L39.4 15.5L37.1 15.8L34.8 15.9L33.3 15.7L30.3 16L24.2 15.4L19.7 15.9L15.9 15.4L11.4 15.7L10.6 16L10.3 21.2L10.4 22.7L9.8 23.4L6.1 23.8L5.3 23.5L5.2 22L5.3 20.5L5.1 12.9L4.5 12.6L4.1 12.9L4.1 17.4L3.7 24.2L3.9 27.3L4 51.5L4.5 52.6L5.3 52.4L6.8 52.5L12.1 52.2L14.4 52.4L20.5 52L22.7 52.1L23.5 51.9L23.8 51.5L23.7 50.8L24.1 49.2L23.9 46.2L23.5 45.7L20.5 46L16.7 45.4L12.9 45.3L12.6 44.7L12 35.6L12.1 33.3L12.3 32.6L12.9 32.1L15.2 32L15.6 31.8L15.2 31.6L6.1 31.5L5.6 31.1L5.7 28.8L5.3 26.5L6.1 26.2L12.1 26.7L14.4 26.4L16.7 21.9L17.4 19.8L18 18.9L18.3 17.4L18.9 16.1L21.2 18L22.7 18.6L23.1 18.9L22.2 20.5L20.8 24.2L19.7 26.5L18.6 29.5L18.6 31.1L17.7 31.8L17.6 40.2L18.2 40.6L18.9 40.8L22 40.8L22.7 40.4L22.9 39.4L23.5 38.5L24.2 38.4L25.2 39.4L25.3 40.2L25.8 40.6L31.1 40.1L34.8 40.4L39.4 40L43.9 40.3L45.5 40.2L47 40.5L47.4 40.9L47.7 42.4L47.7 45.5L43.2 45.8L38.6 45.4L32.6 45.1L29.2 45.5L28.9 46.2L29.1 49.2L29 51.5L29.2 52.3L29.5 52.5L31.1 52.6L32.6 52.4L37.9 52.8L40.2 52.7L45.5 52.9L47.7 52.4L48.5 52.5L48.7 53L48.8 53.8L48.7 56.8L48.6 57.6L47.7 57.6L47.9 58.3L47.7 58.6L46.7 59.1L46.2 59.6L45.5 59.6L44.9 58.3L45.6 57.6L45.5 57.4L43.9 57.5L37.1 57.1L29.5 57.7L29.2 58.3L29.4 61.4L28.7 64.4L29 66.7L28.6 68.9L28.9 71.2L29 75L29.3 79.5L28.7 87.9L28.8 88.8L29.5 88.9L36.4 88.5L37.9 88.2L39.4 88.3L40.2 88.2L40.3 87.9L40.2 84.1L40.9 78.8L40.5 73.5L40.1 71.2L40.5 68.9L40.2 67.4L40.3 61.4L40.6 60.6L40.9 60.4L45.5 60L45.9 60.6L45.7 62.1L45.6 65.9L45.9 70.5L45.4 75L45.9 78.8L45.1 88.6L45.1 90.9L45.6 93.2L45.5 93.4L43.2 93.7L39.4 93.6L34.1 94.1L28.8 93.1L26.5 93.7L23.5 93.5L18.9 93.9L16.7 93.6L12.1 93.7L9.8 94L8.3 93.9L6.8 94.7L6.1 93.9L7 93.2L7.4 92.4L7.5 91.7L7.2 90.9L7.4 89.4L6.9 88.6L7.5 87.1L7.6 86.4L7.2 82.6L7.3 81.1L7.2 78.8L7.5 72.7L6.8 72.6L6.1 73L5.3 72.4L4.6 72.7L4.6 74.2L5.2 75.8L5 76.5L4.5 77.3L4.5 78.8L5.1 80.3L4.9 81.1L4.5 81.8L4.3 87.9L4 91.7L4.2 92.4L7.6 95.5L8.3 95.6L21.2 95.4L32.6 95.7L43.2 95.6L48.5 95.2L56.8 95.2L68.2 95.7L78 95.8L91.7 95.2L92.4 94.7L90.8 93.2L87.9 91.6L85.6 90L84.8 90.4L82.4 92.4L79.5 93.9L78 95L77.3 94.9L75 92.5L74.5 93.2L74.5 93.9L74.2 94.3L69.7 95.1L68.9 94.7L69 93.2L68.2 92.9L65.2 92.7L64.4 93.5L62.9 93.4L62.1 92.5L56.1 92.6L54.5 92.4L50 92.6L49.6 92.4L49.6 89.4L49.9 87.9L52.3 87.3L55.3 87.1L56.1 86.6L56.1 84.4L56.5 78.8L56.2 74.2L56.6 72L56.6 68.9L56.1 68.4L54.5 68.4L50.8 69L49.2 69L49.1 68.2L48.5 67.4L49.2 67L49.4 63.6L50 63.4L52.3 63.4L54.5 63.8L55.3 63.8L56.1 63.6L56.4 62.9L56.6 59.1L56.5 52.3L56.8 51.4L58.3 51.2L61.4 51.2L61.8 51.5L61.6 54.5L61.7 62.9L62.1 63.3L65.9 63.6L68.2 63.3L68.8 63.6L68.9 66L69.4 61.4L69.3 59.8L69.7 59.5L75.8 59.9L78.8 59.7L79.5 59.1L79.1 56.8L79.4 54.5L79.2 51.5L79.5 51.2L84.1 51.5L84.6 52.3L85 55.3L84.8 57.2L84.4 59.1L84.8 59.5L92.4 59.2L95.5 59.4L95.7 59.1L95.8 54.5L95.5 48.5L94.7 47.9L88.6 47.4L84.8 47.5L80.3 47.4L78 47.7L76.5 47.7L76.8 44.7L76.4 43.2L75.9 40.2L76.4 37.1L76.6 34.8L76.2 31.1L76.7 25.8L76.4 16.7L76.6 15.2L76.3 12.1L76.5 9.1L75.8 8.6L75 9L73.3 8.3L73.5 7.6L74.2 6.8L75.4 7.6L75.8 8.1L76.5 7.6L76.4 6.1L76.5 5.2L80.3 5L81.8 5.3L81.7 10.6L82.1 15.9L82 17.4L81.7 18.9L81.8 19.1L85.6 18.8L87.9 19.4L90.2 19.8L93.9 19.2L94.7 19.3L94.9 19.7L94.8 22L95.1 24.2L94.7 25.1L90.9 24.4L85.6 24.1L81.8 24.5L81.4 25L81.3 25.8L81.7 28L81.8 30.3L81.5 32.6L81.8 38.6L81.5 42.4L81.8 42.6L83.3 42.2L85.6 42.4L90.2 42.1L90.3 41.7L90.3 37.9L90.1 34.8L90.6 31.8L90.9 31.6L93.2 31.3L95.5 31.4L95.8 31.1L96 30.3L95.2 29.5L96 28.8L95.9 15.2L96.1 9.1L96 7.6L92.4 4.1L81.8 4.1L78.8 3.9L65.9 4.5L61.4 4.5L55.3 3.6ZM7.6 4.5L4.3 7.6L5.3 10.5L6.1 10.3L8.3 10.6L11.4 10.8L12.9 10.5L22.7 10.3L23.5 10.3L23.8 9.8L24.1 6.1L23.9 4.5L23.5 4.3L18.9 4.6L14.4 4.6L12.9 5.4L12.1 5.5L10.6 4.5ZM50.5 6.1L50.8 5.7L51.3 6.8L51.5 8.3L50.8 9.4L50 9.5L48.5 9L47.7 9.6L47 9.2L46.2 9.7L45.5 9L45.2 8.3L45.5 7.4L46.2 7L47 7.1L47.7 7L48.5 7.3L49.2 7.2ZM63.8 6.1L64.4 5.8L67.4 5.6L68.2 5.6L68.6 6.1L68.3 9.8L68.6 12.9L68.4 16.7L68.6 19.7L68.3 23.5L68.4 28L68.2 31.1L68.7 34.1L68.5 38.6L68.5 43.2L68.6 47L68.9 49.2L68.2 50L63.6 50L63.1 49.2L63.3 46.2L63.2 43.9L62.9 43.7L50.8 43.9L50.2 43.2L50.8 40.9L50.8 38.6L54.5 38.6L58.3 38.1L60.6 38.2L62.9 38.5L63.5 37.9L63.3 34.1L62.6 33.3L63.2 32.6L63.1 28.8L63.3 25.8L63.2 23.5L62.9 23L59.1 22.7L58.3 23L56.8 22.5L52.3 22.2L51.2 22L50.9 21.2L50.4 17.4L50.8 17.2L56.1 17.5L61.4 17.2L63.6 17.4L63.5 15.2L63.5 7.6ZM83.8 7.6L84.1 7.3L84.8 7.4L84.9 7.6L84.5 8.3L84.1 8.6L83.5 8.3ZM33.9 16.7L34.1 16.4L34.8 17.4L38.6 26.4L40.6 26.5L41.7 25.9L42.4 26.1L45.5 25.8L47.6 26.5L47.7 31.3L47 31.8L46.2 31.8L42.4 31.5L37.9 31.5L35.6 32.7L34.1 30.8L32.6 30.7L31.8 30.3L31.8 29.5L32.6 28.9L33.7 28.8L32 25L30.5 19.7L29.9 18.9L30 18.2L30.3 18L31.1 18.2ZM41.4 24.2L41.7 23.6L42.3 24.2L42.5 25L42.4 25.3L41.7 25.7L41.3 25ZM49.9 25L50 24.8L50.8 24.6L51.6 25.8L51.3 26.5L50.7 27.3L50.8 28L50 28.4L49.2 28.3L48.9 28L49.6 27.3L49.5 26.5ZM74.7 25L75 24.8L75.4 25L75.7 25.8L74.2 26.7L73.9 26.5L74 25.8ZM83.7 31.1L84.1 30.5L84.5 31.1L84.6 31.8L84.1 32.3L83.3 31.8ZM37.8 32.6L39.4 32L40.2 32.1L40.9 32.4L41.2 33.3L41.1 34.1L40.2 34.9L37.9 35.1L37.5 34.8L36.5 33.3L37.1 32.8ZM27.3 37.9L28.1 37.9L28.2 39.4L28 39.8L27.3 40L27 39.4ZM45.1 37.9L46.2 37.4L46.6 37.9L46.2 38.8L45.5 38.7ZM95.5 38.5L95.3 39.4L95.5 43.5L95.6 42.4L95.5 40.9L95.8 39.4ZM71.5 50L72 49.6L72.3 50L72 50.2ZM75.2 50L75.8 49.3L76.5 49.5L76.9 50L76.7 50.8L76.9 51.5L75.8 53L76.6 53.8L75.8 54.3L75.6 53.8L75.7 53L74.2 52.8L73.7 52.3L73.5 51.5L75.3 50.8ZM4.5 55.9L4.5 56.9L5.6 58.3L5.6 59.1L4.7 60.6L4.4 68.9L4.5 71.8L6.1 70.4L6.8 70.8L7.6 70.5L7.6 61.4L8.3 60.7L9.8 60.8L12.1 60.4L12.6 60.6L12.5 67.4L12.9 68.2L12.5 68.9L12.4 69.7L12.7 70.5L12.8 78.8L12.6 84.8L12.8 86.4L12.6 87.9L12.9 88.3L17.4 88.3L19.7 88.6L20 87.9L20.5 87.3L22 87.7L22.7 87.6L23.5 87.1L23.5 83.3L23.8 81.1L23.8 78.8L24.1 75.8L23.9 62.1L24.2 58.3L23.7 57.6L21.2 57.7L18.9 57.5L15.2 58L14.7 58.3L15 59.1L14.4 60.7L13.2 59.1L13.1 58.3L12.9 57.8L10.6 57.4L6.1 57.7L5.3 57.5L4.6 56.8ZM69.5 58.3L69.7 57.8L71.2 57.7L72.6 58.3L72 58.8L70.5 58.9L69.7 58.8ZM17.1 59.8L17.4 59.4L18.2 59.3L18.5 59.8L18.2 60.6L17.4 60.7ZM75 64.9L74.7 65.2L74.7 65.9L74.7 68.9L75 71.2L74.7 72.7L75 73.3L78.8 73.2L79.2 72.7L79.2 71.2L79 68.9L79.3 65.2L78.8 64.7ZM84.8 64.4L84.4 65.2L84.6 72L84.8 73.2L91.2 73.5L90.9 73.5L90.4 72.7L90.2 72L90.3 65.2L89.4 64.7ZM15.8 65.9L15.9 65.6L16.1 65.9L15.9 67.3ZM87.7 65.9L87.9 65.6L88.6 65.4L89.2 65.9L89.3 66.7L88.6 67L87.9 67L87.5 66.7ZM68.9 67L68.8 68.2L68.2 68.7L66.7 68.5L64.4 68.8L62.1 68.5L61.5 68.9L61.3 71.2L61.6 74.2L61.2 81.1L61.6 84.8L61.5 87.1L62.1 87.6L65.2 87.2L68.9 87.4L69.4 87.1L69.8 84.8L69.3 83.3L69.1 78.8L69.7 75L69.3 71.2L69.3 68.9ZM17.8 69.7L18.2 69.4L19.7 70.2L19.8 70.5L18.2 70.7ZM92.4 73.4L91.8 73.5L93.2 73.9L93.3 74.2L93.3 81.1L94.1 82.6L93.4 83.3L93.4 84.1L93.2 84.4L91.7 84.3L90.9 84.7L89.9 85.6L89.4 86.4L90.9 87.4L93.2 88.5L95.5 90.3L95.9 79.5L95.7 73.5L95.5 72.9L94.7 73.3ZM16.5 74.2L17.4 73.9L17.8 74.2L17.4 74.3L16.9 75L16.7 75.8L15.9 76.1L15.8 75.8L16.3 75ZM20.1 75L20.5 74.6L21.5 75.8L19.7 77.3L19.3 76.5L19.2 75.8ZM49.8 75.8L50 75.4L50.5 75.8L50.3 76.5L50 76.8L49.8 76.5ZM53.3 75.8L53.8 75.4L55.7 75.8L54.6 76.5L53.8 76.7L53.5 76.5ZM37.4 78L37.9 77.4L38.6 77.5L39.3 78L38.6 78.8L37.9 80.4L37.7 80.3ZM75 78.5L74.5 78.8L74.5 79.5L75 84.1L75.1 89.4L75.8 89.9L78 88.3L81.5 86.4L81 85.6L80.1 84.8L76.5 82.6L77 81.8L78 81L79.5 79L83.1 81.1L85.6 83.1L87.9 81.1L88.4 79.5L88.3 78.8L87.9 78.6L85.6 79L83.3 78.6L80.3 78.5L79.5 78.6L78.8 78.3ZM77.8 84.8L78 84.4L78.8 84.4L78.9 84.8L78 85.2Z"/></symbol></svg>
+
+<header class="paper four hero cols">
+  <nav aria-label="本页"><a class="brand" href="#top">北坡窑</a><a class="ui" href="#pick">场次</a><a class="ui" href="#join">报名</a></nav>
+  <div class="mast" id="top"><h1>窑开</h1><p class="sub">北坡窑二〇二七秋季柴烧开窑日</p></div>
+  <div class="info"><p>2027.10.23—10.24<br>两天共四场，<br class="m">每场限 20 人<br>青梅谷 · 北坡窑</p><span class="hold"><a class="go" href="#pick">报名一场</a></span></div>
+  <figure class="still"><img src="bowl.webp" width="720" height="743" alt="从正上方看的一只茶碗，灰白的碗里有几处火色"></figure>
+  <svg class="seal" role="img" aria-label="北坡窑印"><use href="#seal"/></svg>
+</header>
 
 <main>
-  <header class="hero grid" id="top">
-    <div class="mast">
-      <h1 class="vertical">窑开</h1>
-      <p class="subtitle vertical">北坡窑 2027 秋季柴烧开窑日</p>
-    </div>
-    <div class="info">
-      <p class="lead">柴火停了，窑温落下，<br>门砖一块块拆开。<span class="tag">示例</span></p>
-      <div class="facts">
-        <p class="date nowrap">2027.10.23—10.24</p>
-        <p class="nowrap">青梅谷 · 北坡窑</p>
-        <p class="nowrap">北坡窑工作室<span class="tag">主办</span></p>
-        <p class="en muted nowrap">Kiln Opening, North Slope 2027</p>
-      </div>
-      <p class="actions"><a class="button primary" href="#signup">报名一场</a></p>
-    </div>
-  </header>
+<section class="pic" aria-label="开窑">
+  <picture><source srcset="kiln-bowl-dark.webp" media="(prefers-color-scheme: dark)"><img src="kiln-bowl.webp" width="2000" height="1116" alt="柴烧茶碗的近景，碗身有流淌的灰釉和火痕"></picture>
+  <p class="line">柴火停了，<br>窑温落下，<br>门砖一块块拆开。</p>
+  <small>柴烧茶碗，生成的示例照片</small>
+</section>
 
-  <section class="chapter grid" aria-label="示例照片">
-    <figure class="still">
-      <img src="bowl.jpg" width="805" height="1000" alt="一只柴烧茶碗放在浅灰色的石膏搁板上，碗身有落灰釉和火痕，光从左侧窗户进来，碗的上方和右侧是大片空墙">
-      <figcaption>柴烧茶碗<span class="tag">生成的示例照片</span></figcaption>
-    </figure>
-  </section>
+<form id="form" novalidate>
+<fieldset class="paper four cols pick" id="pick" aria-describedby="e-pick">
+  <legend>选一场</legend>
+  <p class="ui err" id="e-pick" role="alert"></p>
+  <label><input class="vh" type="radio" name="session" value="10.23，上午场 10:00—12:00"><span class="name">十月二十三日<i>，</i><br>上午场</span><span class="when num">10:00—12:00<small>限 20 人</small></span><span class="spot" aria-hidden="true"><svg class="seal"><use href="#seal"/></svg></span></label>
+  <label><input class="vh" type="radio" name="session" value="10.23，下午场 14:00—16:00"><span class="name">十月二十三日<i>，</i><br>下午场</span><span class="when num">14:00—16:00<small>限 20 人</small></span><span class="spot" aria-hidden="true"><svg class="seal"><use href="#seal"/></svg></span></label>
+  <label><input class="vh" type="radio" name="session" value="10.24，上午场 10:00—12:00"><span class="name">十月二十四日<i>，</i><br>上午场</span><span class="when num">10:00—12:00<small>限 20 人</small></span><span class="spot" aria-hidden="true"><svg class="seal"><use href="#seal"/></svg></span></label>
+  <label><input class="vh" type="radio" name="session" value="10.24，下午场 14:00—16:00"><span class="name">十月二十四日<i>，</i><br>下午场</span><span class="when num">14:00—16:00<small>限 20 人</small></span><span class="spot" aria-hidden="true"><svg class="seal"><use href="#seal"/></svg></span></label>
+</fieldset>
 
-  <section class="chapter grid" id="sessions" aria-labelledby="sessions-name">
-    <h2 class="chapter-name vertical" id="sessions-name">场次</h2>
-    <div class="body">
-      <div class="days">
-        <div class="day">
-          <h3>10.23</h3>
-          <ul>
-            <li><span class="nowrap">上午场 10:00—12:00</span><a class="button secondary" href="#signup" data-pick="1023am">报名此场</a></li>
-            <li><span class="nowrap">下午场 14:00—16:00</span><a class="button secondary" href="#signup" data-pick="1023pm">报名此场</a></li>
-          </ul>
-        </div>
-        <div class="day">
-          <h3>10.24</h3>
-          <ul>
-            <li><span class="nowrap">上午场 10:00—12:00</span><a class="button secondary" href="#signup" data-pick="1024am">报名此场</a></li>
-            <li><span class="nowrap">下午场 14:00—16:00</span><a class="button secondary" href="#signup" data-pick="1024pm">报名此场</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="notes">
-        <p class="nowrap">两天共四场，每场限 20 人</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="chapter grid" id="signup" aria-labelledby="signup-name">
-    <h2 class="chapter-name vertical" id="signup-name">报名</h2>
-    <div class="body">
-      <form id="signup-form" novalidate>
-        <fieldset class="options-wrap" id="session-group" aria-describedby="err-session">
-          <legend>选择一场</legend>
-          <div class="options">
-            <div class="option"><input type="radio" name="session" id="s-1023am" value="10.23 上午场 10:00—12:00"><label for="s-1023am"><span><span class="nowrap">10.23</span> <span class="nowrap">上午场 10:00—12:00</span></span></label></div>
-            <div class="option"><input type="radio" name="session" id="s-1023pm" value="10.23 下午场 14:00—16:00"><label for="s-1023pm"><span><span class="nowrap">10.23</span> <span class="nowrap">下午场 14:00—16:00</span></span></label></div>
-            <div class="option"><input type="radio" name="session" id="s-1024am" value="10.24 上午场 10:00—12:00"><label for="s-1024am"><span><span class="nowrap">10.24</span> <span class="nowrap">上午场 10:00—12:00</span></span></label></div>
-            <div class="option"><input type="radio" name="session" id="s-1024pm" value="10.24 下午场 14:00—16:00"><label for="s-1024pm"><span><span class="nowrap">10.24</span> <span class="nowrap">下午场 14:00—16:00</span></span></label></div>
-          </div>
-          <p class="error" id="err-session" hidden>请选择一场</p>
-        </fieldset>
-
-        <div class="text-field">
-          <label class="field-label" for="name">称呼</label>
-          <input id="name" name="name" type="text" autocomplete="name" aria-describedby="err-name">
-          <p class="error" id="err-name" hidden>请填写称呼</p>
-        </div>
-
-        <div class="text-field">
-          <label class="field-label" for="count">人数</label>
-          <input id="count" name="count" type="number" inputmode="numeric" min="1" max="20" value="1" aria-describedby="hint-count err-count">
-          <p class="muted hint" id="hint-count">每场限 20 人</p>
-          <p class="error" id="err-count" hidden>人数请填 1 到 20 之间的整数</p>
-        </div>
-
-        <div class="text-field">
-          <label class="field-label" for="email">电子邮箱</label>
-          <input id="email" name="email" type="email" autocomplete="email" aria-describedby="err-email">
-          <p class="error" id="err-email" hidden>请填写电子邮箱</p>
-        </div>
-
-        <div class="submit-row">
-          <button class="button primary" type="submit">提交报名</button>
-          <span class="note">虚构示例活动，信息不会发送</span>
-        </div>
-      </form>
-
-      <div class="done" id="done" tabindex="-1" hidden aria-live="polite">
-        <p class="status">未发出</p>
-        <p class="recap"><span id="done-recap"></span><br>这是虚构示例活动的页面，<span class="nowrap">报名没有发送，</span><span class="nowrap">也没有保存。</span></p>
-        <button class="button secondary" type="button" id="again">重新填写</button>
-      </div>
-    </div>
-  </section>
+<section class="paper cols form" id="join" aria-labelledby="h-join">
+  <h2 id="h-join">报名</h2>
+  <div class="fields" id="fields">
+    <p class="chosen"><span id="chosen">还没有选场次。<a class="word" href="#pick">选一场</a></span></p>
+    <div class="field ui"><label for="who">称呼</label><input id="who" name="who" autocomplete="name" aria-describedby="e-who"><p class="msg err" id="e-who"></p></div>
+    <div class="field ui"><label for="n">人数</label><input class="num" id="n" name="n" inputmode="numeric" value="1" aria-describedby="h-n e-n"><p class="msg hint" id="h-n">1 到 20 人</p><p class="msg err" id="e-n"></p></div>
+    <div class="field ui"><label for="mail">电子邮箱</label><input id="mail" name="mail" type="email" autocomplete="email" aria-describedby="e-mail"><p class="msg err" id="e-mail"></p></div>
+    <div class="send"><span class="hold"><button class="go" type="submit">提交报名</button></span><p class="ui">示例页面，提交后不会发送。</p></div>
+  </div>
+  <div class="fields done" id="done" tabindex="-1" hidden>
+    <p class="line">报名没有发送</p>
+    <p>这是虚构的示例页面，内容没有发送，也没有保存。你填的是：</p>
+    <p id="recap"></p>
+    <button class="word" type="button" id="again">重新填写</button>
+  </div>
+</section>
+</form>
 </main>
 
-<footer class="footer grid">
-  <div class="inner">
-    <span>北坡窑工作室 主办</span>
-    <span>虚构示例活动，本页没有提供<span class="nowrap">费用、报名网址和联系方式</span></span>
-  </div>
+<footer class="paper cols">
+  <p class="nb">北坡窑工作室主办</p>
+  <p class="r">北坡窑 2027 秋季柴烧开窑日<br><span class="muted">Kiln Opening, North Slope 2027<br>虚构示例活动</span></p>
 </footer>
 
 <script>
-(() => {
-  const form = document.getElementById("signup-form");
-  const done = document.getElementById("done");
-  const fields = {
-    session: { el: () => form.querySelector("input[name=session]:checked"), err: "err-session" },
-    name: { el: () => document.getElementById("name"), err: "err-name" },
-    count: { el: () => document.getElementById("count"), err: "err-count" },
-    email: { el: () => document.getElementById("email"), err: "err-email" },
-  };
-  const showError = (key, msg) => {
-    const p = document.getElementById(fields[key].err);
-    p.textContent = msg; p.hidden = !msg;
-    if (key === "session") {
-      form.querySelectorAll("input[name=session]").forEach((r) => r.setAttribute("aria-invalid", msg ? "true" : "false"));
-    } else {
-      fields[key].el().setAttribute("aria-invalid", msg ? "true" : "false");
-    }
-  };
-  const errors = () => {
-    const errs = {};
-    if (!fields.session.el()) errs.session = "请选择一场";
-    if (!fields.name.el().value.trim()) errs.name = "请填写称呼";
-    const c = fields.count.el().value.trim();
-    if (!/^\d+$/.test(c) || +c < 1 || +c > 20) errs.count = "人数请填 1 到 20 之间的整数";
-    const e = fields.email.el().value.trim();
-    if (!e) errs.email = "请填写电子邮箱";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) errs.email = "邮箱格式不对，例如 name@example.com";
-    return errs;
-  };
-  const validate = () => {
-    const errs = errors();
-    for (const k of Object.keys(fields)) showError(k, errs[k] || "");
-    return errs;
-  };
-  form.addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    const errs = validate();
-    const first = Object.keys(fields).find((k) => errs[k]);
-    if (first) {
-      const target = first === "session" ? form.querySelector("input[name=session]") : fields[first].el();
-      target.focus();
-      return;
-    }
-    // 复述：场次、称呼、人数、邮箱，各段不断行
-    const [day, ...slot] = fields.session.el().value.split(" ");
-    const parts = [day + " " + slot.join(" "), fields.name.el().value.trim(), fields.count.el().value.trim() + " 人", fields.email.el().value.trim()];
-    const recap = document.getElementById("done-recap");
-    recap.replaceChildren();
-    parts.forEach((t, i) => {
-      const sp = document.createElement("span"); sp.className = "nowrap"; sp.textContent = t;
-      recap.append(sp, i < parts.length - 1 ? "，" : "。");
-    });
-    form.hidden = true;
-    done.hidden = false;
-    done.focus();
-  });
-  // 改动后重新校验已经报错的字段，让说明随输入消失
-  form.addEventListener("input", (ev) => {
-    const key = ev.target.name;
-    if (!fields[key]) return;
-    const p = document.getElementById(fields[key].err);
-    if (!p.hidden) showError(key, errors()[key] || "");   // 只重查正在改的字段
-  });
-  document.getElementById("again").addEventListener("click", () => {
-    done.hidden = true;
-    form.hidden = false;
-    (form.querySelector("input[name=session]:checked") || document.getElementById("name")).focus();
-  });
-  // 场次列表里的「报名此场」：跳到表单并预选
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  document.querySelectorAll("[data-pick]").forEach((a) => a.addEventListener("click", (ev) => {
-    ev.preventDefault();   // 自己滚动：默认的锚点跳转会把焦点重置到页面上
-    document.getElementById("signup").scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth" });
-    const r = document.getElementById("s-" + a.dataset.pick);
-    r.checked = true;
-    if (!document.getElementById("err-session").hidden) showError("session", "");
-    if (!done.hidden) { done.hidden = true; form.hidden = false; }
-    r.focus({ preventScroll: true });   // 键盘用户接着就停在选中的场次上
-  }));
-})();
+const form = document.getElementById('form'), $ = (id) => document.getElementById(id);
+const checks = {
+  who: (v) => v.trim() ? '' : '写一个称呼，开窑那天好认人',
+  n: (v) => /^\d+$/.test(v.trim()) && +v >= 1 && +v <= 20 ? '' : '人数写 1 到 20 之间的整数',
+  mail: (v) => /^\S+@\S+\.\S+$/.test(v.trim()) ? '' : v.trim() ? '邮箱少了 @ 或后面的域名' : '写一个能收到信的邮箱',
+};
+const show = (id) => { const text = checks[id](form[id].value); $('e-' + id).textContent = text; form[id].toggleAttribute('aria-invalid', false); if (text) form[id].setAttribute('aria-invalid', 'true'); if (id === 'n') $('h-n').hidden = !!text; return !text; };
+const chosen = () => form.session.value;
+const paint = () => { if (chosen()) { $('chosen').textContent = '2027.' + chosen(); $('e-pick').textContent = ''; } };
+form.addEventListener('change', (e) => { if (e.target.name === 'session') paint(); });
+// 出过错的字段改动时重查，没碰过的不提前报错
+form.addEventListener('input', (e) => { if (checks[e.target.id] && e.target.hasAttribute('aria-invalid')) show(e.target.id); });
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const bad = Object.keys(checks).filter((id) => !show(id));
+  if (!chosen()) { $('e-pick').textContent = '先选一场，再提交'; form.session[0].focus({ preventScroll: true }); $('pick').scrollIntoView(); return; }
+  if (bad.length) { form[bad[0]].focus(); return; }
+  $('recap').textContent = ['2027.' + chosen(), form.who.value.trim() + '，' + +form.n.value + ' 人', form.mail.value.trim()].join('\n');
+  $('fields').hidden = true; $('done').hidden = false; $('done').focus();
+});
+$('again').addEventListener('click', () => { $('done').hidden = true; $('fields').hidden = false; form.who.focus(); });
+paint();
 </script>
 </body>
 </html>

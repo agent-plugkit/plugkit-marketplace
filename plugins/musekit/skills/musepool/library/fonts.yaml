@@ -10,10 +10,11 @@ fonts:
     scripts: [latin, greek, cyrillic]
     official: "https://rsms.me/inter/"
     download: "https://github.com/rsms/inter/releases"
-    css: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    css: "https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&display=swap"
     mirrors:
       - "https://cdn.jsdelivr.net/npm/@fontsource/inter@5/index.css"
     fallback: [Inter, "Helvetica Neue", Arial, sans-serif]
+    notes: 可变字体，带光学尺寸轴（opsz 14–32）：32px 以上自动换成展示字形，字怀收紧、转角更利。镜像是静态字重，没有这条轴，大字要多收一点字距。
 
   - family: IBM Plex Mono
     kind: open
@@ -32,7 +33,7 @@ fonts:
     scripts: [han-simplified, latin]
     official: "https://fonts.google.com/noto/specimen/Noto+Sans+SC"
     download: "https://github.com/notofonts/noto-cjk/releases"
-    css: "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@200;300;400;500;600;700;800;900&display=swap"
+    css: "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100;200;300;400;500;600;700;800;900&display=swap"
     mirrors:
       - "https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5/index.css"
     fallback: ["Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif]
@@ -86,7 +87,7 @@ fonts:
     scripts: [han-simplified, latin]
     official: "https://fonts.google.com/noto/specimen/Noto+Serif+SC"
     download: "https://github.com/notofonts/noto-cjk/releases"
-    css: "https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&display=swap"
+    css: "https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap"
     mirrors:
       - "https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/index.css"
     fallback: ["Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif]
@@ -98,7 +99,7 @@ fonts:
     scripts: [latin, greek, cyrillic]
     official: "https://github.com/adobe-fonts/source-serif"
     download: "https://github.com/adobe-fonts/source-serif/releases"
-    css: "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap"
+    css: "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
     mirrors:
       - "https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5/index.css"
     fallback: ["Source Serif 4", Georgia, "Times New Roman", serif]
@@ -125,6 +126,16 @@ fonts:
     fallback: [Archivo, "Arial Black", Arial, sans-serif]
     notes: 可变字体，带字宽轴（wdth 62–125）和字重轴；加宽字形用 font-stretch 取。
 
+  - family: WDXL Lubrifont SC
+    kind: open
+    license: OFL-1.1
+    scripts: [han-simplified, latin]
+    official: "https://fonts.google.com/specimen/WDXL+Lubrifont+SC"
+    download: "https://github.com/NightFurySL2001/WD-XL-font"
+    css: "https://fonts.googleapis.com/css2?family=WDXL+Lubrifont+SC&display=swap"
+    fallback: ["WDXL Lubrifont SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif]
+    notes: 滑油字，窄（字宽约 0.73em）、圆头，只有一个字重；小字号里「入」「处」「市」的写法偏老，只用在 48px 以上。
+
   - family: Jost
     kind: open
     license: OFL-1.1
@@ -137,14 +148,27 @@ fonts:
     fallback: [Jost, Futura, "Century Gothic", "Trebuchet MS", sans-serif]
     notes: 几何无衬线，细字重仍然清楚，适合拉开字距的大写小字和细的大数字。
 
+  - family: Montserrat
+    kind: open
+    license: OFL-1.1
+    scripts: [latin, cyrillic, vietnamese]
+    official: "https://fonts.google.com/specimen/Montserrat"
+    download: "https://github.com/JulietaUla/Montserrat/releases"
+    css: "https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400;500&display=swap"
+    mirrors:
+      - "https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/index.css"
+    fallback: [Montserrat, Avenir, "Century Gothic", "Segoe UI", sans-serif]
+    notes: 宽的几何无衬线，最细到 100，大数字细得像一根线，圆和光的弧边合得上。
+
   - family: Manrope
     kind: open
     license: OFL-1.1
     scripts: [latin, greek, cyrillic]
     official: "https://fonts.google.com/specimen/Manrope"
     download: "https://github.com/sharanda/manrope/releases"
-    css: "https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&display=swap"
+    css: "https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500&display=swap"
     mirrors:
+      - "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/200.css"
       - "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/300.css"
       - "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css"
       - "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/500.css"
@@ -161,6 +185,30 @@ fonts:
     mirrors:
       - "https://cdn.jsdelivr.net/npm/@fontsource/space-mono@5/index.css"
     fallback: ["Space Mono", "IBM Plex Mono", Menlo, monospace]
+
+  - family: National Park
+    kind: open
+    license: OFL-1.1
+    scripts: [latin, vietnamese]
+    official: "https://fonts.google.com/specimen/National+Park"
+    download: "https://fonts.google.com/specimen/National+Park"
+    css: "https://fonts.googleapis.com/css2?family=National+Park:wght@200..800&display=swap"
+    mirrors:
+      - "https://cdn.jsdelivr.net/npm/@fontsource/national-park@5/index.css"
+    fallback: ["National Park", "DIN Alternate", "Avenir Next", "Segoe UI", sans-serif]
+    notes: 照国家公园路牌上铣刀刻出来的字画的：笔画一样粗，两头是圆的，像真的刻进金属里。可变字重 200–800；镜像是静态字重。
+
+  - family: Barlow Semi Condensed
+    kind: open
+    license: OFL-1.1
+    scripts: [latin, vietnamese]
+    official: "https://fonts.google.com/specimen/Barlow+Semi+Condensed"
+    download: "https://github.com/jpt/barlow"
+    css: "https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,400;0,500;0,600;1,300;1,400;1,500&display=swap"
+    mirrors:
+      - "https://cdn.jsdelivr.net/npm/@fontsource/barlow-semi-condensed@5/index.css"
+    fallback: ["Barlow Semi Condensed", "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif]
+    notes: 照加州的路牌和车牌画的窄体，斜体是真的斜体，像图纸上标的尺寸。镜像的 index.css 只有 400 正体，另取 400-italic.css、300-italic.css、500.css。
 
   - family: Tiempos Text
     kind: commercial

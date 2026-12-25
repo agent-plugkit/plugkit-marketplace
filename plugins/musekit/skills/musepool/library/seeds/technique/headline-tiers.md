@@ -2,43 +2,45 @@
 id: headline-tiers
 category: technique
 nature: rule
-name: 标题分档
+name: 标题撑满栏，越高越要紧
 status: draft
 scenes: [graphic, web, slides, diagram, data]
 affinity: [broadsheet]
 conflicts: [scale-contrast]
+tools: [assets/block-type.js]
 tokens:
   ratio-adjacent:
-    value: 1.6
-    role: 展示层级（display → headline → title）中相邻两档的最小字号比
+    value: 1.8
+    role: 相邻两等标题的最小字号比
   ratio-display:
-    value: 4
-    role: 头条主题与正文的最小字号比
+    value: 5
+    role: 头条和正文的最小字号比
+  stretch-min:
+    value: 0.72
+    role: 字最多压到多扁
+  stretch-max:
+    value: 1.9
+    role: 字最多拉到多长
 checks:
   roles:
-    lead: 头条的主题
-    masthead: 报头里的刊名
-    figure: 数据框里的大数字
+    lead: 头条
+    masthead: 刊名
   rules:
     - kind: max-size
       item: masthead
       than: lead
-    - kind: max-size
-      item: figure
-      than: lead
 ---
 
-# 标题分档
+# 标题撑满栏，越高越要紧
 
 ## 要点
 
-- 一版至少三档标题：头条用 `size-display`，跨 2 栏及以上的其余稿件用 `size-headline`，只占 1 栏的短讯用 `size-title`。档位与跨栏数绑定，同一档的标题用同一个字号。刊名不算一档，用 `size-masthead`，不超过头条；数据框的数字用 `size-headline`，单位和说明更小，也不超过头条。
-- 头条只有一条。主题字号不用 `fit` 撑满栏宽，而是取本档字号，太长时在所跨的栏里断成两到三行。主题只有两三个字、填不满头条块的宽度时，不改写主题：把引题、副题或导语排在主题旁边，或者让头条少跨一栏，把多出的栏给数据框。
-- 1 栏短讯的主题按 `size-title` 每行只放得下四五个字，标题要短；日期、地点这类长事实放在跨 2 栏以上的稿件或报眉里。
-- 每条稿件的标题组由引题、主题、副题组成：引题在主题上方，交代背景；副题在主题下方，补充要点。引题、副题用 `font-label`，比主题小至少一档，淡墨；短讯只有主题。
-- 标题组在自己的稿件块里齐左。头条的标题组可以在块内居中，但一版只能选一种做法。
-- 层级只靠档位和跨栏宽度建立，不靠颜色；标题一律墨色。
+- 标题的左右两头正好顶到栏的两边，一个字也不多、一点空也不剩。几个字的标题就宽，十几个字的标题就窄，这是报社排头条的老办法：拉长、压扁，直到齐栏。
+- 事情有多大，看字有多高。头条最高；次要的占的栏少，字也矮，约是头条的一半；再次一等用 `size-title`，不撑满。同一等的标题一样高。一版只有一条头条。
+- 用 `assets/block-type.js` 撑：给标题一个写明宽高的框，标题上写 `data-fill="0"` 和 `data-stretch`，它按墨迹量，宽靠字号、高靠拉伸，字仍然是真的字。拉伸收在 `stretch-min` 到 `stretch-max` 之间；它报 `data-short` 时改框的高矮，或者改标题的字数，不硬拉。固定画布把算好的样式写死在元素上；写死以后再看一遍成品图，没写进去的标题会掉成两行。
+- 标题只排一行。放不下就写短：头条 4–12 个字，是一句有动词的话（「老摊主回来了」「3 人排到了来不了的日子」），不是名词短语。
+- 标题之间不贴着放。头条下面空 `gutter` 左右，再接照片或说明。
 
 ## 适用与边界
 
-内容只够两条稿件时，第三档由短讯或日程条目承担，仍然要看得出三档。窄屏可以把相邻两档的比例放宽到断点里的 `ratio-adjacent`，但头条仍要明显大于其他所有标题。
+标题只有两三个字时少占几栏，不把两个字拉满通栏。西文标题全大写也按这个办法撑。窄屏上头条仍是一行撑满，字小了就靠拉长补高；拉到头还不到屏宽的四分之一高（大约超过七个字），就在词界上断成两行，各撑一行。次要的标题字少、撑满会比头条还高时，字高守住，宽按字数收窄。小于 48px 的标题不拉伸，直接按字号排。

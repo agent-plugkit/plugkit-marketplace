@@ -2,148 +2,176 @@
 id: veil-tones
 category: color
 nature: value
-name: 带照片色的纱与一种墨
+name: 纱上一种墨，照片上一种白
 status: draft
 scenes: [graphic, web, slides, diagram, data]
 affinity: [veiled-frame]
 conflicts: []
 tokens:
   paper:
-    value: "#E9EAE8"
-    role: 没有照片时的底：长文段落、浏览器不支持模糊时纱退成的颜色；中性，颜色只来自照片
+    value: "#E6E9EA"
+    role: 纱铺平以后的面：没有照片的地方、长文段落、不支持模糊时纱退成的颜色；中性，不偏黄也不偏蓝
   ink:
-    value: "#111111"
-    role: 唯一的墨：巨字、标题、正文和操作都用它
+    value: "#111112"
+    role: 纱上的字：标题、正文、操作，大字隔着纱的那一半也是它
   ink-muted:
-    value: "#4A4B4A"
-    role: 次要说明、表单标签、占位字；放在 paper、影像场上的纱，或实测够亮（不暗于 haze-floor）的那一段画框纱上
+    value: "#3F4345"
+    role: 纱上的次要说明、表头、标签
+  on-photo:
+    value: "#F7F7F5"
+    role: 露出来的照片上的字：大字在纱外的那一半、日期和事实。照片上只有这一种白，没有次要档
   accent:
-    value: "#2A2A2A"
-    role: 烟色厚纱：主按钮、选中的复选框、打开的开关，画成 84% 不透明的纱，透出一点底下的色；没有彩色强调
+    value: "#15181A"
+    role: 掀开的一小块：主按钮、选中的复选框、打开的开关、要处理的那一格。没有彩色的强调色
   on-accent:
-    value: "#F4F4F3"
-    role: 烟色厚纱上的字和勾
+    value: "#F7F7F5"
+    role: 掀开处的字和勾
+  accent-hover:
+    value: "#33393C"
+    role: 主按钮悬停时的底
   veil:
-    value: "rgba(255, 255, 255, 0.5)"
-    role: 纱：配合 veil-filter 使用，透出底下照片的明暗和色相
+    value: "rgba(255, 255, 255, 0.46)"
+    role: 叠在纱上的又一层薄纱：输入框、次按钮、分段的轨道，配 `veil-filter`
   veil-strong:
-    value: "rgba(255, 255, 255, 0.66)"
-    role: 厚一层的纱：悬停、聚焦、当前项、弹层，以及控件纱的上端
+    value: "rgba(255, 255, 255, 0.82)"
+    role: 厚一层的纱：分段里的当前段、弹层、操作结果
   veil-edge:
-    value: "rgba(255, 255, 255, 0.8)"
-    role: 纱的发丝亮边：控件、弹层一圈，贴边的大纱只在朝向照片的那一侧
-  glow:
-    value: "#FFFFFF"
-    role: 光：焦点外的一圈光、选中那一天的竖纱、加载时扫过的光、开关的旋钮；取照片里光的颜色，库里的默认是中性白光
-  photo-light:
-    value: "#C9D4D9"
-    role: 只在组件样张里代替照片的亮处（化开的光、照片卡片的天）；作品里用真照片
-  photo-deep:
-    value: "#34443B"
-    role: 只在组件样张里代替照片的暗处；作品里用真照片
+    value: "rgba(255, 255, 255, 0.95)"
+    role: 纱边那道细亮线
   veil-floor:
-    value: "#808080"
-    role: 最暗的照片垫在纱下时的等效色，只用来校验对比度
-  haze-floor:
-    value: "#BDBDBB"
-    role: 影像场上的纱在最坏情况下的等效色，只用来校验对比度；影像场压过 haze-wash 后不比约 6E6E6E 暗时成立
-  haze-wash:
-    value: "rgba(233, 234, 232, 0.45)"
-    role: 压在化开的照片上的一层 paper
+    value: "#A3A7A8"
+    role: 放小字的那一片纱最暗能到哪；纱的工具按它提亮，也用来校验对比度
+  photo-ceiling:
+    value: "#5B5F61"
+    role: 放白字的那一片照片最亮能到哪；纱的工具按它压暗，也用来校验对比度
+  photo-rule:
+    value: "rgba(247, 247, 245, 0.34)"
+    role: 掀开的照片上，几件事之间的细线
+  rest:
+    value: "#798185"
+    role: 图里没说到的那几根柱、那几条
+  photo-light:
+    value: "#8FA0A8"
+    role: 只在组件样张里代替照片的亮处；作品里用真照片
+  photo-deep:
+    value: "#12181A"
+    role: 只在组件样张里代替照片的暗处；作品里用真照片
+  lit-info:
+    value: "#9CC8FF"
+    role: 掀开处的信息光点
+  lit-success:
+    value: "#7ADBA6"
+    role: 掀开处的完成光点
+  lit-warning:
+    value: "#F2C661"
+    role: 掀开处的待注意光点
+  lit-error:
+    value: "#FF7B6E"
+    role: 掀开处的出错光点：要改的那一格、要处理的那几件
 interface:
-  rule:
-    value: "rgba(255, 255, 255, 0.62)"
-    role: 分行、分节的线是光，不是墨
+  surface:
+    value: "#F3F5F5"
+    role: 弹层和吸顶条的实底
+  field:
+    value: "rgba(255, 255, 255, 0.46)"
+    role: 输入框的底
   field-border:
-    value: "rgba(17, 17, 17, 0.5)"
-    role: 复选框、单选、开关的边和输入框的底线：浅底上靠它认出控件
+    value: "rgba(17, 17, 18, 0.52)"
+    role: 输入框、复选框的边
+  rule:
+    value: "rgba(17, 17, 18, 0.2)"
+    role: 分行、分组的细线
   hover:
-    value: "rgba(255, 255, 255, 0.24)"
-    role: 悬停是一层更淡的光
+    value: "rgba(255, 255, 255, 0.3)"
+    role: 悬停：再叠一层薄纱
   selected:
-    value: "rgba(255, 255, 255, 0.6)"
-    role: 选中行是一条更亮的纱带
+    value: "rgba(255, 255, 255, 0.78)"
+    role: 选中行：厚一层的纱
   overlay:
-    value: "rgba(17, 17, 17, 0.18)"
-    role: 弹窗的遮罩：配合模糊和竖褶，像隔上一层纱，不压成黑
+    value: "rgba(230, 233, 234, 0.72)"
+    role: 弹窗背后：纱落下来盖住整页，变白，不压黑
   focus:
-    value: "#111111"
-    role: 焦点的细描边，外面再加一圈光
+    value: "#111112"
+    role: 焦点的描边
   disabled:
-    value: "rgba(17, 17, 17, 0.38)"
-    role: 禁用的字和虚线边
+    value: "rgba(17, 17, 18, 0.42)"
+    role: 停用的字和边
   info:
-    value: "#3F618B"
-    role: 信息：行内说明的斜体 Note 和正文
+    value: "#1F5C99"
+    role: 信息：行内说明
   success:
-    value: "#276A51"
-    role: 完成：结果条和状态前的那粒光点
+    value: "#1E6B47"
+    role: 完成：已保存、已确认
   warning:
-    value: "#755C00"
-    role: 待注意：提示和状态前的那粒光点
+    value: "#7C5200"
+    role: 待注意：还没确认、快满了
   error:
-    value: "#9B424D"
-    role: 出错：字段的边、说明文字和状态前的那粒光点
+    value: "#B12A2A"
+    role: 出错：字段的边、说明文字；整格要改时用掀开的一格加 `lit-error` 的光点
 variants:
   bright:
-    paper: "#E9EAE8"
+    paper: "#E6E9EA"
   dusk:
-    paper: "#1C1D1E"
-    ink: "#F2F2F0"
-    ink-muted: "#BDBEBC"
-    accent: "#F2F2F0"
-    on-accent: "#1C1D1E"
-    veil: "rgba(255, 255, 255, 0.1)"
-    veil-strong: "rgba(255, 255, 255, 0.18)"
-    veil-edge: "rgba(255, 255, 255, 0.24)"
-    glow: "#EDEEEE"
-    photo-light: "#3A4249"
-    photo-deep: "#0F1518"
-    veil-floor: "#6B6C6D"
-    haze-floor: "#464646"
-    haze-wash: "rgba(28, 29, 30, 0.55)"
-    rule: "rgba(255, 255, 255, 0.14)"
+    paper: "#1B2023"
+    ink: "#F3F4F3"
+    ink-muted: "#BFC5C7"
+    accent: "#F1F3F3"
+    on-accent: "#14181A"
+    accent-hover: "#CFD5D7"
+    veil: "rgba(255, 255, 255, 0.09)"
+    veil-strong: "rgba(255, 255, 255, 0.17)"
+    veil-edge: "rgba(255, 255, 255, 0.34)"
+    veil-floor: "#3A4043"
+    rest: "#7B858A"
+    photo-light: "#39444A"
+    photo-deep: "#0B0F11"
+    lit-info: "#1F5C99"
+    lit-success: "#1E6B47"
+    lit-warning: "#7C5200"
+    lit-error: "#B12A2A"
+    surface: "#262C2F"
+    field: "rgba(255, 255, 255, 0.07)"
     field-border: "rgba(255, 255, 255, 0.5)"
-    hover: "rgba(255, 255, 255, 0.06)"
-    selected: "rgba(255, 255, 255, 0.14)"
-    overlay: "rgba(0, 0, 0, 0.32)"
-    focus: "#F2F2F0"
-    disabled: "rgba(242, 242, 240, 0.38)"
-    info: "#A7CDFE"
-    success: "#95D8BA"
-    warning: "#E4C87C"
-    error: "#FFB8BC"
+    rule: "rgba(255, 255, 255, 0.2)"
+    hover: "rgba(255, 255, 255, 0.05)"
+    selected: "rgba(255, 255, 255, 0.13)"
+    overlay: "rgba(27, 32, 35, 0.74)"
+    focus: "#F3F4F3"
+    disabled: "rgba(243, 244, 243, 0.42)"
+    info: "#A5CCFF"
+    success: "#8ADBB0"
+    warning: "#EBC76E"
+    error: "#FF9E95"
 data:
   categorical: ["#4585B1", "#9D7A3E", "#346E50", "#763819", "#764E85", "#1C404A"]
-  sequential: ["#C6D3DD", "#9BB1C2", "#7191A8", "#4B718C", "#29516D"]
-  diverging: ["#2E5A78", "#62859E", "#D8D7D5", "#9D7665", "#764834"]
+  sequential: ["#C3D1DB", "#9BB1C2", "#7191A8", "#4B718C", "#29516D"]
+  diverging: ["#2E5A78", "#62859E", "#D5D7D7", "#9D7665", "#764834"]
   variants:
     dusk:
       categorical: ["#6B90C1", "#E0C178", "#70B488", "#B6775E", "#CFA0CA", "#92DCE7"]
       sequential: ["#2A3741", "#41586A", "#5A7C95", "#7AA1BD", "#A2C6E2"]
-      diverging: ["#8FBEE0", "#658BA7", "#333331", "#A57B68", "#DEAA93"]
+      diverging: ["#8FBEE0", "#658BA7", "#35393A", "#A57B68", "#DEAA93"]
 pairs:
   - [ink, paper, body]
   - [ink-muted, paper, body]
   - [ink, veil-floor, body]
-  - [ink, haze-floor, body]
-  - [ink-muted, haze-floor, body]
+  - [ink-muted, veil-floor, large]
+  - [on-photo, photo-ceiling, body]
   - [on-accent, accent, body]
+  - [on-accent, accent-hover, body]
 ---
 
-# 带照片色的纱与一种墨
+# 纱上一种墨，照片上一种白
 
 ## 要点
 
-- 颜色只来自照片：纱是白的，透过 `veil-filter` 透出底下照片的明暗和色相；版面上只有一种墨，没有彩色强调。应用界面的四种状态另用低彩度的状态色，仍配光点和文字；数据图另用数据色板，也是例外，只用在图里。
-- 纱分两种用法，同一组 token：
-  - **画框里的纱**：压在清楚的照片上（海报、首屏、章节、照片卡片、应用界面页顶那一段竖纱）。最暗的照片垫在下面时，`ink` 对 `veil-floor` 仍有 4.5:1。`ink-muted` 只放在实测够亮的那一段：截图量纱的等效色，不暗于 `haze-floor` 才用，暗了改用 `ink`。
-  - **影像场上的纱**：应用界面和长页面的底是同一张照片化开的光（重模糊）再压一层 `haze-wash`，控件、表格、竖纱都是这层光上的纱，字不直接落在影像场上。影像场最暗处不低于约 `#6E6E6E`（`dusk` 最亮处不高于约 `#404040`）时，纱的等效色不差于 `haze-floor`，`ink` 和 `ink-muted` 都够 4.5:1。制作时截图量一次影像场；超出时加厚 `haze-wash` 或换取化开的那一块，不换墨。
-- 控件的纱从 `veil-strong` 渐变到更淡的 `veil`，一圈 `veil-edge`。复选框、单选、开关的边和输入框的底线用 `field-border`，浅底上靠它认出是控件（对影像场 3:1）。
-- 主按钮、选中的复选框、打开的开关是 `accent` 的烟色厚纱（84% 不透明，透出一点底下的色），字和勾是 `on-accent`。`dusk` 里反过来是奶色厚纱、深色字。
-- `glow` 是照片里光源的颜色，只给光：焦点外的一圈、选中那一天的竖纱、加载时扫过的光、开关的旋钮。它不是强调色，不铺按钮、不给字。值按照片取：晴天正午近白，阴天偏冷灰，灯光和晚霞偏暖。库里的默认是中性白光，不替照片选色温。
-- 分行、分节的 `rule` 是半透明的白：线是光，不是墨。
+- 一条规则管住所有的字：**压在纱上的是 `ink`，露出来的照片上的是 `on-photo`**。大字也照它走，跨过纱边的地方正好从白变成影子。
+- 颜色只来自照片：纱是白的，透出底下照片的明暗和一点色；版面不另设品牌色、强调色和染色的底。照片换一张，整件作品就换一套颜色。示例照片的光默认是中性的，不总用晨光和黄昏。
+- **掀开的一小块**（`accent`）是这套界面里最深的颜色，等于从纱上开个口，看见底下的暗处：主按钮、选中的勾、打开的开关、要处理的那一格。它只给「现在要动手的」和「已经选了的」，不拿去铺装饰的色块。
+- 放小字的那一片纱不暗于 `veil-floor`，放白字的那一片照片不亮于 `photo-ceiling`。`assets/veil.js` 会按这两个值把字底下提亮、压暗；提亮、压暗以后还是一团花，说明照片在那里太碎，挪字或者换照片。
+- `ink-muted` 用在铺平的纱（`paper`）和界面里；直接压在带褶的纱上时只用 `ink`。照片上没有次要的白，要分主次就分大小。
+- 四种状态色每样都要有，和一个光点、一个词一起出现。掀开处是深的，光点改用 `lit-*` 那一组。
 
 ## 适用与边界
 
-`bright` 和 `dusk` 按照片选，不是跟随系统的浅色和深色：照片不会随系统设置变化，网页不跟随系统切换。`dusk` 的纱比暗处浅一点（白 0.1，滤镜压暗），透出夜色的色相；它跨到亮处（灯、亮窗）的那一段，近白的墨压不住，所以小字只放在纱压住暗处的那一段，跨过边界的那一段只留空或放巨字，`veil-floor` 按小字所在区的最亮处实测。照片整体又亮又杂、找不到能压纱的安静区时换一张照片，不靠加厚纱硬撑。数据图画在 `paper` 或影像场的纱上：数据色板按 `paper` 校验。
+`bright` 和 `dusk` 按照片和场合选，不跟随系统深浅色。`dusk` 是夜里的同一块纱：纱是暗的，字是近白的，隔着纱的大字变成一团淡光，掀开的一小块反过来是亮的。数据色板按 `paper` 校验，只用在图里。
